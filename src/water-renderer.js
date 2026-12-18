@@ -29,8 +29,8 @@ export const SPILL_MARGIN = Object.freeze({ x: 112, top: 146, bottom: 138 });
 const POOL_UNIFORMS = [
   'uCanvasSize', 'uCenter', 'uQuadMin', 'uQuadSize', 'uPoolSize', 'uGrid',
   'uKind', 'uTime', 'uFlowPhase', 'uCurrent', 'uFill', 'uEnergy', 'uDpr',
-  'uFocus', 'uIndeterminate', 'uZone', 'uAlpha', 'uTint', 'uDeep', 'uHi',
-  'uHover', 'uBackdrop', 'uHeight', 'uWindowOrigin', 'uWindowSize',
+  'uFocus', 'uIndeterminate', 'uZone', 'uAlpha', 'uTint', 'uDeep', 'uBase',
+  'uMid', 'uHi', 'uHover', 'uBackdrop', 'uHeight', 'uWindowOrigin', 'uWindowSize',
 ];
 
 const SPILL_UNIFORMS = [
@@ -41,10 +41,33 @@ const SPILL_UNIFORMS = [
 
 // Used only if a pool is drawn before its theme is assigned (should not happen).
 const WF_RENDERER_THEME_FALLBACK = Object.freeze({
+  base: '#0c8b96',
+  mid: '#27b0b3',
   tint: [0.62, 0.91, 0.9],
   deepMix: [0.012, 0.29, 0.36],
   hiMix: [0.6, 1.0, 0.93],
 });
+
+const WF_FALLBACK_BASE = Object.freeze([0.047, 0.545, 0.588]);
+const WF_FALLBACK_MID = Object.freeze([0.153, 0.69, 0.702]);
+const WF_HEX_VEC_CACHE = new Map();
+
+// Resolve a theme hex token (#rgb / #rrggbb) to a 0..1 shader vector.  Base and
+// mid come from the same hex tokens the CSS fallback consumes so the WebGL
+// fill gradient and the CSS gradient stay aligned across all themes.
+function hexVec3(hex, fallback) {
+  if (typeof hex !== 'string') return fallback;
+  const key = hex.trim().toLowerCase();
+  const cached = WF_HEX_VEC_CACHE.get(key);
+  if (cached) return cached;
+  const m = /^#(?:([0-9a-f]{3})|([0-9a-f]{6}))$/.exec(key);
+  if (!m) return fallback;
+  const h = m[1] ? m[1].replace(/./g, (c) => c + c) : m[2];
+  const n = parseInt(h, 16);
+  const vec = [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  WF_HEX_VEC_CACHE.set(key, vec);
+  return vec;
+}
 
 const KIND_INDEX = Object.freeze({
   button: 0,
@@ -280,8 +303,12 @@ export class WaterRenderer {
     gl.uniform1f(L.uZone, pool.zone || 0);
     gl.uniform1f(L.uAlpha, pool.alpha === undefined ? 1 : pool.alpha);
     const theme = pool.theme || WF_RENDERER_THEME_FALLBACK;
+    const baseVec = hexVec3(theme.base, WF_FALLBACK_BASE);
+    const midVec = hexVec3(theme.mid, WF_FALLBACK_MID);
     gl.uniform3f(L.uTint, theme.tint[0], theme.tint[1], theme.tint[2]);
     gl.uniform3f(L.uDeep, theme.deepMix[0], theme.deepMix[1], theme.deepMix[2]);
+    gl.uniform3f(L.uBase, baseVec[0], baseVec[1], baseVec[2]);
+    gl.uniform3f(L.uMid, midVec[0], midVec[1], midVec[2]);
     gl.uniform3f(L.uHi, theme.hiMix[0], theme.hiMix[1], theme.hiMix[2]);
     gl.uniform3f(
       L.uHover,

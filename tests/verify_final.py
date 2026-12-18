@@ -4633,7 +4633,7 @@ PROGRESS_CSS_RECT_JS = r"""
     animDuration: cs.animationDuration,
     animDirection: cs.animationDirection,
     bgPosX: cs.backgroundPositionX,
-    pseudo: { content: after.content, width: parseFloat(after.width), right: parseFloat(after.right) },
+    pseudo: { content: after.content, width: parseFloat(after.width), right: parseFloat(after.right), opacity: parseFloat(after.opacity) },
   };
 }
 """
@@ -4925,16 +4925,20 @@ def section_progress(browser, browser_name, target):
                     ps100 = frac[100]["pseudo"] or {}
                     if full:
                         ps60 = frac[60]["pseudo"] or {}
-                        check(checks, f"{target} · {theme} · css: leading edge carries the CSS crest (::after present at 20/60/100)",
+                        check(checks, f"{target} · {theme} · css: leading edge carries the CSS crest (::after present at 20/60, faded at 100%)",
                               str(ps.get("content")) not in ("none", "", "normal") and (ps.get("width") or 0) >= 8
                               and (ps.get("right") is not None and 0 <= ps["right"] <= 2)
-                              and (ps60.get("width") or 0) >= 8,
+                              and (ps.get("opacity") is None or ps["opacity"] > 0.5)
+                              and (ps60.get("width") or 0) >= 8
+                              and (ps60.get("opacity") is None or ps60["opacity"] > 0.5)
+                              and ps100.get("opacity") is not None and ps100["opacity"] <= 0.1,
                               {"pseudo20": ps, "pseudo60": ps60, "pseudo100": frac[100]["pseudo"]})
                     else:
-                        check(checks, f"{target} · {theme} · css: leading edge carries the CSS crest (::after present at 20/100)",
+                        check(checks, f"{target} · {theme} · css: leading edge carries the CSS crest (::after present at 20, faded at 100%)",
                               str(ps.get("content")) not in ("none", "", "normal") and (ps.get("width") or 0) >= 8
                               and (ps.get("right") is not None and 0 <= ps["right"] <= 2)
-                              and (ps100.get("width") or 0) >= 8,
+                              and (ps.get("opacity") is None or ps["opacity"] > 0.5)
+                              and ps100.get("opacity") is not None and ps100["opacity"] <= 0.1,
                               {"pseudo20": ps, "pseudo100": ps100})
 
                 data["modes"][mode][theme] = entry

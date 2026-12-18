@@ -109,6 +109,8 @@ uniform float uZone;        // 0 optimum, 1 suboptimum, 2 poor (meter)
 uniform float uAlpha;       // 0..1 pool presence (toast hides by fading)
 uniform vec3 uTint;         // depth multiply tint (0..1 RGB, from the active theme)
 uniform vec3 uDeep;         // deep-water mix colour
+uniform vec3 uBase;         // theme base colour (progress fill gradient)
+uniform vec3 uMid;          // theme mid colour (progress fill gradient front)
 uniform vec3 uHi;           // caustic / ribbon / waterline / rim highlight colour
 uniform vec3 uHover;        // xy: pointer in pool uv (0..1), z: hover 0..1 (Button only)
 
@@ -285,6 +287,20 @@ void main() {
   col += hiMix(0.05) * waterline * lineGain;
   col *= 1.0 + 0.08 * below * fill;
 
+  // --- progress fill body -------------------------------------------------
+  // A semi-transparent water body built from the theme's deep/base/mid tokens:
+  // deep at the resting end, base along the run and mid at the leading front.
+  // It sits over the refracted page (keeping the page visible through it) and
+  // under the caustics; at 0% it is absent so the resting glass trough stays
+  // visible, and indeterminate keeps its own sweeping crest below.
+  if (isProgress && uIndeterminate <= 0.5) {
+    float run = clamp(along / max(fillLine, 0.08), 0.0, 1.0);
+    vec3 body = mix(uDeep, uBase, smoothstep(0.0, 0.5, run));
+    body = mix(body, uMid, smoothstep(0.55, 1.0, run));
+    float refrLum = clamp(dot(refr, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);
+    col = mix(col, body * (0.9 + 0.16 * refrLum), below * 0.30);
+  }
+
   // --- caustic veins ------------------------------------------------------
   vec2 cp = vec2(luv.x * aspect * 1.75, luv.y * 1.55);
   cp += gw * 10.0;
@@ -344,8 +360,14 @@ void main() {
     } else {
       // The front accents fade out once the bar is full so 100% reads as full water.
       float frontVis = 1.0 - smoothstep(0.92, 1.0, fill);
-      float crest = smoothstep(0.06, 0.0, abs(along - fillLine)) * smoothstep(0.0, 0.06, fill) * frontVis;
-      col += hiMix(0.5) * crest * 0.4;
+      float edgeVis = smoothstep(0.0, 0.06, fill) * frontVis;
+      float frontD = abs(along - fillLine);
+      // A soft crest plus a crisp core gives the leading lip clear definition
+      // while filling, then fades with frontVis as the bar reaches 100%.
+      float crest = smoothstep(0.06, 0.0, frontD) * edgeVis;
+      float lipCore = smoothstep(0.026, 0.0, frontD) * edgeVis;
+      col += hiMix(0.55) * crest * 0.28;
+      col += hiMix(0.2) * lipCore * 0.6;
       // A thin ripple just behind the front so the edge reads as moving water.
       float behind = along - fillLine;
       float lip = smoothstep(0.085, 0.02, abs(behind + 0.085)) * smoothstep(0.0, 0.2, fill) * frontVis;
@@ -452,7 +474,14 @@ void main() {
 
   float topness = smoothstep(0.1, 0.95, 0.5 - vRel.y / uPoolSize.y);
   float rim = smoothstep(1.7, 0.25, abs(d + 1.0));
-  col += hiMix(0.45) * rim * (0.1 + 0.18 * topness);
+  if (isProgress) {
+    // Defined vessel rim for the trough: a deep-token inner outline and a
+    // crisper top glint keep the resting bar legible on near-white pages
+    // without an opaque track; the centre stays clear refracted water.
+    float rimLine = smoothstep(2.2, 0.15, abs(d + 1.15));
+    col = mix(col, uDeep, rimLine * 0.34);
+  }
+  col += hiMix(0.45) * rim * (0.1 + 0.18 * topness) * (isProgress ? 1.15 : 1.0);
 
   float bottomness = smoothstep(0.0, 0.95, 0.5 + vRel.y / uPoolSize.y);
   float edgeDark = smoothstep(4.5, 0.0, abs(d + 0.6));

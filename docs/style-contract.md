@@ -98,7 +98,7 @@ Component text reads `var(--wf-font-sans, "Segoe UI", …)`; there is no global 
 
 ### 3.2 Theme tokens — eight presets
 
-Each preset is one palette consumed by both layers: CSS custom properties recolour the CSS fallback/focus rings/icons, while `tint`, `deepMix` and `hiMix` (linear RGB 0–1) feed the pool and spill shaders. `src/theme.js` and the `[data-water-theme]` blocks in `src/waterflow.css` MUST stay byte-for-value aligned.
+Each preset is one palette consumed by both layers: CSS custom properties recolour the CSS fallback/focus rings/icons, while `tint`, `deepMix` and `hiMix` (linear RGB 0–1) feed the pool and spill shaders; the pool shader also receives `base` and `mid` (derived from the same hex tokens as `--wf-w-base`/`--wf-w-mid`) for the Progress fill gradient. `src/theme.js` and the `[data-water-theme]` blocks in `src/waterflow.css` MUST stay byte-for-value aligned.
 
 | Theme | `--wf-w-base` | `--wf-w-mid` | `--wf-w-deep` | `--wf-w-light` | `--wf-w-hi` | `--wf-w-accent` | `--wf-w-ink` | `--wf-w-focus` |
 |---|---|---|---|---|---|---|---|---|
@@ -130,7 +130,7 @@ Rules:
 | `--wf-ink` | Focus-ring ink / scrim base; falls back to `--wf-w-ink` |
 | `--wf-teal-deep` | Slider grip lines; falls back to `--wf-w-deep` |
 | `--wf-placeholder` | Field placeholder, default `#ffffff` |
-| `--wf-scrim` | Per-kind quiet ink scrim over text-bearing pools; 56–66% (`button 60, tabs 57, toast 58, disclosure 66, field 64, select 62, toggle 58, radios 56, selectmenu 66`) |
+| `--wf-scrim` | Per-kind quiet ink scrim over text-bearing pools; 56–66% (`button 60, tabs 57, toast 58, disclosure 66, field 66, select 62, toggle 58, radios 56, selectmenu 66`) |
 | `--wf-fill` | `0..1` fill written by the library on every fill-capable pool; CSS fallback reads it |
 | `--wf-on` | Switch/checkbox on amount |
 | `--p` | Slider thumb position `0..1` |
@@ -261,7 +261,7 @@ Existing detection MUST stay backward compatible. `data-water="<kind>"` is the o
 - **Rest:** a static optical profile — shallow dome + meniscus, no simulation running, fill fixed at state target, loop idle. Rest is still recognizably water (dome/meniscus/caustics/rim), not a flat gradient.
 - **Wake:** pointer press stamps a splash at the pointer (normalized pool coords); drag/hover over slider/card/channel calls `wakeSegment`; focus and state transitions add localized splashes/wake; pointer hover on Button raises a soft lens/ring that eases out on leave (mouse only; touch/keyboard never trigger hover lens). Wake/current decays exponentially (`exp(-dt·rate)`), stops below `0.012`/`0.002` thresholds.
 - **Ripple:** local state changes (typing, toggling, selecting, sorting, open/close) stamp a ring splash at the relevant position (caret, active row, control location); row/lens kinds also move `uFocus` smoothly.
-- **Fill:** level changes approach target smoothly in WebGL (`wfApproach`, kind-specific rates 6.5–15) and snap in CSS fallback; exact fill values and states are in §5.3. CSS fallback reads `--wf-fill`: default `.wf-css-fill` rises bottom-up (`height: calc(var(--wf-fill) * 100%)`); Progress fills left→right (`width`), tabs/radios keep full height with lens opacity; invalid/meter zones change fallback gradient colour.
+- **Fill:** level changes approach target smoothly in WebGL (`wfApproach`, kind-specific rates 6.5–15) and snap in CSS fallback; exact fill values and states are in §5.3. CSS fallback reads `--wf-fill`: default `.wf-css-fill` rises bottom-up (`height: calc(var(--wf-fill) * 100%)`); Progress fills left→right (`width`) as a semi-transparent deep→base→mid theme gradient with a bright leading crest that fades at full and a tiny-fill opacity ramp, tabs/radios keep full height with lens opacity; invalid/meter zones change fallback gradient colour.
 - **Spill:** **Button only.** Loading fills 0→1 over `loadingMs` (default 1850ms) while label counts up and `aria-busy="true"`; success enters spill: pool drains over `successMs` (default 2300ms) while the spill shader draws droplets/streams for the first 1.55s, label shows success, `aria-busy="false"` and `aria-disabled="true"` until idle. No other kind may set `spillTime` or run the spill shader. Toast's falling drops are a separate DOM overlay, not the spill shader.
 - **Pause/hidden:** page hidden or offscreen stops simulation/rendering; reduced motion switches to CSS still water and never runs WebGL simulation. Background tab must not keep accumulating wave steps.
 
@@ -273,7 +273,7 @@ Existing detection MUST stay backward compatible. `data-water="<kind>"` is the o
 | `slider` | no fill (`uFill = 0`); `--p` places thumb; `uCurrent`/`uFlowPhase` drive advection ribbons, bow wave, wake | no `setState`/`getState` (throws); `waterflow:input {value, percent}`; native range keyboard; `aria-valuetext` where authored |
 | `switch` | off `.20`, on `.94`; sluice ribbons; splash on change | state `on/off` + `checked`; set/get boolean; `waterflow:state {state, checked}`; Space toggles |
 | `tabs` | fill 0; lens follows selected tab (`uFocus` = tab center fraction); `--wf-tab-x/w` | selection index; setState index/id/element; get selected index; `waterflow:state {state:'selected', index, tabId, panelId}`; roving tabindex, Arrow/Home/End |
-| `progress` | known value = percent; indeterminate = fill 1 + `uIndeterminate`, sweeping crest; CSS wavy crest left→right | state `filling/full/indeterminate`; setState number or `null`; get number or `null`; `waterflow:progress {value, min, max, percent, indeterminate}`; native `<progress>` or `role=progressbar` |
+| `progress` | known value = percent filled left→right with a semi-transparent deep→base→mid theme body and a bright leading lip that fades out at full (`frontVis`); indeterminate = fill 1 + `uIndeterminate`, sweeping crest; CSS mirrors the gradient, fades tiny fills in over the first ~2% and hides the crest at `full` | state `filling/full/indeterminate`; setState number or `null`; get number or `null`; `waterflow:progress {value, min, max, percent, indeterminate}`; native `<progress>` or `role=progressbar` |
 | `toast` | hidden 0 → shown 1 + alpha/presence; separate drop overlay (5 default, 500ms ÷ speed) opens into pool; pointer-transparent while arriving | state `hidden/shown`; setState `'shown'|'hidden'`; get same; `waterflow:state {state, message}`; polite live region; click dismisses when shown |
 | `field` | `0.24 + 0.72 × clamp(widest line width / content width, 0, 1)`; fallback `length / 24`; caret lens at caret x; line-aware measurement for `<textarea data-water>` | state `empty/filled/invalid`; set/get string value; `waterflow:input {value, length, percent}`; invalid via native/`aria-invalid`; no custom key handling |
 | `radios` | constant `.62`; lens moves under checked radio (`--wf-radio-x/w/o`) | selection value/index/id/element via setState; get selected value or `null`; `waterflow:state {state:'selected', index, value, optionId, name}`; native radio group arrows |
@@ -293,7 +293,7 @@ Existing detection MUST stay backward compatible. `data-water="<kind>"` is the o
 - Slider (1): current ribbons and bow wake; no fill.
 - Switch (2): sluice ribbons; strong splash on toggle.
 - Tabs (3) / Radios (8) / Toggle (12): focus/selection lens + soft streak at `uFocus`; text-quiet treatment.
-- Progress (4): wavy leading crest and indeterminate sweeping crest; left→right fill.
+- Progress (4): left→right fill with a semi-transparent deep→base→mid theme body (deep at the resting end, base along the run, mid at the leading front) that keeps refraction and caustics alive, a bright wavy leading crest/lip that fades out at full, a deep-token trough rim plus top glint for legibility on near-white surfaces, and an unchanged indeterminate sweeping crest.
 - Toast (5): concentric arrival rings; stronger deep mix.
 - Field (6): caret lens at `uFocus`; line-gain reduced so text stays readable.
 - Disclosure (7): poured column + rings.
@@ -303,8 +303,8 @@ Existing detection MUST stay backward compatible. `data-water="<kind>"` is the o
 
 ### 5.5 CSS fallback and recovery
 
-- Fallback `.wf-css-surface` is present in the DOM from markup time, visible before boot, in CSS mode, reduced motion, bootstrap/capture failure and after WebGL context loss. It MUST never be a blank box and MUST keep controls usable.
-- `.wf-css-fill` reflects `--wf-fill`/state with `height` (bottom-up), `width` (Progress left→right), full-height lens for tabs/radios, and per-state invalid/meter gradients. `[data-water-mode="webgl"] .wf-css-surface { display: none; }`.
+- Fallback `.wf-css-surface` is present in the DOM from markup time, visible before boot, in CSS mode, reduced motion, bootstrap/capture failure and after WebGL context loss. It MUST never be a blank box and MUST keep controls usable. Progress adds a theme-token trough rim/top glint on its surface so resting water reads on near-white pages without an opaque track.
+- `.wf-css-fill` reflects `--wf-fill`/state with `height` (bottom-up), `width` (Progress left→right with a translucent deep→base→mid gradient, tiny-fill opacity ramp over the first ~2% and a token crest hidden at `[data-water-state="full"]`), full-height lens for tabs/radios, and per-state invalid/meter gradients. `[data-water-mode="webgl"] .wf-css-surface { display: none; }`.
 - Mode changes dispatch `waterflow:mode` on the root and set `data-water-mode` on each pool; `data-water-mode="css"` returns fallback visibility. Recovery after context loss/capture failure MUST re-arm without console errors and without duplicating controls.
 - Capture skips form values for `input[type=password|file|hidden]` (`PRIVATE_INPUT_TYPES` in `src/capture.js`) and neutralizes `[data-water-ui]` layers; keep that behavior (also required for the password rule).
 

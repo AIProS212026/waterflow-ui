@@ -665,8 +665,26 @@
 }
 
 /* Progress fills left -> right: 0% at the left edge, 100% at the right edge.
-   The rounded capsule end and the bright crest at its right edge keep the
-   leading edge reading as a water front instead of a flat rectangle. */
+   The trough carries a theme-token rim so resting water reads on near-white
+   pages; the fill is a translucent deep -> base -> mid theme gradient, and the
+   bright crest at its right edge keeps the leading edge reading as a water
+   front instead of a flat rectangle. */
+.wf-pool--progress .wf-css-surface--progress {
+  background:
+    radial-gradient(80% 90% at 20% 0%, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 30%, transparent) 0%, transparent 50%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--wf-w-light, #9ef2e8) 22%, transparent) 0%,
+      color-mix(in srgb, var(--wf-w-mid, #27b0b3) 40%, transparent) 42%,
+      color-mix(in srgb, var(--wf-w-deep, #04505f) 68%, transparent) 100%
+    );
+  box-shadow:
+    inset 0 1.5px 0 color-mix(in srgb, var(--wf-w-hi, #b8fff4) 62%, transparent),
+    inset 0 -4px 9px color-mix(in srgb, var(--wf-w-ink, #072a31) 46%, transparent),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--wf-w-deep, #04505f) 52%, transparent),
+    0 6px 16px color-mix(in srgb, var(--wf-w-deep, #04505f) 24%, transparent);
+}
+
 .wf-pool--progress .wf-css-fill {
   top: 0;
   right: auto;
@@ -676,6 +694,25 @@
   border-radius: 999px;
   overflow: hidden;
   pointer-events: none;
+  /* Tiny fills fade in over the first ~2% instead of popping in as a sliver. */
+  opacity: clamp(0, calc(var(--wf-fill, 0) * 50), 1);
+  background:
+    radial-gradient(72% 130% at 28% -8%, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 34%, transparent) 0%, transparent 56%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--wf-w-light, #9ef2e8) 24%, transparent) 0%,
+      transparent 46%,
+      color-mix(in srgb, var(--wf-w-deep, #04505f) 38%, transparent) 100%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--wf-w-deep, #04505f) 80%, transparent) 0%,
+      color-mix(in srgb, var(--wf-w-base, #0c8b96) 82%, transparent) 62%,
+      color-mix(in srgb, var(--wf-w-mid, #27b0b3) 86%, transparent) 100%
+    );
+  box-shadow:
+    inset 0 1.5px 0 color-mix(in srgb, var(--wf-w-hi, #b8fff4) 68%, transparent),
+    inset 0 -3px 8px color-mix(in srgb, var(--wf-w-ink, #072a31) 42%, transparent);
   transition: width 0.28s ease;
 }
 
@@ -688,10 +725,22 @@
   width: 12px;
   border-radius: 50%;
   background:
-    radial-gradient(closest-side at 58% 50%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.34) 48%, rgba(255, 255, 255, 0) 100%),
-    linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.42));
+    radial-gradient(
+      closest-side at 58% 50%,
+      color-mix(in srgb, var(--wf-w-hi, #b8fff4) 94%, transparent) 0%,
+      color-mix(in srgb, var(--wf-w-hi, #b8fff4) 36%, transparent) 48%,
+      transparent 100%
+    ),
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 46%, transparent));
+  box-shadow: inset -2px 0 0 color-mix(in srgb, var(--wf-w-hi, #b8fff4) 86%, transparent);
   filter: blur(0.4px);
   pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+/* Full: the crest has done its job, so 100% reads as one clean water body. */
+.wf-pool--progress[data-water-state="full"] .wf-css-fill::after {
+  opacity: 0;
 }
 
 /* Indeterminate: the crest bands travel left -> right across the full bar. */
@@ -1890,6 +1939,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wf-css-fill,
+  .wf-css-fill::after,
   .wf-switch__thumb,
   .wf-tab-indicator,
   .wf-radio-indicator,

@@ -143,7 +143,7 @@ EXPECTED_THEME_HEX = {
 EXPECTED_SCRIMS = {
     "button": 60,
     "disclosure": 66,
-    "field": 64,
+    "field": 66,
     "tabs": 57,
     "radios": 56,
     "toast": 58,
