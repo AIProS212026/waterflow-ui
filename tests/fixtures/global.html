@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Waterflow — plain script tag fixture</title>
+  <link rel="stylesheet" href="../../dist/waterflow.css" />
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; background: #f3efe4; color: #123; font-family: sans-serif; }
+    .art { height: 200px; background: linear-gradient(135deg, #0b3a44 0%, #0f7f8a 55%, #e7b34b 130%); }
+    .stack { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
+    .stack button { align-self: flex-start; }
+    #global-field { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="art">Plain script tag art</div>
+  <div id="global-root" data-water-root class="stack" data-water-theme="berry">
+    <button type="button" id="global-btn" data-water>Global button</button>
+    <input id="global-field" type="text" data-water placeholder="Global field" />
+  </div>
+  <!-- No type="module", no bundler: a plain <script> tag exposes window.Waterflow. -->
+  <script src="../../dist/waterflow.global.js"></script>
+  <script>
+    window.__globalApi = window.Waterflow;
+    window.__globalInst = window.Waterflow.init({ root: '#global-root' });
+  </script>
+</body>
+</html>

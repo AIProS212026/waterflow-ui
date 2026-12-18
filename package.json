@@ -1,0 +1,82 @@
+{
+  "name": "waterflow-ui",
+  "version": "0.1.1",
+  "description": "Zero-dependency water-surface UI components: button, slider, switch, tabs, progress, toast, field, radios, disclosure, meter, checkbox, select and toggle group as real accessible controls whose pools refract a snapshot of the page behind them (WebGL2, with a CSS still-water fallback, eight juice-and-water themes, ESM + plain script builds).",
+  "type": "module",
+  "homepage": "https://waterflowui.loc.cc",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AIProS212026/waterflow-ui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AIProS212026/waterflow-ui/issues"
+  },
+  "author": "Waterflow UI contributors",
+  "main": "./dist/waterflow.js",
+  "module": "./dist/waterflow.js",
+  "browser": "./dist/waterflow.js",
+  "types": "./dist/waterflow.d.ts",
+  "style": "./dist/waterflow.css",
+  "unpkg": "./dist/waterflow.global.js",
+  "jsdelivr": "./dist/waterflow.global.js",
+  "exports": {
+    ".": {
+      "types": "./dist/waterflow.d.ts",
+      "import": "./dist/waterflow.js",
+      "default": "./dist/waterflow.js"
+    },
+    "./waterflow.css": "./dist/waterflow.css",
+    "./waterflow.min.css": "./dist/waterflow.min.css",
+    "./waterflow.min.js": "./dist/waterflow.min.js",
+    "./style.css": "./dist/waterflow.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "brand",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./dist/waterflow.css",
+    "./dist/waterflow.min.css",
+    "./dist/waterflow.js",
+    "./dist/waterflow.min.js",
+    "./dist/waterflow.global.js",
+    "./dist/waterflow.global.min.js"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:docs": "node scripts/build-docs.mjs",
+    "check:dist": "node scripts/build.mjs --check",
+    "check:site": "node scripts/build-docs.mjs --check",
+    "verify:package": "node scripts/verify-package.mjs",
+    "test": "python tests/verify_final.py all",
+    "prepack": "node scripts/build.mjs"
+  },
+  "keywords": [
+    "water",
+    "webgl2",
+    "ui",
+    "button",
+    "slider",
+    "switch",
+    "tabs",
+    "progress",
+    "toast",
+    "field",
+    "radios",
+    "disclosure",
+    "meter",
+    "checkbox",
+    "select",
+    "toggle-group",
+    "refraction",
+    "component",
+    "zero-dependency"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

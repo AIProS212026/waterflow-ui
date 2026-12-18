@@ -1,0 +1,1219 @@
+/* ==========================================================================
+   Waterflow UI — live demo page, single-column redesign
+   Loaded ONLY on the demo page (body[data-page="demo"]), after /styles.css,
+   so docs pages, the plain example and 404 stay untouched.
+
+   Structure: one vertical column of full-width bands. Each band carries one
+   idea: a heading, a short introduction, then the real control stacked
+   underneath it. No side rail, no two-column rows, no card grid.
+   All rules are scoped to body[data-page="demo"] and beat the older demo
+   rules in styles.css by specificity (later + higher specificity).
+   ========================================================================== */
+
+body[data-page="demo"] {
+  --d-gutter: clamp(18px, 5.2vw, 72px);
+  --d-section-y: clamp(52px, 8vw, 80px);
+  --d-rule: rgba(7, 42, 49, 0.16);
+  --d-rule-ink: rgba(244, 234, 215, 0.16);
+  --d-ink-text: #0b343d;
+  --d-ink-mono: #0b4652;
+  --d-ink-accent: #0b4f5a;
+}
+
+/* Skip link (first focusable on the demo, like the docs pages) */
+body[data-page="demo"] .skip-link:focus {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Page shell — one column at every width, same caps as before so the
+   snapshot/canvas stay aligned with the layout tests.
+   -------------------------------------------------------------------------- */
+
+body[data-page="demo"] .page {
+  display: block;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  padding: 0;
+  background: var(--cream);
+}
+
+@media (min-width: 700px) and (max-width: 999.98px) {
+  body[data-page="demo"] .page {
+    width: min(100%, 720px);
+  }
+}
+
+@media (min-width: 1000px) {
+  body[data-page="demo"] .page {
+    width: min(100%, 1180px);
+  }
+}
+
+body[data-page="demo"] .stage {
+  width: 100%;
+  padding: 0;
+}
+
+body[data-page="demo"] .stage__inner {
+  position: relative;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--d-section-y) var(--d-gutter);
+}
+
+/* --------------------------------------------------------------------------
+   STAGE 01 — HERO (full first screen, one idea: water as the material)
+   -------------------------------------------------------------------------- */
+
+body[data-page="demo"] .stage--hero {
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+body[data-page="demo"] .hero-frame {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  /* Reserve the fixed theme dock's strip at the bottom of the first screen so
+     the tide band sits just above it instead of underneath it. */
+  box-sizing: border-box;
+  padding: 0 0 clamp(76px, 8vw, 84px);
+  overflow: hidden;
+}
+
+body[data-page="demo"] .hero-frame::before {
+  content: none;
+  display: none;
+}
+
+body[data-page="demo"] .hero-paper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 14% 46%, rgba(7, 42, 49, 0.06) 0 1.2px, transparent 1.7px) 0 0 / 22px 22px,
+    linear-gradient(180deg, #f7efe1 0%, var(--cream) 46%, #f0e4d0 100%);
+}
+
+/* Masthead sits in flow at the top of the hero (the live status + jump). */
+body[data-page="demo"] .masthead {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  z-index: 40;
+  width: 100%;
+  margin: 0;
+  padding: clamp(14px, 2vw, 20px) var(--d-gutter) 0;
+}
+
+body[data-page="demo"] .hero-eyebrow {
+  position: relative;
+  z-index: 2;
+  left: auto;
+  top: auto;
+  margin: clamp(20px, 3.2vw, 32px) var(--d-gutter) 0;
+  font-size: clamp(10px, 2.5vw, 13px);
+  letter-spacing: 0.14em;
+  white-space: normal;
+  color: var(--d-ink-mono);
+}
+
+body[data-page="demo"] .hero-eyebrow span {
+  color: var(--coral);
+}
+
+body[data-page="demo"] .hero-title {
+  position: relative;
+  z-index: 2;
+  left: auto;
+  top: auto;
+  margin: clamp(12px, 2vw, 20px) var(--d-gutter) 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(64px, 22vw, 124px);
+  line-height: 0.82;
+  letter-spacing: -0.065em;
+  white-space: nowrap;
+}
+
+body[data-page="demo"] .hero-title__line--ink {
+  color: var(--ink);
+}
+
+body[data-page="demo"] .hero-title__line--blue {
+  padding-left: 0;
+  color: var(--cobalt);
+}
+
+body[data-page="demo"] .hero-title__dot {
+  margin-left: 0.04em;
+  color: var(--coral);
+}
+
+body[data-page="demo"] .hero-script {
+  position: relative;
+  z-index: 5;
+  left: auto;
+  top: auto;
+  margin: clamp(-6px, -0.5vw, 0px) var(--d-gutter) 0 calc(var(--d-gutter) + 1.4vw);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(40px, 10vw, 92px);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  color: var(--coral);
+  white-space: nowrap;
+  transform: rotate(-2deg);
+  transform-origin: left center;
+  text-shadow: none;
+}
+
+body[data-page="demo"] .hero-copy {
+  position: relative;
+  z-index: 2;
+  left: auto;
+  top: auto;
+  width: auto;
+  max-width: 46ch;
+  margin: clamp(14px, 2vw, 20px) var(--d-gutter) 0;
+  font-size: clamp(16px, 4.3vw, 21px);
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  color: var(--d-ink-text);
+}
+
+body[data-page="demo"] .hero-fact {
+  position: relative;
+  z-index: 2;
+  margin: clamp(10px, 2vw, 16px) var(--d-gutter) 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(9.5px, 2.5vw, 12.5px);
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+  color: var(--d-ink-mono);
+  text-wrap: balance;
+}
+
+body[data-page="demo"] .hero-fact span {
+  padding: 0 0.14em;
+  color: var(--coral);
+}
+
+/* A bold ink/cream striped band sits behind the hero water button (same
+   diagonal-stripe language as the Refractive Pill mark) so the refraction is
+   obvious on first sight instead of bending faint cream dots. It is a real
+   in-flow element in the page, so the snapshot capture includes it; the pool
+   wrapper is pulled up by exactly the band's height to sit on top. */
+body[data-page="demo"] .hero-frame {
+  --hero-btn-h: clamp(68px, 16vw, 88px);
+  --hero-btn-mt: clamp(20px, 3vw, 28px);
+}
+
+body[data-page="demo"] .hero-band {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 100%;
+  height: var(--hero-btn-h);
+  margin: var(--hero-btn-mt) 0 0;
+  border-top: 3px solid var(--coral);
+  border-bottom: 3px solid var(--ink);
+  background: repeating-linear-gradient(
+    112deg,
+    var(--ink) 0,
+    var(--ink) 20px,
+    var(--cream) 20px,
+    var(--cream) 40px
+  );
+}
+
+/* The hero water button: a real pool stacked over the striped band. */
+body[data-page="demo"] #page .wf-pool--button {
+  position: relative;
+  left: auto;
+  top: auto;
+  display: block;
+  align-self: flex-start;
+  width: min(calc(100% - 2 * var(--d-gutter)), 380px);
+  height: var(--hero-btn-h);
+  margin: calc(-1 * var(--hero-btn-h)) 0 0 var(--d-gutter);
+  transform: none;
+}
+
+body[data-page="demo"] #page .wf-button {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 1.1em;
+  font-family: var(--font-sans);
+  /* Keep the hero label under the library launch button's
+     clamp(16px, 4.4vw, 19px) at every width (gate parity check). */
+  font-size: clamp(15.5px, 4.05vw, 18.5px);
+}
+
+body[data-page="demo"] .hero-frame > .hint--button {
+  position: relative;
+  z-index: 40;
+  left: auto;
+  top: auto;
+  width: auto;
+  margin: 14px var(--d-gutter) clamp(16px, 2vw, 22px);
+  font-size: clamp(10px, 2.5vw, 12.5px);
+  letter-spacing: 0.1em;
+  text-align: left;
+  white-space: normal;
+  transform: none;
+  color: var(--d-ink-mono);
+}
+
+body[data-page="demo"] .hero-frame > .tide-band {
+  position: relative;
+  z-index: 4;
+  left: auto;
+  right: auto;
+  top: auto;
+  width: 100%;
+  height: clamp(36px, 4vw, 52px);
+  margin: auto 0 0;
+  border-top: 3px solid var(--ink);
+  border-bottom: 0;
+  background: repeating-linear-gradient(
+    108deg,
+    var(--ink) 0,
+    var(--ink) 14px,
+    var(--cream) 14px,
+    var(--cream) 28px
+  );
+}
+
+/* Phone: the hero is only as tall as its content, removing ~230px of empty
+   cream between the button hint and the tide band on a 390x844 screen. */
+@media (max-width: 699.98px) {
+  body[data-page="demo"] .hero-frame {
+    min-height: 0;
+    padding-bottom: clamp(18px, 5vw, 30px);
+  }
+
+  body[data-page="demo"] .hero-frame > .tide-band {
+    margin-top: clamp(22px, 5vw, 34px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   STAGE 02 — SITE INDEX (one full-width column: Select, Tabs, real links)
+   -------------------------------------------------------------------------- */
+
+body[data-page="demo"] .stage--index {
+  background:
+    radial-gradient(70% 40% at 92% 0%, rgba(255, 209, 102, 0.1), transparent 70%),
+    radial-gradient(80% 50% at 4% 100%, rgba(94, 230, 216, 0.12), transparent 70%),
+    linear-gradient(180deg, #06232b 0%, #072a31 48%, #05202a 100%);
+  color: var(--cream);
+}
+
+body[data-page="demo"] .kit-eyebrow {
+  margin: 0 0 clamp(8px, 1.4vw, 12px);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(10px, 2.4vw, 12.5px);
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  color: var(--d-ink-accent);
+}
+
+body[data-page="demo"] .stage--index .kit-eyebrow,
+body[data-page="demo"] .stage--current .current-eyebrow,
+body[data-page="demo"] .stage--launch .kit-eyebrow,
+body[data-page="demo"] .stage--pool.stage--ink .kit-eyebrow {
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+body[data-page="demo"] .kit-title {
+  margin: 0 0 clamp(12px, 2vw, 18px);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(44px, 9.4vw, 100px);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--sun);
+}
+
+body[data-page="demo"] .kit-intro {
+  margin: 0 0 clamp(22px, 3.6vw, 36px);
+  max-width: 54ch;
+  font-size: clamp(15.5px, 4vw, 18.5px);
+  line-height: 1.58;
+  color: #e6efeb;
+}
+
+body[data-page="demo"] .site-index--demo {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.6vw, 26px);
+  width: 100%;
+  min-width: 0;
+}
+
+body[data-page="demo"] .site-index--demo .site-index__jump {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4vw, 12px);
+  width: 100%;
+  min-width: 0;
+}
+
+body[data-page="demo"] .site-index--demo .site-index__jump-head {
+  display: contents;
+}
+
+body[data-page="demo"] .site-index--demo .site-index__jump-label {
+  order: 1;
+  min-height: 0;
+  font-size: clamp(10px, 2.4vw, 12px);
+  letter-spacing: 0.14em;
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+body[data-page="demo"] .site-index--demo .site-index__select-wrap {
+  order: 2;
+  width: 100%;
+  max-width: none;
+}
+
+body[data-page="demo"] .site-index--demo .site-index__select-wrap::after {
+  pointer-events: none;
+}
+
+body[data-page="demo"] .site-index--demo .site-index__home {
+  order: 3;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  font-size: clamp(13px, 3.2vw, 15px);
+  color: var(--cream-hi);
+}
+
+body[data-page="demo"] .site-index--demo .site-index__home:hover {
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+body[data-page="demo"] .site-index--demo > .wf-pool--tabs {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+body[data-page="demo"] .site-index--demo .site-index__panels {
+  width: 100%;
+  min-width: 0;
+}
+
+body[data-page="demo"] .site-index--demo .site-index__links,
+body[data-page="demo"] .site-index--demo .site-index__links--guides,
+body[data-page="demo"] .site-index--demo .site-index__links--components {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--d-rule-ink);
+}
+
+body[data-page="demo"] .site-index--demo .site-index__link {
+  min-height: 52px;
+  padding: 12px 4px 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--d-rule-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--cream-hi);
+  font-family: var(--font-sans);
+  font-size: clamp(15px, 3.9vw, 19px);
+  font-weight: 700;
+  line-height: 1.25;
+  box-shadow: none;
+  transition: padding-left 0.18s ease, color 0.18s ease;
+}
+
+body[data-page="demo"] .site-index--demo .site-index__link:hover {
+  padding-left: 8px;
+  border-color: var(--d-rule-ink);
+  background: transparent;
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+body[data-page="demo"] .site-index--demo .site-index__link .site-index__arrow {
+  font-size: 15px;
+}
+
+body[data-page="demo"] .site-index--demo .site-index__panel-title {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   STAGE 03 — A NOTE ON THE MATERIAL (cream, single column, 3 stacked points)
+   -------------------------------------------------------------------------- */
+
+body[data-page="demo"] .stage--intro {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+body[data-page="demo"] .intro-eyebrow {
+  margin: 0 0 clamp(10px, 1.8vw, 14px);
+  font-size: clamp(10px, 2.4vw, 12.5px);
+  letter-spacing: 0.14em;
+  color: var(--d-ink-accent);
+}
+
+body[data-page="demo"] .intro-title {
+  margin: 0 0 clamp(14px, 2.4vw, 22px);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(44px, 10vw, 108px);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+
+body[data-page="demo"] .intro-lead {
+  max-width: 56ch;
+  margin: 0 0 clamp(20px, 3.4vw, 30px);
+  font-family: var(--font-serif);
+  font-size: clamp(16px, 4.2vw, 21px);
+  line-height: 1.55;
+  color: var(--d-ink-text);
+}
+
+body[data-page="demo"] .intro-points {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0 0 clamp(22px, 3.6vw, 32px);
+  border-top: 1.5px solid rgba(7, 42, 49, 0.22);
+}
+
+body[data-page="demo"] .intro-points li {
+  position: relative;
+  padding: clamp(12px, 2vw, 16px) 0 clamp(12px, 2vw, 16px) 26px;
+  border-bottom: 1.5px solid rgba(7, 42, 49, 0.22);
+  font-size: clamp(15px, 3.8vw, 18px);
+  line-height: 1.5;
+  color: var(--d-ink-text);
+}
+
+body[data-page="demo"] .intro-points li::before {
+  left: 2px;
+  top: calc(clamp(12px, 2vw, 16px) + 0.52em);
+  width: 9px;
+  height: 9px;
+  background: var(--coral);
+}
+
+body[data-page="demo"] .intro-points strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+body[data-page="demo"] .intro-credit {
+  max-width: 60ch;
+  margin: 0;
+  padding-top: clamp(16px, 2.6vw, 22px);
+  border-top: 1.5px solid rgba(7, 42, 49, 0.22);
+  font-size: clamp(13px, 3.3vw, 15.5px);
+  line-height: 1.6;
+  color: var(--d-ink-text);
+}
+
+body[data-page="demo"] .intro-credit a {
+  color: var(--cobalt);
+  font-weight: 700;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+body[data-page="demo"] .intro-credit a:hover {
+  color: var(--teal-deep);
+}
+
+/* --------------------------------------------------------------------------
+   STAGE 04 — WATER SLIDER (dark channel, full-width pool under its copy)
+   -------------------------------------------------------------------------- */
+
+body[data-page="demo"] .stage--current {
+  background:
+    radial-gradient(58% 36% at 92% 4%, rgba(94, 230, 216, 0.16), transparent 72%),
+    radial-gradient(50% 34% at 0% 100%, rgba(255, 98, 56, 0.14), transparent 70%),
+    linear-gradient(180deg, #072a31 0%, #06252c 100%);
+  color: var(--cream);
+}
+
+body[data-page="demo"] .current-eyebrow {
+  position: relative;
+  z-index: 2;
+  left: auto;
+  top: auto;
+  margin: 0 0 clamp(10px, 1.8vw, 14px);
+  font-size: clamp(10px, 2.4vw, 12.5px);
+  letter-spacing: 0.14em;
+  white-space: normal;
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+body[data-page="demo"] .current-title {
+  position: relative;
+  z-index: 2;
+  left: auto;
+  top: auto;
+  margin: 0;
+}
+
+body[data-page="demo"] .current-title__script {
+  font-size: clamp(38px, 8.8vw, 96px);
+  line-height: 0.9;
+  color: var(--cream);
+}
+
+body[data-page="demo"] .current-title__big {
+  margin-top: clamp(4px, 1vw, 10px);
+  padding-left: 0;
+  font-size: clamp(48px, 14vw, 140px);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  color: var(--sun);
+}
+
+body[data-page="demo"] .stage--current .stage__lead {
+  position: relative;
+  z-index: 2;
+  max-width: 56ch;
+  margin: clamp(14px, 2.4vw, 20px) 0 clamp(22px, 3.4vw, 30px);
+  font-size: clamp(16px, 4.1vw, 19px);
+  line-height: 1.55;
+  color: #e6efeb;
+}
+
+body[data-page="demo"] .current-frame {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+body[data-page="demo"] .current-frame::before {
+  content: none;
+  display: none;
+}
+
+body[data-page="demo"] #page .wf-pool--slider {
+  position: relative;
+  left: auto;
+  top: auto;
+  display: block;
+  width: 100%;
+  height: clamp(64px, 8.2vw, 88px);
+  margin: 0;
+  transform: none;
+}
+
+body[data-page="demo"] .slider-readout {
+  position: relative;
+  z-index: 40;
+  left: auto;
+  top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: clamp(8px, 1.6vw, 16px);
+  margin: clamp(16px, 2.6vw, 22px) 0 0;
+  color: var(--cream);
+  white-space: normal;
+  transform: none;
+  text-shadow: none;
+  pointer-events: none;
+}
+
+body[data-page="demo"] .slider-readout .readout-label,
+body[data-page="demo"] .slider-readout .readout-mood {
+  font-size: clamp(10px, 2.4vw, 12.5px);
+  letter-spacing: 0.14em;
+  color: #e3efeb;
+}
+
+body[data-page="demo"] .slider-readout .readout-mood {
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+body[data-page="demo"] .slider-readout .readout-value {
+  min-width: 1.2em;
+  font-size: clamp(32px, 6vw, 56px);
+  color: var(--sun);
+}
+
+body[data-page="demo"] #page .hint--slider {
+  position: relative;
+  z-index: 40;
+  left: auto;
+  top: auto;
+  width: auto;
+  margin: 10px 0 0;
+  font-size: clamp(10px, 2.4vw, 12.5px);
+  text-align: left;
+  white-space: normal;
+  transform: none;
+  color: #e3efeb;
+}
+
+/* --------------------------------------------------------------------------
+   STAGES 05–15 — ONE CONTROL PER FULL-WIDTH BAND
+   Cream and ink bands alternate; the live control is stacked under the
+   heading and introduction that describe it.
+   -------------------------------------------------------------------------- */
+
+body[data-page="demo"] .stage--pool {
+  background: var(--cream);
+  color: var(--ink);
+  border-top: 1px solid var(--d-rule);
+}
+
+body[data-page="demo"] .stage--pool.stage--ink {
+  background:
+    radial-gradient(64% 40% at 92% 0%, rgba(94, 230, 216, 0.1), transparent 70%),
+    linear-gradient(180deg, #06272f 0%, #072a31 55%, #05202a 100%);
+  color: var(--cream);
+  border-top-color: var(--d-rule-ink);
+}
+
+body[data-page="demo"] .stage--pool .kit-card,
+body[data-page="demo"] .stage--pool .kit-live {
+  position: static;
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+
+body[data-page="demo"] .stage--pool .kit-card__title {
+  margin: 0 0 clamp(8px, 1.4vw, 12px);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(34px, 6vw, 60px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: inherit;
+}
+
+body[data-page="demo"] .stage--pool .kit-card__link {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 6px;
+  transition: color 0.18s ease;
+}
+
+/* Copy-link handles beside component headings: a 44 px target that copies a
+   shareable #pool-<slug> link (and works as a plain anchor without JS). */
+body[data-page="demo"] .kit-anchor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: 4px;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+  vertical-align: middle;
+  opacity: 0.72;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+body[data-page="demo"] .kit-anchor__icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+body[data-page="demo"] .kit-anchor:hover,
+body[data-page="demo"] .kit-anchor:focus-visible {
+  opacity: 1;
+}
+
+body[data-page="demo"] .kit-anchor[data-copied="true"] {
+  color: var(--coral);
+  opacity: 1;
+}
+
+body[data-page="demo"] .kit-anchor:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+body[data-page="demo"] .stage--pool.stage--ink .kit-anchor:focus-visible,
+body[data-page="demo"] .stage--current .kit-anchor:focus-visible {
+  outline-color: #fffdf4;
+}
+
+body[data-page="demo"] .kit-anchor--headline {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  margin: 0;
+}
+
+/* The site index sits inside a real <nav aria-label="Site index"> landmark. */
+body[data-page="demo"] .site-index-nav {
+  display: block;
+  width: 100%;
+}
+
+body[data-page="demo"] .stage--pool .kit-card__link::after {
+  content: "\2197";
+  display: inline-block;
+  margin-left: 0.12em;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.3em;
+  letter-spacing: 0;
+  vertical-align: super;
+  color: var(--coral);
+  transition: transform 0.18s ease;
+}
+
+body[data-page="demo"] .stage--pool .kit-card__link:hover {
+  color: var(--cobalt);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+body[data-page="demo"] .stage--pool .kit-card__link:hover::after {
+  transform: translate(2px, -2px);
+}
+
+body[data-page="demo"] .stage--pool.stage--ink .kit-card__link:hover {
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+body[data-page="demo"] .stage--pool .kit-card__link:focus-visible,
+body[data-page="demo"] .launch-replay-link:focus-visible,
+body[data-page="demo"] .intro-credit a:focus-visible,
+body[data-page="demo"] .site-index--demo .site-index__home:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 4px;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+body[data-page="demo"] .stage--pool.stage--ink .kit-card__link:focus-visible,
+body[data-page="demo"] .stage--launch .launch-replay-link:focus-visible,
+body[data-page="demo"] .stage--index .site-index__home:focus-visible {
+  outline-color: #fffdf4;
+  box-shadow: 0 0 0 6px var(--ink);
+}
+
+body[data-page="demo"] .stage--pool .kit-intro {
+  max-width: 58ch;
+  margin: 0 0 clamp(10px, 1.8vw, 16px);
+  font-size: clamp(15px, 3.9vw, 17.5px);
+  line-height: 1.55;
+  color: var(--d-ink-text);
+}
+
+body[data-page="demo"] .stage--pool.stage--ink .kit-intro {
+  color: #e6efeb;
+}
+
+body[data-page="demo"] .stage--pool .kit-card__label {
+  display: block;
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(22px, 4.2vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: inherit;
+}
+
+body[data-page="demo"] .stage--pool .kit-card__readout {
+  display: block;
+  margin-top: clamp(12px, 2vw, 16px);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(10.5px, 2.5vw, 13px);
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  color: var(--d-ink-mono);
+}
+
+body[data-page="demo"] .stage--pool.stage--ink .kit-card__readout {
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+body[data-page="demo"] .stage--pool .kit-progress-value {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(30px, 6vw, 48px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="demo"] .stage--pool.stage--ink .kit-progress-value {
+  color: var(--sun);
+}
+
+body[data-page="demo"] .stage--pool .kit-card__hint {
+  margin: 12px 0 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(9.5px, 2.3vw, 12px);
+  line-height: 1.6;
+  letter-spacing: 0.11em;
+  color: var(--d-ink-mono);
+}
+
+body[data-page="demo"] .stage--pool.stage--ink .kit-card__hint {
+  color: #d9ebe7;
+}
+
+body[data-page="demo"] .stage--pool .kit-card__copy {
+  max-width: 56ch;
+  margin: 0 0 4px;
+  font-size: clamp(15px, 3.8vw, 18px);
+  line-height: 1.55;
+  color: var(--d-ink-text);
+}
+
+body[data-page="demo"] .stage--pool.stage--ink .kit-card__copy {
+  color: #e6efeb;
+}
+
+/* Rows inside a band become stacked columns, never text beside a control. */
+body[data-page="demo"] .stage--pool .kit-switch-row,
+body[data-page="demo"] .stage--pool .kit-check-row,
+body[data-page="demo"] .stage--pool .kit-progress-head,
+body[data-page="demo"] .stage--pool .kit-progress-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: clamp(10px, 1.8vw, 16px);
+  min-height: 0;
+  margin: 0;
+}
+
+body[data-page="demo"] .stage--pool .kit-switch-row > div,
+body[data-page="demo"] .stage--pool .kit-check-copy,
+body[data-page="demo"] .stage--pool .kit-progress-head > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+body[data-page="demo"] .stage--pool .kit-progress-head .kit-card__label {
+  margin-bottom: 0;
+}
+
+body[data-page="demo"] .stage--pool .kit-progress-foot {
+  margin-top: clamp(14px, 2.2vw, 18px);
+}
+
+body[data-page="demo"] .stage--pool .kit-progress-foot .kit-card__hint {
+  margin: 0;
+}
+
+body[data-page="demo"] .stage--pool .kit-live > .wf-pool {
+  margin-top: clamp(14px, 2.2vw, 18px);
+}
+
+body[data-page="demo"] .stage--pool .kit-progress-head + .wf-pool {
+  margin-top: clamp(14px, 2.2vw, 18px);
+}
+
+body[data-page="demo"] .stage--pool .wf-pool--progress,
+body[data-page="demo"] .stage--pool .wf-pool--meter {
+  height: clamp(34px, 4.6vw, 44px);
+  min-height: 34px;
+  margin-top: clamp(14px, 2.2vw, 18px);
+}
+
+body[data-page="demo"] .stage--pool .kit-disclosure-row {
+  margin-top: clamp(12px, 2vw, 16px);
+}
+
+body[data-page="demo"] .stage--pool .kit-panels {
+  margin-top: clamp(14px, 2.2vw, 18px);
+}
+
+body[data-page="demo"] .stage--pool .kit-panel {
+  width: 100%;
+  max-width: 760px;
+  padding: clamp(14px, 2.2vw, 20px) clamp(16px, 2.6vw, 24px);
+  border-radius: 18px;
+}
+
+body[data-page="demo"] .stage--pool .wf-pool--radios > [data-water] > label,
+body[data-page="demo"] .stage--pool .wf-pool--toggle > [data-water] > button {
+  min-height: 48px;
+}
+
+/* The toggle pool sits straight on a cream band here (the old card painted a
+   dark plate behind the water), so the shared scrim runs deeper on the demo
+   page: light button labels keep AA over the brightest crest in every theme
+   and in both the WebGL surface and the CSS still-water fallback. */
+body[data-page="demo"] .stage--pool .wf-pool--toggle::before {
+  --wf-scrim: 72%;
+}
+
+/* Buttons that trigger a state change: quiet lift on hover, press on tap. */
+body[data-page="demo"] .kit-btn {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream-hi);
+  font-family: var(--font-sans);
+  font-size: clamp(15px, 3.8vw, 17px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 3px 0 rgba(7, 42, 49, 0.28);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+body[data-page="demo"] .kit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 rgba(7, 42, 49, 0.28);
+}
+
+body[data-page="demo"] .kit-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 rgba(7, 42, 49, 0.28);
+}
+
+body[data-page="demo"] .kit-btn:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 3px;
+  box-shadow: 0 3px 0 rgba(7, 42, 49, 0.28);
+}
+
+body[data-page="demo"] .stage--ink .kit-btn,
+body[data-page="demo"] .stage--launch .kit-btn {
+  border-color: var(--cream-hi);
+  background: var(--cream-hi);
+  color: var(--ink);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.42);
+}
+
+body[data-page="demo"] .stage--ink .kit-btn:hover {
+  background: var(--sun);
+  border-color: var(--sun);
+  color: var(--ink);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42);
+}
+
+body[data-page="demo"] .stage--ink .kit-btn:active,
+body[data-page="demo"] .stage--launch .kit-btn:active {
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.42);
+}
+
+body[data-page="demo"] .stage--ink .kit-btn:focus-visible,
+body[data-page="demo"] .stage--launch .kit-btn:focus-visible {
+  outline-color: #fffdf4;
+  box-shadow: 0 0 0 6px var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   STAGE 16 — THE LAUNCH SCREEN (dark, single stacked call to action)
+   -------------------------------------------------------------------------- */
+
+body[data-page="demo"] .stage--launch {
+  background:
+    radial-gradient(70% 42% at 88% 0%, rgba(94, 230, 216, 0.14), transparent 70%),
+    linear-gradient(180deg, #082f39 0%, #04181f 100%);
+  color: var(--cream);
+}
+
+body[data-page="demo"] .stage--launch .kit-intro {
+  color: #e6efeb;
+}
+
+body[data-page="demo"] .launch-replay-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: clamp(10px, 1.8vw, 16px);
+  margin: clamp(8px, 1.6vw, 14px) 0 0;
+}
+
+body[data-page="demo"] .launch-replay-row .kit-btn {
+  min-height: 48px;
+  padding: 0 22px;
+  border-color: var(--cream-hi);
+  background: var(--cream-hi);
+  color: var(--ink);
+  font-size: clamp(15px, 3.8vw, 17px);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.42);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+body[data-page="demo"] .launch-replay-row .kit-btn:hover {
+  transform: translateY(-2px);
+  background: var(--sun);
+  border-color: var(--sun);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42);
+}
+
+body[data-page="demo"] .launch-replay-row .kit-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.42);
+}
+
+body[data-page="demo"] .launch-replay-row .kit-btn:focus-visible {
+  outline: 3px solid #fffdf4;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--ink);
+}
+
+body[data-page="demo"] .launch-replay-note {
+  font-size: clamp(10px, 2.4vw, 12px);
+  letter-spacing: 0.11em;
+  color: #cfe6e2;
+}
+
+body[data-page="demo"] .launch-replay-link {
+  min-height: 44px;
+  padding: 0;
+  font-size: clamp(11px, 2.6vw, 13px);
+  letter-spacing: 0.1em;
+  color: var(--cream-hi);
+}
+
+body[data-page="demo"] .launch-replay-link:hover {
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+/* --------------------------------------------------------------------------
+   COLOPHON — single column bookend, clears the fixed theme dock
+   -------------------------------------------------------------------------- */
+
+body[data-page="demo"] .colophon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(14px, 2.4vw, 22px);
+  width: 100%;
+  margin: 0;
+  padding: var(--d-section-y) var(--d-gutter) calc(var(--d-section-y) + max(96px, var(--demo-toast-lift, 112px)));
+  background: var(--cream);
+  color: var(--ink);
+}
+
+body[data-page="demo"] .colophon__brand {
+  font-size: clamp(32px, 7vw, 64px);
+}
+
+body[data-page="demo"] .colophon__copy {
+  order: 2;
+  max-width: 58ch;
+  margin: 0;
+  font-size: clamp(14px, 3.6vw, 17px);
+  line-height: 1.6;
+  color: var(--d-ink-text);
+}
+
+body[data-page="demo"] .colophon__meta {
+  order: 3;
+  font-size: clamp(10px, 2.4vw, 12px);
+  line-height: 1.75;
+  letter-spacing: 0.11em;
+  text-align: left;
+  color: var(--d-ink-mono);
+}
+
+/* --------------------------------------------------------------------------
+   Tablet and desktop refinements — type and pools grow, still one column
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 700px) {
+  body[data-page="demo"] .hero-script {
+    margin-left: calc(var(--d-gutter) + 2vw);
+  }
+}
+
+@media (min-width: 1000px) {
+  body[data-page="demo"] {
+    --d-section-y: clamp(52px, 5vw, 64px);
+  }
+
+  body[data-page="demo"] .hero-title {
+    font-size: clamp(104px, 12.6vw, 200px);
+  }
+
+  body[data-page="demo"] .hero-script {
+    font-size: clamp(56px, 6.6vw, 84px);
+  }
+
+  body[data-page="demo"] .hero-copy {
+    font-size: clamp(18px, 1.7vw, 23px);
+  }
+
+  body[data-page="demo"] .hero-frame > .hint--button,
+  body[data-page="demo"] #page .hint--slider {
+    font-size: 12.5px;
+  }
+
+  body[data-page="demo"] .stage--pool .kit-card__title {
+    font-size: clamp(44px, 4.4vw, 64px);
+  }
+
+  body[data-page="demo"] .stage--pool .kit-intro {
+    font-size: 17.5px;
+  }
+
+  body[data-page="demo"] .stage--pool .kit-card__label {
+    font-size: 34px;
+  }
+
+  body[data-page="demo"] .stage--pool .kit-card__hint {
+    font-size: 12px;
+  }
+
+  body[data-page="demo"] .site-index--demo .site-index__link {
+    font-size: 18px;
+  }
+
+  body[data-page="demo"] .colophon__brand {
+    font-size: clamp(44px, 4.6vw, 64px);
+  }
+
+  body[data-page="demo"] .colophon__copy {
+    font-size: 17px;
+  }
+}

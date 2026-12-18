@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Waterflow — extra components fixture</title>
+  <link rel="stylesheet" href="../../dist/waterflow.min.css" />
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; background: #ffffff; color: #123; font-family: sans-serif; }
+    .art { height: 180px; background: linear-gradient(135deg, #0b3a44 0%, #0f7f8a 55%, #e7b34b 130%); }
+    .stack { display: flex; flex-direction: column; gap: 14px; padding: 20px; background: #f4efe3; }
+    .stack label { font-weight: 700; }
+    #ex-field, #ex-notes, #ex-radios, #ex-meter, #ex-meter-open { width: 100%; }
+    #ex-disclosure { align-self: flex-start; }
+    #ex-panel { padding: 14px 16px; border: 2px solid #123; border-radius: 12px; background: #fff8ea; }
+  </style>
+</head>
+<body>
+  <div class="art">Components fixture art</div>
+  <div class="stack">
+    <label for="ex-field">Reef name</label>
+    <input id="ex-field" type="text" data-water value="Reef" />
+
+    <label for="ex-notes">Notes</label>
+    <textarea id="ex-notes" data-water>Calm</textarea>
+
+    <span id="ex-radios-label">Anchorage</span>
+    <div role="radiogroup" aria-labelledby="ex-radios-label" id="ex-radios" data-water>
+      <label><input type="radio" name="ex-anchor" value="harbor" id="ex-radio-harbor" /><span class="wf-radio__dot" aria-hidden="true"></span><span>Harbor</span></label>
+      <label><input type="radio" name="ex-anchor" value="reef" id="ex-radio-reef" checked /><span class="wf-radio__dot" aria-hidden="true"></span><span>Reef</span></label>
+      <label><input type="radio" name="ex-anchor" value="deep" id="ex-radio-deep" /><span class="wf-radio__dot" aria-hidden="true"></span><span>Deep</span></label>
+    </div>
+
+    <button type="button" id="ex-disclosure" data-water aria-expanded="false" aria-controls="ex-panel">Forecast</button>
+    <div id="ex-panel" hidden>Panel content for the disclosure.</div>
+
+    <label for="ex-meter">Salt</label>
+    <meter id="ex-meter" min="0" max="100" low="30" high="70" optimum="20" value="75" data-water></meter>
+
+    <label for="ex-meter-open">Fresh</label>
+    <meter id="ex-meter-open" min="0" max="100" low="30" high="70" optimum="50" value="40" data-water></meter>
+  </div>
+  <script type="module" src="../../dist/waterflow.min.js"></script>
+</body>
+</html>

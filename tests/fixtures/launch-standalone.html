@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Launch standalone fixture</title>
+  <link rel="stylesheet" href="/dist/waterflow.min.css" />
+  <style>
+    html, body { margin: 0; }
+    body { background: #102a33; color: #f4ead7; font-family: system-ui, sans-serif; }
+    main { padding: 32px 20px; }
+  </style>
+</head>
+<body>
+<main id="content" tabindex="-1">
+  <h1>Standalone launch</h1>
+  <p>This page never calls Waterflow.init(). Only launch() runs here.</p>
+</main>
+<script type="module">
+  import Waterflow from '/dist/waterflow.min.js';
+  window.__launchApi = Waterflow;
+  window.__launchFinish = null;
+  window.__launchEvent = null;
+  window.addEventListener('waterflow:launched', (event) => {
+    window.__launchEvent = event.detail;
+  });
+  window.__wfLaunch = Waterflow.launch({
+    title: 'Standalone',
+    accent: ' launch',
+    eyebrow: 'NO INIT CALLED',
+    text: 'A launch with no init().',
+    buttonLabel: 'Go',
+    theme: 'grape',
+    duration: 500,
+    focusTarget: '#content',
+    onFinish: (detail) => {
+      window.__launchFinish = detail;
+    },
+  });
+</script>
+</body>
+</html>

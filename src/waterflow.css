@@ -1,0 +1,2594 @@
+/* ==========================================================================
+   Waterflow UI — component stylesheet
+   Pools, CSS still-water fallback, slider thumb and focus rings.
+   Page layout, typography and demo art belong in the consumer's own CSS.
+
+   Custom properties you can set on a root or pool:
+     --wf-z-canvas   z-index of the shared canvas        (default 9000)
+     --wf-z-pool     z-index of the pool wrappers        (default 9001)
+     --wf-ink        focus-ring ink colour               (default: --wf-w-ink)
+     --wf-teal-deep  grip lines on the slider thumb      (default: --wf-w-deep)
+     --wf-focus      focus-ring outline colour           (default: --wf-w-focus)
+
+   Theme tokens (water is the default; set them globally with
+   data-water-theme="water|orange|grape|apple|berry|matcha|rose|midnight" on
+   a root, or per control with data-water-theme on the [data-water] element,
+   or via init({ theme })):
+     --wf-w-base  --wf-w-mid  --wf-w-deep  --wf-w-light
+     --wf-w-hi    --wf-w-accent  --wf-w-ink  --wf-w-focus
+   ========================================================================== */
+
+:root {
+  --wf-w-base: #0c8b96;
+  --wf-w-mid: #27b0b3;
+  --wf-w-deep: #04505f;
+  --wf-w-light: #9ef2e8;
+  --wf-w-hi: #b8fff4;
+  --wf-w-accent: #5ee6d8;
+  --wf-w-ink: #072a31;
+  --wf-w-focus: #fffdf4;
+}
+
+[data-water-theme="water"] {
+  --wf-w-base: #0c8b96;
+  --wf-w-mid: #27b0b3;
+  --wf-w-deep: #04505f;
+  --wf-w-light: #9ef2e8;
+  --wf-w-hi: #b8fff4;
+  --wf-w-accent: #5ee6d8;
+  --wf-w-ink: #072a31;
+  --wf-w-focus: #fffdf4;
+}
+
+[data-water-theme="orange"] {
+  --wf-w-base: #f08a24;
+  --wf-w-mid: #ffa844;
+  --wf-w-deep: #7c3305;
+  --wf-w-light: #ffd9a3;
+  --wf-w-hi: #ffe7bd;
+  --wf-w-accent: #ffc56e;
+  --wf-w-ink: #2b1406;
+  --wf-w-focus: #fff8ec;
+}
+
+[data-water-theme="grape"] {
+  --wf-w-base: #8d46d8;
+  --wf-w-mid: #a566ef;
+  --wf-w-deep: #37105e;
+  --wf-w-light: #ddc0ff;
+  --wf-w-hi: #ead4ff;
+  --wf-w-accent: #d2acff;
+  --wf-w-ink: #1b0930;
+  --wf-w-focus: #fbf5ff;
+}
+
+[data-water-theme="apple"] {
+  --wf-w-base: #4fae2f;
+  --wf-w-mid: #77cc48;
+  --wf-w-deep: #1d4d12;
+  --wf-w-light: #cbefb0;
+  --wf-w-hi: #dcf7c8;
+  --wf-w-accent: #a8e86e;
+  --wf-w-ink: #102a09;
+  --wf-w-focus: #f7fef0;
+}
+
+[data-water-theme="berry"] {
+  --wf-w-base: #2f6fd0;
+  --wf-w-mid: #4f92f0;
+  --wf-w-deep: #0e2a63;
+  --wf-w-light: #b7d6ff;
+  --wf-w-hi: #d0e4ff;
+  --wf-w-accent: #bcdbff;
+  --wf-w-ink: #081b3d;
+  --wf-w-focus: #f4f9ff;
+}
+
+[data-water-theme="matcha"] {
+  --wf-w-base: #7d9a2e;
+  --wf-w-mid: #9ab947;
+  --wf-w-deep: #2d3d0c;
+  --wf-w-light: #dbe7a8;
+  --wf-w-hi: #e9f2c2;
+  --wf-w-accent: #cfe36e;
+  --wf-w-ink: #1a2205;
+  --wf-w-focus: #fafcef;
+}
+
+[data-water-theme="rose"] {
+  --wf-w-base: #e0568a;
+  --wf-w-mid: #f4749f;
+  --wf-w-deep: #7a1c3f;
+  --wf-w-light: #ffd0df;
+  --wf-w-hi: #ffe1ea;
+  --wf-w-accent: #ffc0d4;
+  --wf-w-ink: #3a0a1e;
+  --wf-w-focus: #fff5f8;
+}
+
+[data-water-theme="midnight"] {
+  --wf-w-base: #233f9e;
+  --wf-w-mid: #3a5bc4;
+  --wf-w-deep: #0a1238;
+  --wf-w-light: #9fb6ff;
+  --wf-w-hi: #bccbff;
+  --wf-w-accent: #c4d0ff;
+  --wf-w-ink: #050a20;
+  --wf-w-focus: #f2f5ff;
+}
+
+.wf-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Shared WebGL2 canvas — a viewport-fixed layer sized to the viewport in CSS
+   px by the library; its backing store is viewport × DPR. */
+.wf-canvas {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--wf-z-canvas, 9000);
+  display: none;
+  pointer-events: none;
+}
+
+.wf-canvas[data-mode="webgl"] {
+  display: block;
+}
+
+/* Pool wrapper created around each real [data-water] control. */
+.wf-pool {
+  position: relative;
+  z-index: var(--wf-z-pool, 9001);
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.wf-pool--slider {
+  display: block;
+  width: 100%;
+  height: 64px;
+}
+
+/* Quiet dark scrim: painted above the water (WebGL canvas or CSS fallback)
+   and below the real control, so every label over a pool keeps >= 4.5:1 in
+   every theme without weakening the water itself.  --wf-scrim tunes opacity
+   per kind; the colour follows the theme ink. */
+.wf-pool--button::before,
+.wf-pool--disclosure::before,
+.wf-pool--field::before,
+.wf-pool--tabs::before,
+.wf-pool--radios::before,
+.wf-pool--toast::before,
+.wf-pool--select::before,
+.wf-pool--toggle::before,
+.wf-pool--selectmenu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 999px;
+  background: rgba(7, 42, 49, 0.55);
+  background: color-mix(in srgb, var(--wf-w-ink, #072a31) var(--wf-scrim, 52%), transparent);
+  pointer-events: none;
+}
+
+.wf-pool--button::before { --wf-scrim: 60%; }
+.wf-pool--disclosure::before { --wf-scrim: 66%; }
+.wf-pool--field::before { --wf-scrim: 66%; }
+.wf-pool--tabs::before { --wf-scrim: 57%; }
+.wf-pool--radios::before { --wf-scrim: 56%; }
+.wf-pool--toast::before { --wf-scrim: 58%; }
+.wf-pool--select::before { --wf-scrim: 62%; }
+.wf-pool--toggle::before { --wf-scrim: 58%; }
+.wf-pool--selectmenu::before {
+  border-radius: 24px;
+  --wf-scrim: 66%;
+}
+
+.wf-pool--field:has(> textarea)::before {
+  border-radius: 26px;
+}
+
+/* --------------------------------------------------------------------------
+   CSS still-water fallback — visible before boot, when WebGL2 is unavailable,
+   when reduced motion is requested, if capture fails or the context is lost.
+   No animation: still water, never a blank box.
+   -------------------------------------------------------------------------- */
+
+.wf-css-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: 999px;
+  pointer-events: none;
+  background:
+    radial-gradient(86% 70% at 24% 4%, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0) 46%),
+    radial-gradient(70% 120% at 82% 112%, rgba(94, 230, 216, 0.34) 0%, rgba(94, 230, 216, 0) 55%),
+    linear-gradient(180deg, rgba(200, 248, 242, 0.36) 0%, rgba(72, 200, 192, 0.24) 32%, rgba(9, 119, 133, 0.58) 68%, rgba(4, 55, 68, 0.84) 100%);
+  background:
+    radial-gradient(86% 70% at 24% 4%, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0) 46%),
+    radial-gradient(70% 120% at 82% 112%, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 34%, transparent) 0%, transparent 55%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--wf-w-light, #9ef2e8) 36%, transparent) 0%,
+      color-mix(in srgb, var(--wf-w-mid, #27b0b3) 26%, transparent) 32%,
+      color-mix(in srgb, var(--wf-w-base, #0c8b96) 58%, transparent) 68%,
+      color-mix(in srgb, var(--wf-w-deep, #04505f) 84%, transparent) 100%
+    );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -4px 9px rgba(2, 34, 43, 0.45),
+    inset 0 0 0 1.5px rgba(170, 246, 237, 0.62),
+    0 10px 24px rgba(3, 30, 38, 0.32);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -4px 9px color-mix(in srgb, var(--wf-w-ink, #072a31) 48%, transparent),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--wf-w-hi, #b8fff4) 62%, transparent),
+    0 10px 24px color-mix(in srgb, var(--wf-w-ink, #072a31) 34%, transparent);
+  -webkit-backdrop-filter: blur(1.4px) saturate(1.18);
+  backdrop-filter: blur(1.4px) saturate(1.18);
+}
+
+.wf-css-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.wf-css-surface::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 5px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.86) 24%,
+    rgba(255, 255, 255, 0.62) 74%,
+    transparent 100%
+  );
+  opacity: 0.82;
+}
+
+.wf-css-surface--button::before {
+  background:
+    radial-gradient(48% 124% at 30% 22%, transparent 0 56%, rgba(196, 255, 246, 0.5) 57.5%, transparent 60%),
+    radial-gradient(40% 108% at 68% 20%, transparent 0 58%, rgba(196, 255, 246, 0.42) 59.5%, transparent 62%),
+    radial-gradient(36% 88% at 44% 112%, transparent 0 54%, rgba(222, 255, 250, 0.36) 56%, transparent 59%);
+  background:
+    radial-gradient(48% 124% at 30% 22%, transparent 0 56%, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 50%, transparent) 57.5%, transparent 60%),
+    radial-gradient(40% 108% at 68% 20%, transparent 0 58%, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 42%, transparent) 59.5%, transparent 62%),
+    radial-gradient(36% 88% at 44% 112%, transparent 0 54%, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 38%, transparent) 56%, transparent 59%);
+  opacity: 0.9;
+}
+
+.wf-css-surface--slider {
+  background:
+    radial-gradient(90% 85% at 18% 0%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 44%),
+    linear-gradient(180deg, rgba(188, 246, 238, 0.3) 0%, rgba(56, 184, 182, 0.22) 34%, rgba(8, 111, 126, 0.54) 70%, rgba(3, 50, 64, 0.82) 100%);
+  background:
+    radial-gradient(90% 85% at 18% 0%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 44%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--wf-w-light, #9ef2e8) 30%, transparent) 0%,
+      color-mix(in srgb, var(--wf-w-mid, #27b0b3) 22%, transparent) 34%,
+      color-mix(in srgb, var(--wf-w-base, #0c8b96) 54%, transparent) 70%,
+      color-mix(in srgb, var(--wf-w-deep, #04505f) 82%, transparent) 100%
+    );
+}
+
+.wf-css-surface--slider::before {
+  background:
+    repeating-linear-gradient(
+      172deg,
+      transparent 0,
+      transparent 8px,
+      rgba(194, 255, 246, 0.36) 8px,
+      rgba(194, 255, 246, 0.36) 9.5px,
+      transparent 9.5px,
+      transparent 22px
+    ),
+    radial-gradient(50% 124% at 34% 84%, transparent 0 56%, rgba(196, 255, 246, 0.4) 58%, transparent 61%),
+    radial-gradient(42% 104% at 72% 78%, transparent 0 57%, rgba(196, 255, 246, 0.34) 59%, transparent 62%);
+  background:
+    repeating-linear-gradient(
+      172deg,
+      transparent 0,
+      transparent 8px,
+      color-mix(in srgb, var(--wf-w-hi, #b8fff4) 36%, transparent) 8px,
+      color-mix(in srgb, var(--wf-w-hi, #b8fff4) 36%, transparent) 9.5px,
+      transparent 9.5px,
+      transparent 22px
+    ),
+    radial-gradient(50% 124% at 34% 84%, transparent 0 56%, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 40%, transparent) 58%, transparent 61%),
+    radial-gradient(42% 104% at 72% 78%, transparent 0 57%, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 34%, transparent) 59%, transparent 62%);
+  opacity: 0.86;
+}
+
+.wf-css-surface--selectmenu {
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(16, 92, 104, 0.94) 0%, rgba(7, 64, 78, 0.96) 46%, rgba(3, 38, 50, 0.97) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--wf-w-mid, #27b0b3) 46%, var(--wf-w-ink, #072a31)) 0%,
+    color-mix(in srgb, var(--wf-w-deep, #04505f) 74%, var(--wf-w-ink, #072a31)) 46%,
+    color-mix(in srgb, var(--wf-w-deep, #04505f) 52%, var(--wf-w-ink, #072a31)) 100%
+  );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -4px 10px rgba(2, 24, 32, 0.55),
+    inset 0 0 0 1.5px rgba(170, 246, 237, 0.5),
+    0 18px 40px rgba(3, 24, 32, 0.5);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -4px 10px color-mix(in srgb, var(--wf-w-ink, #072a31) 55%, transparent),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--wf-w-hi, #b8fff4) 50%, transparent),
+    0 18px 40px color-mix(in srgb, var(--wf-w-ink, #072a31) 52%, transparent);
+  -webkit-backdrop-filter: blur(2px) saturate(1.15);
+  backdrop-filter: blur(2px) saturate(1.15);
+}
+
+.wf-css-surface--selectmenu::after {
+  left: 10px;
+  right: 10px;
+  top: 6px;
+  opacity: 0.55;
+}
+
+.wf-pool--selectmenu .wf-css-fill {
+  border-radius: 18px;
+  opacity: 0.86;
+}
+
+.wf-pool[data-water-mode="webgl"] .wf-css-surface {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Button control — styles the real <button data-water>
+   -------------------------------------------------------------------------- */
+
+:where(.wf-pool--button) > [data-water] {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.58em;
+  min-height: 56px;
+  margin: 0;
+  padding: 0 1.6em;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 14px rgba(2, 41, 50, 0.5);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:where(.wf-pool--button) > [data-water]:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+:where(.wf-pool--button) > [data-water][aria-disabled="true"] {
+  cursor: progress;
+}
+
+:where(.wf-pool--button) > [data-water][data-water-state="success"] {
+  color: #fff8ea;
+}
+
+/* CSS fallback hover: the still-water surface brightens under the pointer.
+   WebGL mode uses the shader lens instead (the CSS surface is hidden). */
+.wf-pool--button:hover .wf-css-surface--button {
+  filter: brightness(1.1) saturate(1.12);
+  transition: filter 0.18s ease;
+}
+
+.wf-button__label {
+  display: inline-block;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Slider control — styles the real <input type="range" data-water>
+   -------------------------------------------------------------------------- */
+
+.wf-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(21px + var(--p, 0) * (100% - 42px));
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #f4fbf7 36%, #c7ece4 70%, #8acfc8 100%);
+  box-shadow:
+    0 4px 10px rgba(2, 28, 36, 0.45),
+    inset 0 -3px 6px rgba(5, 74, 86, 0.22),
+    inset 0 2px 3px rgba(255, 255, 255, 0.85);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.wf-thumb::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 12px;
+  border-radius: 2px;
+  background: linear-gradient(
+    180deg,
+    transparent 0,
+    transparent 2px,
+    var(--wf-teal-deep, var(--wf-w-deep, #04505f)) 2px,
+    var(--wf-teal-deep, var(--wf-w-deep, #04505f)) 4px,
+    transparent 4px,
+    transparent 5px,
+    var(--wf-teal-deep, var(--wf-w-deep, #04505f)) 5px,
+    var(--wf-teal-deep, var(--wf-w-deep, #04505f)) 7px,
+    transparent 7px,
+    transparent 8px,
+    var(--wf-teal-deep, var(--wf-w-deep, #04505f)) 8px,
+    var(--wf-teal-deep, var(--wf-w-deep, #04505f)) 10px,
+    transparent 10px
+  );
+  opacity: 0.52;
+  transform: translate(-50%, -50%);
+}
+
+.wf-thumb::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  width: 15px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  filter: blur(1px);
+  transform: rotate(-24deg);
+}
+
+:where(.wf-pool--slider) > [data-water] {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+:where(.wf-pool--slider) > [data-water]:active {
+  cursor: grabbing;
+}
+
+:where(.wf-pool--slider) > [data-water]:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 4px;
+  box-shadow: 0 0 0 8px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+:where(.wf-pool--slider) > [data-water]::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+:where(.wf-pool--slider) > [data-water]::-webkit-slider-thumb {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: grab;
+}
+
+:where(.wf-pool--slider) > [data-water]::-moz-range-track {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+:where(.wf-pool--slider) > [data-water]::-moz-range-thumb {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: grab;
+}
+
+/* --------------------------------------------------------------------------
+   Shared CSS water fill — used by the switch, tabs, progress and toast
+   fallbacks.  --wf-fill (0..1) is written on the pool by the library.
+   -------------------------------------------------------------------------- */
+
+.wf-css-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--wf-fill, 0) * 100%);
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 70% at 24% 0%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, rgba(158, 244, 232, 0.72) 0%, rgba(42, 174, 174, 0.78) 40%, rgba(6, 96, 112, 0.92) 100%);
+  background:
+    radial-gradient(90% 70% at 24% 0%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--wf-w-light, #9ef2e8) 72%, transparent) 0%,
+      color-mix(in srgb, var(--wf-w-mid, #27b0b3) 78%, transparent) 40%,
+      color-mix(in srgb, var(--wf-w-base, #0c8b96) 78%, var(--wf-w-deep, #04505f)) 100%
+    );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -3px 8px rgba(2, 34, 43, 0.4);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -3px 8px color-mix(in srgb, var(--wf-w-ink, #072a31) 42%, transparent);
+  transition: height 0.28s ease;
+}
+
+.wf-css-surface--switch,
+.wf-css-surface--progress,
+.wf-css-surface--meter,
+.wf-css-surface--field,
+.wf-css-surface--disclosure,
+.wf-css-surface--checkbox,
+.wf-css-surface--select {
+  background:
+    radial-gradient(80% 90% at 20% 0%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 50%),
+    linear-gradient(180deg, rgba(216, 245, 240, 0.18) 0%, rgba(12, 92, 104, 0.36) 42%, rgba(3, 44, 56, 0.6) 100%);
+  background:
+    radial-gradient(80% 90% at 20% 0%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 50%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--wf-w-light, #9ef2e8) 18%, transparent) 0%,
+      color-mix(in srgb, var(--wf-w-mid, #27b0b3) 36%, transparent) 42%,
+      color-mix(in srgb, var(--wf-w-deep, #04505f) 62%, transparent) 100%
+    );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 8px rgba(2, 24, 32, 0.45),
+    inset 0 0 0 1.5px rgba(170, 246, 237, 0.38),
+    0 8px 18px rgba(3, 30, 38, 0.28);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 8px color-mix(in srgb, var(--wf-w-ink, #072a31) 45%, transparent),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--wf-w-hi, #b8fff4) 38%, transparent),
+    0 8px 18px color-mix(in srgb, var(--wf-w-ink, #072a31) 30%, transparent);
+  -webkit-backdrop-filter: blur(1.2px) saturate(1.1);
+  backdrop-filter: blur(1.2px) saturate(1.1);
+}
+
+.wf-css-surface--tabs,
+.wf-css-surface--radios,
+.wf-css-surface--toggle {
+  background: linear-gradient(180deg, rgba(160, 240, 230, 0.34) 0%, rgba(24, 126, 136, 0.44) 48%, rgba(4, 58, 72, 0.7) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--wf-w-light, #9ef2e8) 34%, transparent) 0%,
+    color-mix(in srgb, var(--wf-w-mid, #27b0b3) 44%, transparent) 48%,
+    color-mix(in srgb, var(--wf-w-deep, #04505f) 70%, transparent) 100%
+  );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -3px 9px rgba(2, 28, 36, 0.45),
+    inset 0 0 0 1.5px rgba(170, 246, 237, 0.42),
+    0 8px 20px rgba(3, 30, 38, 0.3);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -3px 9px color-mix(in srgb, var(--wf-w-ink, #072a31) 45%, transparent),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--wf-w-hi, #b8fff4) 42%, transparent),
+    0 8px 20px color-mix(in srgb, var(--wf-w-ink, #072a31) 32%, transparent);
+  -webkit-backdrop-filter: blur(1.4px) saturate(1.15);
+  backdrop-filter: blur(1.4px) saturate(1.15);
+}
+
+.wf-pool--tabs .wf-css-fill,
+.wf-pool--radios .wf-css-fill {
+  height: 100%;
+  opacity: 0.55;
+}
+
+.wf-css-surface--toast {
+  background: linear-gradient(180deg, rgba(16, 92, 104, 0.94) 0%, rgba(7, 64, 78, 0.96) 46%, rgba(3, 38, 50, 0.97) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--wf-w-mid, #27b0b3) 46%, var(--wf-w-ink, #072a31)) 0%,
+    color-mix(in srgb, var(--wf-w-deep, #04505f) 74%, var(--wf-w-ink, #072a31)) 46%,
+    color-mix(in srgb, var(--wf-w-deep, #04505f) 52%, var(--wf-w-ink, #072a31)) 100%
+  );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -4px 10px rgba(2, 24, 32, 0.55),
+    inset 0 0 0 1.5px rgba(170, 246, 237, 0.5),
+    0 12px 28px rgba(3, 24, 32, 0.42);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -4px 10px color-mix(in srgb, var(--wf-w-ink, #072a31) 55%, transparent),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--wf-w-hi, #b8fff4) 50%, transparent),
+    0 12px 28px color-mix(in srgb, var(--wf-w-ink, #072a31) 44%, transparent);
+  -webkit-backdrop-filter: blur(1.4px) saturate(1.15);
+  backdrop-filter: blur(1.4px) saturate(1.15);
+}
+
+/* Progress fills left -> right: 0% at the left edge, 100% at the right edge.
+   The rounded capsule end and the bright crest at its right edge keep the
+   leading edge reading as a water front instead of a flat rectangle. */
+.wf-pool--progress .wf-css-fill {
+  top: 0;
+  right: auto;
+  bottom: 0;
+  height: 100%;
+  width: calc(var(--wf-fill, 0) * 100%);
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+  transition: width 0.28s ease;
+}
+
+.wf-pool--progress .wf-css-fill::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  right: 1px;
+  width: 12px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side at 58% 50%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.34) 48%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.42));
+  filter: blur(0.4px);
+  pointer-events: none;
+}
+
+/* Indeterminate: the crest bands travel left -> right across the full bar. */
+.wf-pool--progress[data-water-state="indeterminate"] .wf-css-fill {
+  height: 100%;
+  width: 100%;
+  background:
+    repeating-linear-gradient(105deg, rgba(210, 255, 248, 0.42) 0 8px, rgba(20, 130, 140, 0.25) 8px 18px),
+    linear-gradient(180deg, rgba(120, 230, 220, 0.72) 0%, rgba(6, 96, 112, 0.9) 100%);
+  background:
+    repeating-linear-gradient(
+      105deg,
+      color-mix(in srgb, var(--wf-w-hi, #b8fff4) 42%, transparent) 0 8px,
+      color-mix(in srgb, var(--wf-w-base, #0c8b96) 25%, transparent) 8px 18px
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--wf-w-light, #9ef2e8) 72%, transparent) 0%,
+      color-mix(in srgb, var(--wf-w-base, #0c8b96) 90%, transparent) 100%
+    );
+  background-size: 18.635px 100%, auto;
+  background-repeat: repeat, no-repeat;
+  background-position: 0 0, 0 0;
+  animation: wf-progress-flow 0.8s linear infinite;
+}
+
+@keyframes wf-progress-flow {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 18.635px 0, 0 0; }
+}
+
+.wf-pool--meter[data-water-state="suboptimum"] .wf-css-fill {
+  background:
+    radial-gradient(90% 70% at 24% 0%, rgba(255, 250, 224, 0.6) 0%, rgba(255, 250, 224, 0) 46%),
+    linear-gradient(180deg, rgba(255, 225, 138, 0.88) 0%, rgba(214, 150, 42, 0.9) 48%, rgba(122, 73, 12, 0.94) 100%);
+}
+
+.wf-pool--meter[data-water-state="poor"] .wf-css-fill {
+  background:
+    radial-gradient(90% 70% at 24% 0%, rgba(255, 236, 224, 0.6) 0%, rgba(255, 236, 224, 0) 46%),
+    linear-gradient(180deg, rgba(255, 170, 138, 0.9) 0%, rgba(216, 88, 56, 0.92) 48%, rgba(120, 34, 22, 0.95) 100%);
+}
+
+.wf-pool--field[data-water-state="invalid"] .wf-css-fill {
+  background:
+    radial-gradient(90% 70% at 24% 0%, rgba(255, 236, 224, 0.6) 0%, rgba(255, 236, 224, 0) 46%),
+    linear-gradient(180deg, rgba(255, 170, 138, 0.9) 0%, rgba(216, 88, 56, 0.92) 48%, rgba(120, 34, 22, 0.95) 100%);
+}
+
+/* Text sits inside the field pool, so its fill keeps only a quiet top edge. */
+.wf-pool--field .wf-css-fill,
+.wf-pool--select .wf-css-fill,
+.wf-pool--toggle .wf-css-fill {
+  background:
+    radial-gradient(90% 70% at 24% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, rgba(158, 244, 232, 0.58) 0%, rgba(42, 174, 174, 0.72) 40%, rgba(6, 96, 112, 0.92) 100%);
+  background:
+    radial-gradient(90% 70% at 24% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--wf-w-light, #9ef2e8) 58%, transparent) 0%,
+      color-mix(in srgb, var(--wf-w-mid, #27b0b3) 72%, transparent) 40%,
+      color-mix(in srgb, var(--wf-w-base, #0c8b96) 78%, var(--wf-w-deep, #04505f)) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -3px 8px rgba(2, 34, 43, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -3px 8px color-mix(in srgb, var(--wf-w-ink, #072a31) 42%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   Switch control — styles the real <input type="checkbox" role="switch">
+   -------------------------------------------------------------------------- */
+
+.wf-pool--switch {
+  display: inline-block;
+  width: 76px;
+  height: 44px;
+  vertical-align: middle;
+}
+
+.wf-switch__thumb {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #f4fbf7 36%, #c7ece4 70%, #8acfc8 100%);
+  box-shadow:
+    0 3px 8px rgba(2, 28, 36, 0.45),
+    inset 0 -3px 6px rgba(5, 74, 86, 0.22),
+    inset 0 2px 3px rgba(255, 255, 255, 0.85);
+  transform: translateX(calc(var(--wf-on, 0) * 32px));
+  transition: transform 0.24s cubic-bezier(0.22, 0.9, 0.28, 1);
+  pointer-events: none;
+}
+
+.wf-switch__thumb::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  width: 13px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  filter: blur(1px);
+  transform: rotate(-24deg);
+}
+
+:where(.wf-pool--switch) > [data-water] {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:where(.wf-pool--switch) > [data-water]:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+/* --------------------------------------------------------------------------
+   Tabs control — styles the real role="tablist" and its <button role="tab">
+   -------------------------------------------------------------------------- */
+
+.wf-pool--tabs {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+}
+
+.wf-tab-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: 2;
+  width: var(--wf-tab-w, 0px);
+  border: 1.5px solid rgba(255, 255, 255, 0.62);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(7, 42, 49, 0.5), rgba(7, 42, 49, 0.3));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--wf-w-ink, #072a31) 50%, transparent),
+    color-mix(in srgb, var(--wf-w-ink, #072a31) 30%, transparent)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 8px rgba(2, 34, 43, 0.35),
+    0 2px 8px rgba(2, 28, 36, 0.3);
+  transform: translateX(var(--wf-tab-x, 0px));
+  transition:
+    transform 0.34s cubic-bezier(0.22, 0.9, 0.28, 1),
+    width 0.34s cubic-bezier(0.22, 0.9, 0.28, 1);
+  pointer-events: none;
+}
+
+:where(.wf-pool--tabs) > [data-water] {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+
+:where(.wf-pool--tabs) > [data-water] > [role="tab"] {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #e7f4f1;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 12px rgba(2, 41, 50, 0.45);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:where(.wf-pool--tabs) > [data-water] > [role="tab"][aria-selected="true"] {
+  color: #ffffff;
+}
+
+:where(.wf-pool--tabs) > [data-water] > [role="tab"]:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+/* --------------------------------------------------------------------------
+   Progress control — styles the real <progress> or role="progressbar"
+   -------------------------------------------------------------------------- */
+
+.wf-pool--progress {
+  display: block;
+  width: 100%;
+  height: 30px;
+  min-height: 30px;
+}
+
+:where(.wf-pool--progress) > [data-water] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: transparent;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+:where(.wf-pool--progress) > [data-water]::-webkit-progress-bar {
+  border: 0;
+  background: transparent;
+}
+
+:where(.wf-pool--progress) > [data-water]::-webkit-progress-value {
+  background: transparent;
+}
+
+:where(.wf-pool--progress) > [data-water]::-moz-progress-bar {
+  background: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   Toast control — styles the real polite live region (output / role="status")
+   -------------------------------------------------------------------------- */
+
+.wf-pool--toast {
+  display: inline-block;
+  max-width: min(100%, 380px);
+  vertical-align: bottom;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
+
+.wf-pool--toast[data-water-state="shown"] {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* While the drops are still falling and the pool is opening, the pool keeps
+   its layout slot but stays click-through so the arrival never blocks taps. */
+.wf-pool--toast[data-water-arrive] {
+  pointer-events: none;
+}
+
+:where(.wf-pool--toast) > [data-water] {
+  position: relative;
+  z-index: 2;
+  display: block;
+  min-height: 46px;
+  margin: 0;
+  padding: 13px 22px 12px;
+  border: 0;
+  background: transparent;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.005em;
+  text-align: center;
+  text-shadow:
+    0 1px 2px rgba(2, 24, 32, 0.8),
+    0 0 14px rgba(2, 34, 44, 0.55);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Arrival: water drops fall from the top of the viewport, run together and
+   merge into one pool, and that pool opens into the message pill while the
+   text fades in.  The drops are a pointer-transparent overlay portalled to
+   <body> (.wf-toast-drops) and sit just under the pool layer, so they never
+   intercept clicks and stay above the page.  The library writes each drop's
+   lane and target (--wf-drop-*) and the pool's arrival length
+   (--wf-toast-arrive-ms, 500 ms ÷ speed); the pool opens from the centre of
+   its own slot where the drops merge. */
+@keyframes wf-toast-drop-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--wf-drop-x0, 50vw), var(--wf-drop-y0, -26px), 0) scale(0.72, 1.2);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.55);
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(
+        calc(var(--wf-drop-x0) * 0.82 + var(--wf-drop-x1) * 0.18),
+        calc(var(--wf-drop-y0) * 0.82 + var(--wf-drop-y1) * 0.18),
+        0
+      )
+      scale(0.84, 1.28);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 0.5);
+  }
+  64% {
+    opacity: 1;
+    transform: translate3d(
+        calc(var(--wf-drop-x0) * 0.38 + var(--wf-drop-x1) * 0.62),
+        calc(var(--wf-drop-y0) * 0.42 + var(--wf-drop-y1) * 0.58),
+        0
+      )
+      scale(0.96, 1.34);
+    animation-timing-function: cubic-bezier(0.3, 0.05, 0.5, 0.7);
+  }
+  90% {
+    opacity: 1;
+    transform: translate3d(
+        calc(var(--wf-drop-x0) * 0.04 + var(--wf-drop-x1) * 0.96),
+        calc(var(--wf-drop-y0) * 0.08 + var(--wf-drop-y1) * 0.92),
+        0
+      )
+      scale(1.1, 1.06);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--wf-drop-x1), var(--wf-drop-y1), 0) scale(1.55, 0.5);
+  }
+}
+
+/* The pool waits for the first drops to arrive, forms a small blob where they
+   merge, then swells into the full pill with a short overshoot. */
+@keyframes wf-toast-pool-open {
+  0% {
+    opacity: 0;
+    transform: scale(0.1, 0.26);
+    animation-timing-function: linear;
+  }
+  40% {
+    opacity: 0;
+    transform: scale(0.11, 0.3);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(0.2, 0.54);
+    animation-timing-function: cubic-bezier(0.22, 0.8, 0.3, 1);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(0.86, 0.96);
+    animation-timing-function: ease-out;
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1.06, 0.91);
+    animation-timing-function: ease-out;
+  }
+  91% {
+    opacity: 1;
+    transform: scale(0.98, 1.02);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The message is in the DOM from the first frame for screen readers; sighted
+   users see it fade in once the pool has opened.  Fully opaque by 70 % of the
+   arrival — at the default speed that is 70 % of 500 ms (350 ms), about the
+   same legibility time as the old 400 ms single-drop fade (328 ms); the same
+   percentage applies at every speed. */
+@keyframes wf-toast-text-in {
+  0%,
+  46% {
+    opacity: 0;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.wf-toast-drops {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--wf-z-pool, 9001) - 1);
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.wf-toast-drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--wf-drop-w, 14px);
+  height: var(--wf-drop-h, 20px);
+  margin-left: calc(var(--wf-drop-w, 14px) * -0.5);
+  margin-top: calc(var(--wf-drop-h, 20px) * -0.5);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background:
+    radial-gradient(52% 42% at 36% 22%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(120% 95% at 50% 104%, rgba(4, 80, 95, 0.78) 0%, rgba(4, 80, 95, 0) 58%),
+    linear-gradient(180deg, #9ef2e8 0%, #27b0b3 48%, #0c8b96 100%);
+  background:
+    radial-gradient(52% 42% at 36% 22%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(120% 95% at 50% 104%, color-mix(in srgb, var(--wf-w-deep, #04505f) 82%, transparent) 0%, transparent 58%),
+    linear-gradient(
+      180deg,
+      var(--wf-w-light, #9ef2e8) 0%,
+      var(--wf-w-mid, #27b0b3) 48%,
+      var(--wf-w-base, #0c8b96) 100%
+    );
+  box-shadow:
+    inset 0 -2px 4px rgba(2, 34, 43, 0.42),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.82),
+    0 5px 12px rgba(3, 30, 38, 0.3);
+  box-shadow:
+    inset 0 -2px 4px color-mix(in srgb, var(--wf-w-ink, #072a31) 46%, transparent),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.82),
+    0 5px 12px color-mix(in srgb, var(--wf-w-ink, #072a31) 34%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(var(--wf-drop-x0, 50vw), var(--wf-drop-y0, -26px), 0);
+  animation: wf-toast-drop-fall var(--wf-drop-dur, 240ms) linear var(--wf-drop-delay, 0ms) both;
+  will-change: transform, opacity;
+}
+
+.wf-pool--toast[data-water-arrive] {
+  transform-origin: 50% 50%;
+  animation: wf-toast-pool-open var(--wf-toast-arrive-ms, 500ms) linear both;
+}
+
+.wf-pool--toast[data-water-arrive] > [data-water] {
+  animation: wf-toast-text-in var(--wf-toast-arrive-ms, 500ms) linear both;
+}
+
+/* --------------------------------------------------------------------------
+   Field control — styles the real text-like <input> or <textarea>
+   -------------------------------------------------------------------------- */
+
+.wf-pool--field {
+  display: block;
+  width: 100%;
+}
+
+:where(.wf-pool--field) > [data-water] {
+  --wf-placeholder: #ffffff;
+  position: relative;
+  z-index: 2;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  margin: 0;
+  padding: 15px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fffdf6;
+  caret-color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.005em;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 12px rgba(2, 41, 50, 0.45);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.wf-pool--field) > input[data-water]::placeholder,
+:where(.wf-pool--field) > textarea[data-water]::placeholder {
+  color: var(--wf-placeholder, #ffffff);
+  opacity: 1;
+}
+
+:where(.wf-pool--field) > [data-water]:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+:where(.wf-pool--field) > textarea[data-water] {
+  min-height: 92px;
+  padding: 15px 20px;
+  border-radius: 26px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.wf-pool--field:has(> textarea) .wf-css-surface {
+  border-radius: 26px;
+}
+
+.wf-pool--field[data-water-state="invalid"] > [data-water] {
+  color: #fff1e8;
+}
+
+/* --------------------------------------------------------------------------
+   Disclosure control — styles the real <button aria-expanded aria-controls>
+   -------------------------------------------------------------------------- */
+
+.wf-pool--disclosure {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+:where(.wf-pool--disclosure) > [data-water] {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 54px;
+  margin: 0;
+  padding: 0 1.45em;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 14px rgba(2, 41, 50, 0.5);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:where(.wf-pool--disclosure) > [data-water]:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+:where(.wf-pool--disclosure) > [data-water][aria-expanded="true"] {
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Radios control — styles the real role="radiogroup" and its <label> options
+   -------------------------------------------------------------------------- */
+
+.wf-pool--radios {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+}
+
+.wf-radio-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: 2;
+  width: var(--wf-radio-w, 0px);
+  opacity: var(--wf-radio-o, 1);
+  border: 1.5px solid rgba(255, 255, 255, 0.62);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(7, 42, 49, 0.5), rgba(7, 42, 49, 0.3));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--wf-w-ink, #072a31) 50%, transparent),
+    color-mix(in srgb, var(--wf-w-ink, #072a31) 30%, transparent)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 8px rgba(2, 34, 43, 0.35),
+    0 2px 8px rgba(2, 28, 36, 0.3);
+  transform: translateX(var(--wf-radio-x, 0px));
+  transition:
+    transform 0.34s cubic-bezier(0.22, 0.9, 0.28, 1),
+    width 0.34s cubic-bezier(0.22, 0.9, 0.28, 1),
+    opacity 0.2s ease;
+  pointer-events: none;
+}
+
+:where(.wf-pool--radios) > [data-water] {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+
+:where(.wf-pool--radios) > [data-water] > label {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 999px;
+  color: #e7f4f1;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 12px rgba(2, 41, 50, 0.45);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Visually hidden with the standard clip pattern instead of a stretched
+   transparent box: the input stays focusable and announced, while the
+   surrounding <label> remains the whole clickable surface for pointers and
+   hit-testing (a full-size input used to swallow label clicks/tests). */
+:where(.wf-pool--radios) > [data-water] > label > input[type="radio"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+:where(.wf-pool--radios) > [data-water] > label:has(> input:checked) {
+  color: #ffffff;
+}
+
+:where(.wf-pool--radios) > [data-water] > label:has(> input:focus-visible) {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+@supports not selector(:has(*)) {
+  :where(.wf-pool--radios) > [data-water] > label:focus-within {
+    outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--wf-ink, var(--wf-w-ink, #072a31));
+  }
+}
+
+.wf-radio__dot {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  border-radius: 50%;
+  background: transparent;
+}
+
+:where(.wf-pool--radios) > [data-water] > label:has(> input:checked) .wf-radio__dot {
+  background: var(--wf-w-hi, #fffdf6);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--wf-w-hi, #fffdf6) 70%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   Meter control — styles the real <meter> vessel
+   -------------------------------------------------------------------------- */
+
+.wf-pool--meter {
+  display: block;
+  width: 100%;
+  height: 30px;
+  min-height: 30px;
+}
+
+:where(.wf-pool--meter) > [data-water] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+:where(.wf-pool--meter) > [data-water]::-webkit-meter-bar,
+:where(.wf-pool--meter) > [data-water]::-webkit-meter-optimum-value,
+:where(.wf-pool--meter) > [data-water]::-webkit-meter-suboptimum-value,
+:where(.wf-pool--meter) > [data-water]::-webkit-meter-even-less-good-value {
+  border: 0;
+  background: transparent;
+}
+
+:where(.wf-pool--meter) > [data-water]::-moz-meter-bar {
+  background: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   Checkbox control — styles the real <input type="checkbox" data-water="checkbox">
+   -------------------------------------------------------------------------- */
+
+.wf-pool--checkbox {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  vertical-align: middle;
+}
+
+.wf-css-surface--checkbox {
+  border-radius: 18px;
+}
+
+.wf-check__mark {
+  position: absolute;
+  inset: 11px;
+  z-index: 2;
+  display: block;
+  border: 2.5px solid rgba(255, 255, 255, 0.88);
+  border-radius: 7px;
+  background: rgba(7, 42, 49, 0.28);
+  background: color-mix(in srgb, var(--wf-w-ink, #072a31) 28%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 2px 6px rgba(2, 28, 36, 0.35);
+  pointer-events: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.wf-pool--checkbox[data-water-state="on"] .wf-check__mark,
+.wf-pool--checkbox[data-water-state="mixed"] .wf-check__mark {
+  border-color: rgba(255, 253, 246, 0.96);
+  background: rgba(7, 42, 49, 0.62);
+  background: color-mix(in srgb, var(--wf-w-ink, #072a31) 62%, transparent);
+}
+
+.wf-check__mark::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 15px;
+  margin: -10px 0 0 -4px;
+  border-right: 3px solid #fffdf6;
+  border-bottom: 3px solid #fffdf6;
+  transform: rotate(42deg) scale(calc(0.4 + var(--wf-check, 0) * 0.6));
+  opacity: var(--wf-check, 0);
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.22, 0.9, 0.28, 1);
+}
+
+.wf-check__mark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 3px;
+  margin: -1.5px 0 0 -8px;
+  border-radius: 999px;
+  background: #fffdf6;
+  transform: scaleX(calc(0.5 + var(--wf-mixed, 0) * 0.5));
+  opacity: var(--wf-mixed, 0);
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s ease;
+}
+
+:where(.wf-pool--checkbox) > [data-water] {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:where(.wf-pool--checkbox) > [data-water]:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+/* --------------------------------------------------------------------------
+   Select control — styles the real single-select <select data-water>
+   -------------------------------------------------------------------------- */
+
+.wf-pool--select {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+}
+
+:where(.wf-pool--select) > [data-water] {
+  position: relative;
+  z-index: 3;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  margin: 0;
+  padding: 14px 48px 14px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.005em;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 12px rgba(2, 41, 50, 0.45);
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  /* Keep the chosen label on one line inside the pill; long options truncate
+     instead of wrapping under the library's own chevron. */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Chromium's customisable-select UA marker ignores appearance:none and
+   renders a second native chevron that wraps onto a second line (making the
+   trigger ~17px too tall). Hide it; the pool's ::after draws the only arrow.
+   Kept in its own rule so engines without ::picker-icon ignore it safely. */
+:where(.wf-pool--select) > [data-water]::picker-icon {
+  display: none;
+  content: none;
+}
+
+:where(.wf-pool--select) > [data-water]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+:where(.wf-pool--select) > [data-water]:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+.wf-pool--select > [data-water] option {
+  color: #072a31;
+  background: #fffdf6;
+}
+
+.wf-pool--select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  z-index: 3;
+  width: 9px;
+  height: 9px;
+  margin-top: -7px;
+  border-right: 2.5px solid rgba(255, 253, 246, 0.92);
+  border-bottom: 2.5px solid rgba(255, 253, 246, 0.92);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.wf-pool--select[data-water-open]::after {
+  transform: rotate(225deg);
+  margin-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Select option list — a library-owned water listbox
+   Created lazily by the library when a Select opens, portalled to <body>
+   (fixed, above the canvas) so overflow-hidden stages cannot clip it. The
+   real <select> stays focused and owns the value; keyboard and pointer
+   navigation move a water lens between rows.
+   -------------------------------------------------------------------------- */
+
+.wf-pool--selectmenu {
+  position: fixed;
+  z-index: calc(var(--wf-z-pool, 9001) + 2);
+  display: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  text-align: left;
+}
+
+.wf-pool--selectmenu[data-water-open] {
+  display: block;
+}
+
+.wf-selectmenu__list {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(231, 244, 241, 0.38) transparent;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.wf-selectmenu__list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.wf-selectmenu__list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(231, 244, 241, 0.36);
+}
+
+.wf-selectmenu__list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.wf-selectmenu__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wf-selectmenu__group + .wf-selectmenu__group,
+.wf-selectmenu__group + .wf-selectmenu__option,
+.wf-selectmenu__option + .wf-selectmenu__group {
+  margin-top: 4px;
+}
+
+.wf-selectmenu__group-label {
+  padding: 8px 16px 4px;
+  color: #cfe9e5;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px rgba(2, 26, 34, 0.78);
+  pointer-events: none;
+}
+
+.wf-selectmenu__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 42px 10px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: #e7f4f1;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.005em;
+  text-align: left;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.78),
+    0 0 12px rgba(2, 41, 50, 0.5);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.wf-selectmenu__option[data-active] {
+  background: linear-gradient(180deg, rgba(7, 42, 49, 0.78), rgba(7, 42, 49, 0.62));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--wf-w-ink, #072a31) 78%, transparent),
+    color-mix(in srgb, var(--wf-w-ink, #072a31) 62%, transparent)
+  );
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.6),
+    inset 0 -3px 8px rgba(2, 34, 43, 0.35),
+    0 2px 8px rgba(2, 28, 36, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.6),
+    inset 0 -3px 8px color-mix(in srgb, var(--wf-w-ink, #072a31) 45%, transparent),
+    0 2px 8px color-mix(in srgb, var(--wf-w-ink, #072a31) 32%, transparent);
+}
+
+.wf-selectmenu__option[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #fffdf6;
+  box-shadow: 0 0 0 3px rgba(255, 253, 246, 0.22);
+  pointer-events: none;
+}
+
+.wf-selectmenu__option[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* --------------------------------------------------------------------------
+   Toggle group control — styles the real role="group" and its aria-pressed buttons
+   -------------------------------------------------------------------------- */
+
+.wf-pool--toggle {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+}
+
+:where(.wf-pool--toggle) > [data-water] {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+
+:where(.wf-pool--toggle) > [data-water] > button[aria-pressed] {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #e7f4f1;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 12px rgba(2, 41, 50, 0.45);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+:where(.wf-pool--toggle) > [data-water] > button[aria-pressed="true"] {
+  background: linear-gradient(180deg, rgba(7, 42, 49, 0.72), rgba(7, 42, 49, 0.54));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--wf-w-ink, #072a31) 72%, transparent),
+    color-mix(in srgb, var(--wf-w-ink, #072a31) 54%, transparent)
+  );
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.6),
+    inset 0 -3px 8px rgba(2, 34, 43, 0.35),
+    0 2px 8px rgba(2, 28, 36, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.6),
+    inset 0 -3px 8px color-mix(in srgb, var(--wf-w-ink, #072a31) 45%, transparent),
+    0 2px 8px color-mix(in srgb, var(--wf-w-ink, #072a31) 32%, transparent);
+}
+
+:where(.wf-pool--toggle) > [data-water] > button[aria-pressed]:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-css-fill,
+  .wf-switch__thumb,
+  .wf-tab-indicator,
+  .wf-radio-indicator,
+  .wf-check__mark,
+  .wf-check__mark::before,
+  .wf-check__mark::after,
+  :where(.wf-pool--toggle) > [data-water] > button[aria-pressed],
+  .wf-selectmenu__option,
+  .wf-pool--toast {
+    transition: none !important;
+  }
+  .wf-pool--button:hover .wf-css-surface--button {
+    transition: none !important;
+  }
+  .wf-pool--toast[data-water-arrive],
+  .wf-pool--toast[data-water-arrive] > [data-water],
+  .wf-toast-drop {
+    animation: none !important;
+  }
+  .wf-toast-drops {
+    display: none !important;
+  }
+  .wf-pool--progress[data-water-state="indeterminate"] .wf-css-fill {
+    animation: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Launch screen — full-viewport water drain (created by launch())
+   One fixed overlay: a live water sheet (WebGL2 canvas or layered CSS masks),
+   a real button, title/copy and ambient art. On click the water drains in
+   uneven vertical columns, rivulets and drops run ahead with trails that
+   clear last, and the copy/button liquefy in place. Nothing on the overlay
+   root or stage translates: the page behind is revealed through gaps.
+   -------------------------------------------------------------------------- */
+
+.wf-launch {
+  --wf-launch-ink: var(--wf-w-ink, #072a31);
+  --wf-launch-base: var(--wf-w-base, #0c8b96);
+  --wf-launch-deep: var(--wf-w-deep, #04505f);
+  --wf-launch-hi: var(--wf-w-hi, #b8fff4);
+  --wf-launch-light: var(--wf-w-light, #9ef2e8);
+  --wf-launch-accent: var(--wf-w-accent, #5ee6d8);
+  --wf-launch-focus: var(--wf-w-focus, #fffdf4);
+  --wf-launch-coral: #ff6238;
+  --wf-launch-sun: #ffd166;
+  --wf-launch-font-display: var(--font-display, "Arial Black", "Arial Bold", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  --wf-launch-font-serif: var(--font-serif, Georgia, "Times New Roman", Times, serif);
+  --wf-launch-font-sans: var(--font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  --wf-launch-font-mono: var(--font-mono, "SFMono-Regular", Consolas, Menlo, "Liberation Mono", "Courier New", monospace);
+  position: fixed;
+  inset: 0;
+  z-index: var(--wf-z-launch, 9500);
+  display: none;
+  overflow: hidden;
+  color: var(--wf-launch-focus);
+}
+
+html.wf-launch-open,
+html.wf-launch-open body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html.wf-launch-open .wf-launch {
+  display: block;
+}
+
+.wf-launch *,
+.wf-launch *::before,
+.wf-launch *::after {
+  box-sizing: border-box;
+}
+
+/* Opaque themed backstop while the sheet is whole; removed for the drain so
+   the page behind shows wherever the water has cleared. */
+.wf-launch[data-wf-launch-state="ready"],
+.wf-launch[data-wf-launch-state="filling"] {
+  background:
+    radial-gradient(70% 46% at 14% 8%, color-mix(in srgb, var(--wf-launch-accent) 20%, transparent), transparent 70%),
+    radial-gradient(60% 44% at 90% 96%, color-mix(in srgb, var(--wf-launch-coral) 24%, transparent), transparent 72%),
+    radial-gradient(120% 52% at 50% 108%, color-mix(in srgb, var(--wf-launch-accent) 12%, transparent), transparent 64%),
+    linear-gradient(180deg, color-mix(in srgb, var(--wf-launch-deep) 62%, #0b3a44) 0%, var(--wf-launch-ink) 50%, color-mix(in srgb, var(--wf-launch-ink) 66%, #000) 100%);
+  /* The launch button is the library Button component, whose pool captures
+     its own root box as a backdrop: a solid themed ink background makes that
+     capture dark like the sheet instead of the cream page body. */
+  background-color: var(--wf-launch-ink);
+}
+
+.wf-launch__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: max(24px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  text-align: center;
+}
+
+.wf-launch__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wf-launch[data-wf-launch-water="webgl"] .wf-launch__canvas {
+  display: block;
+}
+
+/* ---- CSS fallback water sheet: uneven columns with animated masks ---- */
+
+.wf-launch__css {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wf-launch[data-wf-launch-water="css"] .wf-launch__css {
+  display: block;
+}
+
+.wf-launch__strip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: block;
+  background-color: var(--wf-launch-deep);
+  background-image:
+    radial-gradient(46% 18% at 26% 36%, color-mix(in srgb, var(--wf-launch-hi) 24%, transparent), transparent 70%),
+    radial-gradient(52% 16% at 74% 68%, color-mix(in srgb, var(--wf-launch-accent) 26%, transparent), transparent 72%),
+    radial-gradient(40% 14% at 44% 84%, color-mix(in srgb, var(--wf-launch-coral) 22%, transparent), transparent 74%),
+    repeating-radial-gradient(ellipse 80% 42% at 30% 114%, color-mix(in srgb, var(--wf-launch-hi) 16%, transparent) 0 2px, transparent 2px 44px),
+    repeating-radial-gradient(ellipse 72% 38% at 78% -16%, color-mix(in srgb, var(--wf-launch-hi) 12%, transparent) 0 2px, transparent 2px 56px),
+    linear-gradient(180deg, color-mix(in srgb, var(--wf-launch-deep) 58%, #0b3a44) 0%, var(--wf-launch-ink) 52%, color-mix(in srgb, var(--wf-launch-ink) 62%, #000) 100%);
+  background-size: 100vw 100vh, 100vw 100vh, 100vw 100vh, 150vw 150vh, 140vw 140vh, 100vw 100vh;
+  background-position:
+    var(--wf-launch-bgx, 0px) 0,
+    var(--wf-launch-bgx, 0px) 0,
+    var(--wf-launch-bgx, 0px) 0,
+    var(--wf-launch-bgx, 0px) 0,
+    var(--wf-launch-bgx, 0px) 0,
+    var(--wf-launch-bgx, 0px) 0;
+  background-repeat: no-repeat;
+  -webkit-mask-size: 100% 215%;
+  mask-size: 100% 215%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 50% 100%;
+  mask-position: 50% 100%;
+  pointer-events: none;
+}
+
+@keyframes wf-launch-strip-drain {
+  0% {
+    -webkit-mask-position: 50% 100%;
+    mask-position: 50% 100%;
+  }
+  100% {
+    -webkit-mask-position: 50% 0%;
+    mask-position: 50% 0%;
+  }
+}
+
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__strip {
+  animation-name: wf-launch-strip-drain;
+  animation-duration: var(--wf-launch-dur, 1500ms);
+  animation-timing-function: linear;
+  animation-delay: var(--wf-launch-delay, 0ms);
+  animation-fill-mode: both;
+}
+
+/* Rivulets: a bright falling head ahead of the sheet and a thin trail that
+   grows behind it and fades last. */
+.wf-launch__stream {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wf-launch__stream::before {
+  content: "";
+  position: absolute;
+  left: -1.5px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(184, 255, 244, 0) 0%, rgba(184, 255, 244, 0.5) 62%, rgba(94, 230, 216, 0.78) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wf-launch-hi) 0%, transparent) 0%, color-mix(in srgb, var(--wf-launch-hi) 50%, transparent) 62%, color-mix(in srgb, var(--wf-launch-accent) 78%, transparent) 100%);
+  opacity: 0;
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+}
+
+.wf-launch__stream::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -46px;
+  width: 8px;
+  height: 46px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(ellipse at 50% 62%, #ffffff 0%, var(--wf-launch-hi) 38%, var(--wf-launch-accent) 76%, color-mix(in srgb, var(--wf-launch-accent) 30%, transparent) 100%);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--wf-launch-hi) 60%, transparent);
+  opacity: 0;
+  transform: translateY(-8vh);
+}
+
+@keyframes wf-launch-stream-trail {
+  0% { transform: scaleY(0); opacity: 0; }
+  14% { transform: scaleY(0.4); opacity: 0.78; }
+  55% { transform: scaleY(1); opacity: 0.62; }
+  84% { transform: scaleY(1); opacity: 0.36; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes wf-launch-stream-head {
+  0% { transform: translateY(-8vh) scaleY(0.7); opacity: 0; }
+  8% { transform: translateY(1vh) scaleY(1); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(112vh) scaleY(1.3); opacity: 0.2; }
+}
+
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__stream::before {
+  animation-name: wf-launch-stream-trail;
+  animation-duration: var(--wf-launch-trail-dur, 1200ms);
+  animation-timing-function: linear;
+  animation-delay: var(--wf-launch-delay, 0ms);
+  animation-fill-mode: both;
+}
+
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__stream::after {
+  animation-name: wf-launch-stream-head;
+  animation-duration: var(--wf-launch-head-dur, 800ms);
+  animation-timing-function: cubic-bezier(0.45, 0.05, 0.85, 0.45);
+  animation-delay: var(--wf-launch-delay, 0ms);
+  animation-fill-mode: both;
+}
+
+/* Single drops: a teardrop falls off the bottom edge leaving a thin trail
+   that lingers and clears last. */
+.wf-launch__drop {
+  position: absolute;
+  width: 0;
+  pointer-events: none;
+}
+
+.wf-launch__drop::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(184, 255, 244, 0.1) 0%, rgba(184, 255, 244, 0.45) 45%, rgba(94, 230, 216, 0.62) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wf-launch-hi) 12%, transparent) 0%, color-mix(in srgb, var(--wf-launch-hi) 45%, transparent) 45%, color-mix(in srgb, var(--wf-launch-accent) 62%, transparent) 100%);
+  opacity: 0;
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+}
+
+.wf-launch__drop::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 0;
+  width: 8px;
+  height: 13px;
+  border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+  background: radial-gradient(ellipse at 50% 58%, #ffffff 0%, var(--wf-launch-hi) 40%, var(--wf-launch-accent) 78%, color-mix(in srgb, var(--wf-launch-accent) 25%, transparent) 100%);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--wf-launch-hi) 55%, transparent);
+  opacity: 0;
+  transform: translateY(0) scaleY(0.85);
+}
+
+@keyframes wf-launch-drop-trail {
+  0% { transform: scaleY(0); opacity: 0; }
+  12% { transform: scaleY(0.35); opacity: 0.72; }
+  60% { transform: scaleY(1); opacity: 0.55; }
+  85% { transform: scaleY(1); opacity: 0.32; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes wf-launch-drop-head {
+  0% { transform: translateY(0) scaleY(0.85); opacity: 0; }
+  10% { transform: translateY(0) scaleY(1); opacity: 0.95; }
+  88% { opacity: 0.95; }
+  100% { transform: translateY(110vh) scaleY(1.2); opacity: 0; }
+}
+
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__drop::before {
+  animation-name: wf-launch-drop-trail;
+  animation-duration: var(--wf-launch-trail-dur, 1200ms);
+  animation-timing-function: linear;
+  animation-delay: var(--wf-launch-delay, 0ms);
+  animation-fill-mode: both;
+}
+
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__drop::after {
+  animation-name: wf-launch-drop-head;
+  animation-duration: var(--wf-launch-head-dur, 260ms);
+  animation-timing-function: cubic-bezier(0.5, 0.05, 0.85, 0.5);
+  animation-delay: var(--wf-launch-delay, 0ms);
+  animation-fill-mode: both;
+}
+
+/* ---- ambient art ---- */
+
+.wf-launch__sun {
+  position: absolute;
+  top: clamp(16px, 7vh, 64px);
+  right: clamp(-44px, -6vw, -16px);
+  z-index: 0;
+  width: clamp(140px, 42vw, 320px);
+  aspect-ratio: 1;
+  border: 2px solid color-mix(in srgb, var(--wf-launch-ink) 75%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff3b0 0%, var(--wf-launch-sun) 46%, #ffb443 100%);
+  box-shadow: 0 0 90px rgba(255, 209, 102, 0.35);
+  opacity: 0.94;
+  transform-origin: 50% 0%;
+  will-change: transform, opacity;
+}
+
+/* The striped band lives inside .wf-launch__slot, centred on the button, so
+   it always sits behind the water pill and never crosses the copy above or
+   the hint below, whatever the viewport height. */
+.wf-launch__band {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: 100vw;
+  height: var(--wf-launch-band-h, calc(var(--wf-launch-btn-h, clamp(64px, 17vw, 76px)) + 16px));
+  margin-left: -50vw;
+  margin-top: calc(var(--wf-launch-band-h, calc(var(--wf-launch-btn-h, clamp(64px, 17vw, 76px)) + 16px)) * -0.5);
+  border-top: 2px solid color-mix(in srgb, var(--wf-launch-coral) 72%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--wf-launch-ink) 85%, transparent);
+  background:
+    repeating-linear-gradient(108deg, color-mix(in srgb, var(--wf-launch-accent) 20%, transparent) 0 18px, transparent 18px 36px),
+    linear-gradient(180deg, color-mix(in srgb, var(--wf-launch-deep) 55%, transparent), color-mix(in srgb, var(--wf-launch-ink) 62%, transparent));
+  pointer-events: none;
+  transform-origin: 50% 0%;
+  will-change: transform, opacity;
+}
+
+.wf-launch__wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  height: clamp(30px, 7vh, 62px);
+  background:
+    radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--wf-launch-accent) 30%, transparent) 0 20px, transparent 21px) 0 0 / 44px 100% repeat-x,
+    radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--wf-launch-accent) 18%, transparent) 0 16px, transparent 17px) 22px -8px / 44px 100% repeat-x;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+
+/* ---- copy ---- */
+
+/* Brand mark (Refractive Pill, inline SVG): water stops resolve --wf-w-*. */
+.wf-launch__mark {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: clamp(96px, 9vw, 120px);
+  margin: 0 0 clamp(10px, 2.2vh, 22px);
+  transform-origin: 50% 0%;
+}
+
+.wf-launch__mark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wf-launch__eyebrow {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: var(--wf-launch-font-mono);
+  font-weight: 700;
+  font-size: clamp(9px, 2.6vw, 13px);
+  letter-spacing: 0.14em;
+  color: var(--wf-launch-accent);
+  transform-origin: 50% 0%;
+}
+
+.wf-launch__eyebrow span,
+.wf-launch__hint span,
+.wf-launch__note span {
+  padding: 0 0.15em;
+  color: var(--wf-launch-coral);
+}
+
+.wf-launch__title {
+  position: relative;
+  z-index: 1;
+  margin: clamp(8px, 1.6vh, 18px) 0 0;
+  font-family: var(--wf-launch-font-display);
+  font-weight: 900;
+  font-size: clamp(38px, 12.6vw, 132px);
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+  color: var(--wf-launch-focus);
+  text-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+  transform-origin: 50% 0%;
+}
+
+.wf-launch__title-accent {
+  color: var(--wf-launch-accent);
+}
+
+.wf-launch__copy {
+  position: relative;
+  z-index: 1;
+  max-width: 34ch;
+  margin: clamp(12px, 2.4vh, 24px) 0 0;
+  font-family: var(--wf-launch-font-serif);
+  font-style: italic;
+  font-size: clamp(14.5px, 4vw, 19px);
+  line-height: 1.5;
+  color: rgba(244, 234, 215, 0.88);
+  color: color-mix(in srgb, var(--wf-launch-focus) 88%, transparent);
+  transform-origin: 50% 0%;
+}
+
+/* The start control is the library's Button component: a real
+   <button data-water> wrapped by a private WaterflowInstance that owns its
+   pool, fill/spill, wake/ripple, labels and announcer.  The slot keeps the
+   pill's layout box; the control host extends around it by the renderer's
+   spill margin (SPILL_MARGIN, set as CSS vars by launch()) so droplets are
+   drawn unclipped.  The library rules for :where(.wf-pool--button) >
+   [data-water] supply the pill look, focus ring and label typography. */
+
+.wf-launch__slot {
+  --wf-launch-btn-w: min(78vw, 320px);
+  --wf-launch-btn-h: clamp(64px, 17vw, 76px);
+  --wf-launch-band-h: calc(var(--wf-launch-btn-h) + 16px);
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: var(--wf-launch-btn-w);
+  height: var(--wf-launch-btn-h);
+  margin-top: clamp(20px, 4.5vh, 40px);
+}
+
+.wf-launch__control {
+  position: absolute;
+  left: calc(-1 * var(--wf-launch-spill-x, 112px));
+  right: calc(-1 * var(--wf-launch-spill-x, 112px));
+  top: calc(-1 * var(--wf-launch-spill-top, 146px));
+  bottom: calc(-1 * var(--wf-launch-spill-bottom, 138px));
+  z-index: 1;
+  pointer-events: none;
+  transform-origin: 50% var(--wf-launch-spill-top, 146px);
+}
+
+/* The Button's viewport-fixed canvas lives inside the masked control host,
+   which is its fixed-position containing block.  launch() writes the host's
+   viewport origin to --wf-launch-canvas-x/y so the canvas lines up with the
+   viewport again; the host mask and melt then clip and carry the pool and
+   spill with the button. */
+.wf-launch__control .wf-canvas {
+  left: calc(-1 * var(--wf-launch-canvas-x, 0px)) !important;
+  top: calc(-1 * var(--wf-launch-canvas-y, 0px)) !important;
+}
+
+.wf-launch__control .wf-pool--button {
+  position: absolute;
+  left: 50%;
+  top: var(--wf-launch-spill-top, 146px);
+  display: block;
+  width: var(--wf-launch-btn-w);
+  height: var(--wf-launch-btn-h);
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.wf-launch__control .wf-launch__button {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0 1.1em;
+  font-family: var(--wf-launch-font-sans);
+  font-size: clamp(16px, 4.4vw, 19px);
+  line-height: 1;
+  text-align: center;
+}
+
+.wf-launch__hint,
+.wf-launch__note {
+  position: relative;
+  z-index: 1;
+  font-family: var(--wf-launch-font-mono);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  transform-origin: 50% 0%;
+}
+
+.wf-launch__hint {
+  margin: clamp(14px, 3vh, 26px) 0 0;
+  font-size: clamp(9px, 2.5vw, 12px);
+  color: rgba(244, 234, 215, 0.72);
+  color: color-mix(in srgb, var(--wf-launch-focus) 72%, transparent);
+  text-wrap: balance;
+}
+
+.wf-launch__note {
+  margin: 8px 0 0;
+  font-size: clamp(8.5px, 2.2vw, 11px);
+  letter-spacing: 0.1em;
+  color: rgba(244, 234, 215, 0.55);
+  color: color-mix(in srgb, var(--wf-launch-focus) 58%, transparent);
+  text-wrap: balance;
+}
+
+/* ---- liquefy in place: no block moves; each piece stretches downward,
+        drips through a vertical mask and fades.  Masks are applied from the
+        start (the rest state shows the mask's opaque bottom third, so nothing
+        looks different before the drain) and the layers are promoted up front:
+        creating them at drain start cost one long frame.
+        No animated filter: blur() here — per-frame re-rasterisation of a blur
+        stalled the compositor for 60-180 ms per frame.  The title and copy
+        cross-fade a constant pre-blurred ghost (::after) instead. ---- */
+
+.wf-launch__title,
+.wf-launch__copy,
+.wf-launch__mark,
+.wf-launch__eyebrow,
+.wf-launch__hint,
+.wf-launch__note,
+.wf-launch__control {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 34%, rgba(0, 0, 0, 0.4) 39%, #000 44%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, transparent 34%, rgba(0, 0, 0, 0.4) 39%, #000 44%, #000 100%);
+  -webkit-mask-size: 100% 300%;
+  mask-size: 100% 300%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 50% 100%;
+  mask-position: 50% 100%;
+  will-change: transform, opacity;
+}
+
+.wf-launch__sun,
+.wf-launch__band,
+.wf-launch__wave {
+  will-change: transform, opacity;
+}
+
+/* Constant-blur ghosts for the two text blocks: cross-faded by opacity, so
+   the blur is rasterised once instead of re-blurring every frame. */
+.wf-launch__title::after,
+.wf-launch__copy::after {
+  content: attr(data-wf-melt);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.wf-launch__title::after {
+  color: color-mix(in srgb, var(--wf-launch-focus) 72%, var(--wf-launch-accent) 28%);
+  filter: blur(9px);
+}
+
+.wf-launch__copy::after {
+  color: inherit;
+  filter: blur(5px);
+}
+
+@keyframes wf-launch-melt-title {
+  0% { transform: scaleY(1); opacity: 1; -webkit-mask-position: 50% 100%; mask-position: 50% 100%; }
+  35% { transform: scaleY(1.24); opacity: 0.94; -webkit-mask-position: 50% 78%; mask-position: 50% 78%; }
+  70% { transform: scaleY(1.95); opacity: 0.5; -webkit-mask-position: 50% 34%; mask-position: 50% 34%; }
+  100% { transform: scaleY(2.8); opacity: 0; -webkit-mask-position: 50% 0%; mask-position: 50% 0%; }
+}
+
+@keyframes wf-launch-melt-copy {
+  0% { transform: scaleY(1); opacity: 1; -webkit-mask-position: 50% 100%; mask-position: 50% 100%; }
+  40% { transform: scaleY(1.3); opacity: 0.9; -webkit-mask-position: 50% 72%; mask-position: 50% 72%; }
+  75% { transform: scaleY(1.75); opacity: 0.45; -webkit-mask-position: 50% 30%; mask-position: 50% 30%; }
+  100% { transform: scaleY(2.15); opacity: 0; -webkit-mask-position: 50% 0%; mask-position: 50% 0%; }
+}
+
+@keyframes wf-launch-melt-button {
+  0% { transform: scale(1, 1); opacity: 1; -webkit-mask-position: 50% 100%; mask-position: 50% 100%; }
+  38% { transform: scale(0.99, 1.22); opacity: 0.92; -webkit-mask-position: 50% 74%; mask-position: 50% 74%; }
+  72% { transform: scale(0.97, 1.5); opacity: 0.48; -webkit-mask-position: 50% 32%; mask-position: 50% 32%; }
+  100% { transform: scale(0.94, 1.78); opacity: 0; -webkit-mask-position: 50% 0%; mask-position: 50% 0%; }
+}
+
+@keyframes wf-launch-melt-small {
+  0% { transform: scaleY(1); opacity: 1; -webkit-mask-position: 50% 100%; mask-position: 50% 100%; }
+  45% { transform: scaleY(1.35); opacity: 0.82; -webkit-mask-position: 50% 66%; mask-position: 50% 66%; }
+  100% { transform: scaleY(1.95); opacity: 0; -webkit-mask-position: 50% 0%; mask-position: 50% 0%; }
+}
+
+@keyframes wf-launch-melt-sun {
+  0% { transform: scale(1, 1); opacity: 0.94; }
+  45% { transform: scale(0.98, 1.45); opacity: 0.72; }
+  100% { transform: scale(0.92, 2.1); opacity: 0; }
+}
+
+@keyframes wf-launch-melt-band {
+  0% { transform: scaleY(1); opacity: 1; }
+  45% { transform: scaleY(1.65); opacity: 0.7; }
+  100% { transform: scaleY(2.4); opacity: 0; }
+}
+
+@keyframes wf-launch-melt-wave {
+  0% { transform: scaleY(1); opacity: 1; }
+  50% { transform: scaleY(1.6); opacity: 0.6; }
+  100% { transform: scaleY(2.3); opacity: 0; }
+}
+
+@keyframes wf-launch-melt-ghost {
+  0% { opacity: 0; }
+  22% { opacity: 0.62; }
+  62% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__title {
+  animation: wf-launch-melt-title var(--wf-launch-melt-title, 1550ms) cubic-bezier(0.45, 0.05, 0.7, 0.4) both;
+}
+
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__title::after {
+  animation: wf-launch-melt-ghost var(--wf-launch-melt-title, 1550ms) cubic-bezier(0.45, 0.05, 0.7, 0.4) both;
+}
+
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__copy {
+  animation: wf-launch-melt-copy var(--wf-launch-melt-copy, 1220ms) cubic-bezier(0.45, 0.05, 0.7, 0.4) both;
+}
+
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__copy::after {
+  animation: wf-launch-melt-ghost var(--wf-launch-melt-copy, 1220ms) cubic-bezier(0.45, 0.05, 0.7, 0.4) both;
+}
+
+/* The button host waits out the spill hold (--wf-launch-spill-hold, 500 ms by
+   default, set by launch()) while the Button pool shows its droplets, streams
+   and "Spilled!" label; the 0% keyframe equals the rest state, so `both` keeps
+   the host visually unchanged during the delay.  The drain and the other
+   melts still start immediately. */
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__control {
+  animation: wf-launch-melt-button var(--wf-launch-melt-button, 1370ms) cubic-bezier(0.45, 0.05, 0.7, 0.4) var(--wf-launch-spill-hold, 500ms) both;
+}
+
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__mark,
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__eyebrow,
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__hint,
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__note {
+  animation: wf-launch-melt-small var(--wf-launch-melt-small, 1000ms) cubic-bezier(0.45, 0.05, 0.7, 0.4) both;
+}
+
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__sun {
+  animation: wf-launch-melt-sun var(--wf-launch-melt-copy, 1220ms) ease-in both;
+}
+
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__band {
+  animation: wf-launch-melt-band var(--wf-launch-melt-copy, 1220ms) ease-in both;
+}
+
+.wf-launch[data-wf-launch-state="draining"] .wf-launch__wave {
+  animation: wf-launch-melt-wave var(--wf-launch-melt-copy, 1220ms) ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-launch *,
+  .wf-launch *::before,
+  .wf-launch *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+  }
+}

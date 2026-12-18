@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Waterflow — theme fixture</title>
+  <link rel="stylesheet" href="../../dist/waterflow.min.css" />
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; background: #ffffff; color: #123; font-family: sans-serif; }
+    .art { height: 220px; background: linear-gradient(135deg, #0b3a44 0%, #0f7f8a 55%, #e7b34b 130%); }
+    .stack { display: flex; flex-direction: column; gap: 14px; padding: 20px; background: #f4efe3; }
+    .stack button { align-self: flex-start; }
+    #theme-field { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="art">Theme fixture art</div>
+  <div id="theme-root" data-water-root class="stack">
+    <button type="button" id="theme-btn" data-water>Theme button</button>
+    <button type="button" id="theme-grape" data-water data-water-theme="grape">Grape button</button>
+    <input id="theme-field" type="text" data-water placeholder="Theme field" />
+  </div>
+  <script type="module">
+    import Waterflow from '../../dist/waterflow.min.js';
+    window.__themeEvents = [];
+    const root = document.getElementById('theme-root');
+    root.addEventListener('waterflow:theme', (e) => {
+      const d = e.detail || {};
+      window.__themeEvents.push({
+        theme: d.theme,
+        scope: d.scope,
+        control: d.control && d.control.id ? d.control.id : null,
+        base: d.palette ? d.palette.base : null,
+        accent: d.palette ? d.palette.accent : null,
+      });
+    });
+    window.__wfTheme = Waterflow.init({ root, theme: 'orange' });
+    window.__wfApi = Waterflow;
+  </script>
+</body>
+</html>

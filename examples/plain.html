@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Slow tea — a plain Waterflow UI example</title>
+  <meta name="description" content="A plain article page showing waterflow-ui dropped into someone else's HTML with no framework and no init call." />
+  <link rel="icon" type="image/svg+xml" href="../brand/favicon.svg" />
+  <link rel="stylesheet" href="../dist/waterflow.min.css" />
+  <style>
+    :root {
+      --paper: #f5efe2;
+      --ink: #21302d;
+      --soft: #4c5852;
+      --coral: #e8613c;
+      --teal: #0e7d86;
+      --sun: #ffd166;
+    }
+    * { box-sizing: border-box; }
+    body {
+      --wf-z-canvas: 10;
+      --wf-z-pool: 20;
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(70% 40% at 85% 0%, #ffe9c4 0%, rgba(255, 233, 196, 0) 70%),
+        linear-gradient(180deg, #f7f1e5 0%, var(--paper) 100%);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 18px;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    .post {
+      width: min(100%, 640px);
+      margin: 0 auto;
+      padding: 34px 22px 96px;
+    }
+    .post__kicker {
+      margin: 0 0 10px;
+      color: #b23a18;
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(34px, 8vw, 52px);
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+    }
+    .post__byline {
+      margin: 0 0 28px;
+      color: var(--soft);
+      font-size: 14px;
+      font-style: italic;
+    }
+    p { margin: 0 0 18px; }
+    .post__lede::first-letter {
+      float: left;
+      padding: 6px 10px 0 0;
+      color: var(--teal);
+      font-size: 3.4em;
+      line-height: 0.8;
+    }
+    .panel {
+      margin: 28px 0;
+      padding: 26px 22px;
+      overflow: hidden;
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    .panel h2 {
+      margin: 0 0 6px;
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #21302d;
+    }
+    .panel--brew {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px 20px;
+      background:
+        repeating-linear-gradient(115deg, rgba(33, 48, 45, 0.1) 0 10px, rgba(33, 48, 45, 0) 10px 24px),
+        linear-gradient(118deg, #ffd166 0%, #ff9a62 48%, #52d8cb 100%);
+    }
+    .panel--brew p {
+      max-width: 230px;
+      margin: 18px 0 0;
+      font-size: 15px;
+      line-height: 1.45;
+      color: #1c2a27;
+    }
+    #brew-status {
+      display: block;
+      margin-top: 4px;
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #21302d;
+    }
+    .panel--steep {
+      background:
+        radial-gradient(60% 80% at 12% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
+        linear-gradient(135deg, #072a31 0%, #0a3f49 55%, #0c525d 100%);
+      color: #f7f0df;
+    }
+    .panel--steep h2 { color: var(--wf-w-accent, #9cefe3); }
+    .panel--steep label {
+      display: block;
+      margin-bottom: 10px;
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--wf-w-accent, #9cefe3);
+    }
+    .panel--steep .wf-pool--slider {
+      max-width: 100%;
+    }
+    .readout {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 16px 0 0;
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #e3efeb;
+    }
+    .readout output {
+      color: var(--sun);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .panel--warm {
+      background:
+        repeating-linear-gradient(115deg, rgba(14, 125, 134, 0.14) 0 12px, rgba(14, 125, 134, 0) 12px 28px),
+        linear-gradient(120deg, #c8f3ee 0%, #ffd166 100%);
+    }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .switch-row label {
+      display: block;
+      font-size: 22px;
+      font-style: italic;
+      line-height: 1.15;
+    }
+    #warm-status {
+      display: block;
+      margin-top: 6px;
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #23433f;
+    }
+    .switch-row .wf-pool--switch { flex: 0 0 auto; }
+    .panel--tabs {
+      background:
+        radial-gradient(circle at 12px 12px, rgba(33, 48, 45, 0.18) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+        linear-gradient(135deg, #ffe2a6 0%, #ffb07c 55%, #8fe6dc 130%);
+    }
+    .panel--tabs .wf-pool--tabs { margin-top: 6px; }
+    .tea-panels { margin-top: 14px; }
+    .tea-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 16px 18px;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      background: #fff8ea;
+    }
+    .tea-panel[hidden] { display: none !important; }
+    .tea-panel strong {
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .tea-panel span { font-size: 15px; line-height: 1.45; }
+    .tea-panel--green { background: linear-gradient(135deg, #d7f2c8 0%, #fff8ea 70%); }
+    .tea-panel--oolong { background: linear-gradient(135deg, #ffd9a0 0%, #fff8ea 70%); }
+    .tea-panel--black { background: linear-gradient(135deg, #dcb98e 0%, #ffe7c4 65%); }
+    .panel--progress {
+      background:
+        repeating-linear-gradient(90deg, rgba(33, 48, 45, 0.09) 0 10px, rgba(33, 48, 45, 0) 10px 24px),
+        linear-gradient(120deg, #ffd166 0%, #ff9a62 55%, #9be7dc 120%);
+    }
+    .progress-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .panel--progress label {
+      display: block;
+      margin: 0;
+      font-size: 22px;
+      font-style: italic;
+    }
+    .progress-value {
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1;
+      color: #21302d;
+    }
+    #steep-progress { width: 100%; }
+    .progress-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 16px;
+      margin-top: 16px;
+    }
+    .plain-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff8ea;
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(33, 48, 45, 0.3);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .plain-btn:active { transform: translateY(1px); box-shadow: 0 2px 0 rgba(33, 48, 45, 0.3); }
+    .plain-btn:focus-visible { outline: 3px solid #fffdf4; outline-offset: 3px; box-shadow: 0 0 0 6px var(--ink); }
+    .progress-note { font-size: 14px; line-height: 1.4; color: #21302d; }
+    .panel--toast {
+      background:
+        radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.6), transparent 32%),
+        linear-gradient(135deg, #fff8ea 0%, #f3e3c6 60%, #ffd166 140%);
+    }
+    .panel--toast p { margin: 8px 0 0; font-size: 15px; line-height: 1.5; }
+    .panel--field {
+      background:
+        repeating-linear-gradient(115deg, rgba(33, 48, 45, 0.1) 0 10px, rgba(33, 48, 45, 0) 10px 24px),
+        linear-gradient(120deg, #c8f3ee 0%, #ffd166 100%);
+    }
+    .panel--field h2 { color: #21302d; }
+    .panel--field label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 22px;
+      font-style: italic;
+      line-height: 1.15;
+    }
+    .panel--radios {
+      background: linear-gradient(150deg, #0c4d5a 0%, #072a31 100%);
+      color: #f7f0df;
+    }
+    .panel--radios h2 { color: var(--wf-w-accent, #9cefe3); }
+    .plain-label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 22px;
+      font-style: italic;
+      line-height: 1.15;
+    }
+    .panel--disclosure {
+      background:
+        radial-gradient(circle at 12px 12px, rgba(33, 48, 45, 0.12) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+        linear-gradient(135deg, #f7efe1 0%, #f1e5d1 60%, #ffd166 130%);
+    }
+    .disclosure-row { margin-top: 4px; }
+    #brew-panel { margin-top: 14px; }
+    .panel__status {
+      margin: 12px 0 0;
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #21302d;
+    }
+    .panel--radios .panel__status { color: var(--wf-w-accent, #9cefe3); }
+    .panel--meter {
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 10px, transparent 10px 24px),
+        linear-gradient(120deg, #072a31 0%, #0a3f49 55%, #0c525d 100%);
+      color: #f7f0df;
+    }
+    .panel--meter h2 { color: var(--wf-w-accent, #9cefe3); }
+    .panel--meter label { color: #f7f0df; }
+    .panel--meter .progress-value { color: var(--sun); }
+    .panel--meter .progress-note { color: #e3efeb; }
+    .panel--meter .wf-pool--meter { height: 34px; min-height: 34px; }
+
+    .panel--checkbox {
+      background:
+        repeating-linear-gradient(115deg, rgba(33, 48, 45, 0.08) 0 10px, rgba(33, 48, 45, 0) 10px 24px),
+        linear-gradient(118deg, #c8f3ee 0%, #ffd166 100%);
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .check-row label {
+      display: block;
+      font-size: 22px;
+      font-style: italic;
+      line-height: 1.15;
+    }
+    #tea-check-status {
+      display: block;
+      margin-top: 6px;
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #23433f;
+    }
+    .check-row .wf-pool--checkbox { flex: 0 0 auto; }
+    .panel--select {
+      background:
+        radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+        linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
+      color: #f7f0df;
+    }
+    .panel--select h2 { color: var(--wf-w-accent, #9cefe3); }
+    .panel--select label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 22px;
+      font-style: italic;
+      line-height: 1.15;
+    }
+    .panel--select .panel__status { color: var(--wf-w-accent, #9cefe3); }
+    .panel--toggle {
+      background:
+        radial-gradient(circle at 12px 12px, rgba(33, 48, 45, 0.18) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+        linear-gradient(135deg, #0c4d5a 0%, #072a31 100%);
+      color: #f7f0df;
+    }
+    .panel--toggle h2 { color: var(--wf-w-accent, #9cefe3); }
+    .panel--toggle .panel__status { color: var(--wf-w-accent, #9cefe3); }
+    .post__foot {
+      margin-top: 34px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(33, 48, 45, 0.18);
+      color: var(--soft);
+      font-size: 14px;
+    }
+    .toast-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 30;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+    .toast-dock .wf-pool--toast { max-width: min(100%, 380px); }
+
+    /* Wide screens: a roomier reading column, larger type and panels, while
+       the phone layout above stays exactly as it is. */
+    @media (min-width: 900px) {
+      body { font-size: 19px; line-height: 1.66; }
+      .post {
+        width: min(calc(100% - 72px), 840px);
+        padding: 56px 44px 120px;
+      }
+      .post__kicker { margin-bottom: 12px; font-size: 13px; }
+      h1 {
+        margin-bottom: 10px;
+        font-size: clamp(46px, 6.4vw, 66px);
+      }
+      .post__byline { margin-bottom: 34px; font-size: 16px; }
+      p { margin-bottom: 22px; }
+      .post__lede { font-size: 21px; line-height: 1.6; }
+      .panel {
+        margin: 36px 0;
+        padding: 34px 34px;
+        border-radius: 24px;
+        box-shadow: 8px 8px 0 var(--ink);
+      }
+      .panel h2 { margin-bottom: 10px; font-size: 12.5px; }
+      .panel--brew { gap: 22px 30px; }
+      .panel--brew p { max-width: 420px; margin-top: 22px; font-size: 17px; }
+      #brew-status { font-size: 12.5px; }
+      .panel--steep label { font-size: 13px; }
+      .readout { font-size: 13px; }
+      .readout output { font-size: 36px; }
+      .switch-row label { font-size: 27px; }
+      #warm-status { font-size: 12.5px; }
+      .panel--progress label { font-size: 27px; }
+      .progress-value { font-size: 38px; }
+      .progress-foot { margin-top: 20px; gap: 14px 18px; }
+      .progress-note { font-size: 13.5px; }
+      .tea-panel { padding: 20px 22px; }
+      .tea-panel strong { font-size: 13px; }
+      .tea-panel span { font-size: 17px; }
+      .post__foot { margin-top: 44px; padding-top: 20px; font-size: 15px; }
+    }
+  </style>
+</head>
+<body data-water-theme="orange">
+  <article class="post">
+    <p class="post__kicker">Plain HTML · No framework</p>
+    <h1>A short note on slow tea</h1>
+    <p class="post__byline">From the kitchen notebook — pour, wait, and don’t rush the leaves.</p>
+
+    <p class="post__lede">
+      This page is an ordinary article: hand-written HTML and CSS, no bundler, no framework,
+      no JavaScript of its own beyond a handful of small listeners. Waterflow UI is dropped in with
+      one stylesheet and one module script, and it finds the thirteen ordinary form elements below by
+      itself. All of them are real controls — a button, a range, a checkbox switch, a checkbox, a
+      select, a toggle group, a tablist, a progress element, a text field, a radio group, a
+      disclosure button, a meter and a polite live region — and the water is drawn in a single
+      canvas laid over a snapshot of this article.
+    </p>
+
+    <section class="panel panel--brew" aria-labelledby="brew-heading">
+      <div>
+        <button type="button" id="brew-button" data-water>Brew a cup</button>
+        <p id="brew-heading">
+          Press the button: the pool fills, tips over and spills.
+          <span id="brew-status">Ready when you are.</span>
+        </p>
+      </div>
+    </section>
+
+    <p>
+      Most tea is ruined by impatience. Green leaves want cooler water and a shorter steep;
+      black leaves forgive a rolling boil. Drag the channel underneath to see the bow wave
+      push ahead of the thumb and the current settle once you let go.
+    </p>
+
+    <section class="panel panel--steep" aria-labelledby="steep-label">
+      <label id="steep-label" for="strength-range">Steep strength</label>
+      <input id="strength-range" type="range" min="0" max="100" step="1" value="40" data-water />
+      <p class="readout">
+        Strength
+        <output id="strength-out" for="strength-range">40</output>
+        <span>%</span>
+      </p>
+    </section>
+
+    <section class="panel panel--warm" aria-labelledby="warm-title">
+      <h2 id="warm-title">Switch</h2>
+      <div class="switch-row">
+        <div>
+          <label for="warm-switch">Keep the pot warm</label>
+          <output id="warm-status" for="warm-switch">Off — let it cool.</output>
+        </div>
+        <input id="warm-switch" type="checkbox" role="switch" data-water />
+      </div>
+    </section>
+
+    <p>
+      A cosy keeps the second cup from going flat. Toggle the channel above and the water opens
+      across the track; toggle it back and the channel drains to rest.
+    </p>
+
+    <section class="panel panel--tabs" aria-labelledby="tea-tabs-title">
+      <h2 id="tea-tabs-title">Tabs</h2>
+      <div role="tablist" aria-label="Tea notes" id="tea-tabs" data-water>
+        <button type="button" role="tab" id="tea-tab-green" aria-controls="tea-panel-green" aria-selected="true">Green</button>
+        <button type="button" role="tab" id="tea-tab-oolong" aria-controls="tea-panel-oolong" aria-selected="false">Oolong</button>
+        <button type="button" role="tab" id="tea-tab-black" aria-controls="tea-panel-black" aria-selected="false">Black</button>
+      </div>
+      <div class="tea-panels">
+        <div role="tabpanel" id="tea-panel-green" aria-labelledby="tea-tab-green" class="tea-panel tea-panel--green">
+          <strong>Green · 75 °C · 2 min</strong>
+          <span>Grassy and bright. Take the leaves out early or the cup turns bitter.</span>
+        </div>
+        <div role="tabpanel" id="tea-panel-oolong" aria-labelledby="tea-tab-oolong" class="tea-panel tea-panel--oolong" hidden>
+          <strong>Oolong · 90 °C · 3 min</strong>
+          <span>Rolled leaves open slowly; the second steep is often the sweeter one.</span>
+        </div>
+        <div role="tabpanel" id="tea-panel-black" aria-labelledby="tea-tab-black" class="tea-panel tea-panel--black" hidden>
+          <strong>Black · 98 °C · 4 min</strong>
+          <span>Malty and forgiving. A splash of milk is traditional, not required.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel panel--progress" aria-labelledby="steep-progress-heading">
+      <h2 id="steep-progress-heading">Progress</h2>
+      <div class="progress-head">
+        <label id="steep-progress-label" for="steep-progress">Steep progress</label>
+        <output class="progress-value" id="steep-out" for="steep-progress">35</output>
+      </div>
+      <progress id="steep-progress" max="100" value="35" data-water aria-labelledby="steep-progress-label"></progress>
+      <div class="progress-foot">
+        <button type="button" class="plain-btn" id="steep-more">Steep +20%</button>
+        <span class="progress-note">Pour a little more — the water fills from the left, crest first.</span>
+      </div>
+    </section>
+
+    <section class="panel panel--field" aria-labelledby="note-field-heading">
+      <h2 id="note-field-heading">Field</h2>
+      <label for="note-field">Name this pot</label>
+      <input id="note-field" type="text" data-water placeholder="e.g. Morning oolong" aria-describedby="note-status" />
+      <p class="panel__status" id="note-status">Empty — type to fill the pool.</p>
+    </section>
+
+    <p>
+      The field is a real text input, so phone keyboards and autofill behave normally. Every
+      keystroke raises the water level a little and drops a ripple under the caret.
+    </p>
+
+    <section class="panel panel--radios" aria-labelledby="pot-title">
+      <h2 id="pot-title">Radios</h2>
+      <span class="plain-label" id="pot-label">Which pot?</span>
+      <div role="radiogroup" aria-labelledby="pot-label" id="pot-radios" data-water>
+        <label><input type="radio" name="pot" value="kyusu" id="pot-kyusu" checked /><span class="wf-radio__dot" aria-hidden="true"></span><span>Kyusu</span></label>
+        <label><input type="radio" name="pot" value="gaiwan" id="pot-gaiwan" /><span class="wf-radio__dot" aria-hidden="true"></span><span>Gaiwan</span></label>
+        <label><input type="radio" name="pot" value="teapot" id="pot-teapot" /><span class="wf-radio__dot" aria-hidden="true"></span><span>Teapot</span></label>
+      </div>
+      <p class="panel__status" id="pot-status">Chosen: Kyusu</p>
+    </section>
+
+    <section class="panel panel--disclosure" aria-labelledby="brew-toggle-heading">
+      <h2 id="brew-toggle-heading">Disclosure</h2>
+      <p>Hide the brewing notes until you need them.</p>
+      <div class="disclosure-row">
+        <button type="button" id="brew-toggle" data-water aria-expanded="false" aria-controls="brew-panel">Brewing notes</button>
+      </div>
+      <div id="brew-panel" class="tea-panel tea-panel--green" hidden>
+        <strong>Water first, leaves second</strong>
+        <span>Pour all the water over the leaves, wait, then pour out every last drop.</span>
+      </div>
+      <p class="panel__status" id="brew-toggle-status">Closed — notes hidden.</p>
+    </section>
+
+    <section class="panel panel--meter" aria-labelledby="brew-meter-heading">
+      <h2 id="brew-meter-heading">Meter</h2>
+      <div class="progress-head">
+        <label id="brew-meter-label" for="brew-meter">Brew strength</label>
+        <output class="progress-value" id="brew-meter-out" for="brew-meter">72</output>
+      </div>
+      <meter id="brew-meter" min="0" max="100" low="30" high="65" optimum="10" value="72" data-water aria-labelledby="brew-meter-label"></meter>
+      <div class="progress-foot">
+        <button type="button" class="plain-btn" id="brew-meter-btn">Next reading</button>
+        <span class="progress-note" id="brew-meter-zone">Zone: poor — too strong</span>
+      </div>
+    </section>
+
+    <section class="panel panel--checkbox" aria-labelledby="tea-check-heading">
+      <h2 id="tea-check-heading">Checkbox</h2>
+      <div class="check-row">
+        <div>
+          <label for="tea-check">Rinse the leaves first</label>
+          <output id="tea-check-status" for="tea-check">Unchecked — water stays low.</output>
+        </div>
+        <input id="tea-check" type="checkbox" data-water="checkbox" />
+      </div>
+    </section>
+
+    <section class="panel panel--select" aria-labelledby="steep-select-heading">
+      <h2 id="steep-select-heading">Select</h2>
+      <label for="steep-select">Steep time</label>
+      <select id="steep-select" data-water>
+        <option value="short" id="steep-short">Short · 1 min</option>
+        <option value="medium" id="steep-medium" selected>Medium · 2 min</option>
+        <option value="long" id="steep-long">Long · 3 min</option>
+        <option value="reset" id="steep-reset">Reset · 5 min</option>
+      </select>
+      <p class="panel__status" id="steep-select-status">Chosen: Medium · 2 min</p>
+    </section>
+
+    <section class="panel panel--toggle" aria-labelledby="brew-addons-heading">
+      <h2 id="brew-addons-heading">Toggle group</h2>
+      <span class="plain-label" id="brew-addons-label">Add to the pot</span>
+      <div role="group" aria-labelledby="brew-addons-label" id="brew-toggles" data-water>
+        <button type="button" aria-pressed="false" data-value="ginger" id="toggle-ginger">Ginger</button>
+        <button type="button" aria-pressed="true" data-value="honey" id="toggle-honey">Honey</button>
+        <button type="button" aria-pressed="false" data-value="lemon" id="toggle-lemon">Lemon</button>
+      </div>
+      <p class="panel__status" id="brew-addons-status">Added: Honey</p>
+    </section>
+
+    <p>
+      When the cup is empty, tip the leaves out and let the pot dry upside down. The next
+      brew starts clean, and the water on this page settles back to stillness.
+    </p>
+
+    <section class="panel panel--toast" aria-labelledby="toast-note-title">
+      <h2 id="toast-note-title">Toast</h2>
+      <p>The kitchen timer is a polite live region: tap the button and five separate drops fall from the top of the screen, run together and merge into one pool that opens into a message at the bottom. Tap the message to dismiss it early, or let it settle on its own.</p>
+      <div class="progress-foot">
+        <button type="button" class="plain-btn" id="toast-trigger">Ring the timer</button>
+      </div>
+    </section>
+
+    <p class="post__foot">
+      Built with waterflow-ui — button, slider, switch, tabs, progress, toast, field, radios,
+      disclosure, meter, checkbox, select and toggle group, nothing else.
+    </p>
+  </article>
+
+  <div class="toast-dock" data-water-ui>
+    <output id="tea-toast" data-water aria-live="polite" aria-atomic="true"></output>
+  </div>
+
+  <script>
+    // Native listeners are enough: the library leaves the real controls working.
+    var range = document.getElementById('strength-range');
+    var out = document.getElementById('strength-out');
+    range.addEventListener('input', function () {
+      out.textContent = range.value;
+    });
+
+    var brew = document.getElementById('brew-button');
+    var status = document.getElementById('brew-status');
+    brew.addEventListener('waterflow:state', function (event) {
+      var s = event.detail.state;
+      status.textContent = s === 'idle' ? 'Ready when you are.' : s === 'loading' ? 'Filling…' : 'Spilled — done!';
+    });
+
+    var warm = document.getElementById('warm-switch');
+    var warmStatus = document.getElementById('warm-status');
+    function renderWarm() {
+      warmStatus.textContent = warm.checked ? 'On — wrapped in a tea cosy.' : 'Off — let it cool.';
+    }
+    renderWarm();
+    warm.addEventListener('change', renderWarm);
+
+    var steep = document.getElementById('steep-progress');
+    var steepOut = document.getElementById('steep-out');
+    var steepMore = document.getElementById('steep-more');
+    steep.setAttribute('aria-valuetext', '35 percent');
+    steep.addEventListener('waterflow:progress', function (event) {
+      var pct = Math.round(event.detail.percent * 100);
+      steepOut.textContent = String(pct);
+      steep.setAttribute('aria-valuetext', pct + ' percent');
+    });
+    steepMore.addEventListener('click', function () {
+      var cur = steep.hasAttribute('value') ? Number(steep.value) : 0;
+      steep.value = cur >= 100 ? 20 : Math.min(100, cur + 20);
+    });
+
+    var teaToast = document.getElementById('tea-toast');
+    var toastTrigger = document.getElementById('toast-trigger');
+    var toastLines = [
+      'Tea is ready — pour it while it is warm.',
+      'Timer set: three minutes.',
+      'Second steep — thirty seconds shorter.',
+    ];
+    var toastIndex = 0;
+    toastTrigger.addEventListener('click', function () {
+      teaToast.textContent = toastLines[toastIndex % toastLines.length];
+      toastIndex += 1;
+    });
+
+    var noteField = document.getElementById('note-field');
+    var noteStatus = document.getElementById('note-status');
+    function renderNote(length) {
+      noteStatus.textContent = length > 0
+        ? length + (length === 1 ? ' character' : ' characters') + ' — the pool rises.'
+        : 'Empty — type to fill the pool.';
+    }
+    noteField.addEventListener('waterflow:input', function (event) {
+      renderNote(event.detail.length);
+    });
+    renderNote(String(noteField.value || '').length);
+
+    var potRadios = document.getElementById('pot-radios');
+    var potStatus = document.getElementById('pot-status');
+    function renderPot() {
+      var checked = potRadios.querySelector('input[name="pot"]:checked');
+      var label = checked && checked.closest('label') ? checked.closest('label').textContent.trim() : '';
+      potStatus.textContent = label ? 'Chosen: ' + label : 'No pot chosen.';
+    }
+    potRadios.addEventListener('change', renderPot);
+    potRadios.addEventListener('waterflow:state', renderPot);
+    renderPot();
+
+    var brewToggle = document.getElementById('brew-toggle');
+    var brewToggleStatus = document.getElementById('brew-toggle-status');
+    function renderBrewToggle(event) {
+      var open = event && event.detail && typeof event.detail.expanded === 'boolean'
+        ? event.detail.expanded
+        : brewToggle.getAttribute('aria-expanded') === 'true';
+      brewToggleStatus.textContent = open ? 'Open — notes showing.' : 'Closed — notes hidden.';
+    }
+    brewToggle.addEventListener('waterflow:state', renderBrewToggle);
+    renderBrewToggle();
+
+    var brewMeter = document.getElementById('brew-meter');
+    var brewMeterOut = document.getElementById('brew-meter-out');
+    var brewMeterZone = document.getElementById('brew-meter-zone');
+    var brewMeterBtn = document.getElementById('brew-meter-btn');
+    var brewMeterValues = [72, 45, 20];
+    var zoneNotes = { optimum: 'optimum — delicate', suboptimum: 'suboptimum — stronger', poor: 'poor — too strong' };
+    function renderMeter(event) {
+      var value = event && event.detail ? event.detail.value : Number(brewMeter.value);
+      var zone = event && event.detail && event.detail.zone ? event.detail.zone : 'poor';
+      brewMeterOut.textContent = String(Math.round(value));
+      brewMeterZone.textContent = 'Zone: ' + (zoneNotes[zone] || zone);
+      brewMeter.setAttribute('aria-valuetext', Math.round(value) + ' out of 100, ' + zone);
+    }
+    brewMeter.addEventListener('waterflow:progress', renderMeter);
+    renderMeter();
+    brewMeterBtn.addEventListener('click', function () {
+      var cur = Number(brewMeter.value);
+      var idx = brewMeterValues.indexOf(cur);
+      var next = brewMeterValues[(idx + 1) % brewMeterValues.length];
+      brewMeter.setAttribute('value', String(next));
+    });
+
+    var teaCheck = document.getElementById('tea-check');
+    var teaCheckStatus = document.getElementById('tea-check-status');
+    function renderTeaCheck() {
+      if (teaCheck.indeterminate) teaCheckStatus.textContent = 'Mixed — some leaves rinsed.';
+      else teaCheckStatus.textContent = teaCheck.checked ? 'Checked — leaves rinsed.' : 'Unchecked — water stays low.';
+    }
+    teaCheck.addEventListener('change', renderTeaCheck);
+    teaCheck.addEventListener('waterflow:state', renderTeaCheck);
+    renderTeaCheck();
+
+    var steepSelect = document.getElementById('steep-select');
+    var steepSelectStatus = document.getElementById('steep-select-status');
+    function renderSteepSelect() {
+      var opt = steepSelect.options[steepSelect.selectedIndex];
+      steepSelectStatus.textContent = 'Chosen: ' + (opt ? opt.textContent.trim() : 'nothing');
+    }
+    steepSelect.addEventListener('change', renderSteepSelect);
+    renderSteepSelect();
+
+    var brewAddons = document.getElementById('brew-toggles');
+    var brewAddonsStatus = document.getElementById('brew-addons-status');
+    function renderBrewAddons() {
+      var pressed = Array.prototype.slice.call(brewAddons.querySelectorAll('button[aria-pressed="true"]'));
+      var names = pressed.map(function (b) { return b.textContent.trim(); });
+      brewAddonsStatus.textContent = names.length ? 'Added: ' + names.join(', ') : 'Nothing added.';
+    }
+    brewAddons.addEventListener('click', renderBrewAddons);
+    brewAddons.addEventListener('waterflow:state', renderBrewAddons);
+    renderBrewAddons();
+  </script>
+  <script type="module" src="../dist/waterflow.min.js"></script>
+</body>
+</html>

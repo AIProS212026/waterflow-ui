@@ -1,0 +1,628 @@
+/**
+ * GLSL ES 3.00 shaders for the shared Waterflow WebGL2 canvas.
+ *
+ * The canvas is a viewport-sized fixed layer, so QUAD_VERT draws a quad in
+ * viewport CSS pixels and hands the fragment shader both the pool-relative
+ * position (vRel) and the viewport position (vPage).  The fragment shaders
+ * map vPage through uWindowOrigin/uWindowSize into the captured backdrop
+ * window texture, so the refracted pixels are the page's own content.
+ */
+
+export const QUAD_VERT = `#version 300 es
+precision highp float;
+
+layout(location = 0) in vec2 aCorner;
+
+uniform vec2 uCanvasSize; // viewport size in CSS px
+uniform vec2 uCenter;     // pool centre in viewport CSS px (canvas aligned to viewport)
+uniform vec2 uQuadMin;    // top-left of drawn quad, relative to pool centre
+uniform vec2 uQuadSize;   // size of drawn quad in CSS px
+
+out vec2 vRel;            // CSS px relative to the pool centre (y down)
+out vec2 vPage;           // CSS px in the canvas / viewport (y down)
+
+void main() {
+  vec2 rel = uQuadMin + aCorner * uQuadSize;
+  vec2 page = uCenter + rel;
+  vec2 clip = (page / uCanvasSize) * 2.0 - 1.0;
+  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+  vRel = rel;
+  vPage = page;
+}
+`;
+
+const COMMON = `
+const float PI = 3.14159265;
+
+float sdCapsule(vec2 p, vec2 halfSize) {
+  // Pill = points within radius r of the horizontal segment [-hx, hx] on y=0.
+  float r = halfSize.y;
+  float hx = max(halfSize.x - r, 0.0);
+  vec2 q = vec2(max(abs(p.x) - hx, 0.0), p.y);
+  return length(q) - r;
+}
+
+float sdRoundBox(vec2 p, vec2 halfSize, float radius) {
+  // Rounded rectangle (used by the Select option list); radius is clamped to
+  // the shorter half side so small pools stay valid.
+  float r = min(radius, min(halfSize.x, halfSize.y));
+  vec2 q = abs(p) - halfSize + r;
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+float sdSegment(vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a;
+  vec2 ba = b - a;
+  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0);
+  return length(pa - ba * h);
+}
+
+float smin(float a, float b, float k) {
+  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+  return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+// Warped sine networks → thin bright caustic veins under the surface.
+float causticPattern(vec2 p, float t) {
+  vec2 q = p;
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    q = vec2(
+      p.x + 0.38 * sin(q.y * 1.7 + t * 0.55 + fi * 0.9) + 0.16 * cos(q.y * 3.1 - q.x * 0.7 + fi),
+      p.y + 0.34 * cos(q.x * 1.5 - t * 0.45 + fi * 0.7) + 0.14 * sin(q.x * 2.9 + q.y * 0.9 + fi * 0.4)
+    );
+  }
+  float r1 = abs(sin(q.x * 2.6 + sin(q.y * 2.2 + t * 0.3) * 1.3 + t * 0.2));
+  float r2 = abs(sin(q.y * 2.9 + cos(q.x * 2.4 - t * 0.35) * 1.25 - t * 0.25));
+  float v1 = pow(max(0.0, 1.0 - r1), 14.0);
+  float v2 = pow(max(0.0, 1.0 - r2), 14.0);
+  float net = pow(max(0.0, 1.0 - abs(r1 * r2)), 10.0);
+  return clamp(max(v1, v2) * 0.55 + net * 0.72, 0.0, 1.4);
+}
+`;
+
+export const POOL_FRAG = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+
+in vec2 vRel;
+in vec2 vPage;
+out vec4 outColor;
+
+uniform sampler2D uBackdrop;
+uniform sampler2D uHeight;
+uniform vec2 uCanvasSize;
+uniform vec2 uWindowOrigin;  // window top-left in canvas CSS px (root origin + window offset)
+uniform vec2 uWindowSize;    // captured window size in CSS px
+uniform vec2 uPoolSize;
+uniform vec2 uGrid;
+uniform int uKind;          // 0 button, 1 slider, 2 switch, 3 tabs, 4 progress, 5 toast, 6 field, 7 disclosure, 8 radios, 9 meter, 10 checkbox, 11 select, 12 toggle, 13 select menu
+uniform float uTime;        // advances only while this pool is active
+uniform float uFlowPhase;   // slider current advection (radians-ish)
+uniform float uCurrent;     // 0..1 recent interaction strength
+uniform float uFill;        // 0..1 vessel fill (button, switch, progress, toast, field, disclosure, radios, meter, checkbox, select, toggle, select menu)
+uniform float uEnergy;      // 0..1 wave energy hint
+uniform float uDpr;
+uniform float uFocus;       // 0..1 active lens centre (tabs, radios, toggle, field caret, select chevron; select menu active row, y from the top)
+uniform float uIndeterminate;// 1 while a progress bar has no known value
+uniform float uZone;        // 0 optimum, 1 suboptimum, 2 poor (meter)
+uniform float uAlpha;       // 0..1 pool presence (toast hides by fading)
+uniform vec3 uTint;         // depth multiply tint (0..1 RGB, from the active theme)
+uniform vec3 uDeep;         // deep-water mix colour
+uniform vec3 uHi;           // caustic / ribbon / waterline / rim highlight colour
+uniform vec3 uHover;        // xy: pointer in pool uv (0..1), z: hover 0..1 (Button only)
+
+${COMMON}
+
+vec3 hiMix(float t) { return mix(uHi, vec3(1.0), clamp(t, 0.0, 1.0)); }
+vec3 hiSoft() { return uHi * vec3(0.933, 1.0, 0.99); }
+vec3 hiCaustic() { return uHi * vec3(0.87, 1.0, 0.97); }
+
+float shapeRadius(vec2 halfP) {
+  if (uKind == 13) return min(24.0, min(halfP.x, halfP.y));
+  return halfP.y;
+}
+
+float sdPoolShape(vec2 p, vec2 halfP) {
+  if (uKind == 13) {
+    return sdRoundBox(p, halfP, shapeRadius(halfP));
+  }
+  return sdCapsule(p, halfP);
+}
+
+vec2 sdGrad(vec2 p, vec2 halfP) {
+  float e = 0.5;
+  float dx = sdPoolShape(p + vec2(e, 0.0), halfP) - sdPoolShape(p - vec2(e, 0.0), halfP);
+  float dy = sdPoolShape(p + vec2(0.0, e), halfP) - sdPoolShape(p - vec2(0.0, e), halfP);
+  return vec2(dx, dy) / (2.0 * e);
+}
+
+float fetchH(ivec2 c) {
+  ivec2 lim = ivec2(uGrid) - 1;
+  c = clamp(c, ivec2(0), lim);
+  return texelFetch(uHeight, c, 0).r;
+}
+
+float sampleHeight(vec2 uv) {
+  vec2 g = uGrid;
+  vec2 st = clamp(uv, vec2(0.0), vec2(1.0)) * g - 0.5;
+  vec2 i0 = floor(st);
+  vec2 f = st - i0;
+  ivec2 ib = ivec2(i0);
+
+  float h00 = fetchH(ib);
+  float h10 = fetchH(ib + ivec2(1, 0));
+  float h01 = fetchH(ib + ivec2(0, 1));
+  float h11 = fetchH(ib + ivec2(1, 1));
+
+  return mix(mix(h00, h10, f.x), mix(h01, h11, f.x), f.y);
+}
+
+// Bilinear height + gradient averaged across a cell boundary (height-units
+// per CSS px).  The wider finite difference keeps refraction smooth instead of
+// showing bilinear cell facets when slopes are steep.
+void sampleWave(vec2 uv, out float h, out vec2 grad) {
+  h = sampleHeight(uv);
+  vec2 e = 0.8 / uGrid;
+  float hL = sampleHeight(uv - vec2(e.x, 0.0));
+  float hR = sampleHeight(uv + vec2(e.x, 0.0));
+  float hU = sampleHeight(uv - vec2(0.0, e.y));
+  float hD = sampleHeight(uv + vec2(0.0, e.y));
+  grad = vec2(
+    (hR - hL) / (2.0 * e.x) / uPoolSize.x,
+    (hD - hU) / (2.0 * e.y) / uPoolSize.y
+  );
+}
+
+void main() {
+  vec2 halfP = uPoolSize * 0.5;
+  float r = max(shapeRadius(halfP), 1.0);
+  float d = sdPoolShape(vRel, halfP);
+  float aa = 0.8 / max(uDpr, 1.0) + 0.16;
+  if (d > aa) {
+    outColor = vec4(0.0);
+    return;
+  }
+  float mask = 1.0 - smoothstep(-aa, aa, d);
+
+  float depth = clamp(-d / r, 0.0, 1.0);
+  float aspect = uPoolSize.x / uPoolSize.y;
+  vec2 luv = vRel / uPoolSize + 0.5;
+
+  // Pointer hover lens (Button only): the surface domes up under the cursor.
+  float hoverAmt = (uKind == 0) ? clamp(uHover.z, 0.0, 1.0) : 0.0;
+  vec2 hoverD = (luv - uHover.xy) * vec2(aspect, 1.0);
+  float hoverR = length(hoverD);
+
+  // --- wave field + shallow resting lens --------------------------------
+  float h;
+  vec2 gw;
+  sampleWave(luv, h, gw);
+  vec2 gradWave = gw * 15.5;                 // css px / css px
+
+  // Resting lens: a shallow dome (so the rim bends content across the whole
+  // width) plus a meniscus that steepens toward the pill rim.  The wave field
+  // itself is flat at rest; this fixed optical profile keeps still water
+  // visibly curved without keeping the simulation running.
+  vec2 gD = sdGrad(vRel, halfP);
+  float baseAmp = 5.5;                       // meniscus sag in css px
+  float dbase = 2.0 * baseAmp * (1.0 - depth);
+  vec2 gradMeniscus = (-gD / r) * dbase * 0.75;
+  vec2 gradDome = vec2(-0.38 * vRel.x / halfP.x, -0.16 * vRel.y / halfP.y);
+  vec2 slope = gradWave + gradDome + gradMeniscus;
+  // A local dome rises under the hovering pointer so the page behind bulges.
+  slope += -hoverD * (1.5 * hoverAmt * exp(-hoverR * hoverR * 3.0));
+
+  float offLen = length(slope * 26.0);
+  vec2 offPx = -slope * 26.0;
+  if (offLen > 38.0) offPx *= 38.0 / offLen;
+
+  // --- refract the captured page behind the pool ------------------------
+  vec2 pageUv = (vPage - uWindowOrigin) / uWindowSize;
+  vec2 duv = offPx / uWindowSize;
+  vec3 refr = vec3(
+    texture(uBackdrop, clamp(pageUv + duv * 1.06, vec2(0.001), vec2(0.999))).r,
+    texture(uBackdrop, clamp(pageUv + duv, vec2(0.001), vec2(0.999))).g,
+    texture(uBackdrop, clamp(pageUv + duv * 0.94, vec2(0.001), vec2(0.999))).b
+  );
+
+  // --- tint by depth: clear at the rim, deeper teal in the middle --------
+  float deep = smoothstep(0.0, 1.0, depth);
+  float fill = clamp(uFill, 0.0, 1.0);
+  float fromBottom = clamp(0.5 - vRel.y / uPoolSize.y, 0.0, 1.0);
+  float fromLeft = clamp(vRel.x / uPoolSize.x + 0.5, 0.0, 1.0);
+  // Every vessel fills bottom-up except the progress bar, which fills left -> right:
+  // 0% at the left edge, 100% at the right edge (fillLine runs slightly past 1 so
+  // the water reaches the right rim at 100%).
+  bool isProgress = (uKind == 4);
+  float along = isProgress ? fromLeft : fromBottom;
+  float fillLine = isProgress ? (-0.03 + fill * 1.09) : (fill * 0.955);
+  float slosh;
+  if (isProgress) {
+    // Wavy vertical front: the crest ripples along the height of the bar, and the
+    // centre bows slightly ahead of the top/bottom edges (a rounded water front).
+    float bow = 1.0 - abs(luv.y - 0.5) * 2.0;
+    slosh = (sin(luv.y * 9.0 - uTime * 4.2) * 0.016 + sin(luv.y * 4.0 + uTime * 2.3) * 0.010) * fill;
+    fillLine += bow * 0.022 + slosh;
+  } else {
+    slosh = (sin(luv.x * 18.0 + uTime * 4.6) * 0.012 + sin(luv.x * 7.0 - uTime * 2.4) * 0.010) * fill;
+    fillLine += slosh;
+  }
+  fillLine += h * 0.03;
+
+  float below = 0.0;
+  float waterline = 0.0;
+  if (fill > 0.002) {
+    below = smoothstep(fillLine + 0.03, fillLine - 0.03, along);
+    below *= smoothstep(0.0, 0.07, fill);
+    waterline = smoothstep(0.05, 0.0, abs(along - fillLine));
+  }
+
+  float waveEnergy = clamp(abs(h) * 0.9 + uEnergy, 0.0, 1.0);
+  float deepAmt = clamp(deep * 0.9 + below * 0.55 * smoothstep(0.0, 1.0, fill), 0.0, 1.0);
+  // Text-bearing pools (tabs, toast, field, disclosure, radios, select, toggle) sit darker so labels stay legible.
+  if (uKind == 3) deepAmt = max(deepAmt, 0.6);
+  if (uKind == 5) deepAmt = max(deepAmt, 0.78);
+  if (uKind == 6) deepAmt = max(deepAmt, 0.5);
+  if (uKind == 7) deepAmt = max(deepAmt, 0.56);
+  if (uKind == 8) deepAmt = max(deepAmt, 0.64);
+  if (uKind == 11) deepAmt = max(deepAmt, 0.5);
+  if (uKind == 12) deepAmt = max(deepAmt, 0.58);
+  if (uKind == 13) deepAmt = max(deepAmt, 0.62);
+  // Pools that carry text keep their highlights quieter so labels stay legible
+  // under the scrim without draining the colour out of the water.
+  float textQuiet = (uKind == 0 || uKind == 3 || uKind == 5 || uKind == 6 || uKind == 7 || uKind == 8 || uKind == 11 || uKind == 12 || uKind == 13) ? 1.0 : 0.0;
+
+  vec3 col = refr;
+  col *= mix(vec3(1.0), uTint, deepAmt * 0.66);
+  col = mix(col, uDeep, deepAmt * 0.38);
+  // Toast text sits over any page: keep the drop deep enough to read on.
+  if (uKind == 5) col = mix(col, uDeep * 0.55, 0.5);
+
+  // A rising, slightly wavy waterline while the vessel fills.
+  float lineGain = (0.36 + 0.4 * below) * smoothstep(0.0, 0.08, fill) * (1.0 - 0.55 * textQuiet);
+  if (uKind == 6) lineGain *= 0.4;
+  col += hiMix(0.05) * waterline * lineGain;
+  col *= 1.0 + 0.08 * below * fill;
+
+  // --- caustic veins ------------------------------------------------------
+  vec2 cp = vec2(luv.x * aspect * 1.75, luv.y * 1.55);
+  cp += gw * 10.0;
+  float caustT = 0.85 + uTime * 0.85;
+  if (uKind == 1) {
+    cp.x -= uFlowPhase * 0.85;
+    caustT += 1.7;
+  } else {
+    cp.x += uTime * 0.04;
+  }
+  float caust = causticPattern(cp, caustT);
+  float caustGain = (0.15 + 0.3 * waveEnergy + 0.25 * below * fill) * (1.0 - 0.5 * textQuiet);
+  if (uKind == 5) caustGain *= 0.45;
+  col += hiCaustic() * caust * caustGain;
+
+  // --- slider channel: flowing current ribbons ---------------------------
+  if (uKind == 1) {
+    float x = luv.x * aspect;
+    float warp = sin(x * 1.7 - uFlowPhase * 1.35 + uTime * 0.55) * 0.75
+               + 0.35 * sin(x * 3.6 + uFlowPhase * 0.65);
+    float ribbon = pow(max(0.0, 1.0 - abs(sin(luv.y * 5.2 + warp))), 13.0);
+    float flowGain = 0.17 + 0.55 * uCurrent;
+    col += hiSoft() * ribbon * flowGain;
+  }
+
+  // --- switch channel: sluice ribbons as the gate opens -------------------
+  if (uKind == 2) {
+    float gate = smoothstep(0.0, 0.5, fill);
+    float sx = luv.x * aspect;
+    float warp = sin(sx * 2.6 - uFlowPhase * 1.9 + uTime * 0.8) * 0.62
+               + 0.28 * sin(sx * 5.2 + uFlowPhase * 0.7);
+    float ribbon = pow(max(0.0, 1.0 - abs(sin(luv.y * 5.6 + warp))), 12.0);
+    col += hiSoft() * ribbon * (0.05 + 0.5 * uCurrent + 0.14 * gate);
+  }
+
+  // --- tabs: a bright lens under the selected tab -------------------------
+  if (uKind == 3) {
+    float ax = (luv.x - uFocus) * aspect;
+    float lens = exp(-ax * ax * 2.6);
+    col += hiSoft() * lens * (0.05 + 0.16 * uCurrent);
+    float streak = pow(max(0.0, 1.0 - abs(sin(luv.x * aspect * 4.2 - uFlowPhase * 1.4 + luv.y * 2.6))), 12.0);
+    col += hiSoft() * streak * (0.02 + 0.28 * uCurrent);
+  }
+
+  // --- progress bar: a vertical leading crest, or ripples travelling left -> right ---
+  if (uKind == 4) {
+    if (uIndeterminate > 0.5) {
+      // One broad crest sweeps left -> right across the full bar, with a lighter
+      // ripple riding ahead of it (same phase speed) and a wavy lip along its height.
+      float ph = luv.x * 3.1416 - uFlowPhase * 0.9 - uTime * 0.55
+               + sin(luv.y * 5.0 + uTime * 1.4) * 0.30;
+      float band = pow(max(0.0, 1.0 - abs(sin(ph))), 5.0);
+      col += uHi * band * 0.46;
+      float ph2 = luv.x * 6.2832 - uFlowPhase * 1.8 - uTime * 1.1 + 1.0
+                + sin(luv.y * 7.0 - uTime * 1.8) * 0.5;
+      col += hiMix(0.35) * pow(max(0.0, 1.0 - abs(sin(ph2))), 9.0) * 0.15;
+    } else {
+      // The front accents fade out once the bar is full so 100% reads as full water.
+      float frontVis = 1.0 - smoothstep(0.92, 1.0, fill);
+      float crest = smoothstep(0.06, 0.0, abs(along - fillLine)) * smoothstep(0.0, 0.06, fill) * frontVis;
+      col += hiMix(0.5) * crest * 0.4;
+      // A thin ripple just behind the front so the edge reads as moving water.
+      float behind = along - fillLine;
+      float lip = smoothstep(0.085, 0.02, abs(behind + 0.085)) * smoothstep(0.0, 0.2, fill) * frontVis;
+      col += hiMix(0.3) * lip * 0.14;
+      col *= 1.0 - 0.08 * smoothstep(0.03, 0.0, abs(behind + 0.17)) * smoothstep(0.0, 0.3, fill) * frontVis;
+    }
+  }
+
+  // --- toast: concentric drop rings fading from the landing point ---------
+  if (uKind == 5) {
+    vec2 dv = (luv - vec2(0.5, 0.32)) * vec2(aspect, 1.0);
+    float rr = length(dv);
+    float rings = pow(max(0.0, 1.0 - abs(sin(rr * 21.0 - uTime * 10.5))), 8.0);
+    col += hiMix(0.3) * rings * uCurrent * 0.6 * smoothstep(1.2, 0.05, rr) * (1.0 - 0.55 * textQuiet);
+  }
+
+  // --- field: a reading lens follows the caret ----------------------------
+  if (uKind == 6) {
+    float fx = (luv.x - uFocus) * aspect;
+    float lens = exp(-fx * fx * 5.0);
+    col += hiSoft() * lens * (0.035 + 0.16 * uCurrent);
+    float streak = pow(max(0.0, 1.0 - abs(sin(luv.x * aspect * 6.5 - uFlowPhase * 1.3 + luv.y * 3.0))), 12.0);
+    col += hiSoft() * streak * (0.012 + 0.2 * uCurrent);
+  }
+
+  // --- disclosure: poured column and splash rings -------------------------
+  if (uKind == 7) {
+    float px = (luv.x - 0.5) * aspect;
+    float column = exp(-px * px * 9.0);
+    float pour = smoothstep(0.06, 0.0, abs(luv.y - 0.55)) * column;
+    col += hiMix(0.05) * column * (0.02 + 0.2 * uCurrent) * smoothstep(0.0, 0.3, fill);
+    col += hiMix(0.375) * pour * uCurrent * 0.28;
+    vec2 dr = (luv - vec2(0.5, 0.48)) * vec2(aspect, 1.0);
+    float rr = length(dr);
+    float rings = pow(max(0.0, 1.0 - abs(sin(rr * 16.0 - uTime * 7.0 - uFlowPhase * 1.5))), 9.0);
+    col += hiMix(0.25) * rings * uCurrent * 0.38 * smoothstep(1.1, 0.05, rr);
+  }
+
+  // --- radios: bright lens under the selected option ----------------------
+  if (uKind == 8) {
+    float rx = (luv.x - uFocus) * aspect;
+    float lens = exp(-rx * rx * 2.8);
+    col += hiSoft() * lens * (0.045 + 0.17 * uCurrent);
+    float streak = pow(max(0.0, 1.0 - abs(sin(luv.x * aspect * 4.6 - uFlowPhase * 1.5 + luv.y * 2.8))), 12.0);
+    col += hiSoft() * streak * (0.015 + 0.26 * uCurrent);
+  }
+
+  // --- meter: zone-tinted waterline crest ---------------------------------
+  if (uKind == 9) {
+    vec3 zoneCol = uZone < 0.5
+      ? hiSoft()
+      : (uZone < 1.5 ? vec3(1.0, 0.86, 0.5) : vec3(1.0, 0.6, 0.44));
+    float crest = smoothstep(0.07, 0.0, abs(fromBottom - fillLine)) * smoothstep(0.0, 0.06, fill);
+    col += zoneCol * crest * 0.38;
+    col = mix(col, col * mix(vec3(1.0), zoneCol, 0.35), below * 0.4);
+  }
+
+  // --- select: bright lens under the chevron plus a quiet sheen -----------
+  if (uKind == 11) {
+    float sx = (luv.x - uFocus) * aspect;
+    float lens = exp(-sx * sx * 3.2);
+    col += hiSoft() * lens * (0.04 + 0.15 * uCurrent);
+    float streak = pow(max(0.0, 1.0 - abs(sin(luv.x * aspect * 4.4 - uFlowPhase * 1.4 + luv.y * 2.8))), 12.0);
+    col += hiSoft() * streak * (0.012 + 0.22 * uCurrent);
+  }
+
+  // --- select menu: a horizontal lens band under the active option row -----
+  if (uKind == 13) {
+    float my = luv.y - uFocus;
+    float mx = luv.x - 0.5;
+    float lens = exp(-my * my * 38.0) * (0.72 + 0.28 * exp(-mx * mx * 1.4));
+    col += hiSoft() * lens * (0.04 + 0.17 * uCurrent);
+    float streak = pow(max(0.0, 1.0 - abs(sin(luv.y * aspect * 5.4 + luv.x * 2.1 - uFlowPhase * 1.5 - uTime * 0.35))), 12.0);
+    col += hiSoft() * streak * (0.006 + 0.05 * uCurrent);
+  }
+
+  // --- toggle group: a bright lens under the last toggled button ---------
+  if (uKind == 12) {
+    float tx = (luv.x - uFocus) * aspect;
+    float lens = exp(-tx * tx * 2.8);
+    col += hiSoft() * lens * (0.045 + 0.17 * uCurrent);
+    float streak = pow(max(0.0, 1.0 - abs(sin(luv.x * aspect * 4.6 - uFlowPhase * 1.5 + luv.y * 2.8))), 12.0);
+    col += hiSoft() * streak * (0.015 + 0.26 * uCurrent);
+  }
+
+  // --- button hover: a meniscus ring, a soft centre and a small glint ------
+  if (uKind == 0) {
+    // Deepen the water slightly under the lens so the label keeps its contrast.
+    col *= mix(1.0, 0.88, hoverAmt);
+    float ringD = (hoverR - 0.3) * 5.2;
+    col += hiMix(0.35) * exp(-ringD * ringD) * 0.12 * hoverAmt;
+    col += hiSoft() * exp(-hoverR * hoverR * 4.0) * 0.04 * hoverAmt;
+    vec2 gl = hoverD - vec2(-0.09, -0.1);
+    col += vec3(1.0, 0.99, 0.94) * exp(-dot(gl, gl) * 55.0) * 0.17 * hoverAmt;
+  }
+
+  // --- light, rim and edge ------------------------------------------------
+  vec3 N = normalize(vec3(-slope.x, -slope.y, 1.0));
+  vec3 L = normalize(vec3(-0.38, -0.72, 0.58));
+  float spec = pow(max(dot(N, L), 0.0), 28.0);
+  // Text-bearing pools keep a quieter highlight so labels stay legible over the water.
+  spec *= (uKind == 5) ? 0.12 : mix(1.0, 0.3, textQuiet);
+  col += vec3(1.0, 0.99, 0.94) * spec * (0.55 + 0.5 * waveEnergy);
+
+  float topness = smoothstep(0.1, 0.95, 0.5 - vRel.y / uPoolSize.y);
+  float rim = smoothstep(1.7, 0.25, abs(d + 1.0));
+  col += hiMix(0.45) * rim * (0.1 + 0.18 * topness);
+
+  float bottomness = smoothstep(0.0, 0.95, 0.5 + vRel.y / uPoolSize.y);
+  float edgeDark = smoothstep(4.5, 0.0, abs(d + 0.6));
+  col *= 1.0 - 0.2 * edgeDark * bottomness;
+
+  col = clamp(col, 0.0, 1.0);
+  float alpha = mask * 0.985 * clamp(uAlpha, 0.0, 1.0);
+  outColor = vec4(col * alpha, alpha);
+}
+`;
+
+export const SPILL_FRAG = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+
+in vec2 vRel;
+in vec2 vPage;
+out vec4 outColor;
+
+uniform sampler2D uBackdrop;
+uniform vec2 uCanvasSize;
+uniform vec2 uWindowOrigin;
+uniform vec2 uWindowSize;
+uniform vec2 uPoolSize;
+uniform float uSpillTime;
+uniform float uDpr;
+uniform vec3 uTint;
+uniform vec3 uDeep;
+uniform vec3 uHi;
+
+${COMMON}
+
+vec3 hiMix(float t) { return mix(uHi, vec3(1.0), clamp(t, 0.0, 1.0)); }
+
+const float GRAV = 520.0;
+
+void addDroplet(inout float dAll, vec2 p, float t, vec2 start, vec2 vel, float r0, float delay) {
+  float tau = t - delay;
+  if (tau <= 0.001 || tau >= 1.48) return;
+  vec2 pos = start + vel * tau + vec2(0.0, 0.5 * GRAV * tau * tau);
+  float env = smoothstep(0.0, 0.055, tau) * (1.0 - smoothstep(1.12, 1.42, tau));
+  float r = r0 * env;
+  if (r < 0.25) return;
+  vec2 v = vel + vec2(0.0, GRAV * tau);
+  float sp = length(v);
+  vec2 dir = v / max(sp, 0.0001);
+  float tail = min(sp * 0.045, 15.0) * env;
+  float d = length(p - pos) - r;
+  d = smin(d, sdSegment(p, pos - dir * tail, pos) - r * 0.56, 2.0);
+  dAll = smin(dAll, d, 2.2);
+}
+
+void addStream(inout float dAll, vec2 p, float t, float x, float bottomY, float delay, float r0) {
+  float tau = clamp((t - delay) / 1.06, 0.0, 1.0);
+  if (tau <= 0.0 || tau >= 0.999) return;
+  float rise = smoothstep(0.0, 0.14, tau);
+  float fade = 1.0 - smoothstep(0.7, 1.0, tau);
+  float r = r0 * rise * fade;
+  if (r < 0.2) return;
+  float yHead = bottomY - 5.0 + 62.0 * pow(tau, 1.4);
+  yHead += sin(tau * 9.0 + x * 0.07) * 1.6;
+  float d = sdSegment(p, vec2(x, bottomY - 9.0), vec2(x, yHead)) - r;
+  d = smin(d, length(p - vec2(x, yHead)) - r * 1.3, 3.5);
+  dAll = smin(dAll, d, 5.0);
+}
+
+float spillSDF(vec2 p, float t, float hw, float hh) {
+  vec2 halfP = vec2(hw, hh);
+  float d0 = sdCapsule(p, halfP);
+
+  // Water swells just past the rim, then settles back into the pool.
+  float swell = smoothstep(0.0, 0.22, t) * (1.0 - smoothstep(0.92, 1.3, t));
+  float bulge = swell * (5.2 + 1.7 * sin(p.x * 0.085 + t * 10.0) * sin(p.y * 0.11 - t * 8.0) + 0.8);
+  float dAll = d0 - bulge;
+
+  // A modest lip of water rising around the top rim.
+  float cr = 13.0 * swell;
+  if (cr > 0.4) {
+    float c1 = length(p - vec2(0.0, -hh + 8.0 - 4.0 * swell)) - cr;
+    dAll = smin(dAll, c1, 12.0);
+    float c2 = length(p - vec2(-hw * 0.56, -hh + 9.0 - 2.0 * swell)) - cr * 0.62;
+    dAll = smin(dAll, c2, 9.0);
+    float c3 = length(p - vec2(hw * 0.56, -hh + 9.0 - 2.0 * swell)) - cr * 0.62;
+    dAll = smin(dAll, c3, 9.0);
+    float c4 = length(p - vec2(-hw + 4.0, 2.0)) - cr * 0.42;
+    dAll = smin(dAll, c4, 9.0);
+    float c5 = length(p - vec2(hw - 4.0, 2.0)) - cr * 0.42;
+    dAll = smin(dAll, c5, 9.0);
+  }
+
+  // Water pouring off the lower lip.
+  addStream(dAll, p, t, -hw * 0.72, hh, 0.05, 5.2);
+  addStream(dAll, p, t, -hw * 0.34, hh, 0.10, 4.2);
+  addStream(dAll, p, t,  hw * 0.03, hh, 0.02, 6.2);
+  addStream(dAll, p, t,  hw * 0.40, hh, 0.08, 4.4);
+  addStream(dAll, p, t,  hw * 0.74, hh, 0.04, 5.0);
+
+  // Ballistic droplets: up and sideways, then falling under gravity.
+  addDroplet(dAll, p, t, vec2(-hw * 0.56, -hh + 4.0), vec2(-82.0, -226.0), 8.8, 0.02);
+  addDroplet(dAll, p, t, vec2(-hw * 0.16, -hh + 2.0), vec2(-34.0, -274.0), 10.5, 0.00);
+  addDroplet(dAll, p, t, vec2( hw * 0.22, -hh + 2.0), vec2( 40.0, -262.0), 8.2, 0.03);
+  addDroplet(dAll, p, t, vec2( hw * 0.58, -hh + 5.0), vec2( 96.0, -218.0), 9.4, 0.05);
+  addDroplet(dAll, p, t, vec2( hw * 0.80, -4.0), vec2( 92.0, -150.0), 7.2, 0.08);
+  addDroplet(dAll, p, t, vec2(-hw * 0.80, -4.0), vec2(-90.0, -160.0), 7.6, 0.06);
+  addDroplet(dAll, p, t, vec2( hw * 0.40, -hh + 2.0), vec2( 22.0, -290.0), 6.0, 0.10);
+  addDroplet(dAll, p, t, vec2(-hw * 0.34, -hh + 2.0), vec2(-48.0, -286.0), 6.4, 0.12);
+  addDroplet(dAll, p, t, vec2( hw * 0.74, hh - 8.0), vec2( 78.0, -198.0), 6.6, 0.05);
+  addDroplet(dAll, p, t, vec2(-hw * 0.74, hh - 8.0), vec2(-78.0, -190.0), 6.2, 0.07);
+
+  return dAll;
+}
+
+void main() {
+  float t = uSpillTime;
+  float hw = uPoolSize.x * 0.5;
+  float hh = uPoolSize.y * 0.5;
+  float d0 = sdCapsule(vRel, vec2(hw, hh));
+  float d = spillSDF(vRel, t, hw, hh);
+
+  // The screen-space derivative of the distance field is the outward normal
+  // of the spill shape — the same domed-lens gradient the old four extra SDF
+  // samples gave, at one fifth of the fragment cost.  vRel.y points down while
+  // window y points up, hence the negated dFdy.
+  vec2 g = vec2(dFdx(d), -dFdy(d)) * uDpr;
+  float gl = length(g);
+  if (gl > 1.8) g *= 1.8 / gl;
+
+  float aa = 0.8 / max(uDpr, 1.0) + 0.16;
+  float outside = smoothstep(-0.4, 1.0, d0);
+  float mask = (1.0 - smoothstep(-aa, aa, d)) * outside;
+  if (mask <= 0.002) {
+    outColor = vec4(0.0);
+    return;
+  }
+
+  vec2 slope = -g * 0.7;
+  slope += vec2(sin(vRel.y * 0.11 + t * 7.0), cos(vRel.x * 0.09 - t * 6.0)) * 0.08;
+
+  float depth = clamp(-d / 11.0, 0.0, 1.0);
+  vec2 offPx = -slope * 15.0;
+  float offLen = length(offPx);
+  if (offLen > 16.0) offPx *= 16.0 / offLen;
+
+  vec2 pageUv = (vPage - uWindowOrigin) / uWindowSize;
+  vec2 duv = offPx / uWindowSize;
+  vec3 refr = vec3(
+    texture(uBackdrop, clamp(pageUv + duv * 1.07, vec2(0.001), vec2(0.999))).r,
+    texture(uBackdrop, clamp(pageUv + duv, vec2(0.001), vec2(0.999))).g,
+    texture(uBackdrop, clamp(pageUv + duv * 0.93, vec2(0.001), vec2(0.999))).b
+  );
+
+  float deep = smoothstep(0.0, 1.0, depth);
+  vec3 col = refr;
+  col *= mix(vec3(1.0), uTint, 0.42 + deep * 0.3);
+  col = mix(col, uDeep * vec3(1.2, 1.15, 1.12), 0.2 + deep * 0.25);
+
+  vec2 cp = vRel * 0.048 + vec2(-t * 0.9, t * 0.35);
+  float caust = causticPattern(cp, t * 2.2 + 0.6);
+  col += uHi * vec3(0.917, 1.0, 0.99) * caust * (0.22 + 0.28 * deep);
+
+  vec3 N = normalize(vec3(-slope.x, -slope.y, 1.0));
+  vec3 L = normalize(vec3(-0.36, -0.74, 0.56));
+  float spec = pow(max(dot(N, L), 0.0), 22.0);
+  col += vec3(1.0, 0.99, 0.94) * spec * 0.85;
+
+  float rim = smoothstep(1.8, 0.25, abs(d + 1.0));
+  col += hiMix(0.45) * rim * 0.22;
+
+  col = clamp(col, 0.0, 1.0);
+  float alpha = mask * 0.97;
+  outColor = vec4(col * alpha, alpha);
+}
+`;

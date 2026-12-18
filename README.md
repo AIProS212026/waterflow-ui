@@ -1,0 +1,1702 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="brand/lockup-light.svg">
+  <img src="brand/lockup-light.svg" alt="Waterflow UI" width="360" height="72">
+</picture>
+
+# waterflow-ui
+
+Water as an interface material. Waterflow UI is a small, zero-dependency component
+library: thirteen real, accessible HTML controls — **button, slider, switch, tabs,
+progress, toast, field, radios, disclosure, meter, checkbox, select, toggle
+group** — each sitting in a shallow
+pool whose surface bends a live snapshot of the page behind it, ripples when
+touched and settles when left alone. It also ships a reusable full-viewport
+**launch screen** (`Waterflow.launch()`) that liquefies and drains away to reveal
+the page.
+
+With thanks to [LiquidGlass](https://liquidglass.onemorethink.dev/) — an early
+reference for material-led interface components. Here the material is **water**:
+it moves, sloshes, spills and settles, and the progress vessel fills from the
+left like a tide coming in.
+
+- **Real controls.** Every component is a native `<button>`, `<input>`
+  (checkbox, radio, range), `<select>`, `<textarea>`, `<progress>`, `<meter>`,
+  `<output>` or an ARIA widget (`tablist`, `progressbar`, `radiogroup`,
+  `group` of `aria-pressed` buttons); keyboard, form and screen-reader
+  behaviour stay intact — no fake divs replace the real element. Usage is
+  declarative: add `data-water` and the library mounts the water around it
+  (a checkbox opts into the square Checkbox with `data-water="checkbox"`; a
+  bare `<input type="checkbox" data-water>` stays a Switch).
+- **Never stuck.** WebGL2 renders the water. When WebGL2 is unavailable, when
+  `prefers-reduced-motion: reduce` is set, when the page snapshot fails, or when
+  the GL context is lost, a CSS still-water fallback takes over automatically
+  and every control keeps working in all of those modes.
+- **A launch screen included.** `Waterflow.launch()` builds a full-viewport
+  water sheet, a real launch button and title/copy; pressing it fills the pool,
+  shows the Button's own spill for about 500 ms while its host stays intact,
+  then drains the whole screen in uneven vertical columns — narrow columns clear
+  first, so the edge breaks into ragged fingers, while rivulets and single drops
+  run ahead with thin trails that clear last — then removes itself and moves
+  focus to the page. It works on the ES module and plain-script builds, needs no
+  `init()`, supports a declarative `data-water-launch` element, and is skipped
+  under reduced motion.
+- **Eight themes.** Juice-and-water palettes — **water**, **orange**, **grape**,
+  **apple**, **berry**, **matcha**, **rose**, **midnight** — recolour the shaders,
+  the CSS fallback, focus rings and accent text; or pass any hex colour. Labels
+  over pools are measured for WCAG AA contrast in every theme and mode.
+- **No framework, no build step, no runtime dependencies.** One ES module
+  (`dist/waterflow.js`), one stylesheet (`dist/waterflow.css`), TypeScript
+  declarations (`dist/waterflow.d.ts`), and a UMD build
+  (`dist/waterflow.global.js` — global, CommonJS or AMD) for pages without
+  modules or a bundler.
+
+**Status:** version 0.1.1.
+
+**Live demo:** <https://waterflowui.loc.cc/> — the documentation site: the
+all-components demo on `/` (the library launch screen on every visit, then the
+**site index** built from the library's own Tabs and Select, an introduction,
+thirteen live controls on preview cards whose titles open their pages, launch
+replay and the eight-theme dock — no code blocks). **Documentation** lives under
+<https://waterflowui.loc.cc/docs/>: four guides
+([getting started](https://waterflowui.loc.cc/docs/),
+[themes](https://waterflowui.loc.cc/docs/themes/),
+[API](https://waterflowui.loc.cc/docs/api/),
+[browser support](https://waterflowui.loc.cc/docs/browser-support/)) and one
+page per control plus the launch screen
+(<https://waterflowui.loc.cc/docs/button/> …
+<https://waterflowui.loc.cc/docs/launch/>) with a live sample, what it does,
+options, markup, API and accessibility notes. Plain consumer example:
+<https://waterflowui.loc.cc/examples/plain.html>.
+
+## Install
+
+### With a bundler (npm)
+
+```sh
+npm install waterflow-ui
+```
+
+```js
+import Waterflow from 'waterflow-ui';
+import 'waterflow-ui/waterflow.css';
+```
+
+`package.json` declares `exports` (`.` → ES module + types, `./waterflow.css`,
+`./waterflow.min.css`, `./waterflow.min.js`, `./style.css`, `./package.json`),
+`main`, `module`, `browser`, `types`, `style`, `sideEffects` (the CSS and the JS
+builds) and `unpkg`/`jsdelivr` → `dist/waterflow.global.js`.
+
+### Without a bundler (ES module)
+
+Copy `dist/waterflow.js` and `dist/waterflow.css` next to your page and load
+them directly (ES modules need HTTP(S), not `file://`):
+
+```html
+<link rel="stylesheet" href="dist/waterflow.css" />
+<script type="module" src="dist/waterflow.js"></script>
+```
+
+`dist/waterflow.d.ts` describes the whole API for TypeScript editors.
+
+### Plain `<script>` tag (no modules, no bundler)
+
+```html
+<link rel="stylesheet" href="dist/waterflow.css" />
+<script src="dist/waterflow.global.js"></script>
+<script>
+  // window.Waterflow = { init, getInstances, launch, version }
+  var wf = Waterflow.init({ root: '#page' });
+</script>
+```
+
+`dist/waterflow.global.js` is the same library wrapped in a UMD wrapper: under
+AMD (`define`) it registers the factory, under CommonJS (`module.exports`) it
+exports the API, and otherwise it assigns `globalThis.Waterflow`. Omitting the
+inline `init()` also works: the script auto-mounts every `[data-water]` control
+on `DOMContentLoaded` (or after a 100 ms fallback). The global is also declared
+in `dist/waterflow.d.ts` (`interface Window { Waterflow: … }`).
+
+### Server-side rendering (Node, SSR frameworks)
+
+Importing the ES module where `window` and `document` do not exist is safe: it
+has no side effects and never throws (auto-mount only runs in a browser).
+Calling `init()` or `launch()` without a DOM throws a descriptive error —
+`Waterflow.init requires a browser DOM (document is not available in this
+environment)` / `Waterflow.launch requires a browser DOM (document is not
+available in this environment)` — so render the markup on the server and call
+them from a client-only hook (`useEffect`, `onMounted`, …). The plain-script
+build can also be evaluated in a DOM-less context; it only touches the DOM when
+`init()` or `launch()` runs.
+
+## Compatibility
+
+| How you use it | Status | How it was checked |
+| --- | --- | --- |
+| ES module in the browser (`type="module"`) | Supported | demo, plain example and fixtures in Chromium, Firefox and WebKit |
+| Plain `<script>` tag (`dist/waterflow.global.js`) | Supported; UMD wrapper (AMD `define`, CommonJS `module.exports`, otherwise `globalThis.Waterflow`) | `tests/fixtures/global.html` in all three engines: `window.Waterflow`, explicit init, theme attr → pools, click → fill → spill, `destroy()` leaf-clean; `scripts/build.mjs` and `scripts/verify-package.mjs` evaluate the AMD and CommonJS branches in `vm` |
+| Launch screen (`Waterflow.launch()`) | Supported; needs no `init()`. Its start control is the library's own Button component (the same `[data-water]` button as `#dive-button`), driven by a private instance the launch creates and destroys itself | `gate` section in all three engines: demo launch on phone and desktop, `tests/fixtures/launch-standalone.html` (ES module without `init()`), `tests/fixtures/launch-global.html` (plain-script declarative mount), no-WebGL2 CSS fallback, reduced motion, JavaScript disabled and a blocked module script; the launch control is asserted to be the library Button component (same pool markup, labels, announcer, computed styling and fill/spill behaviour, while `#dive-button` is checked unchanged) |
+| Bundler (`import 'waterflow-ui'`) | Supported | Tarball packed with `npm pack` and bundled with **esbuild 0.28.2, Rollup 5.0.0, Vite 8.4.4 and webpack 5.113.0** in a throwaway folder outside the package; each bundle loaded in Chromium — version, one pool per control, shared canvas, CSS rules, WebGL2 mode and a live Button fill all intact (`verification/bundler-smoke/report.json`). Also `exports` / `main` / `module` / `browser` / `types` / `sideEffects` fields + Node self-reference `import('waterflow-ui')` |
+| SSR / Node import | Import is side-effect free and safe; `init()` and `launch()` throw clearly without a DOM | `node scripts/verify-package.mjs`: imports `dist/waterflow.js` with no DOM, asserts the `init()` and `launch()` errors, evaluates `dist/waterflow.global.js` in a DOM-less `vm` context |
+| npm tarball | 15 files: `package.json`, `README.md`, `LICENSE`, `dist/waterflow.js`, `dist/waterflow.min.js`, `dist/waterflow.global.js`, `dist/waterflow.global.min.js`, `dist/waterflow.css`, `dist/waterflow.min.css`, `dist/waterflow.d.ts`, `brand/mark.svg`, `brand/mark-mono.svg`, `brand/favicon.svg`, `brand/lockup-light.svg`, `brand/lockup-dark.svg` | `npm pack --dry-run --json` inside `verify-package.mjs` |
+| `destroy()` | Removes canvas, pools, announcer, listeners, observers, timers and inline theme variables; restores original DOM | library fixtures (bare, two-root, demo, components, lab, theme), the global-script fixture and the launch screen |
+
+Limits, plainly:
+
+- **The launch overlay is fixed to the viewport.** `launch()` always builds its
+  own full-screen dialog; draining a custom element or part of a page is
+  deliberately not supported.
+- **`init()` is browser-only.** SSR output is plain HTML that hydrates and mounts
+  on the client.
+- **Snapshot capture is DOM-based**, not a pixel screenshot; see
+  [What the snapshot captures](#what-the-snapshot-captures--and-what-it-does-not)
+  for exclusions and the texture-size / ~4.6 MP cap.
+- **No real device or screen reader.** Testing ran in headless Chromium, Firefox
+  and WebKit, with software WebGL2 and one desktop GPU — see
+  [Browser support](#browser-support).
+
+## Quick start
+
+Five lines of markup, zero JavaScript calls:
+
+```html
+<link rel="stylesheet" href="dist/waterflow.css" />
+<button type="button" data-water>Dive in</button>
+<input type="range" data-water min="0" max="100" value="40" aria-label="Strength" />
+<script type="module" src="dist/waterflow.js"></script>
+```
+
+On load the module finds every `[data-water]` control, wraps it in a
+`.wf-pool`, and mounts one shared WebGL2 canvas per **capture root** — the
+nearest `[data-water-root]` ancestor, or `<body>` if there is none. To pass
+options or control the timing, import the module and call `init()` from your own
+module script (it runs before the auto-mount):
+
+```js
+import Waterflow from './dist/waterflow.js';
+
+const wf = Waterflow.init({
+  root: '#page',          // element or selector to snapshot (default: <body>)
+  theme: 'water',         // 'water' | 'orange' | 'grape' | 'apple' | 'berry' | 'matcha' | 'rose' | 'midnight' | '#rrggbb' | { base, ... }
+  loadingMs: 1600,        // button fill duration
+  successMs: 2000,        // spill duration
+  toastMs: 3200,          // default toast auto-hide (0 = stays until dismissed)
+  toastDrops: 5,          // drops per toast arrival, clamped 1–12 (1 = one centred drop)
+  toastSpeed: 1,          // arrival speed multiplier, clamped 0.25–3 (1 = 500 ms timeline)
+});
+```
+
+`init()` is idempotent per root: calling it again returns the same instance.
+To theme declaratively without JavaScript, add `data-water-theme="orange"` to
+your capture root (or `<body>`), or to a single `[data-water]` control — see
+[Themes](#themes).
+
+The launch screen is a separate one-call entry point — no `init()` required:
+
+```js
+import Waterflow from './dist/waterflow.js';
+
+Waterflow.launch({
+  title: 'Water', accent: 'flow',
+  text: 'The water drains down the screen and the page opens.',
+  buttonLabel: 'Tap to launch',
+  theme: 'water',
+  duration: 3300,       // drain phase in ms after the 520 ms fill (default)
+  once: false,          // true = show once per browser (localStorage)
+  onFinish: ({ reason, mode }) => console.log('launched', reason, mode),
+});
+```
+
+See [Launch screen](#launch-screen) for every option, the controller, the
+declarative `data-water-launch` element and the event.
+
+## Components
+
+All thirteen are detected from the real element and its role/tag — there is no
+`data-water="swim"` style kind option. The one explicit opt-in is
+`data-water="checkbox"`: a bare `<input type="checkbox" data-water>` stays a
+Switch.
+
+| Component | Real element | State attribute on control + pool | Event on the control (bubbles) |
+| --- | --- | --- | --- |
+| Button | `<button data-water>` (no `aria-expanded`) | `data-water-state="idle\|loading\|success"` | `waterflow:state` `{state, progress}` |
+| Slider | `<input type="range" data-water>` | `--p` (0..1) on the pool | `waterflow:input` `{value, percent}` |
+| Switch | `<input type="checkbox" data-water>` | `data-water-state="off\|on"` | `waterflow:state` `{state, checked}` |
+| Tabs | `[role="tablist"][data-water]` with `[role="tab"]` children | selection in `aria-selected` / `hidden` | `waterflow:state` `{state:'selected', index, tabId, panelId}` |
+| Progress | `<progress data-water>` or `[role="progressbar"][data-water]` | `data-water-state="filling\|full\|indeterminate"` | `waterflow:progress` `{value, min, max, percent, indeterminate}` |
+| Toast | `<output data-water>` (or `[role="status"]` / `[aria-live="polite"]`) | `data-water-state="hidden\|shown"` | `waterflow:state` `{state:'shown'\|'hidden', message}` |
+| Field | `<input type="text\|search\|email\|password\|tel\|url\|number" data-water>` or `<textarea data-water>` | `data-water-state="empty\|filled\|invalid"`, `--wf-fill` | `waterflow:input` `{value, length, percent}` |
+| Radios | `[role="radiogroup"][data-water]` with native `<input type="radio">` inside `<label>`s | checked input + indicator geometry in `--wf-radio-x`/`-w`/`-o` | `waterflow:state` `{state:'selected', index, value, optionId, name}` |
+| Disclosure | `<button data-water aria-expanded aria-controls="…">` | `data-water-state="closed\|open"`, `aria-expanded` | `waterflow:state` `{state:'open'\|'closed', expanded}` |
+| Meter | `<meter data-water>` | `data-water-state="optimum\|suboptimum\|poor"` (zone), `--wf-fill` | `waterflow:progress` `{value, min, max, percent, indeterminate:false, zone, low, high, optimum}` |
+| Checkbox | `<input type="checkbox" data-water="checkbox">` | `data-water-state="off\|mixed\|on"`, `--wf-fill`, `--wf-check`, `--wf-mixed` | `waterflow:state` `{state:'off'\|'mixed'\|'on', checked, indeterminate}` |
+| Select | `<select data-water>` (single-select) | `data-water-state="selected"`, `aria-haspopup`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, `--wf-fill` | `waterflow:state` `{state:'selected', index, value, optionId, label}` |
+| Toggle group | `[role="group"][data-water]` with `<button type="button" aria-pressed>` children | `aria-pressed` per button; `data-water-state="on\|off"` and `--wf-fill` on group + pool | `waterflow:state` `{state:'on'\|'off', index, active, value, pressed, count}` |
+
+Every event carries its payload in `event.detail` and bubbles, so one listener
+on the root catches them all.
+
+### Button
+
+```html
+<button type="button" data-water id="save">Dive in</button>
+```
+
+Click, tap, `Enter` or `Space` drops a ripple, then:
+
+- **loading** — the label counts up (`Filling 42%` by default), the pool fills
+  like a vessel, `aria-busy="true"` and `aria-disabled="true"` are set, and the
+  root announcer says “Filling the water button.”
+- **success** — the label becomes `Spilled!`, the surface tips over its rim,
+  `aria-busy="false"` / `aria-disabled="true"`; the announcer says
+  “Done — the water spilled over.”
+- **idle** — the original label markup is restored, `aria-busy="false"`, and
+  `aria-disabled` is removed.
+
+While busy, clicks are ignored. The library wraps the button's content in
+`.wf-button__label` (unless a `[data-water-label]` child exists) and reserves the
+button's min-width so the label count-up does not reflow the page.
+
+On desktop, hovering the button adds a water reaction without changing press
+behaviour: the pointer raises a local dome in the surface (refraction bulge under
+the cursor, a meniscus ring and a small glint), tracks the pointer while it stays
+inside, and eases out when the pointer leaves; entering also drops a larger
+ripple. While the lens is active the water darkens slightly so the label keeps
+WCAG AA contrast (measured worst pixel ≥ 4.70:1 across all eight themes while
+hovering). Touch and keyboard focus do not trigger the hover lens. In the CSS
+fallback the still-water surface brightens slightly on hover. Only the Button
+has the lens — other controls keep their existing pointer wake.
+
+### Slider
+
+```html
+<input type="range" data-water min="0" max="100" step="1" value="36"
+       aria-label="Tide current strength" aria-valuetext="36 percent" />
+```
+
+The native range input stays in place and keeps all of its native keyboard
+behaviour (arrows, `Home`/`End`, `PageUp`/`PageDown`). The library writes the
+fraction `0..1` to `--p` on the pool, pushes a bow wave ahead of the thumb while
+dragging, splashes on tap, and leaves a wake when a pointer crosses the channel
+(WebGL2 mode). It does **not** rewrite `aria-valuetext`; keep that in sync in
+your own `input` handler if you want a spoken value. There is no
+`setState`/`getState` for the slider — set `.value` and dispatch `input`
+natively.
+
+### Switch
+
+```html
+<input type="checkbox" data-water id="night-tide" aria-label="Night tide" />
+```
+
+A real checkbox. If it has no `role`, the library adds `role="switch"`; it
+accepts clicks, taps, `Space` and a wrapping `<label for="…">`. Turning it on
+opens a sluice across the pool; turning it off drains it. The pool receives
+`--wf-on` (`0`/`1`) and `--wf-fill` (`0.2` off, `0.94` on) for CSS fallbacks and
+styling hooks.
+
+### Tabs
+
+```html
+<div role="tablist" aria-label="Tide notes" data-water id="tide-tabs">
+  <button type="button" role="tab" id="tab-lagoon" aria-controls="panel-lagoon" aria-selected="true">Lagoon</button>
+  <button type="button" role="tab" id="tab-reef" aria-controls="panel-reef" aria-selected="false">Reef</button>
+  <button type="button" role="tab" id="tab-deep" aria-controls="panel-deep" aria-selected="false">Deep</button>
+</div>
+<div role="tabpanel" id="panel-lagoon" aria-labelledby="tab-lagoon">…</div>
+<div role="tabpanel" id="panel-reef" aria-labelledby="tab-reef" hidden>…</div>
+<div role="tabpanel" id="panel-deep" aria-labelledby="tab-deep" hidden>…</div>
+```
+
+Each `[role="tab"]` needs a unique `id` and `aria-controls` pointing at a panel
+`id` (panels may live anywhere in the document). The library wires:
+
+- **Click / tap** to select the tab.
+- **Roving tabindex** — only the selected tab is in the Tab order.
+- **Keyboard** — `ArrowRight`/`ArrowDown` selects the next tab,
+  `ArrowLeft`/`ArrowUp` the previous (wrapping), `Home`/`End` the first/last;
+  focus and selection move together.
+- **Panels** — `hidden` is toggled and a debounced recapture is scheduled, so the
+  water bends the newly shown panel.
+- A lens indicator slides under the selected tab and the water follows it.
+
+The initial selection is the tab with `aria-selected="true"`, otherwise the
+first tab. Restore on `destroy()` puts original `aria-selected`, `tabindex` and
+`hidden` values back.
+
+### Progress
+
+Native `<progress>`:
+
+```html
+<progress data-water id="fill" max="100" value="25" aria-labelledby="fill-label"></progress>
+```
+
+or an ARIA progressbar:
+
+```html
+<div role="progressbar" data-water aria-label="Sluice level"
+     aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"></div>
+```
+
+- **Determinate — fills left → right.** 0% sits at the left edge, 100% reaches
+  the right edge. Update the `value` attribute (`<progress>`) or
+  `aria-valuenow` (`role="progressbar"`), and `max` / `aria-valuemax` /
+  `aria-valuemin` as needed; a per-control `MutationObserver` picks up value
+  changes and the water eases to the new level with a slosh. The leading edge is
+  a bright curved **crest** — the moving water front, with a bow and a ridge
+  that fade once the vessel is full — instead of a flat rectangle. (Setting the
+  JS property without the attribute is not observed.)
+- **Indeterminate — travels left → right.** A `<progress>` with **no** `value`
+  attribute, or a `role="progressbar"` with **no** `aria-valuenow`. In WebGL2 a
+  crest band sweeps left → right across the full-width vessel and the render
+  loop stays alive; in the CSS fallback the full-width fill carries the same
+  crest at its right edge and a repeating highlight band animates left → right
+  (`wf-progress-flow`), while the element rests in `data-water-state="indeterminate"`.
+
+`--wf-fill` (0..1) is kept on the pool. The CSS fallback fill is anchored at the
+left (`left: 0`, width `calc(var(--wf-fill) * 100%)`) and its crest is the
+`::after` pseudo-element on the fill's right edge. The `progress` test section
+measures direction in both renderers and every theme — pixel columns in WebGL2
+and fill geometry + pixels in the CSS fallback.
+
+### Toast
+
+```html
+<output data-water id="toast" aria-live="polite" aria-atomic="true"></output>
+```
+
+The live region **is** the toast. An `<output>` (or any other element) is
+mounted as a Toast only when it is a live region (`role="status"`,
+`role="alert"`, `aria-live="polite"` or `"assertive"`) or is explicitly marked
+`data-water="toast"`; a plain readout `<output data-water>` with no live-region
+role is ignored (use a non-water `<output data-water-ui>` for readouts). It
+starts hidden while empty. Show it by setting its `textContent` (or calling
+`showToast`): by default **five separate water drops** fall from the top of the
+viewport on staggered lanes, run together and merge at the toast slot, and the
+pool opens from a small blob into the message pill while the text fades in. The
+whole arrival is one CSS timeline — `wf-toast-drop-fall` on each drop,
+`wf-toast-pool-open` on the pool and `wf-toast-text-in` on the label — lasting
+500 ms ÷ speed (500 ms at the default speed 1), with the message fully opaque
+by 70 % of it (350 ms at default; the old single-drop fade was opaque at
+328 ms). `data-water-arrive` is present on the pool while the arrival plays and
+the pool stays click-through until it finishes, when the attribute and the drop
+overlay are removed. The pool ripples and settles, and screen readers announce
+the text through `role="status"`. The library guarantees `role="status"`,
+`aria-live="polite"` and `aria-atomic="true"` if you omit them.
+
+- **Drop count and arrival speed are configurable** at three levels, with
+  precedence call options > element attributes > init options:
+  - Page / instance: `Waterflow.init({ toastDrops: 5, toastSpeed: 1 })`.
+    `toastDrops` defaults to 5, is rounded and clamped to **1–12** (`1` spawns
+    one centred drop). `toastSpeed` defaults to 1, is a multiplier clamped to
+    **0.25–3** (2 = twice as fast, 250 ms arrival; 0.5 = half speed, 1000 ms).
+  - Per element: `data-water-drops="3" data-water-speed="1.5"` on the toast
+    element; read on every show.
+  - Per show: `wf.showToast('#toast', 'Saved.', { drops: 1, speed: 2 })`.
+    `options` is `{ drops?, speed?, duration? }`; `duration` overrides
+    `data-water-duration` and `toastMs` for this show (`0` keeps it open), and
+    calling `showToast(target, message)` with no options uses the configured
+    defaults unchanged. Out-of-range numbers are clamped, and non-numeric
+    values fall through to the next level (so `data-water-drops="abc"` uses
+    `toastDrops`, and `drops: 'abc'` uses the element attribute or
+    `toastDrops`). A number as the third argument is shorthand for
+    `{ duration }`.
+  ```js
+  const wf = Waterflow.init({ root: '#page', toastDrops: 3, toastSpeed: 1.5 });
+  wf.showToast('#toast', 'Tide logged.');                      // 3 drops, ~333 ms arrival
+  wf.showToast('#toast', 'One drop.', { drops: 1, speed: 2 }); // overrides both for this show
+  wf.showToast('#toast', 'Hold this.', { duration: 0 });       // stays until dismissed
+  ```
+- **Drops are a decorative overlay.** The library spawns a `<div class="wf-toast-drops" aria-hidden="true" data-water-ui>` on `<body>` for the arrival, with one `<span class="wf-toast-drop">` child per configured drop (five by default; each styled with the active theme's `--wf-w-*` tokens). The layer is `position: fixed; inset: 0; pointer-events: none` (so it never blocks clicks on the page regardless of count or speed) and sits at `z-index: calc(var(--wf-z-pool, 9001) - 1)`. Because the layer is on `<body>` — possibly outside the ancestor that scopes `--wf-z-pool` — the library copies the pool's resolved z-index onto the layer as `--wf-z-pool`, so the drops land just under the pool layer and above the canvas, passing behind fixed chrome and staying clear of controls' hit areas. Each drop gets its lane, merge point, size and timing as inline `--wf-drop-*` custom properties and converges on the centre of the toast slot, where the pool's opening animation takes over; `--wf-toast-arrive-ms` on the pool (500 ms ÷ speed) scales the pool opening and text fade, while drop delays and durations divide by the same speed. The layer is removed when the arrival finishes (or on hide/destroy).
+- Auto-hides after `options.toastMs` (default 3200 ms). Per-element override:
+  `data-water-duration="600"` (milliseconds; `0` means stay until hidden);
+  per-show override: `showToast(target, message, { duration: 600 })`.
+- Click/tap on the toast dismisses it early; hiding removes `data-water-arrive`,
+  removes the drop overlay and clears its text.
+- Whatever the drop count or speed, the message ends fully opaque and legible,
+  and the drops never intercept pointer events.
+- Under `prefers-reduced-motion: reduce` the arrival is skipped entirely — no
+  drops are spawned, `data-water-arrive` is not set, and the message appears in
+  place, fully visible, whatever `toastDrops` / `toastSpeed` / attributes say.
+- If the element already has text when mounted, it is shown immediately.
+- Give it a stable box (e.g. inside a fixed dock) so its size does not shift the
+  page while it appears.
+
+### Field
+
+```html
+<input type="text" data-water id="log-title" aria-label="Log title" placeholder="Name this tide…" />
+<!-- or -->
+<textarea data-water id="notes" aria-label="Notes" rows="3"></textarea>
+```
+
+- Supported elements: `<input>` of type `text`, `search`, `email`, `password`,
+  `tel`, `url` or `number`, and `<textarea>`. The real input stays focusable,
+  typeable and submits normally.
+- The water level follows the width of the text:
+  `--wf-fill = 0.24 + 0.72 × clamp(measured widest line / content width, 0, 1)`,
+  measured with canvas `measureText` in the field's own computed font against
+  its padding box (`clientWidth` minus left/right padding), so an empty field
+  holds a shallow 24 % pool and text that reaches the right edge fills it; a
+  textarea measures its widest wrapped line. When no layout width or canvas is
+  available (e.g. `type="number"`), it falls back to `length / 24`.
+  `data-water-state` is `empty`, `filled` or `invalid` on the control and the
+  pool.
+- While typing, the water lens tracks the caret — the input's text offset plus
+  the measured width of the text after its last newline in a textarea, so it
+  follows a wrapped line and drops to the next (falls back to the pool centre
+  when the browser does not expose a selection, e.g. `type="number"`); ripples
+  follow the caret in WebGL2.
+- Validation is yours: set `aria-invalid="true"` (or `data-water-invalid="true"`)
+  on the field and the library observes it, switches to `invalid` and leaves the
+  value and fill alone; remove it to return to `filled`/`empty`.
+- Native `input` events emit `waterflow:input {value, length, percent}` (also on
+  `setState`). `drag`-free, no hidden mirror input is created.
+
+### Radios
+
+```html
+<div role="radiogroup" aria-labelledby="anchorage-label" data-water id="anchorage">
+  <label><input type="radio" name="anchorage" value="harbor" checked />Harbor</label>
+  <label><input type="radio" name="anchorage" value="reef" />Reef</label>
+  <label><input type="radio" name="anchorage" value="deep" />Deep</label>
+</div>
+```
+
+- Native radio inputs inside wrapping `<label>`s keep their native keyboard
+  behaviour (Tab enters on the checked radio, arrow keys move selection) and
+  their form semantics. Standalone `input[type="radio"]` elements outside a
+  `[role="radiogroup"]` are ignored.
+- A lens `.wf-radio-indicator` is positioned over the selected `<label>` using
+  three pool custom properties: `--wf-radio-x` (offset from the pool's left
+  edge), `--wf-radio-w` (option width) and `--wf-radio-o` (`1` when a radio is
+  selected, `0` when none is). The pool's water focus follows the same option and
+  a wake crosses the pool on change.
+- Selection emits `waterflow:state {state:'selected', index, value, optionId, name}`
+  — `optionId` is the radio's `id`, `name` is its `name` attribute.
+- Initial selection comes from the `:checked` radio; if none is checked the
+  indicator stays hidden (`--wf-radio-o: 0`).
+- The library enforces a single checked radio even if names are missing; the
+  optional `<span class="wf-radio__dot" aria-hidden="true"></span>` inside a label
+  is just a styled dot.
+
+### Disclosure
+
+```html
+<button type="button" data-water aria-expanded="false" aria-controls="detail-panel">Tide forecast</button>
+<div id="detail-panel" hidden>…</div>
+```
+
+- A real `<button>` with `aria-expanded` is detected as a disclosure instead of
+  the fill button. Click, tap, `Enter` and `Space` toggle `aria-expanded` and flip
+  `hidden` on every id listed in `aria-controls` (space-separated ids allowed).
+  Panels are resolved from `aria-controls` at mount and re-resolved whenever
+  `aria-controls` changes, so panels added to the DOM later are followed too;
+  `destroy()` still restores each panel's original `hidden` value.
+- `data-water-state` is `closed` or `open` on the control and pool; `--wf-fill`
+  goes from `0.3` to `0.96`, and the water column pours up (flowing, pulsing
+  rings at the rim in WebGL2). Showing or hiding the panel also triggers the
+  normal debounced recapture, so the water bends the newly visible panel.
+- Emits `waterflow:state {state:'open'|'closed', expanded}`.
+- Setting or removing `aria-expanded` yourself is observed and syncs the water
+  and panels; `setState(target, true|false|'open'|'closed')` does the same.
+  `destroy()` restores the original `aria-expanded` and panel `hidden` values.
+
+### Meter
+
+```html
+<meter data-water id="salt" min="0" max="100" low="35" high="70" optimum="85"
+       value="68" aria-labelledby="salt-label"></meter>
+```
+
+- A real `<meter>` sits in a pool; the native meter chrome is hidden and the water
+  is the gauge. The crest and fill are tinted by zone in both renderers:
+  **optimum** teal, **suboptimum** amber, **poor** coral.
+- Zones follow the HTML specification's rule:
+  - `optimum < low`: `value <= low` optimum, `<= high` suboptimum, above poor.
+  - `optimum > high`: `value >= high` optimum, `>= low` suboptimum, below poor.
+  - otherwise `low <= value <= high` is optimum, outside it suboptimum.
+- `data-water-state` (control and pool) equals the zone; `--wf-fill` is
+  `(value - min) / (max - min)`. `min` defaults to `0`, `max` to `1`.
+- Change the `value` attribute, or call `setState` with a number. The observer
+  also re-reads `min`, `max`, `low`, `high` and `optimum` when those attributes
+  change and eases the water to the new level (with a slosh in WebGL2).
+- Emits `waterflow:progress {value, min, max, percent, indeterminate:false, zone, low, high, optimum}`
+  — the same event as progress, with the meter zone fields added.
+
+### Checkbox
+
+```html
+<input type="checkbox" data-water="checkbox" id="night-tide" aria-label="Night tide" />
+```
+
+A real checkbox drawn as a 56 px rounded-square pool with a tick mark over the
+water. The explicit `data-water="checkbox"` matters: a bare
+`<input type="checkbox" data-water>` is a [Switch](#switch).
+
+- A click, tap, `Space` or a wrapping `<label for="…">` toggles it natively;
+  the library follows the checkbox's `change` event. The pool's water level is
+  `--wf-fill` `0.2` off, `0.5` mixed and `0.94` on, the tick draws in through
+  `--wf-check` (`0`/`1`) and a mixed state shows a bar through `--wf-mixed`
+  (`0`/`1`). The mark is the generated `.wf-check__mark` span (with
+  `aria-hidden="true"`); the real input stays full-size, transparent and on top.
+- `data-water-state` is `off`, `mixed` or `on` on the control and pool.
+- **Indeterminate:** set `el.indeterminate = true` and dispatch `change`
+  natively, start mixed with `data-water-indeterminate="true"` on the input, or
+  call `setState(el, 'mixed')`.
+- Emits `waterflow:state {state:'off'|'mixed'|'on', checked, indeterminate}`.
+- `setState(target, true|false|'mixed')` — also accepts `'on'`, `'off'`,
+  `'indeterminate'` and `'checked'`/`'unchecked'`; `getState(target)` returns
+  `'mixed'` while indeterminate, otherwise a boolean. `destroy()` restores the
+  original `checked` and `indeterminate` values.
+
+### Select
+
+```html
+<select data-water id="depth" aria-label="Depth">
+  <option value="neap">Neap</option>
+  <option value="mean" selected>Mean</option>
+  <option value="spring">Spring</option>
+</select>
+```
+
+- A real single-select `<select>` sits over the pool; the native chrome is
+  hidden (`appearance: none`) and a CSS chevron (`.wf-pool--select::after`)
+  marks the right edge (it turns up while the option list is open). A
+  `<select multiple>` or one with a numeric `size` above 1 is ignored and left
+  native.
+- **Water option list.** Clicking, tapping or pressing `ArrowDown`/`ArrowUp`/
+  `Enter`/`Space` on the select opens a library-owned listbox instead of the
+  browser's native popup. The menu is created lazily on first open as
+  `div.wf-pool.wf-pool--selectmenu#wf-selectmenu-<instanceId>-<controlId>`
+  (`role="listbox"`, `aria-label` taken from the select's label) and portalled
+  to `document.body`, so it is never clipped by an ancestor's overflow and
+  stays out of the page's pool count until used. It floats in the viewport
+  (fixed, 8 px below the trigger, or flipped above when it does not fit; width
+  matches the pool and clamps to at least 140 px and the viewport, with an 8 px
+  margin), and the option list scrolls inside it (`max-height` set to the room
+  available). Options are `div.wf-selectmenu__option[role="option"]` rows
+  (≥ 48 px, wrapping text) carrying `id`, `data-index`, `data-value`,
+  `data-option-id`, `aria-selected` and `aria-disabled`; hidden options are
+  skipped and `<optgroup>` becomes a `role="group"` with a visible group label.
+  The menu is the same pool material as the other controls: a rounded-rect
+  shader kind (`selectmenu`, index 13), a horizontal lens band that follows the
+  active row and the active pill, or the CSS still-water fallback; theme variables
+  are copied onto the portal so a per-control `data-water-theme` still applies.
+- **Menu state and fill.** While open the select carries `aria-expanded="true"`,
+  `aria-controls="<menuId>"` and `aria-activedescendant="<optionId>"` (focus
+  stays on the select); the menu and pool carry `data-water-open`, the active
+  row carries `data-active`, and `--wf-menu-focus` (row centre as a top-down
+  fraction) and `--wf-fill` track the active row. The menu's fill follows
+  `--wf-fill = 0.26 + 0.68 × index / (options − 1)` with the active option as
+  the starting row; the trigger's own fill keeps the chosen option's position
+  below. Closing removes `data-water-open` and the active-row marks, sets
+  `aria-expanded="false"`, removes `aria-activedescendant`, keeps `aria-controls`
+  pointing at the hidden menu, and hides it (`display: none`).
+- **Menu interaction.** Hovering a row with a mouse makes it active; clicking
+  a row (or `Enter`/`Space` on the active row) commits it — the native
+  `selectedIndex` is set and native `input` then `change` events are dispatched
+  (bubbling), so existing listeners, form libraries and `setState` paths all
+  fire; the menu closes and focus returns to the select. Selecting the already
+  selected row just closes. `ArrowUp`/`ArrowDown` move the active row (wrapping,
+  skipping disabled and hidden options), `Home`/`End` jump to the first/last
+  enabled row, `Escape` or `Alt+ArrowUp` closes without changing the value,
+  `Tab` closes and moves focus on, and printable characters run a 600 ms
+  type-ahead (starts-with match, cycling from the active row). An outside
+  pointer down, a window scroll, a resize, a blur that leaves the select/menu
+  (140 ms grace while the pointer is on the menu) or an external value change
+  (`select.value = …` + `change`, `selectOption`, `setState`) closes the menu.
+  Touch taps are handled with `touchstart` (passive, prevented) so the list
+  opens on the first tap and a row commits on the next tap.
+- The water level follows the chosen option's position:
+  `--wf-fill = 0.28 + 0.62 × index / (options − 1)`; a single-option select
+  rests at `0.55`, and no selection sits at `0.28`. The lens focuses under the
+  chevron at `0.86` of the pool width.
+- `data-water-state` is `selected` on the control and pool.
+- Emits `waterflow:state {state:'selected', index, value, optionId, label}` on
+  a native change or `setState` — `optionId` is the option's `id` or `null`,
+  `label` is its trimmed text.
+- `setState(target, …)` accepts a zero-based index, an option `value`, an
+  option label (case-insensitive), an option `id` (`'#depth-reef'`), the option
+  element, or a numeric string. `getState(target)` returns the selected
+  option's value (or `null` when nothing is selected). `destroy()` restores the
+  original selection, removes the menu element from the body, unregisters its
+  pool and restores the original `aria-*` attributes.
+
+### Toggle group
+
+```html
+<div role="group" aria-label="Alerts" data-water id="alerts">
+  <button type="button" aria-pressed="false" data-value="swell">Swell</button>
+  <button type="button" aria-pressed="true" data-value="wind">Wind</button>
+  <button type="button" aria-pressed="false" data-value="rain">Rain</button>
+</div>
+```
+
+- A `role="group"` containing `<button type="button" aria-pressed>` children.
+  Each button is an independent toggle (0..n pressed); every button keeps its
+  native button behaviour (Tab, `Enter`, `Space`, click/tap) and the library
+  flips the clicked button's `aria-pressed` and paints pressed buttons as a
+  dark ink pill.
+- A button's value is `data-value`, else `value`, else its `id`, else its
+  trimmed text. Only buttons whose nearest `[role="group"]` is the water group
+  take part.
+- The water level follows how many buttons are pressed:
+  `--wf-fill = 0.26 + 0.68 × pressed / total`; the lens tracks the centre of
+  the last toggled button. `data-water-state` is `on` when at least one button
+  is pressed, otherwise `off`, on the group and the pool.
+- Emits `waterflow:state {state:'on'|'off', index, active, value, pressed, count}`
+  — `pressed` lists the pressed button values in DOM order.
+- `setState(target, …)`: an array is the exact pressed set; `true`/`false`
+  presses or clears every button; a single value, index, id, element or numeric
+  string presses only that one. `getState(target)` returns the pressed-values
+  array in DOM order. `destroy()` restores each button's original
+  `aria-pressed`.
+
+## Themes
+
+Water colour is themeable. Eight juice-and-water presets ship in the CSS, the
+shaders and the TypeScript union:
+
+| Preset | `data-water-theme` | Base | Deep | Accent | Ink |
+| --- | --- | --- | --- | --- | --- |
+| Water (default teal) | `water` | `#0c8b96` | `#04505f` | `#5ee6d8` | `#072a31` |
+| Orange juice | `orange` | `#f08a24` | `#7c3305` | `#ffc56e` | `#2b1406` |
+| Grape juice | `grape` | `#8d46d8` | `#37105e` | `#d2acff` | `#1b0930` |
+| Apple juice | `apple` | `#4fae2f` | `#1d4d12` | `#a8e86e` | `#102a09` |
+| Berry water | `berry` | `#2f6fd0` | `#0e2a63` | `#bcdbff` | `#081b3d` |
+| Matcha | `matcha` | `#7d9a2e` | `#2d3d0c` | `#cfe36e` | `#1a2205` |
+| Rose water | `rose` | `#e0568a` | `#7a1c3f` | `#ffc0d4` | `#3a0a1e` |
+| Midnight | `midnight` | `#233f9e` | `#0a1238` | `#c4d0ff` | `#050a20` |
+
+Every preset — and every derived custom palette — recolours **all** water
+layers: the WebGL2 depth tint, caustics, waterline, rim, spill, slider/switch
+ribbons, caret/reading lenses, selected-tab, radio, select and select option-list
+and toggle lenses, the checkbox mark, toast drops and rings, and progress/meter crests; the CSS still-water
+fallback surfaces and fills; focus
+rings; and page text or icons that reference the theme tokens.
+
+Declarative use — put the attribute on the capture root (or `<body>`) and
+override individual controls where needed:
+
+```html
+<body data-water-theme="orange">
+  <button type="button" data-water>Brew a cup</button>
+  <button type="button" data-water data-water-theme="grape">Grape button</button>
+</body>
+```
+
+Or control it from JavaScript:
+
+```js
+const wf = Waterflow.init({ root: '#page', theme: 'orange' });
+
+wf.setTheme('grape');                                 // preset → writes data-water-theme on the root
+wf.setTheme('#00a86b');                               // hex → derives a full palette
+wf.setTheme({ base: '#0a84ff', accent: '#ffd166' });  // custom tokens, the rest derived from base
+wf.setTheme(null);                                    // back to the default "water"
+wf.getTheme();   // { name, label, base, mid, deep, light, hi, accent, ink, focus, tint, deepMix, hiMix }
+```
+
+- **Precedence:** a root `data-water-theme` attribute beats the `theme` option.
+  `setTheme(string)` writes that attribute so markup stays the source of truth;
+  `setTheme(object)` clears the attribute and applies the object; `setTheme(null)`
+  resets to `water`. A `data-water-theme` on one `[data-water]` control overrides
+  the global theme for that pool only. Changes re-render immediately; in WebGL2
+  mode the snapshot is re-captured so the pool rim refracts the new colours.
+- **Custom colours:** a hex string or `{ base }` object derives `mid`, `deep`,
+  `light`, `hi`, `accent`, `ink`, `focus` and the three shader vectors (`tint`,
+  `deepMix`, `hiMix`). Derivation lifts `accent`/`focus`/`hi` and darkens
+  `ink`/`deep` so text and scrims stay legible on any base. Override any token
+  explicitly, e.g. `{ name: 'orange', accent: '#ffd166' }` keeps the orange
+  palette and replaces only the accent.
+- **Validation:** unknown names, non-hex colours and objects without a base
+  throw a descriptive `Error` (from `init({ theme })` or `setTheme(...)`).
+- **Event:** `waterflow:theme` bubbles from the root (`scope: 'instance'`) or
+  from an overridden control (`scope: 'control'`, with `detail.control`):
+  `{ theme, palette, scope, control?, instance }`, where `theme` is the preset
+  name or `'custom'`.
+- **Generated tokens:** the root and each pool get `--wf-w-base`, `--wf-w-mid`,
+  `--wf-w-deep`, `--wf-w-light`, `--wf-w-hi`, `--wf-w-accent`, `--wf-w-ink` and
+  `--wf-w-focus`. Pools without their own override inherit the root's inline
+  values (ancestor CSS attribute selectors still work). `destroy()` removes the
+  inline variables it wrote.
+- **Demo & example:** the demo's fixed bottom dock shows all eight chips
+  (`Water`, `Orange`, `Grape`, `Apple`, `Berry`, `Matcha`, `Rose`, `Midnight`);
+  on phones each chip stacks its swatch above its label so all eight fit one
+  row at 390 px (two rows at 320 px), every chip at least 44 × 44 px and inside
+  the viewport, and the toast dock lifts above it automatically. From 700 px the
+  dock returns to horizontal pill chips. Chips call `setTheme()`, keep
+  `aria-pressed` in sync and follow `waterflow:theme` events. The plain example
+  sets `data-water-theme="orange"` on `<body>` with no JavaScript call.
+- **Contrast:** the contrast section measures all eight presets in both
+  renderers, including each dock chip as its own case, so every palette meets
+  the same WCAG AA rule (see [Legibility over pools](#legibility-over-pools)).
+
+## Launch screen
+
+`Waterflow.launch(options?)` mounts a full-viewport launch screen — a title, a
+line of copy and, over a sheet of water, the library's own **Button component**
+(the same component as a page's `[data-water]` button: same `<button
+data-water>` wrapped in `.wf-pool--button`, same pool fill and spill, wake and
+ripple, theming, labels and accessibility) — and drains the whole screen away
+when that button is pressed. It is self-contained: it does not need `init()`,
+and it drives the start control with a private `WaterflowInstance` created for
+the overlay only. That private instance is not returned by `getInstances()`,
+and its canvas, pool and announcer are removed together with the overlay when
+the launch finishes or is skipped.
+
+```js
+import Waterflow from './dist/waterflow.js';
+
+const launch = Waterflow.launch({
+  title: 'Water', accent: 'flow',
+  text: 'The water drains down the screen and the page opens.',
+  buttonLabel: 'Tap to launch',
+  theme: 'water',
+  duration: 3300,
+  once: false,
+  onFinish: ({ reason, theme, duration, mode }) => console.log('launched', reason),
+});
+
+launch.skip();   // end it now (reason "skipped")
+```
+
+**What happens.** While the overlay is up it is a modal dialog
+(`role="dialog"`, `aria-modal="true"`, labelled by the title and described by
+the copy). Every other child of `<body>` is saved, then made `inert` and
+`aria-hidden="true"`, and the document gets `html.wf-launch-open`; the page
+behind never moves. The launch button is the library's Button component — a
+native `<button type="button" data-water>` wrapped in the same `.wf-pool--button`
+(own canvas, pool, `Filling N%` → `Spilled!` labels and polite announcer) as any
+other button, mounted by the private instance with `loadingMs: 520`,
+`successMs: duration + 120`, `labels: { loading: 'Filling {percent}%', success:
+'Spilled!' }` and `announcements: { loading: 'Filling the launch pool.',
+success: 'Opening the page.' }`. It is focused when the screen opens; `Tab`
+stays on it, and a tap on the water backdrop refocuses it so `Enter`/`Space`
+still launch.
+
+Above the eyebrow sits the brand mark — the Refractive Pill from
+`brand/mark.svg`, inlined as a decorative SVG at 96–120 px (`clamp(96px, 9vw,
+120px)`, so 96 px at 390 px and about 115 px at 1280 px). Its water gradient
+stops read the theme's `--wf-w-*` variables written on the overlay, so the
+mark's water follows `theme` like the rest of the screen, and it melts with
+the other copy during the drain.
+
+Press click, tap, `Enter` or `Space`: the Button component enters its loading
+state — the button pool fills for 520 ms, the button gets `aria-busy="true"` and
+`aria-disabled="true"`, its label counts `Filling 1%` … `Filling 100%`, and the
+component's polite live region says “Filling the launch pool.” Pressing again is
+ignored while it fills. It then enters its success state (`Spilled!`,
+`aria-busy="false"`, `aria-disabled="true"`, “Opening the page.”) while the
+drain runs for `duration` (default 3300 ms). At that moment the Button's pool
+spills — droplets and streams around the pill, drawn on its own viewport-aligned
+canvas inside the control host — and the host keeps its shape for 500 ms
+(`--wf-launch-spill-hold`) so the spill is seen before the host melts; the
+full-screen drain and the title/copy melts still start immediately, and the
+hold shrinks on short durations so hold + melt finish inside `duration`
+(default: 500 ms hold + 2508 ms melt = 3008 ms of 3300 ms):
+
+- **WebGL2:** the water sheet is painted by a per-column shader. Every vertical
+  column has its own delay and duration — narrow columns clear first — so the
+  water edge breaks into ragged fingers instead of a straight line. Faster
+  rivulets and single drops run ahead with thin trails that clear last,
+  falling off the bottom edge. Pointer and touch add wake rings anywhere on the
+  sheet.
+- **CSS fallback (no WebGL2, shader failure or context loss):** layered
+  `.wf-launch__strip` masks, streams and drops move at different speeds and
+  positions, so the screen drips rather than sliding as one block.
+- **Text melts in place:** the title, copy and button stretch downward, drip
+  through a moving mask and fade, while a pre-blurred static ghost cross-fades
+  over the title and copy (no animated CSS `filter: blur()`) — no solid block
+  travels across the screen, and the page behind stays still and is revealed
+  through the widening gaps. The button host waits out the 500 ms spill hold
+  before it stretches, so the Button's spill is visible first.
+- **When the drain ends** the overlay removes itself, `inert`/`aria-hidden` and
+  focus are restored, `onFinish(detail)` is called once and `window` receives
+  `waterflow:launched`. Focus goes to `focusTarget` (element or selector), else
+  the previously focused element, else `main` / `[role="main"]`.
+- **`Escape` dismisses the screen at once** — no fill or drain — with reason
+  `'skipped'`, removing the overlay and restoring `inert`/`aria-hidden`, focus
+  and the page exactly like `controller.skip()`.
+
+The screen appears on **every visit and reload** by default (`once: false`) and
+writes nothing to storage. With `once: true` it is shown once per browser and
+later calls skip it: showing it writes `localStorage['waterflow:launch:seen'] =
+'1'`, and later calls finish at once with reason `'once'`.
+
+### Launch options
+
+| Option | Type | Default | Purpose |
+| --- | --- | --- | --- |
+| `title` | `string` | `'Waterflow UI'` | Title line. |
+| `accent` | `string` | `''` | Optional accented part appended to the title (e.g. `'flow'` → Water**flow**). |
+| `eyebrow` | `string` | `'WATER AS INTERFACE MATERIAL'` | Small line above the title; `''` hides it. |
+| `text` | `string` | explanatory sentence | Copy under the title (also the dialog's description); `''` hides it. |
+| `buttonLabel` | `string` | `'Tap to launch'` | Idle label of the library Button component (during fill it shows `Filling N%`, on spill `Spilled!`). |
+| `hint` | `string` | `'ENTER OR SPACE WORKS TOO'` | Small line under the button; `''` hides it. |
+| `note` | `string` | fallback note | Small footnote under the hint; `''` hides it. |
+| `theme` | preset \| `'#rrggbb'` \| `{ base, … }` | `'water'` | Same theme input as `init({theme})`; recolours the shader sheet, the CSS fallback and the button pool. Invalid themes throw. |
+| `duration` | `number` | `3300` | Drain length in milliseconds after the fixed 520 ms fill. Every per-column delay/duration, rivulet and drop timing and the melt animations are proportional to it, so any value speeds up or slows down the whole drain coherently; values below 150 ms are raised to 150. The button host's 500 ms spill hold shrinks on short durations so hold + melt finish inside the drain. |
+| `once` | `boolean` | `false` | `true` shows the launch once per browser (localStorage) and skips later visits; `false` shows it on every visit and reload. |
+| `skip` | `boolean` | `false` | `true` skips the launch entirely — no overlay is built and the finish reason is `'skipped'`. |
+| `focusTarget` | `Element \| string` | previous focus, else `main` / `[role="main"]` | Where focus lands when the launch ends or is skipped. |
+| `onFinish` | `(detail) => void` | — | Called once when the launch finishes or is skipped. |
+
+`detail` is `{ reason, theme, duration, mode }`: `reason` is `'done'`,
+`'skipped'`, `'reduced-motion'` or `'once'`; `theme` is the resolved theme name
+(or `'custom'`); `mode` is `'webgl'`, `'css'` or `'none'` (when skipped).
+
+### Launch controller
+
+`launch(options?)` returns a controller immediately:
+
+| Member | Description |
+| --- | --- |
+| `element` | The overlay element while the screen is on screen, otherwise `null`. |
+| `skip()` | End the launch at once with reason `'skipped'` (safe to call more than once; does nothing once the launch has finished). |
+| `destroy()` | Remove the overlay, listeners, timers and animation frame without calling `onFinish` or dispatching the event. |
+| `debug()` | Read-only diagnostics: `state`, `finishReason`, `mode`/`modeReason`, `drainProgress`, `time`, `duration`, `fillMs`, `spillHoldMs`, `theme`, `columns` (per-column `left`, `width`, `delay`, `dur`, `finish`), `columnCount`, `clearedColumns`, `remainingColumns`, `rivulets`, `drops`, `wakes`, `energy`, `still`, canvas size, `buttonFocused`, `htmlOpen`, `button` (the start control's live Button-component state: `{ library: true, kind: 'button', instanceId, mode, modeReason, state, label, progress, focused, canvas, pool: { fill, spillTime, energy, still, theme, themeBase } }`, or `null` once gone) and `buttonInstanceError` (`null` normally; a string if the private instance or its pool could not be created). |
+
+### Declarative (no-code) launch
+
+Put `data-water-launch` on any element — it is only a configuration marker and
+is never shown (the examples use a hidden `<div>`) — and include the library
+script. On load the library builds the launch from the element's attributes:
+
+```html
+<link rel="stylesheet" href="dist/waterflow.css" />
+<div hidden data-water-launch
+     data-water-launch-title="Water" data-water-launch-accent="flow"
+     data-water-launch-theme="orange"
+     data-water-launch-duration="1200"
+     data-water-launch-focus="#content"
+     data-water-launch-once></div>
+<script src="dist/waterflow.global.js"></script>
+```
+
+| Attribute | Maps to |
+| --- | --- |
+| `data-water-launch-title`, `-accent`, `-eyebrow`, `-text`, `-button`, `-hint`, `-note` | `title`, `accent`, `eyebrow`, `text`, `buttonLabel`, `hint`, `note` |
+| `data-water-launch-theme` | `theme` |
+| `data-water-launch-duration` | `duration` (number) |
+| `data-water-launch-focus` | `focusTarget` (selector) |
+| `data-water-launch-once` | `once` — `false`/`0`/`off`/`no` turns it off; any other value turns it on |
+| `data-water-launch-skip` | `skip` — same boolean rules |
+
+Auto-mount runs from the ES module (`dist/waterflow.js`) and the plain script
+(`dist/waterflow.global.js`) on `DOMContentLoaded` (with a 100 ms fallback),
+mounting the first `[data-water-launch]` element it finds. Pages without one
+are untouched.
+
+### Launch event
+
+| Event | Detail | Fired when |
+| --- | --- | --- |
+| `waterflow:launched` (on `window`) | `{reason, theme, duration, mode}` | A launch finished (`'done'`) or was skipped (`'skipped'`, `'reduced-motion'`, `'once'`). Not fired by `destroy()`. |
+
+### Launch performance
+
+Measured with headless Playwright Chromium on Windows (NVIDIA RTX 3080 via
+ANGLE D3D11 unless noted) on a 390×844 DPR 2.625 touch viewport (launch DPR
+1.5) and a 1280×800 DPR 1 desktop viewport, over one 3.3 s drain per run:
+
+| Renderer | Viewport | CPU throttle | Before: fps / p99 / max / frames > 33 ms / dropped | After: fps / p99 / max / frames > 33 ms / dropped |
+| --- | --- | --- | --- | --- |
+| GPU | phone 390×844 | 1× | 49.1 / 100.0 ms / 183.4 ms / 8 / 36 | 60.0 / 16.8 ms / 16.8 ms / 0 / 0 |
+| GPU | phone 390×844 | 4× | 50.3 / 83.3 ms / 183.4 ms / 6 / 32 | 60.0 / 16.8 ms / 16.8 ms / 0 / 0 |
+| GPU | desktop 1280×800 | 1× | 49.1 / 83.3 ms / 183.4 ms / 7 / 36 | 59.4 / 16.8 ms / 50.0 ms / 1 / 2 |
+| GPU | desktop 1280×800 | 4× | 49.1 / 100.0 ms / 183.2 ms / 7 / 36 | 59.7 / 16.8 ms / 33.3 ms / 0 / 1 |
+| SwiftShader (software) | phone 390×844 | 1× | 8.1 / 150.1 ms / 150.1 ms / 26 / 167 | 6.9 / 166.7 ms / 166.7 ms / 23 / 177 |
+| SwiftShader (software) | phone 390×844 | 4× | 7.5 / 166.7 ms / 166.7 ms / 24 / 169 | 6.6 / 166.8 ms / 166.8 ms / 22 / 177 |
+| SwiftShader (software) | desktop 1280×800 | 1× | 6.3 / 183.4 ms / 183.4 ms / 21 / 179 | 5.3 / 200.0 ms / 200.0 ms / 18 / 184 |
+
+What was slow, and what changed:
+
+- **Hash work per pixel in the WebGL2 drain shader.** The fragment shader
+  recomputed `fract(sin(...))` seeds for the rivulet and drop shapes on every
+  pixel of every frame. The seeds are constant for the life of the overlay, so
+  they are now computed once in JavaScript and uploaded as uniform arrays
+  (`uRivA`, `uRivB`, `uDropA`, `uDropB`, `uDropC`); the shader only reads
+  them. The same rivulets, drops and trails are drawn.
+- **Animated `filter: blur()` in the CSS melt.** The title and copy animated
+  their blur every frame. Each now has a static pre-blurred ghost layer
+  (title `blur(9px)`, copy `blur(5px)`) that cross-fades over the text with
+  opacity, and the base text mask is no longer re-applied while draining;
+  `will-change` is set on the layers that actually animate.
+- **Unchanged:** the 3300 ms default `duration`, the ragged per-column drain
+  (narrow columns clear first), rivulets and drops falling off the bottom
+  edge, the in-place text melt, the CSS fallback (same static ghosts, no
+  animated blur) and the reduced-motion skip.
+
+On the GPU path the drain went from dropping 32–36 frames per run to 0–2, with
+no frame over 33 ms on the phone viewport even at 4× CPU throttling. The
+SwiftShader rows are software WebGL with no GPU and are listed for
+completeness: they were already far below real time and are slightly lower
+after the change (6.9 vs 8.1 fps on the phone viewport) because the static
+blurred ghost layers still have to be composited in software. Browsers with a
+working GPU take the GPU path.
+
+### Launch limits and fallbacks
+
+- **Needs JavaScript.** With JavaScript disabled no overlay is created; the
+  page is simply visible.
+- **Reduced motion skips the screen.** When `prefers-reduced-motion: reduce`
+  matches, `launch()` builds no overlay and finishes at once with reason
+  `'reduced-motion'`.
+- **Still water without WebGL2.** When WebGL2 is unavailable, the shader fails
+  or the context is lost, the launch switches to layered CSS masks for the same
+  drain; the button still fills and the overlay still removes itself.
+- **One launch at a time.** Calling `launch()` while another launch is on
+  screen removes the older overlay first.
+- **No arbitrary-element drain.** The launch always drains its own
+  full-viewport overlay; draining a custom container or a region of your page is
+  deliberately out of scope.
+
+## Documentation site
+
+The documentation is a static site published at <https://waterflowui.loc.cc/>
+— the live demo on `/` and docs under `/docs/`. It is generated from `docs/` by
+`node scripts/build-docs.mjs` (zero dependencies, Node ≥ 18) into `site/`:
+nineteen pages plus `404.html`, `sitemap.xml`, `robots.txt`, `_headers`,
+`_redirects`, the `/docs/getting-started/` redirect and copies of `dist/`
+(7 files), `brand/` (5), `examples/plain.html`, `styles.css`, `demo/demo.css`
+and `demo/demo.js` (41 files in total). `node scripts/build-docs.mjs --check`
+fails if `site/` is out of date. Every page is a complete HTML document
+(`lang="en"`, its own title, meta description and trailing-slash canonical on
+`https://waterflowui.loc.cc`), loads `dist/waterflow.css`, `styles.css` and
+the single module script `demo/demo.js`, carries the fixed eight-theme dock
+(`#theme-dock`) and the `brand/favicon.svg` icon. Design tokens and the
+design-system notes live in `docs/design-system/waterflow-ui/` (`OVERRIDES.md`
+records where Waterflow's own decisions win over the UI UX Pro Max guidance).
+
+| Page | URL | Kind |
+| --- | --- | --- |
+| Live demo | `https://waterflowui.loc.cc/` | showroom: all controls live, no code |
+| Getting started | `https://waterflowui.loc.cc/docs/` | guide |
+| Themes | `https://waterflowui.loc.cc/docs/themes/` | guide |
+| API reference | `https://waterflowui.loc.cc/docs/api/` | guide |
+| Browser support | `https://waterflowui.loc.cc/docs/browser-support/` | guide |
+| Button … Launch (01–14) | `https://waterflowui.loc.cc/docs/button/` … `https://waterflowui.loc.cc/docs/launch/` | one component page per control and for the launch screen |
+
+### The live demo (`/`)
+
+The demo is the showroom: **no code blocks and no reference cards**. After
+the launch screen drains away, the hero poster holds the **Dive in** button
+and its hint, and its masthead link (`#docs-nav-toggle`, 44 px, "Jump to the
+site index") jumps to the index on the page. The **site index** follows
+(`section#site-index`, "Find your way") — the shared navigation rendered live
+inside `#page`: a *Jump to a page* `<select>` (`#site-jump`, 19 options in
+three optgroups, whose options open in the library's water listbox), a Waterflow Tabs tablist (`#site-tabs`: Get started /
+Components) with a water lens, a **Live demo** home link marked current
+(`a.site-index__home`), and two tab panels of **real links** — four guides and
+fourteen component pages (`a.site-index__link`, 18 links), each ≥ 44 px tall;
+two link columns on phones, four for components on desktop, and a two-column
+stage from 1000 px (controls left, links right). Both the select and the
+tablist carry `data-water`, so they are the library's own Select and Tabs
+controls: **fifteen pools** share the page's canvas (thirteen controls plus
+these two). The desk column below carries the introduction ("The material is
+water.") with the LiquidGlass credit and the slider stage ("Ride the
+current"), then three water-kit stages — `03–06 / THE WATER KIT` (switch,
+tabs, progress, toast), `07–10 / THE WATER KIT II` (field, radios, disclosure,
+meter) and `11–13 / THE WATER KIT III` (checkbox, select, toggle group) —
+each a grid of live preview cards whose title is a link to the component's
+page (`a.kit-card__link`, `id="card-link-<slug>"`); the card's accessible name
+still comes from its control label (`aria-labelledby` → `switch-label`,
+`field-label` or the card title). Stage 06 (`14 / THE LAUNCH SCREEN` —
+"Drain to reveal") pairs the **Replay launch** button (`#replay-launch`) with
+a link to `/docs/launch/`. The colophon closes the page. The hero reads
+**"Water that flows."** (`WATER` / `THAT.` / `flows.`).
+
+- **Launch screen — "Tap to launch" — every visit, every reload, on the demo
+  only.** The demo opens through the library's own `Waterflow.launch()` call
+  (`demo/demo.js`) — the same public entry point documented under
+  [Launch screen](#launch-screen) — with `title: 'Water'`, `accent: 'flow'`,
+  `theme: 'water'`, `duration: 3300`, `once: false` and
+  `focusTarget: '#page'`. The overlay is a modal dialog (`role="dialog"`,
+  `aria-modal="true"`) with the library's Button component — the same
+  component as **Dive in** — focused over a live water sheet. Press
+  click/tap/`Enter`/`Space`: the Button component fills its pool (520 ms,
+  labels `Filling N%` → `Spilled!`), then the whole screen drains for 3300 ms —
+  in WebGL2 the water sheet tears into uneven vertical fingers (narrow columns
+  clear first) while rivulets, drops and thin trails run ahead and clear
+  last, falling off the bottom edge; without WebGL2 layered CSS masks move at
+  different speeds so it drips instead of sliding. The title, copy and button
+  liquefy in place (stretched downward, mask-dripped, faded, with a
+  pre-blurred static ghost cross-fading over the title and copy) while the
+  demo page behind is `inert` + `aria-hidden`, stays completely still and is
+  revealed through widening gaps. When the drain ends the overlay removes
+  itself, focus moves to `#page`, the demo's own single shared canvas is
+  untouched, and `window` receives `waterflow:launched` with
+  `{reason: 'done', theme: 'water', duration: 3300, mode: 'webgl' | 'css'}`.
+  `Escape` (or `controller.skip()`) dismisses the screen at once — no fill or
+  drain — with `reason: 'skipped'`, restoring focus and the page.
+  **Replay launch** in Stage 06 calls `Waterflow.launch()` again with the
+  same options. The screen is shown on **every visit and every reload**
+  (`once: false`); it stores no flag. It fails open by design:
+  - **No JavaScript:** the overlay is created by JavaScript, so none exists;
+    the whole demo page (hero, introduction, component cards, controls) is
+    visible and usable.
+  - **`prefers-reduced-motion: reduce`:** `launch()` skips the screen — no
+    overlay is built — and finishes with reason `'reduced-motion'`.
+  - **No WebGL2:** the launch switches to its CSS water fallback (layered
+    `.wf-launch__strip` masks with streams and drops); the Button component
+    still fills in its CSS surface and drains the overlay.
+  - **Module script blocked or crashed:** the launch never runs, so the plain
+    demo page is what loads.
+  The other eighteen pages never auto-launch; `/docs/launch/` has its own
+  **Replay launch** button that runs the same `Waterflow.launch()` with
+  `focusTarget: '#replay-launch'`.
+- **Site index — built from the library's own Tabs and Select.** One shared
+  `siteIndex()` template renders the navigation on the demo (live) and in the
+  docs shell (static, wired by `demo.js`): a *Jump to a page* select with 19
+  options in three optgroups (Live demo; Get started; Components) that open in
+  the Waterflow select's water listbox on the demo (the long list scrolls inside
+  the floating menu), two tabs
+  (Get started / Components), a **Live demo** home link, and panels of real
+  `<a href>` links — 18 guide and component links, each ≥ 44 px tall, with
+  the current page marked `aria-current="page"`. There is no numbered rail
+  anywhere. On the demo the masthead toggle is an anchor to `#site-index`; on
+  docs pages the same 44 px button (`aria-controls="docs-nav"`, "Open site
+  index") opens the `#docs-nav` drawer holding the static copy of the index,
+  which stops above the fixed theme dock. Tab stays inside the open drawer;
+  Esc, the scrim or a link closes it and returns focus to the toggle; choosing
+  a link navigates to that page and marks it current. From 1280 px docs pages
+  show the index as a sticky 220 px sidebar (toggle hidden); the demo's anchor
+  stays visible. Both the tabs and the select work without Waterflow on docs
+  pages: the tablist switches panels in place (click and arrow keys) and the
+  select follows its value. With JavaScript off a `<noscript>` stylesheet
+  hides the select and tab controls and shows both link panels — every
+  destination remains a real link — and the docs index becomes a plain
+  in-flow section.
+- **Phone and desktop layout.** Mobile-first from 320 px up; below 700 px the
+  page is the single column (max 460 px, capped `--u`), the site index is a
+  compact two-column link grid, and the fixed theme dock stacks each chip's
+  swatch above its label so all eight chips fit one row at 390 px (two rows at
+  320 px). At 700–999 px it is a centred 720 px stage with larger type, a
+  two-column water kit, a three-column component link grid and the horizontal
+  pill dock. From 1000 px it is a 1180 px stage: the hero poster fills the
+  left column while the note and slider stack in the right column so both
+  columns end level; the site index stage puts its select and tabs in a left
+  column and the link panels in a right column, and the water kit and colophon
+  span the full width with two-column card grids. Type and pool sizes grow
+  with the single `--u` variable. The shared canvas and the fifteen pools
+  track live window resizes (1440 → 390 → 1280 recaptures the snapshot and
+  moves every pool with its control).
+
+### Guides and component pages
+
+- **Guides** (`/docs/`, `/docs/themes/`, `/docs/api/`, `/docs/browser-support/`):
+  a lead, an "On this page" list of the h2s, prose, code blocks (label +
+  `Copy` button; clicking copies the snippet, announces `Copied: <label>` in
+  the visually hidden polite live region `#doc-copy-status` and resets after
+  about 1.8 s), tables inside focusable horizontal-scroll regions and link
+  cards — and no live water sample: guide pages never mount the library.
+- **Component pages** (`/docs/button/` … `/docs/launch/`, one per control in
+  sidebar order plus the launch screen, numbered `01`–`14`): breadcrumb →
+  kicker `Component 0N` + `<h1>` + lede → a **live sample**
+  (`section.kit-card.doc-sample#page`, also the page's Waterflow capture root)
+  → **What it does** → **Use it for / Not for** → **Options** (`<dl>`) →
+  **Markup & examples** (code blocks with Copy) → **API** (`<table>`) →
+  **Accessibility** → **Related** cards → previous/next pager. Each of the
+  thirteen control pages mounts exactly one pool over one shared canvas
+  (`LIVE WATER` on the topbar status pill; `STILL WATER · CSS` without WebGL2,
+  where the sample keeps a CSS still-water surface and stays interactive).
+  `/docs/launch/` mounts nothing until **Replay launch** is pressed: that runs
+  the library's launch modal over the page (`#doc-main` inert + `aria-hidden`,
+  focus on the launch button), Esc/skip closes it with reason `'skipped'`,
+  removes the overlay, clears `wf-launch-open` and returns focus to
+  `#replay-launch`.
+- **Every page** carries the eight-theme dock: choosing a theme sets
+  `body[data-water-theme]`, `--wf-w-accent` and the pool themes, and pressing
+  Water resets. Docs pages start with a `Skip to content` link
+  (`href="#doc-main"`), keep a sticky top bar (brand mark linking home; on
+  component pages the renderer status pill beside it), and from 1280 px use a
+  three-zone layout — a sticky 220 px sidebar holding the static site index,
+  the article, and an "On this page" TOC built from the page's h2s. Below
+  1280 px the sidebar becomes the off-canvas `#docs-nav` drawer opened by the
+  44 px "Open site index" toggle (focus kept inside while open). The site
+  index's tabs and select in the docs shell are wired by `demo.js` without
+  mounting Waterflow, so guide pages stay water-free.
+- **Contrast**: docs text runs are sampled from rendered pixels at 390 px in
+  the Water and Midnight themes, with and without WebGL2, on four docs pages
+  (`/docs/`, `/docs/themes/`, `/docs/button/`, `/docs/api/`), against WCAG AA
+  (4.5:1 normal, 3:1 large) — the same text-hidden screenshot sampler the
+  `contrast` section uses on the demo and plain example. The live sample card
+  on component pages is excluded there because the `contrast` section already
+  samples the same controls in every theme and renderer.
+- **Plain example on wide screens.** From 900 px the article widens to an 840 px
+  centred column with larger type, panel padding and control readouts; below
+  900 px it is unchanged.
+
+## Options
+
+`Waterflow.init(options)` (or `init(root)` / `init(selector)`):
+
+| Option | Type | Default | Purpose |
+| --- | --- | --- | --- |
+| `root` | `Element \| string` | `<body>` | Element to snapshot and overlay. One instance per root. |
+| `selector` | `string` | `"[data-water]"` | Selector for controls inside the root. Non-water elements matched by a custom selector are ignored unless they are a supported kind. |
+| `theme` | `'water' \| 'orange' \| 'grape' \| 'apple' \| 'berry' \| 'matcha' \| 'rose' \| 'midnight' \| '#rrggbb' \| object` | `'water'` | Initial water palette. A root `data-water-theme` attribute, if present, takes precedence. See [Themes](#themes). |
+| `labels` | `{loading?, success?}` | `Filling {percent}%`, `Spilled!` | Button label templates. `{percent}` is replaced with 0–100. |
+| `announcements` | `{loading?, success?}` | — | Polite live-region text for the button's loading and success states. |
+| `loadingMs` | `number` | `1850` | Button fill duration. |
+| `successMs` | `number` | `2300` | Spill/drain duration. |
+| `toastMs` | `number` | `3200` | Toast auto-hide; `0` keeps it shown. |
+| `toastDrops` | `number` | `5` | Drops in a toast's arrival, rounded and clamped to 1–12 (`1` gives a single centred drop). `data-water-drops` or `showToast` `{ drops }` overrides per toast. |
+| `toastSpeed` | `number` | `1` | Toast arrival speed multiplier, clamped to 0.25–3 (higher is faster; `1` = the 500 ms timeline). `data-water-speed` or `showToast` `{ speed }` overrides per toast. |
+| `maxDpr` | `number` | `2` | Cap on devicePixelRatio for capture and canvas backing store. |
+| `observe` | `boolean` | `true` | Re-capture on debounced DOM mutations, resize and layout changes. Scrolling does not re-capture. |
+| `onModeChange` | `({mode, reason, instance}) => void` | — | Called whenever the renderer switches between `webgl` and `css`. |
+
+## JavaScript API
+
+```js
+import Waterflow, { init, getInstances, launch, version } from 'waterflow-ui';
+```
+
+- `Waterflow.init(options?)` → `WaterflowInstance` (idempotent per root)
+- `Waterflow.getInstances()` → live instances in creation order
+- `Waterflow.launch(options?)` → `WaterflowLaunch` controller for the
+  full-viewport launch screen (self-contained; uses a private unregistered
+  instance for its Button component — see [Launch screen](#launch-screen))
+- `Waterflow.version` → `"0.1.1"`
+
+Instance members:
+
+| Member | Description |
+| --- | --- |
+| `id`, `root`, `elements` | Numeric instance id, capture root, managed control elements in document order. |
+| `refresh()` → `Promise<boolean>` | Rescan for new unclaimed controls, re-capture the page and redraw. Returns true when WebGL2 is running. |
+| `setState(target, state)` | Drive a control yourself; state is sticky until you change it (button) or until its normal timer (toast). `target` is an element or a selector resolved inside the instance. See the table below. |
+| `getState(target)` | Read the state in the same units. |
+| `showToast(target, message, options?)` | Show a toast with a message. Rejects non-toast targets. `options` is `{ drops?, speed?, duration? }` — each overrides `data-water-drops` / `data-water-speed` / `data-water-duration` and the instance `toastDrops` / `toastSpeed` / `toastMs` for this show only (clamped ranges as above; a number as the third argument means `{ duration }`). |
+| `setTheme(theme)` | Change the water theme at runtime: preset name, hex colour, theme object, or `null` to reset to `water`. See [Themes](#themes). |
+| `getTheme()` | Current resolved palette (cloned): name, label, eight colour tokens and the `tint` / `deepMix` / `hiMix` shader vectors. |
+| `destroy()` | Remove canvas, pools, listeners, observers and timers; restore original DOM attributes, button label, tab/panel attributes, disclosure panels (`aria-expanded` + `hidden`), meter `value`, field/radio attributes, checkbox `checked`/`indeterminate`, select selection, toggle `aria-pressed`, toast text and the root inline theme variables. Aftermath: controls keep working natively. |
+| `debug()` | Read-only diagnostics: mode/reason, loop `running`, active `theme`, pools (energy, fill, focus, hover, hoverU, hoverV, alpha, indeterminate, time, `theme`, `themeBase`), controls, renderer frame stats, snapshot size, listener/observer counts. |
+| `snapshotDataUrl()` | PNG data URL of the current page snapshot, or `null`. |
+
+`setState` / `getState` per kind:
+
+| Kind | `setState(target, …)` | `getState(target)` |
+| --- | --- | --- |
+| Button | `'idle' \| 'loading' \| 'success'` — manual loading counts to `Filling 100%` and stays there until changed; manual success stays spilled until changed. | `'idle' \| 'loading' \| 'success'` |
+| Slider | *not supported* — throws; use the native `.value` + `input`. | *not supported* — throws. |
+| Switch | `true \| false` | `boolean` (`.checked`) |
+| Tabs | zero-based index, tab element, or tab id (`'tab-reef'` or `'#tab-reef'`) | selected index |
+| Progress | number in the element's own units, or `null` for indeterminate | number, or `null` when indeterminate |
+| Toast | `'shown'` (reuses the current text or last message; a no-op if there is none) or `'hidden'` | `'shown' \| 'hidden'` |
+| Field | a string — written to the element's `.value`; state and `--wf-fill` update and `waterflow:input` fires | string (`.value`) |
+| Radios | zero-based index, radio value (`'reef'`), radio id (`'radio-reef'` or `'#radio-reef'`), or the radio element | selected radio's value, or `null` when none |
+| Disclosure | `true \| false \| 'open' \| 'closed'` | `boolean` (`expanded`) |
+| Meter | number in the element's own units (clamped to `min..max`) | number (clamped value) |
+| Checkbox | `true \| false \| 'mixed'` (also `'on'`, `'off'`, `'indeterminate'`, `'checked'`, `'unchecked'`) | `'mixed'` when indeterminate, otherwise `boolean` (`.checked`) |
+| Select | zero-based index, option value (`'reef'`), option label (case-insensitive), option id (`'#opt-reef'`), the option element, or a numeric string | selected option's value, or `null` when nothing is selected |
+| Toggle group | array of values/indices/ids to press exactly those; `true`/`false` for all/none; one value, index, id, button element or numeric string to press only that one | `string[]` — pressed button values in DOM order |
+
+Invalid targets, unknown states and out-of-range indices throw an `Error` with a
+message naming the problem (for example `Waterflow.setState: unknown tab "99"`,
+`Waterflow.setState: unknown radio "nope"`, `Waterflow.setState: meter state must be a number`,
+`Waterflow.setState: unknown select option "nope"`, `Waterflow.setState: unknown toggle "nope"`,
+`Waterflow.setState: checkbox state must be true, false or "mixed"`).
+
+## Events
+
+Dispatched on the control element with `bubbles: true`; listen on the control,
+the root, or `document`. (`waterflow:launched` is the exception: it is
+dispatched on `window`.)
+
+| Event | Detail | Fired when |
+| --- | --- | --- |
+| `waterflow:mode` (on the root) | `{mode, reason, instance}` | Renderer mode changes: `webgl` ↔ `css`. |
+| `waterflow:theme` (on the root or an overridden control) | `{theme, palette, scope: 'instance' \| 'control', control?, instance}` | Global or per-control theme changed (`init({theme})` setup, `setTheme()`, or a `data-water-theme` attribute change). |
+| `waterflow:state` | button: `{state, progress}`; switch: `{state:'on'\|'off', checked}`; tabs: `{state:'selected', index, tabId, panelId}`; toast: `{state:'shown'\|'hidden', message}`; radios: `{state:'selected', index, value, optionId, name}`; disclosure: `{state:'open'\|'closed', expanded}`; checkbox: `{state:'off'\|'mixed'\|'on', checked, indeterminate}`; select: `{state:'selected', index, value, optionId, label}`; toggle group: `{state:'on'\|'off', index, active, value, pressed, count}` | State transitions, including programmatic ones. |
+| `waterflow:input` | slider: `{value, percent}`; field: `{value, length, percent}` | Slider or field value changed. |
+| `waterflow:progress` | progress: `{value, min, max, percent, indeterminate}`; meter: adds `{zone, low, high, optimum}` (and `indeterminate:false`) | Progress or meter value/zone changed. |
+| `waterflow:launched` (on `window`) | `{reason, theme, duration, mode}` — `reason`: `'done' \| 'skipped' \| 'reduced-motion' \| 'once'`; `mode`: `'webgl' \| 'css' \| 'none'` | A launch finished or was skipped (not fired by `destroy()`). |
+
+## Renderer modes and fallbacks
+
+The mode is on `instance.debug()`, on the `waterflow:mode` event, on each pool
+(`data-water-mode="webgl|css"`), and on the canvas (`data-mode`). Reasons:
+
+| Reason | Meaning |
+| --- | --- |
+| `booting` | CSS still water is shown until the first snapshot finishes. |
+| `ready` | WebGL2 canvas is live. |
+| `reduced-motion` | `prefers-reduced-motion: reduce`; CSS still water, transitions disabled. |
+| `webgl2-unavailable` | No WebGL2 context; CSS still water. |
+| `capture-failed` | The SVG snapshot did not load or timed out; CSS still water. |
+| `shader-failed` | Shader program failed to build; CSS still water. |
+| `context-lost` | The WebGL context was lost; CSS still water. `refresh()` builds a fresh canvas and context. |
+| `no-controls` | Nothing matched; nothing is mounted. |
+| `destroyed` | After `destroy()`. |
+
+In CSS mode the library does not render; each pool shows a `.wf-css-surface`
+with `.wf-css-fill` driven by `--wf-fill`, `--wf-on` and `--p`, and the native
+control stays interactive. The render loop stops whenever nothing is moving
+(zero `requestAnimationFrame` calls at rest in WebGL2 mode) and restarts on the
+next interaction. In CSS and reduced-motion modes the Button's click-driven
+loading → success → idle sequence is stepped by a 50 ms timer while the button
+is busy — the same timings as the WebGL2 loop, with no `requestAnimationFrame`
+calls; a manual `setState(…, 'success')` stays sticky.
+
+## Styling hooks
+
+Set these custom properties on the root, a pool, or any ancestor:
+
+| Property | Default | Purpose |
+| --- | --- | --- |
+| `--wf-z-canvas` | `9000` | z-index of the shared canvas. |
+| `--wf-z-pool` | `9001` | z-index of pool wrappers. |
+| `--wf-w-base`, `--wf-w-mid`, `--wf-w-deep`, `--wf-w-light`, `--wf-w-hi`, `--wf-w-accent`, `--wf-w-ink`, `--wf-w-focus` | preset values | Theme tokens. The stylesheet defines all eight presets on `:root` / `[data-water-theme="…"]`; the library writes inline values on the root and on overridden pools. |
+| `--wf-scrim` | per kind (56–66%) | Quiet ink scrim painted over a text-bearing pool, below the control. Per-pool rules set button 60%, disclosure 66%, field 64%, tabs 57%, radios 56%, toast 58%, select 62%, toggle 58%; override on a `.wf-pool--<kind>` to tune. |
+| `--wf-placeholder` | `#ffffff` | Field placeholder colour (set on the field control, used by `::placeholder`). |
+| `--wf-ink`, `--wf-focus`, `--wf-teal-deep` | `#072a31`, `#fffdf4`, `#04505f` | Legacy fallbacks for focus outlines/halos and slider grip lines when the `--wf-w-*` tokens are not present. |
+
+If your page has its own stacked layers (a fixed toast dock, sticky headers),
+raise the canvas/pool values or your layers above them — the demo uses
+`--wf-z-canvas: 30; --wf-z-pool: 40`, and the plain example uses `10`/`20` with
+its toast dock at `30`. The Toast's falling-drops overlay takes
+`calc(var(--wf-z-pool, 9001) - 1)`, with the pool's resolved z-index copied
+onto the overlay as `--wf-z-pool` (the overlay sits on `<body>`, outside any
+scoped custom property), so it stays above the canvas and below the pool layer
+and any fixed chrome placed above the pools.
+
+Generated DOM and state attributes you can style:
+
+- `.wf-pool.wf-pool--<kind>` (`data-water-kind`, `data-water-mode`,
+  `data-water-state`) wraps each control in place.
+- `.wf-css-surface.wf-css-surface--<kind>` + `.wf-css-fill`, `.wf-switch__thumb`,
+  `.wf-thumb`, `.wf-tab-indicator`, `.wf-radio-indicator`, the generated
+  `.wf-check__mark` checkbox mark (tick and mixed bar are its pseudo-elements)
+  and the `.wf-pool--select::after` chevron are the CSS fallback and decoration
+  layers.
+- `.wf-canvas` (one per root) and `.wf-announcer.wf-sr-only` (the button's polite
+  live region).
+- `.wf-toast-drops` (portalled to `<body>` while a toast arrives) holding one
+  `.wf-toast-drop` element per configured drop (five by default); the layer is
+  `aria-hidden="true"`, `data-water-ui`, `pointer-events: none`, themed with
+  the active `--wf-w-*` tokens and removed once the arrival settles. While it
+  arrives, the pool carries `data-water-arrive` and an inline
+  `--wf-toast-arrive-ms` (500 ms ÷ speed).
+- `.wf-launch` (also `[data-wf-launch]`, `[data-water-ui]`,
+  `[data-water-no-capture]`) is the launch overlay; it carries
+  `data-wf-launch-state="ready|filling|draining"` and
+  `data-wf-launch-water="webgl|css"`, and `html.wf-launch-open` is set while it
+  is up. Inside it: `.wf-launch__stage`, `__canvas`, `__css`, `__title`,
+  `__copy`, `__slot`, `__control` (hosts the library Button component:
+  `.wf-pool--button` > `.wf-launch__button[data-water]` + `.wf-announcer` +
+  `.wf-canvas`), `__hint`, `__note`.
+- On the pool: `--wf-fill` (0..1), `--wf-on` (`0`/`1`), `--p` (slider 0..1),
+  `--wf-radio-x` / `--wf-radio-w` / `--wf-radio-o` (radios indicator geometry),
+  `--wf-check` / `--wf-mixed` (checkbox tick and mixed-bar amount, `0`/`1`).
+  On the control: `data-water-state` (plus `aria-expanded`, `aria-busy`,
+  `aria-valuenow`, `aria-pressed`, etc. where the kind uses them).
+
+Put `data-water-ui` on any of your own elements that must stay out of the
+snapshot; `data-water-no-capture` does the same for one element.
+
+## Legibility over pools
+
+Every label, readout, hint, value, placeholder, status line, toast message and
+theme-switch button on the demo and plain pages meets **WCAG 2.x AA**: at least
+**4.5:1** for body text and **3:1** for large text (≥24px, or ≥18.66px bold),
+measured against the worst pixel actually rendered behind each text box — in
+every theme, in WebGL2 and CSS fallback, in Chromium, Firefox and WebKit.
+
+How it is kept:
+
+- **Quiet scrims, not weaker water.** Text-bearing pools paint a translucent
+  ink scrim (`.wf-pool--<kind>::before`, 56–66%) between the water and the
+  control, tinted with the theme's `ink` token, so it follows every theme and
+  the water stays visible around and through it.
+- **Quieter highlights under text.** In the shaders, text-bearing pools
+  (`button`, `tabs`, `toast`, `field`, `disclosure`, `radios`, `select`, `toggle`)
+  attenuate
+  specular highlights (×0.3), caustics (×0.5), waterline crests (×0.45, ×0.18
+  on the field) and their lens/ring accents; the toast pool is deepened, and
+  the falling drops carry the active theme's tokens. Other pools keep their full
+  highlights.
+- **Dark scrim selectors.** The selected-tab and selected-radio indicator pills
+  and the pressed toggle-group button are ink-tinted dark scrims with a light
+  rim instead of a white overlay, so the white selected label keeps its contrast
+  over any water colour.
+- **Solid text and calm page art.** All text over or next to pools uses opaque
+  solid colours (no text `opacity`); demo card patterns and the plain dark
+  panels behind accent-coloured headings were toned down so nothing bright sits
+  behind small text.
+- **Focus rings** follow each theme (`--wf-w-focus` outline, `--wf-w-ink` halo).
+
+`tests/verify_final.py` verifies this in its `contrast` section: 87 named cases
+on the demo (including all eight dock chips) and 60 on the plain example, across
+all eight presets and both renderer modes (`webgl` and `css` with WebGL2
+blocked). Text is hidden
+with a stylesheet before sampling, each screenshot is decoded in the page and
+the WCAG relative-luminance ratio of the computed text colour is taken against
+the worst background pixel inside the text's own bounding box. The same section
+saves per-theme screenshots (`contrast-<mode>-<theme>-top.png` and `-kit.png`),
+checks that root variables, pool themes, CSS fallback gradients and the sampled
+pool pixels actually change between themes, and that the demo dock's
+`aria-pressed` follows.
+
+The generated docs pages are covered separately by the same pixel-sampling
+method: the `pages` section hides the text with a stylesheet, takes banded
+screenshots at 390 px in Water and Midnight with WebGL2 and with WebGL2
+blocked, and compares each line fragment of every visible text node's computed
+colour against the worst background pixel behind that fragment (boxes are
+inset 1 px so a neighbouring inline badge is not sampled, and horizontally
+clipped table cells and long code lines are measured by scrolling their own
+scroller). Live sample cards on component pages are excluded there because
+the `contrast` section above samples the same controls through screenshots.
+
+Measured worst-pixel contrast (2026-12-19, `python tests/verify_final.py all`,
+390×844 at DPR 1, headless Playwright on Windows; every named case is sampled
+in all eight presets and both renderer modes). Themes in the table are in
+order: water, orange, grape, apple, berry, matcha, rose, midnight.
+
+| Browser | Page | Cases | WebGL2 min (eight themes, in order) | CSS fallback min (eight themes, in order) | Lowest case |
+| --- | --- | --- | --- | --- | --- |
+| Chromium | Demo (`/`) | 87 | 5.14 / 5.62 / 6.20 / 5.03 / 5.76 / 5.31 / 6.33 / 6.33 | 5.40 / 5.56 / 6.32 / 5.14 / 5.98 / 5.41 / 5.90 / 6.29 | `field-value` 5.03 (apple, WebGL2) |
+| Chromium | Plain example | 60 | 5.12 / 5.12 / 5.12 / 5.12 / 5.12 / 5.12 / 5.12 / 5.12 | 4.98 / 5.12 / 5.12 / 4.89 / 5.12 / 5.12 / 5.12 / 5.12 | `toggle-ginger` 4.89 (apple, CSS) |
+| Firefox | Demo (`/`) | 87 | 5.13 / 5.74 / 6.36 / 5.17 / 5.78 / 5.32 / 6.13 / 6.36 | 5.40 / 5.58 / 6.36 / 5.14 / 5.98 / 5.41 / 5.92 / 6.33 | `field-value` 5.13 (water, WebGL2) |
+| Firefox | Plain example | 60 | 5.14 / 5.17 / 5.17 / 5.05 / 5.17 / 5.17 / 5.17 / 5.17 | 4.91 / 5.17 / 5.17 / 4.86 / 5.17 / 5.09 / 5.17 / 5.17 | `toggle-ginger` 4.86 (apple, CSS) |
+| WebKit | Demo (`/`) | 87 | 5.17 / 5.68 / 6.40 / 5.13 / 5.76 / 5.34 / 6.13 / 6.40 | 5.34 / 5.58 / 6.37 / 5.14 / 5.98 / 5.41 / 5.92 / 6.34 | `field-value` 5.13 (apple, WebGL2) |
+| WebKit | Plain example | 60 | 5.15 / 5.17 / 5.17 / 5.11 / 5.17 / 5.17 / 5.17 / 5.17 | 4.92 / 5.17 / 5.17 / 4.88 / 5.17 / 5.16 / 5.17 / 5.17 | `toggle-ginger` 4.88 (apple, CSS) |
+
+Each number is the lowest worst-pixel ratio in that browser / page / renderer
+/ theme. The threshold is 4.5:1 for body text and 3:1 for large text (16
+large-text cases on the demo, 3 on the plain example, all above 3:1).
+
+Across all 7,056 case measurements (2,352 per browser: 147 cases × 8 themes ×
+2 renderers), the lowest ratio was **4.86:1** — Firefox, plain example, apple,
+`toggle-ginger`, CSS fallback (body text, needs 4.5:1). The lowest body-text ratio was
+4.86:1 (Firefox, plain example, apple, `toggle-ginger`, CSS fallback) and the lowest
+large-text ratio was 5.83:1 (Chromium, plain example, water, `progress-value`, WebGL2). No case
+falls below its own threshold in any engine, preset or renderer.
+
+The same run proves the colours actually change: the sampled tabs/button pool
+pixels shift between presets by an RGB distance (Euclidean, 0–441 scale) of at
+least 10.3 in WebGL2 (nearest-pair minimum range 10.3–13.9) and at least 15.4
+in CSS fallback (range 15.4–19.0) across all 28 preset pairs, both pages and
+all three engines; root CSS variables and pool themes follow `setTheme`, the CSS
+fallback water gradient differs for every preset.
+
+Because the water is animated, repeated runs move each ratio by a few
+hundredths; the tightest margin is +0.36 (Firefox, plain example, apple, `toggle-ginger`,
+CSS fallback).
+
+## What the snapshot captures — and what it does not
+
+Waterflow does not redraw your page inside WebGL. It clones the root, strips
+Waterflow's own UI, serialises it as an SVG `<foreignObject>`, rasterises that
+to a 2D canvas, and samples that texture inside the pools. So the pixels bending
+inside a pool are your page's own content. Limits:
+
+- **Only HTML and CSS are captured.** `<canvas>` content (2D or WebGL), video,
+  iframes and anything loaded from an external URL do not appear in the
+  snapshot — those areas show the background.
+- **Current form state is copied** into the clone: input and textarea values
+  (including `type="number"`), checkbox and radio `checked`, the selected
+  `<option>` of each `<select>`, and the `value` of `<progress>` and `<meter>`
+  elements. `password`, `file` and `hidden` inputs are never copied — the
+  snapshot shows them empty.
+- **Cross-origin stylesheets are skipped** (their `cssRules` are unreadable).
+  Same-origin and inline styles are included.
+- **Elements marked `[data-water-ui]` or `[data-water-no-capture]`, plus the
+  canvas and pools, are replaced by same-size blank placeholders** so layout does
+  not collapse, but they are invisible in the snapshot.
+- **Fixed and sticky elements are captured where they sit at capture time**, so a
+  scrolled fixed header appears frozen into the snapshot at that position.
+- **The canvas is a fixed layer covering the viewport.** One `position: fixed`
+  canvas spans the viewport in CSS pixels; its drawing buffer is viewport ×
+  DPR, with DPR capped by `maxDpr` (default 2). It never grows to the page
+  height, so the water stays crisp at 1×–2×. Pools are drawn as quads in
+  viewport coordinates, so scrolling moves them with their controls.
+  `debug().renderer` reports the viewport, the requested canvas size and the
+  real `gl.drawingBufferWidth/Height`.
+- **The snapshot is a viewport window, not the whole page.** Each capture
+  clones the DOM and rasterises only a vertical slice of the root covering the
+  visible band plus scroll head-room (up to 2.6 × viewport height, capped by
+  the GPU texture limit — at most 4096 px on the long side — and a ~10 MP
+  budget). `debug().snapshot` reports that window (`window.x/y/width/height`,
+  `pixelWidth/pixelHeight`) alongside the full page size
+  (`page.width/page.height`). When the visible band approaches the window edge
+  or leaves it, a fresh slice is captured during scroll, biased toward the
+  scroll direction; scrolling inside the window does not re-capture.
+- **Viewport units are rewritten at capture time**: `vw`, `vh`, `vmin`, `vmax`
+  and their `s`/`l`/`d` variants in the cloned CSS (and inline styles) are
+  replaced with px measured from the live page's `100vw`/`100vh`, so the
+  snapshot lays out exactly like the page even when it is rasterised at a
+  different size (Firefox otherwise resolves them against the raster target,
+  and Chromium against the snapshot root rather than the viewport).
+- **One root, one fixed canvas.** A root with `overflow: hidden` still clips
+  its CSS pools; use `[data-water-root]` sections if you need several
+  independent water regions. Pools outside the root's box are not drawn.
+- **Re-capture** happens on boot, on resize/orientation changes, after
+  debounced DOM mutations (e.g. showing a tab panel), on `refresh()`, and on
+  scroll when the viewport nears or leaves the captured window. Own label
+  updates while a button fills are ignored.
+- **If capture fails** (image error, timeout, tainted canvas) the instance drops
+  to `css/capture-failed` and stays usable; calling `refresh()` retries.
+
+## Browser support
+
+Everything was exercised in headless **Chromium, Firefox and WebKit** via
+Playwright on Windows, at a 390×844 DPR 2 mobile profile plus 320×700 and
+1280×900 checks. WebGL2 ran on each browser's headless software renderer
+(SwiftShader), so frame-rate numbers are a lower bound, not a phone-GPU
+measurement; the fixed-canvas, windowed-capture renderer has not been re-run
+on a hardware GPU. In headless Chromium at 1280×900 and 1600×900 (DPR 1) the
+viewport-fixed canvas brought the rAF interval from ~67.5 ms (40 frames in
+~2.6 s) to 16.67 ms average / 16.7 ms p95 (157 frames), with render time
+falling from ~0.22 ms to ~0.08 ms per frame; the captured window was
+1180×2180 for a 1180×10628 page at 1× instead of a downscaled full-height
+4096 px texture.
+
+Measured run (2026-12-19, `python tests/verify_final.py all`, 2681.0 s,
+headless Playwright on Windows):
+
+| Browser | Library fixture checks | Gate checks | Demo checks | Plain example checks | Skipped | Failed |
+| --- | --- | --- | --- | --- | --- | --- |
+| Chromium | 126 passed | 43 passed | 723 passed | 371 passed | 0 | 0 |
+| Firefox | 126 passed | 43 passed | 723 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
+| WebKit | 126 passed | 43 passed | 722 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
+| **Total** | **378 passed** | **129 passed** | **2168 passed + 2 skipped** | **1113 passed + 2 skipped** | **4** | **0** |
+
+**3788 passed, 0 failed, 4 skipped across 66 sections.** All 66 sections
+passed in all three engines on this run (the gate's 43 checks per browser
+include the Button spill-visible-before-host-melt checks at 390×844 and
+1280×900 and the CSS-fallback hold check). The 4 skipped checks
+are one touch swipe-drag on the slider per target in Firefox and WebKit:
+Playwright's continuous CDP touch-event stream is Chromium-only, so those runs
+verified a tap on the slider channel instead. All other checks ran in all
+three engines.
+
+Sections per target: `flow`, `touch`, `keyboard`, `extras`, `fallback`, `layout`, `contrast`, `progress`, `perf` — `flow` also
+checks that the backdrop snapshot respects `MAX_TEXTURE_SIZE` (4096 and 2048), that the GL
+viewport fills the actual drawing buffer, and that viewport units in the
+snapshot are rewritten to live px so a synthetic vw/vh layout lands on
+live-page geometry at 256 px and 4096 px capture scales, the Button's
+pointer-hover water lens (Button only: hover amount and pointer-mapped centre,
+ripple energy, a pixel diff against the resting screenshot, the lens held
+while the pointer rests with the loop stopping once settled, and a drain to 0
+on leave) and the Toast's multi-drop arrival (a per-frame sample series and a
+deterministic keyframe seek of all seven CSS animations show five separate drops
+starting at the top of the viewport, converging toward the toast slot and
+merging into one pool that opens past its width while the text fades in;
+`data-water-arrive` and the pointer-transparent `aria-hidden` `data-water-ui`
+drop overlay carrying the active theme's `--wf-w-*` tokens are present during
+the arrival, the overlay's `z-index` is the pool's minus one, the pool and drops
+are click-through — the touch section hit-tests the toast centre and sends a raw
+tap that leaves the toast shown — both are removed once it settles, dismissing
+clears both, and `destroy` removes an in-flight overlay and its timers);
+`fallback` checks the still-water CSS hover brightening and the CSS
+multi-drop arrival, and that reduced motion skips the drops and opening while
+the message stays readable in place — and that custom drops/speed settings are
+ignored there too (no drops, no arrival attribute, no animation) — plus, on the demo target of
+every browser, a `docs` section (35 checks: the demo as a showroom — the hero
+wording, the LiquidGlass credit, the `#site-index` stage between the hero and the intro
+(title and eyebrow, a 44 px masthead anchor to `#site-index`, a home link marked
+current, a live Select with 19 options in three groups, live Tabs that switch
+by click and ArrowLeft/ArrowRight, 18 real `a[href]` links — 4 guides and 14
+component pages — 44 px tall and inside the card, and no numbered rail and no
+demo drawer: no `#docs-nav`, no `#ref-index`), eleven kit cards with linked titles and their
+original `aria-labelledby` names, the launch stage's replay button and launch-page link, no
+code blocks or reference cards, the masthead brand mark (~28 px) and the
+favicon links, the theme dock on the demo, one interaction on every live
+control (15 pools, including the site index's own select and tabs) plus Replay
+launch, phone (390) and desktop (1280) layout of the demo index (one full-width
+column at every width: select, tabs, then the one-column 14-link Components panel
+below) and the static site index in the docs
+shell — the under-1280 px drawer (toggle, scrollable nav, shared
+select/tabs/links, focus trap in order close → home → select → active tab →
+visible links, Esc and scrim close returning focus, select navigation on the
+demo (`/docs/themes/`) and in the drawer (`/docs/launch/`), drawer links opening `/docs/toast/` and `/docs/toggle-group/`, tab
+arrow keys and panel scrolling) and the 1280 px three-zone layout (sticky 220
+px sidebar with the toggle hidden, article middle, TOC right; sidebar tabs
+switch groups; select opens `/docs/api/`; `/docs/switch/` marks its link current), plus a
+no-JavaScript pass (`<noscript>` CSS reveals both link panels and hides the
+script-only controls, clicking a real link reaches `/docs/select/`, and the demo index
+stays visible) and a `pages` section (279 checks: all nineteen generated pages at
+390 and 1280 px — HTTP 200, title, description, canonical, lang, one h1, eight
+theme chips, no horizontal overflow; in-page anchors; the 19-destination site
+index (home link + 18 links) marking the current page, the skip link and TOC =
+h2s; guide and component-page structure (code blocks with Copy, tables in
+focusable scroll regions, key terms, related cards, prev/next pager); one live
+interaction per control sample and the launch replay on `/docs/launch/` (modal dialog,
+`#doc-main` inert, skip restores focus); zero console errors per page; the
+internal-link crawl (hash-stripped) and HTTP 200 for every page; `sitemap.xml`, `robots.txt`,
+the styled `404.html` and `_headers`; the Copy button and its polite live region; the
+theme dock restyling a component page; the CSS-fallback sample without WebGL2;
+and a pixel-sampled WCAG AA contrast pass over four docs pages ×
+Water/Midnight × WebGL2/CSS — banded screenshots at 390 px, every visible text
+line fragment measured against the worst pixel behind it with a 1 px inset,
+horizontally clipped cells and code lines sampled by scrolling their own
+scroller, live sample cards excluded).
+
+Per browser: one `library` section (126 checks: `bare.html`, `two.html`, `lab.html`, `components.html`, `theme.html`,
+`toast-options.html` (init `toastDrops`/`toastSpeed`/`toastMs` applied and clamped — 99→12 drops, 0→0.25× gives a 2000 ms arrival — and non-numeric init values falling back to 5 drops / 500 ms; per-element `data-water-drops`/`data-water-speed` and per-call `showToast(target, message, { drops, speed, duration })` overriding them; single drop centred with width 16 px; fractions rounding; out-of-range values clamping; non-numeric values falling through one level; a 0.25× arrival staying click-through past 520 ms then ending fully legible and dismissing on click; and duration precedence with `data-water-duration`/`toastMs` where `duration: 0` stays open and a short duration hides before the arrival ends and clears the overlay, attribute and `--wf-toast-arrive-ms`),
+events/state API, destroy/restore — including a toast shown right before
+`destroy()` whose in-flight drops overlay and arrival timers are removed —
+snapshot exclusions, visibility pause and
+offscreen WaveSim freeze with a scrolling viewport-window recapture, indeterminate
+progress, toast auto-hide and the theme API, precedence, per-control
+overrides, destroy restore, the `limits.html` fixture (plain `<output>` readouts ignored as
+Toasts while `role="status"` and `data-water="toast"` outputs become Toast pools; a Disclosure observer
+re-syncs panels added to `aria-controls` after mount and opens/closes both; Field fill
+follows measured text width — `iiii` fills less than `MMMM` for an input and a
+textarea — and the textarea caret follows the last line; snapshot form-state
+pixels show typed text, the selected option, checkbox/radio, range, progress
+and meter (Chromium all of them, WebKit all except meter, Firefox
+text/textarea/select because its SVG foreignObject snapshot does not paint
+native controls), with password never copied; a reduced-motion Button clock
+keeps progress moving with `requestAnimationFrame` never called, lands sticky success and stops
+after idle), the plain-script `tests/fixtures/global.html` fixture and `scripts/verify-package.mjs`), one `gate` section (43
+checks: the library launch screen on phone and desktop — every visit and
+reload, the modal dialog and inert page, the focused launch control asserted
+to be the library's Button component (same `[data-water]` pool, labels, announcer and
+computed styling as `#dive-button`, whose own look is checked unchanged), the brand mark
+above the title (96–128 px, decorative, its water following the theme
+variables), the hint shown without the removed 'SHOWN ON EVERY VISIT' line
+while the every-visit behaviour stays, the per-column WebGL2 sheet and its
+ragged drain edge, the Button's spill visible while its host is still intact
+for the 500 ms hold before the host melts (live droplets/streams outside the
+pill on a viewport-aligned pool canvas at 390 and 1280 px, hold + melt inside
+the duration), the in-place text melt (static pre-blurred ghosts over
+title and copy, no animated blur) with durations scaled from the 3300 ms
+duration, ~3.3 s drain timing in WebGL2 and the CSS fallback (columns,
+streams, drops and melt all scaled from `duration`, with the same 500 ms host
+hold), cleanup, focus return and `waterflow:launched`,
+Escape-key dismissal, a touch wake, reduced motion, JavaScript disabled, a blocked module script,
+the no-WebGL2 CSS mask fallback, the standalone ES module fixture
+(options/controller/skip/once/destroy contracts) and the plain-script `data-water-launch`
+fixture) and a `layout` section that checks 320, 390, 768, 1280 and 1440 px (the
+docs shell's closed drawer and 44 px toggle at 320/768; the demo's
+single-column bands at every width with its one-column site index panel —
+full-width select, full-width tabs, the 14-link panel stacked below; no
+numbered rail) plus a live 1440 → 390 → 1280 resize on one instance. The
+`contrast` section writes 16 per-theme screenshots per browser, page and renderer
+(32 per browser and page across both renderers; 192 in total).
+
+The full machine-readable results, failure details and screenshots are in
+`verification/final/report.json` and `verification/final/<browser>/<target>/`.
+
+Known limits:
+
+- **No real phone or screen reader was used.** Frame measurements came from
+  headless Chromium on this machine, and the suite's WebGL2 runs use each
+  browser's SwiftShader software renderer; the viewport-fixed, windowed
+  renderer has not been re-run on a hardware GPU, and a real phone's GPU was
+  not observed. Accessibility was verified via roles, accessible names, ARIA
+  attributes, live-region text and keyboard behaviour in the three browser
+  engines, not with VoiceOver/TalkBack/NVDA.
+- **The launch overlay is always full-viewport.** Draining a custom element or
+  region is deliberately not supported.
+- **`init()` is browser-only.** SSR output is plain HTML that hydrates and
+  mounts on the client.
+- **Detection rules are intentional.** A `<button>` is the fill Button unless
+  it carries `aria-expanded` (Disclosure); radios mount only on
+  `[role="radiogroup"]`; a bare `<input type="checkbox" data-water>` is a
+  Switch and the square Checkbox is opt-in with `data-water="checkbox"`; only
+  single-select `<select>` elements mount; toggle groups mount only on a
+  `[role="group"]` of `button[aria-pressed]` children (their `aria-pressed`
+  values are captured at mount and restored by `destroy()`).
+- **Toast detection.** An `<output>` (or any element) is a Toast only when it
+  is a live region (`role="status"`/`role="alert"` or
+  `aria-live="polite"`/`"assertive"`) or is explicitly marked
+  `data-water="toast"`. A plain readout `<output data-water>` is ignored;
+  `tests/fixtures/limits.html` pins both sides. In the demo, readouts are
+  non-water `<output>` elements.
+- **Field fill is a text-width estimate.** `--wf-fill` measures the widest
+  rendered line against the field's content width with canvas `measureText` in
+  its computed font (`0.24 + 0.72 × clamp(width ratio, 0, 1)`; empty 0.24) and
+  the caret lens follows the last line plus the input's text offset; when no
+  layout width or selection exists (e.g. `type="number"`) it falls back to the
+  24-character length heuristic and the pool centre.
+- **Snapshot capture is DOM-based**, not a pixel screenshot: current form
+  state (inputs, textareas, checked boxes, chosen options, progress/meter
+  values) is copied into the clone except `password`/`file`/`hidden`, while
+  `<canvas>`, video, iframes and cross-origin stylesheet rules are never
+  captured. See
+  [What the snapshot captures](#what-the-snapshot-captures--and-what-it-does-not).
+
+## Development
+
+```sh
+node scripts/build.mjs            # bundle src/ → dist/ (ES module + UMD global build + CSS + d.ts)
+node scripts/build.mjs --check    # fail if dist/ is out of date
+node scripts/build-docs.mjs       # generate the docs site (docs/ + styles.css + demo/demo.js → site/)
+node scripts/build-docs.mjs --check  # fail if site/ is out of date
+node scripts/verify-package.mjs   # package.json / exports / SSR import / global+AMD+CJS vm / tarball checks (no network)
+python tests/verify_final.py all  # full Playwright acceptance matrix
+```
+
+`scripts/build.mjs` writes `dist/waterflow.js` (ES module),
+`dist/waterflow.global.js` (UMD wrapper: AMD `define`, CommonJS
+`module.exports`, otherwise `globalThis.Waterflow`), `dist/waterflow.css` and
+`dist/waterflow.d.ts`, then syntax-checks both JS builds, verifies the ESM
+exports and evaluates the global build in a DOM-less `vm` context plus its
+CommonJS and AMD branches.
+
+`scripts/build-docs.mjs` is a zero-dependency generator (Node ≥ 18,
+`node:fs`/`node:path`/`node:url` only): it renders the nineteen pages from
+`docs/manifest.mjs`, the component and guide modules in `docs/pages/` and the
+templates in `docs/templates/`, writes `site/404.html`, `site/sitemap.xml`,
+`site/robots.txt`, `site/_headers`, `site/_redirects` and the
+`/docs/getting-started/` redirect, copies `dist/`, `brand/`,
+`examples/plain.html`, `styles.css`, `demo/demo.css` and `demo/demo.js`, and
+prints the file count. Edit the sources under `docs/`, `styles.css` or
+`demo/demo.js` and re-run it — never edit `site/` directly (and never while a
+browser test is running).
+
+`python tests/verify_final.py` needs Playwright for Python with Chromium,
+Firefox and WebKit installed, plus an HTTP server for the repository root
+(`site/`, `tests/fixtures/` and `src/`); pass that server's base URL in
+`WATERFLOW_URL`. Sections: `flow`, `touch`, `keyboard`, `extras`, `fallback`,
+`layout`, `contrast`, `progress`, `perf`, `docs`, `pages`, `gate`, `library`.
+`gate` and `library` run once per browser; `docs` and `pages` walk the
+generated site once per browser; the rest run per browser × target. Narrow a
+run with `--browsers chromium,firefox,webkit` and `--targets demo,plain` (for
+example `python tests/verify_final.py pages --browsers chromium`). The suite
+writes `verification/final/report.json` and screenshots.
+
+Repository layout:
+
+| Path | Purpose |
+| --- | --- |
+| `src/index.js` | Public entry: `init`, `getInstances`, `launch`, `version`, auto-mount. |
+| `src/instance.js` | One capture root: control setup, state machines, events, API. |
+| `src/water-renderer.js`, `src/shaders.js`, `src/wave-sim.js` | WebGL2 renderer, GLSL shaders, per-pool wave simulation. |
+| `src/theme.js` | Theme presets (`water`, `orange`, `grape`, `apple`, `berry`, `matcha`, `rose`, `midnight`), custom colour derivation, token/shader maps. |
+| `src/capture.js` | DOM → SVG `<foreignObject>` → backdrop canvas snapshot. |
+| `src/launch.js` | Full-viewport launch screen: private Waterflow instance hosting the library Button component as the start control, inline brand mark (themed through `--wf-w-*`), per-column WebGL2 drain shader, CSS mask fallback, overlay lifecycle/focus/events, `[data-water-launch]` auto-mount. |
+| `brand/` | Logo files (packaged in the npm tarball): `mark.svg` (themes via `--wf-w-*`), `mark-mono.svg` (one-ink stamp, usable only at 48 px or more), `favicon.svg` (fixed Water palette, does not follow the theme), `lockup-light.svg` (light surfaces, README top) and `lockup-dark.svg` (dark colour schemes). |
+| `src/waterflow.css` | Pools, theme tokens, scrims, CSS still-water fallback, control chrome, focus rings, launch overlay and its CSS drain fallback. |
+| `src/waterflow.d.ts` | TypeScript declarations. |
+| `scripts/build.mjs` | Zero-dependency bundler (`src/` → `dist/`), verifies exports and the DOM-less UMD global/CommonJS/AMD builds. |
+| `scripts/build-docs.mjs` | Zero-dependency docs-site generator (`docs/` + `styles.css` + `demo/demo.js` → `site/`); `--check` compares the generated files with `site/`. |
+| `scripts/verify-package.mjs` | Checks the package manifest, exports, dist, SSR import, UMD global/AMD/CommonJS vm builds and tarball contents. |
+| `dist/` | Built `waterflow.js`, `waterflow.min.js`, `waterflow.global.js`, `waterflow.global.min.js`, `waterflow.css`, `waterflow.min.css`, `waterflow.d.ts` — the npm payload. |
+| `docs/` | Docs content model: `manifest.mjs` (pages, sidebar, site constants), `pages/` (13 component modules + 5 guide/launch modules), `templates/` (shell, demo, component, guide, demo art). |
+| `docs/design-system/waterflow-ui/` | Persisted design system (`MASTER.md`, `tokens.css`, `tokens.json`, `OVERRIDES.md`) generated with the UI UX Pro Max skill; `OVERRIDES.md` lists where Waterflow's own decisions win. |
+| `styles.css` | Demo and docs styling: the showroom styles (site index stage, kit cards, hero/current frames) plus the docs layer (top bar, static site index sidebar / drawer, TOC, prose, code blocks, tables, cards, pager, footer, `404`). |
+| `demo/demo.js` | The one module script every page loads: theme dock, site index wiring (jump select + static tablists; drawer on docs), copy buttons, focus trap, page-aware Waterflow init, launch on the demo only, `window.waterflow`. |
+| `site/` | Generated documentation site (41 files: 19 pages + `404.html`, `sitemap.xml`, `robots.txt`, `_headers`, `_redirects`, the `/docs/getting-started/` redirect + copied `dist/`, `brand/`, `examples/plain.html`, `styles.css`, `demo/demo.css`, `demo/demo.js`). Not in the npm tarball. |
+| `examples/plain.html` | Plain article page with the library dropped in (no `init()` call, `data-water-theme="orange"` on `<body>`). |
+| `tests/fixtures/` | `bare.html`, `two.html`, `lab.html`, `components.html`, `theme.html`, `global.html`, `launch-standalone.html`, `launch-global.html` and `limits.html` (dynamic disclosure panels, plain vs live `<output>` readouts, text-width field fill, textarea caret and snapshot form state) fixtures used by the library and gate tests. |
+| `tests/verify_final.py` | Acceptance suite; writes `verification/final/report.json` and screenshots. |
+| `verification/final/`, `verification/bundler-smoke/`, `verification/prototype/` | Latest evidence, the esbuild/Rollup/Vite/webpack smoke report and screenshots, and the earlier prototype evidence. |
+
+## Credits
+
+- [LiquidGlass](https://liquidglass.onemorethink.dev/) — an early reference for
+  material-led interface components.
+- Built and tested with [Playwright](https://playwright.dev/); bundler smoke
+  tests use esbuild, Rollup, Vite and webpack.
+
+## License
+
+MIT — see `LICENSE`. Copyright (c) 2026 Waterflow UI contributors.

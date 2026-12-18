@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Generated output (rebuilt by scripts/build.mjs and scripts/build-docs.mjs)
+dist/
+site/
+
+# Local preview server logs
+.server.err.log
+.server.out.log
+
+# Verification evidence, screenshots and reports
+verification/
+
+# Temporary and tool state
+.tmp/
+.wrangler/
+__pycache__/
+*.pyc
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

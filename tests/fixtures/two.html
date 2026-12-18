@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Waterflow — two instances fixture</title>
+  <link rel="stylesheet" href="../../dist/waterflow.min.css" />
+  <style>
+    body { margin: 0; background: #f4efe3; color: #1b2c30; font-family: Georgia, serif; }
+    section { position: relative; padding: 80px 26px; }
+    #one { background: linear-gradient(135deg, #ffe0a3 0%, #ff9c79 55%, #87d9d0 100%); }
+    #two { background: linear-gradient(135deg, #0b3a44 0%, #0f7f8a 60%, #e7b34b 130%); color: #f6efdf; }
+    h2 { margin: 0 0 24px; font-size: 28px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    .wf-pool--slider { max-width: 320px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <section id="one" data-water-root>
+    <h2>First pool section</h2>
+    <div class="row">
+      <button type="button" id="one-button" data-water>First button</button>
+      <input id="one-switch" type="checkbox" role="switch" aria-label="First switch" data-water />
+    </div>
+    <input id="one-range" type="range" min="0" max="100" step="1" value="30" aria-label="First slider" data-water />
+  </section>
+  <section id="two" data-water-root>
+    <h2>Second pool section</h2>
+    <div class="row">
+      <button type="button" id="two-button" data-water>Second button</button>
+      <input id="two-switch" type="checkbox" role="switch" aria-label="Second switch" data-water />
+    </div>
+    <input id="two-range" type="range" min="0" max="100" step="1" value="70" aria-label="Second slider" data-water />
+  </section>
+  <script type="module" src="../../dist/waterflow.min.js"></script>
+</body>
+</html>

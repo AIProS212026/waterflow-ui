@@ -1,0 +1,766 @@
+/**
+ * Shared page wiring for the Waterflow UI site (demo + docs pages).
+ *
+ * The library (../dist/waterflow.min.js) mounts the canvas, wraps the real
+ * controls and drives the water.  This file only handles what is specific to
+ * the pages: the renderer status pill, the theme dock, the docs contents
+ * drawer and its focus trap, the right-rail scrollspy, the copy buttons, the
+ * readouts beside each live control, and — on the demo page only — the
+ * welcome launch screen.
+ */
+
+import * as Waterflow from '../dist/waterflow.min.js';
+
+const MOODS = [
+  { max: 25, label: 'SLACK', word: 'slack' },
+  { max: 55, label: 'DRIFT', word: 'gentle drift' },
+  { max: 80, label: 'FLOW', word: 'steady flow' },
+  { max: 100, label: 'RIP', word: 'strong rip' },
+];
+
+const PRESETS = ['water', 'orange', 'grape', 'apple', 'berry', 'matcha', 'rose', 'midnight'];
+
+const pageEl = document.getElementById('page');
+const pageKind = document.body.dataset.page === 'docs' ? 'docs' : 'demo';
+
+const statusPillEl = document.getElementById('wf-status');
+const statusTextEl = document.getElementById('wf-status-text');
+const sliderEl = document.getElementById('current-range');
+const valueEl = document.getElementById('current-value');
+const moodEl = document.getElementById('current-mood');
+
+const modeSwitchEl = document.getElementById('mode-switch');
+const modeStatusEl = document.getElementById('mode-status');
+
+const tabsEl = document.getElementById('tide-tabs');
+const tabsReadoutEl = document.getElementById('tabs-readout');
+
+const progressEl = document.getElementById('fill-progress');
+const progressValueEl = document.getElementById('fill-value');
+const fillButtonEl = document.getElementById('fill-button');
+
+const toastEl = document.getElementById('demo-toast');
+const toastButtonEl = document.getElementById('toast-button');
+const toastStatusEl = document.getElementById('toast-status');
+
+const fieldEl = document.getElementById('log-field');
+const fieldReadoutEl = document.getElementById('field-readout');
+
+const radiosEl = document.getElementById('anchorage-radios');
+const radiosReadoutEl = document.getElementById('radios-readout');
+
+const disclosureEl = document.getElementById('detail-toggle');
+const disclosureReadoutEl = document.getElementById('disclosure-readout');
+
+const meterEl = document.getElementById('salt-meter');
+const meterValueEl = document.getElementById('meter-value');
+const meterZoneEl = document.getElementById('meter-zone');
+const meterButtonEl = document.getElementById('meter-button');
+
+const checkboxEl = document.getElementById('checkbox-sample');
+const checkboxReadoutEl = document.getElementById('checkbox-readout');
+const checkboxMixedEl = document.getElementById('checkbox-mixed');
+
+const selectEl = document.getElementById('depth-select');
+const selectReadoutEl = document.getElementById('select-readout');
+
+const togglesEl = document.getElementById('alert-toggles');
+const toggleReadoutEl = document.getElementById('toggle-readout');
+
+const themeDockEl = document.getElementById('theme-dock');
+const themeButtons = themeDockEl ? Array.from(themeDockEl.querySelectorAll('[data-theme]')) : [];
+
+const navEl = document.getElementById('docs-nav');
+const navToggleEl = document.getElementById('docs-nav-toggle');
+const navCloseEl = document.getElementById('docs-nav-close');
+const navScrimEl = document.getElementById('docs-nav-scrim');
+const navLinks = navEl ? Array.from(navEl.querySelectorAll('.site-index__link, .site-index__home')) : [];
+
+const rootEl = document.documentElement;
+
+const TOAST_MESSAGES = [
+  'Tide logged — the lagoon is calm.',
+  'A drop landed: your note is saved.',
+  'Waterline reached. Time to breathe.',
+];
+
+let toastIndex = 0;
+
+function moodFor(value) {
+  for (const mood of MOODS) if (value <= mood.max) return mood;
+  return MOODS[MOODS.length - 1];
+}
+
+function renderStatus({ mode, reason }) {
+  if (!statusPillEl) return;
+  statusPillEl.dataset.mode = mode;
+  statusPillEl.dataset.reason = reason;
+  if (mode === 'webgl') {
+    statusTextEl.textContent = 'LIVE WATER';
+    statusPillEl.title = 'WebGL2 water renderer active — one shared canvas over a captured page';
+  } else if (reason === 'booting') {
+    statusTextEl.textContent = 'WAKING WATER';
+  } else {
+    statusTextEl.textContent = 'STILL WATER · CSS';
+    const why =
+      {
+        'reduced-motion': 'reduced motion is on',
+        'webgl2-unavailable': 'WebGL2 is not available',
+        'capture-failed': 'the page snapshot could not be captured',
+        'shader-failed': 'the WebGL2 renderer could not start',
+        'context-lost': 'the WebGL2 context was lost',
+      }[reason] || reason;
+    statusPillEl.title = `Plain CSS still-water fallback — ${why}`;
+  }
+}
+
+function setSliderVisual(raw) {
+  const value = Math.min(100, Math.max(0, Math.round(Number(raw) || 0)));
+  if (valueEl) valueEl.textContent = String(value);
+  const mood = moodFor(value);
+  if (moodEl) moodEl.textContent = mood.label;
+  sliderEl.setAttribute('aria-valuetext', `${value} percent, ${mood.word}`);
+}
+
+function renderSwitchStatus() {
+  if (!modeSwitchEl || !modeStatusEl) return;
+  modeStatusEl.textContent = modeSwitchEl.checked ? 'ON · channel open' : 'OFF · channel closed';
+  modeStatusEl.setAttribute('data-water-on', modeSwitchEl.checked ? 'true' : 'false');
+}
+
+function renderTabsReadout(detail) {
+  if (!tabsReadoutEl || !tabsEl) return;
+  const active =
+    detail && Number.isInteger(detail.index)
+      ? detail.index
+      : Array.from(tabsEl.querySelectorAll('[role="tab"]')).findIndex(
+          (tab) => tab.getAttribute('aria-selected') === 'true'
+        );
+  const tabs = Array.from(tabsEl.querySelectorAll('[role="tab"]'));
+  const tab = tabs[Math.max(0, active)] || tabs[0];
+  tabsReadoutEl.textContent = tab ? `SELECTED · ${tab.textContent.trim().toUpperCase()}` : '';
+}
+
+function renderProgress(detail) {
+  if (!progressEl || !progressValueEl) return;
+  let percent = 0;
+  let indeterminate = false;
+  if (detail) {
+    percent = detail.percent;
+    indeterminate = !!detail.indeterminate;
+  } else {
+    const max = Number(progressEl.max) || 1;
+    indeterminate = !progressEl.hasAttribute('value');
+    percent = indeterminate ? 0 : Math.min(1, Math.max(0, progressEl.value / max));
+  }
+  progressValueEl.textContent = indeterminate ? '—' : `${Math.round(percent * 100)}%`;
+  progressEl.setAttribute('aria-valuetext', indeterminate ? 'filling' : `${Math.round(percent * 100)} percent`);
+}
+
+function renderToastStatus(state, message) {
+  if (!toastStatusEl) return;
+  if (state === 'shown') toastStatusEl.textContent = 'SHOWN · TAP THE TOAST TO DISMISS';
+  else if (state === 'hidden' && message === '') toastStatusEl.textContent = 'READY · TAP TO DROP';
+}
+
+function renderFieldReadout(detail) {
+  if (!fieldReadoutEl || !fieldEl) return;
+  const length = detail && typeof detail.length === 'number' ? detail.length : String(fieldEl.value || '').length;
+  fieldReadoutEl.textContent = length > 0 ? `${length} ${length === 1 ? 'CHAR' : 'CHARS'} · FILL ${Math.round(((detail && detail.percent) || 0) * 100)}%` : 'EMPTY · 0 CHARS';
+}
+
+function renderRadiosReadout(detail) {
+  if (!radiosReadoutEl || !radiosEl) return;
+  let active = null;
+  if (detail && typeof detail.value === 'string') {
+    active = radiosEl.querySelector(`input[type="radio"][value="${detail.value}"]`);
+  }
+  if (!active) active = radiosEl.querySelector('input[type="radio"]:checked');
+  const label = active && active.closest('label') ? active.closest('label').textContent.trim() : '';
+  radiosReadoutEl.textContent = label ? `ANCHORED · ${label.toUpperCase()}` : 'NO ANCHORAGE';
+}
+
+function renderDisclosureReadout(detail) {
+  if (!disclosureReadoutEl || !disclosureEl) return;
+  const expanded = detail && typeof detail.expanded === 'boolean'
+    ? detail.expanded
+    : disclosureEl.getAttribute('aria-expanded') === 'true';
+  disclosureReadoutEl.textContent = expanded ? 'OPEN · PANEL SHOWN' : 'CLOSED · PANEL HIDDEN';
+}
+
+function renderMeterReadout(detail) {
+  if (!meterEl) return;
+  let value = 68;
+  let zone = 'suboptimum';
+  if (detail) {
+    value = detail.value;
+    zone = detail.zone || zone;
+  } else {
+    value = Number(meterEl.value) || 0;
+    const optimum = Number(meterEl.getAttribute('optimum'));
+    const low = Number(meterEl.getAttribute('low'));
+    const high = Number(meterEl.getAttribute('high'));
+    if (optimum < low) zone = value <= low ? 'optimum' : value <= high ? 'suboptimum' : 'poor';
+    else if (optimum > high) zone = value >= high ? 'optimum' : value >= low ? 'suboptimum' : 'poor';
+    else zone = value >= low && value <= high ? 'optimum' : 'suboptimum';
+  }
+  if (meterValueEl) meterValueEl.textContent = String(Math.round(value));
+  if (meterZoneEl) meterZoneEl.textContent = `ZONE · ${String(zone).toUpperCase()}`;
+  meterEl.setAttribute('aria-valuetext', `${Math.round(value)} out of 100, ${zone}`);
+}
+
+function renderCheckboxReadout(detail) {
+  if (!checkboxReadoutEl || !checkboxEl) return;
+  const mixed = detail && typeof detail.indeterminate === 'boolean' ? detail.indeterminate : checkboxEl.indeterminate;
+  const checked = detail && typeof detail.checked === 'boolean' ? detail.checked : checkboxEl.checked;
+  const pct = Math.round((mixed ? 0.5 : checked ? 0.94 : 0.2) * 100);
+  checkboxReadoutEl.textContent = mixed
+    ? `MIXED · ${pct}%`
+    : checked
+      ? `CHECKED · ${pct}%`
+      : `UNCHECKED · ${pct}%`;
+}
+
+function renderSelectReadout(detail) {
+  if (!selectReadoutEl || !selectEl) return;
+  let label = detail && typeof detail.label === 'string' ? detail.label : '';
+  if (!label) {
+    const opt = selectEl.options[selectEl.selectedIndex];
+    label = opt ? opt.textContent.trim() : '';
+  }
+  selectReadoutEl.textContent = label ? `DEPTH · ${label.toUpperCase()}` : 'DEPTH · NONE';
+}
+
+function renderToggleReadout(detail) {
+  if (!toggleReadoutEl || !togglesEl) return;
+  let names = null;
+  if (detail && Array.isArray(detail.pressed)) {
+    const lookup = new Map(
+      Array.from(togglesEl.querySelectorAll('button[aria-pressed]')).map((btn) => [
+        btn.getAttribute('data-value') || btn.id || btn.textContent.trim(),
+        btn,
+      ])
+    );
+    names = detail.pressed.map((value) => {
+      const btn = lookup.get(value);
+      return btn ? btn.textContent.trim() : String(value);
+    });
+  }
+  if (!names) {
+    names = Array.from(togglesEl.querySelectorAll('button[aria-pressed="true"]')).map((btn) =>
+      btn.textContent.trim()
+    );
+  }
+  const total = togglesEl.querySelectorAll('button[aria-pressed]').length;
+  toggleReadoutEl.textContent = names.length
+    ? `ACTIVE · ${names.join(', ').toUpperCase()} (${names.length} OF ${total})`
+    : `NONE · 0 OF ${total}`;
+}
+
+/* --------------------------------------------------------------------------
+   Water instance — mounted only where the page actually has a live sample.
+   Guide pages have no [data-water] controls and never call init().
+   -------------------------------------------------------------------------- */
+
+const hasWater = !!(pageEl && pageEl.querySelector('[data-water]'));
+const instance = hasWater
+  ? Waterflow.init({
+      root: '#page',
+      onModeChange: renderStatus,
+    })
+  : null;
+
+window.waterflow = instance;
+
+/* --------------------------------------------------------------------------
+   Site index — the shared navigation (Tabs + Select with real links).
+   On the demo page the tablist and select carry [data-water], so the
+   Waterflow instance mounted above handles Tabs selection, arrow keys and
+   the water lens. In the docs shell the same markup is static (no instance
+   root covers the drawer/sidebar), so this wire-up gives its tablist the same
+   click/arrow-key behaviour. The jump select navigates on change everywhere.
+   -------------------------------------------------------------------------- */
+
+function wireSiteIndexes() {
+  for (const root of Array.from(document.querySelectorAll('.site-index'))) {
+    const select = root.querySelector('select[data-site-jump]');
+    if (select && select.dataset.siteJumpWired !== 'true') {
+      select.dataset.siteJumpWired = 'true';
+      select.addEventListener('change', () => {
+        const href = select.value;
+        if (!href || href.charAt(0) !== '/' || href === location.pathname) return;
+        location.href = href;
+      });
+    }
+
+    if (root.dataset.siteIndex !== 'static') continue;
+    const tablist = root.querySelector('[role="tablist"]');
+    if (!tablist || tablist.dataset.siteTabsWired === 'true') continue;
+    tablist.dataset.siteTabsWired = 'true';
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls') || ''));
+    if (!tabs.length) continue;
+
+    const selectTab = (index, focus) => {
+      for (let i = 0; i < tabs.length; i += 1) {
+        const active = i === index;
+        tabs[i].setAttribute('aria-selected', active ? 'true' : 'false');
+        tabs[i].setAttribute('tabindex', active ? '0' : '-1');
+        if (panels[i]) {
+          if (active) panels[i].removeAttribute('hidden');
+          else panels[i].setAttribute('hidden', '');
+        }
+      }
+      if (focus) tabs[index].focus();
+    };
+
+    tablist.addEventListener('click', (event) => {
+      const tab = event.target && event.target.closest ? event.target.closest('[role="tab"]') : null;
+      if (!tab || !tablist.contains(tab)) return;
+      const index = tabs.indexOf(tab);
+      if (index >= 0) selectTab(index, false);
+    });
+
+    tablist.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const tab = event.target && event.target.closest ? event.target.closest('[role="tab"]') : null;
+      if (!tab || !tablist.contains(tab)) return;
+      const current = tabs.indexOf(tab);
+      if (current < 0) return;
+      let next = current;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (current + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (current - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      selectTab(next, true);
+    });
+  }
+}
+
+wireSiteIndexes();
+
+/* --------------------------------------------------------------------------
+   Theme dock — follows the instance on live pages, and on guide pages sets
+   data-water-theme on <body> so the shell's accent tokens follow the dock.
+   -------------------------------------------------------------------------- */
+
+function renderThemeButtons(name) {
+  for (const btn of themeButtons) {
+    btn.setAttribute('aria-pressed', btn.dataset.theme === name ? 'true' : 'false');
+  }
+}
+
+function currentThemeName() {
+  if (instance) return instance.getTheme().name;
+  return document.body.dataset.waterTheme || 'water';
+}
+
+function applyTheme(name) {
+  if (!PRESETS.includes(name)) return;
+  if (instance) {
+    instance.setTheme(name);
+  } else {
+    document.body.dataset.waterTheme = name;
+    renderThemeButtons(name);
+  }
+  if (pageKind === 'docs') document.body.dataset.waterTheme = name;
+}
+
+renderThemeButtons(currentThemeName());
+
+document.addEventListener('waterflow:theme', (event) => {
+  const detail = event.detail || {};
+  if (detail.scope === 'control') return;
+  if (detail.theme && PRESETS.includes(detail.theme)) {
+    if (pageKind === 'docs') document.body.dataset.waterTheme = detail.theme;
+    renderThemeButtons(detail.theme);
+  }
+});
+
+if (themeDockEl) {
+  themeDockEl.addEventListener('click', (event) => {
+    const btn = event.target && event.target.closest ? event.target.closest('[data-theme]') : null;
+    if (!btn || !themeDockEl.contains(btn)) return;
+    applyTheme(btn.dataset.theme);
+  });
+  /* The dock wraps to two rows on narrow phones; keep the drawer/toast above it. */
+  const liftToastDock = () => {
+    const height = Math.ceil(themeDockEl.getBoundingClientRect().height || 0);
+    if (height > 0) rootEl.style.setProperty('--demo-toast-lift', `${height + 12}px`);
+  };
+  liftToastDock();
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(liftToastDock).observe(themeDockEl);
+  }
+  window.addEventListener('resize', liftToastDock);
+}
+
+/* --------------------------------------------------------------------------
+   Welcome launch screen — a library feature, played automatically on the
+   demo page only.  Every other page plays it only when its own Replay /
+   Play button (#replay-launch) is pressed.
+   -------------------------------------------------------------------------- */
+
+const LAUNCH_OPTIONS = {
+  title: 'Water',
+  accent: 'flow',
+  eyebrow: 'WATERFLOW UI · WATER AS INTERFACE MATERIAL',
+  text: 'Press the launch button to fill the pool. The water spills over the rim, runs down the screen, and the page opens.',
+  buttonLabel: 'Tap to launch',
+  hint: 'ENTER OR SPACE WORKS TOO',
+  note: 'NO WEBGL? STILL WATER · REDUCED MOTION? THIS SCREEN IS SKIPPED',
+  theme: 'water',
+  duration: 3300,
+  once: false,
+  focusTarget: '#page',
+};
+
+function launchOptions() {
+  return { ...LAUNCH_OPTIONS, focusTarget: pageKind === 'demo' ? '#page' : '#replay-launch' };
+}
+
+if (pageKind === 'demo') {
+  window.__wfLaunch = Waterflow.launch(launchOptions());
+}
+
+const replayLaunchEl = document.getElementById('replay-launch');
+if (replayLaunchEl) {
+  replayLaunchEl.addEventListener('click', () => {
+    window.__wfLaunch = Waterflow.launch(launchOptions());
+  });
+}
+
+/* --------------------------------------------------------------------------
+   Documentation contents drawer + focus trap (docs pages only).
+   Below 1280 px the topbar toggle opens the off-canvas drawer holding the
+   site index; from 1280 px the same index is a static sidebar and the
+   toggle is hidden. The demo has no drawer: its site index is the section
+   near the top of the page.
+   -------------------------------------------------------------------------- */
+
+function navIsOpen() {
+  return !!(navEl && navEl.dataset.open === 'true');
+}
+
+function setNavOpen(open, opts) {
+  if (!navEl || !navToggleEl) return;
+  const next = !!open;
+  navEl.dataset.open = next ? 'true' : 'false';
+  navToggleEl.setAttribute('aria-expanded', next ? 'true' : 'false');
+  if (next) {
+    if (navCloseEl) navCloseEl.focus({ preventScroll: true });
+  } else if (opts && opts.returnFocus) {
+    navToggleEl.focus({ preventScroll: true });
+  }
+}
+
+function navFocusables() {
+  const panel = navEl ? navEl.querySelector('.docs-nav__panel') : null;
+  if (!panel) return [];
+  return Array.from(panel.querySelectorAll('a[href], button:not([disabled]), select:not([disabled])')).filter(
+    (el) =>
+      el.tabIndex >= 0 &&
+      el.getClientRects().length > 0 &&
+      getComputedStyle(el).visibility !== 'hidden'
+  );
+}
+
+if (navEl && navToggleEl) {
+  navToggleEl.addEventListener('click', () => {
+    setNavOpen(!navIsOpen());
+  });
+  if (navCloseEl) navCloseEl.addEventListener('click', () => setNavOpen(false, { returnFocus: true }));
+  if (navScrimEl) navScrimEl.addEventListener('click', () => setNavOpen(false, { returnFocus: true }));
+  document.addEventListener('keydown', (event) => {
+    if (!navIsOpen()) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setNavOpen(false, { returnFocus: true });
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusables = navFocusables();
+    if (!focusables.length) return;
+    /* Move focus ourselves so the cycle is identical in every engine: WebKit's
+       native Tab skips links, which would leave the drawer on the second Tab. */
+    const active = document.activeElement;
+    const index = focusables.indexOf(active);
+    event.preventDefault();
+    if (index === -1) {
+      (event.shiftKey ? focusables[focusables.length - 1] : focusables[0]).focus();
+    } else {
+      const step = event.shiftKey ? -1 : 1;
+      const next = (index + step + focusables.length) % focusables.length;
+      focusables[next].focus();
+    }
+  });
+  for (const link of navLinks) {
+    link.addEventListener('click', () => {
+      if (!navIsOpen()) return;
+      const hadFocus = navEl.contains(document.activeElement);
+      setNavOpen(false);
+      if (hadFocus) navToggleEl.focus({ preventScroll: true });
+    });
+  }
+  if (typeof window.matchMedia === 'function') {
+    const railQuery = window.matchMedia('(min-width: 1280px)');
+    const onRail = () => {
+      if (railQuery.matches && navIsOpen()) setNavOpen(false);
+    };
+    if (typeof railQuery.addEventListener === 'function') railQuery.addEventListener('change', onRail);
+    else if (typeof railQuery.addListener === 'function') railQuery.addListener(onRail);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Right-rail scrollspy (docs pages, >= 1280 px "On this page").
+   -------------------------------------------------------------------------- */
+
+if (pageKind === 'docs') {
+  const tocLinks = Array.from(document.querySelectorAll('.doc-toc .toc__link'));
+  const spyTargets = tocLinks
+    .map((link) => {
+      const href = link.getAttribute('href') || '';
+      const target = href.length > 1 && href.charAt(0) === '#' ? document.getElementById(href.slice(1)) : null;
+      return target ? { link, target } : null;
+    })
+    .filter(Boolean);
+
+  if (spyTargets.length) {
+    let spyActive = null;
+    let spyRaf = 0;
+    const updateSpy = () => {
+      spyRaf = 0;
+      let best = null;
+      const doc = document.documentElement;
+      const atBottom = window.scrollY > 40 && window.scrollY + window.innerHeight >= doc.scrollHeight - 3;
+      if (atBottom) {
+        best = spyTargets[spyTargets.length - 1];
+      } else {
+        const line = window.innerHeight * 0.34;
+        let bestTop = -Infinity;
+        for (const entry of spyTargets) {
+          const r = entry.target.getBoundingClientRect();
+          if (r.top <= line && r.top > bestTop + 0.5) {
+            best = entry;
+            bestTop = r.top;
+          }
+        }
+        if (location.hash.length > 1) {
+          const id = location.hash.slice(1);
+          const hashEntry = spyTargets.find((entry) => entry.target.id === id);
+          if (hashEntry) {
+            const r = hashEntry.target.getBoundingClientRect();
+            if (r.top <= line && r.bottom > 0) best = hashEntry;
+          }
+        }
+      }
+      if (!best) best = spyTargets[0];
+      if (best && best.link !== spyActive) {
+        if (spyActive) spyActive.removeAttribute('aria-current');
+        best.link.setAttribute('aria-current', 'location');
+        spyActive = best.link;
+      }
+    };
+    const queueSpy = () => {
+      if (!spyRaf) spyRaf = window.requestAnimationFrame(updateSpy);
+    };
+    window.addEventListener('scroll', queueSpy, { passive: true });
+    window.addEventListener('resize', queueSpy);
+    window.addEventListener('hashchange', queueSpy);
+    updateSpy();
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Copy buttons on code blocks.
+   -------------------------------------------------------------------------- */
+
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (err) {
+      /* fall through to the selection fallback */
+    }
+  }
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.top = '-1000px';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (err) {
+    ok = false;
+  }
+  area.remove();
+  return ok;
+}
+
+function copyStatusRegion() {
+  let live = document.getElementById('doc-copy-status');
+  if (!live) {
+    live = document.createElement('span');
+    live.id = 'doc-copy-status';
+    live.className = 'doc-sr-only';
+    live.setAttribute('aria-live', 'polite');
+    live.setAttribute('aria-atomic', 'true');
+    document.body.appendChild(live);
+  }
+  return live;
+}
+
+document.addEventListener('click', (event) => {
+  const btn = event.target && event.target.closest ? event.target.closest('[data-copy-code]') : null;
+  if (!btn) return;
+  const figure = btn.closest('.doc-code');
+  const codeEl = figure ? figure.querySelector('pre code') : null;
+  if (!figure || !codeEl) return;
+  const labelEl = figure.querySelector('.doc-code__label');
+  const textEl = btn.querySelector('.doc-code__copy-text');
+  const status = copyStatusRegion();
+  copyText(codeEl.textContent || '').then((ok) => {
+    if (ok) {
+      figure.dataset.copied = 'true';
+      if (textEl) textEl.textContent = 'Copied';
+      status.textContent = `Copied: ${labelEl ? labelEl.textContent : 'code example'}`;
+      window.setTimeout(() => {
+        if (figure.dataset.copied === 'true') {
+          delete figure.dataset.copied;
+          if (textEl) textEl.textContent = 'Copy';
+        }
+      }, 1800);
+    } else {
+      status.textContent = 'Copy failed — select the code and copy it manually.';
+    }
+  });
+});
+
+/* Copy-link handles on component headings: share a direct link to one demo
+   band. Without JS the anchor still jumps to the section's id. */
+document.addEventListener('click', (event) => {
+  const link = event.target && event.target.closest ? event.target.closest('[data-copy-link]') : null;
+  if (!link) return;
+  const href = link.getAttribute('href') || '';
+  if (href.charAt(0) !== '#') return;
+  event.preventDefault();
+  const url = new URL(location.href);
+  url.hash = href.slice(1);
+  const status = copyStatusRegion();
+  copyText(url.href).then((ok) => {
+    if (ok) {
+      try {
+        history.replaceState(null, '', href);
+      } catch (err) {
+        /* ignore */
+      }
+      link.dataset.copied = 'true';
+      status.textContent = `Link copied: ${link.getAttribute('aria-label') || href}`;
+      window.setTimeout(() => {
+        if (link.dataset.copied === 'true') delete link.dataset.copied;
+      }, 1600);
+    } else {
+      location.hash = href.slice(1);
+    }
+  });
+});
+
+/* --------------------------------------------------------------------------
+   Control readouts — wired by element presence, so the same code drives the
+   full demo page and each single-component page.
+   -------------------------------------------------------------------------- */
+
+if (sliderEl) {
+  setSliderVisual(sliderEl.value);
+  sliderEl.addEventListener('input', () => setSliderVisual(sliderEl.value));
+}
+
+if (modeSwitchEl) {
+  renderSwitchStatus();
+  modeSwitchEl.addEventListener('change', renderSwitchStatus);
+  modeSwitchEl.addEventListener('waterflow:state', renderSwitchStatus);
+}
+
+if (tabsEl) {
+  renderTabsReadout();
+  tabsEl.addEventListener('waterflow:state', (event) => renderTabsReadout(event.detail));
+}
+
+if (progressEl) {
+  renderProgress();
+  progressEl.addEventListener('waterflow:progress', (event) => renderProgress(event.detail));
+  if (fillButtonEl) {
+    fillButtonEl.addEventListener('click', () => {
+      const current = progressEl.hasAttribute('value') ? Number(progressEl.value) : 0;
+      const next = current >= 100 ? 25 : Math.min(100, current + 25);
+      progressEl.value = next;
+    });
+  }
+}
+
+if (toastEl) {
+  toastEl.addEventListener('waterflow:state', (event) => renderToastStatus(event.detail.state, event.detail.message));
+  if (toastButtonEl) {
+    toastButtonEl.addEventListener('click', () => {
+      toastEl.textContent = TOAST_MESSAGES[toastIndex % TOAST_MESSAGES.length];
+      toastIndex += 1;
+    });
+  }
+}
+
+if (fieldEl) {
+  renderFieldReadout({ length: String(fieldEl.value || '').length, percent: 0 });
+  fieldEl.addEventListener('waterflow:input', (event) => renderFieldReadout(event.detail));
+}
+
+if (radiosEl) {
+  renderRadiosReadout();
+  radiosEl.addEventListener('waterflow:state', (event) => renderRadiosReadout(event.detail));
+}
+
+if (disclosureEl) {
+  renderDisclosureReadout();
+  disclosureEl.addEventListener('waterflow:state', (event) => renderDisclosureReadout(event.detail));
+}
+
+if (meterEl) {
+  renderMeterReadout();
+  meterEl.addEventListener('waterflow:progress', (event) => renderMeterReadout(event.detail));
+  if (meterButtonEl) {
+    meterButtonEl.addEventListener('click', () => {
+      const current = Number(meterEl.value) || 0;
+      const next = current >= 90 ? 10 : Math.min(100, current + 10);
+      meterEl.setAttribute('value', String(next));
+    });
+  }
+}
+
+if (checkboxEl) {
+  renderCheckboxReadout();
+  checkboxEl.addEventListener('change', () => renderCheckboxReadout());
+  checkboxEl.addEventListener('waterflow:state', (event) => renderCheckboxReadout(event.detail));
+  if (checkboxMixedEl) {
+    checkboxMixedEl.addEventListener('click', () => {
+      if (instance) instance.setState(checkboxEl, checkboxEl.indeterminate ? false : 'mixed');
+    });
+  }
+}
+
+if (selectEl) {
+  renderSelectReadout();
+  selectEl.addEventListener('change', () => renderSelectReadout());
+  selectEl.addEventListener('waterflow:state', (event) => renderSelectReadout(event.detail));
+}
+
+if (togglesEl) {
+  renderToggleReadout();
+  togglesEl.addEventListener('waterflow:state', (event) => renderToggleReadout(event.detail));
+}

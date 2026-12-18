@@ -1,0 +1,3433 @@
+/* ==========================================================================
+   Waterflow UI — demo page layout & art (prototype 001)
+   Mobile-first. Component styles (pools, fallback water, thumb, focus rings)
+   live in dist/waterflow.css; this file positions the pools and draws the
+   page around them. Layout scales from one custom property: --u = 1% width.
+   ========================================================================== */
+
+:root,
+.page {
+  /* 1% of the page width: 3.9px on a 390px phone, shrinking on narrower
+     screens (320px) and capped where the page shell caps at 460px. */
+  --u: min(1vw, 3.9px);
+  --ink: #072a31;
+  --ink-deep: #041c22;
+  --ink-soft: #0e3d46;
+  --cream: #f4ead7;
+  --cream-hi: #fff8ea;
+  --coral: #ff6238;
+  --cobalt: #1d55d6;
+  --sun: #ffd166;
+  --aqua: #5ee6d8;
+  --teal: #0c8b96;
+  --teal-deep: #04505f;
+  --font-display: "Arial Black", "Arial Bold", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: Georgia, "Times New Roman", Times, serif;
+  --font-sans: "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, Menlo, "Liberation Mono", "Courier New", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: #051e24;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(80% 50% at 50% 0%, #0d3b44 0%, #062128 48%, #04181d 100%);
+  background-attachment: fixed;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* --------------------------------------------------------------------------
+   Page shell
+   -------------------------------------------------------------------------- */
+
+.page {
+  position: relative;
+  --wf-z-canvas: 30;
+  --wf-z-pool: 40;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--cream);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42);
+}
+
+.page:focus {
+  outline: none;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* The poster art keeps its fixed 2:1 frame; the live Dive in button sits
+   over the hero section (the Button docs card lives on /docs/button/). */
+.hero-frame::before {
+  content: "";
+  display: block;
+  padding-top: 200%;
+}
+
+/* The channel art keeps its fixed frame; the live Slider pool sits over the
+   slider section (the Slider docs card lives on /docs/slider/). */
+.current-frame::before {
+  content: "";
+  display: block;
+  padding-top: 143.59%;
+}
+
+/* --------------------------------------------------------------------------
+   STAGE 01 — hero art (this is real page content and gets captured)
+   -------------------------------------------------------------------------- */
+
+.hero-sun {
+  position: absolute;
+  z-index: 1;
+  top: 10.8%;
+  right: calc(var(--u) * 5.4);
+  width: calc(var(--u) * 32.5);
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff3b0 0%, var(--sun) 46%, #ffb443 100%);
+  box-shadow: calc(var(--u) * 1.25) calc(var(--u) * 1.25) 0 var(--ink);
+}
+
+.hero-eyebrow {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--u) * 5.8);
+  top: 11.15%;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(9px, calc(var(--u) * 2.45), 13.5px);
+  letter-spacing: 0.13em;
+  color: rgba(7, 42, 49, 0.86);
+  white-space: nowrap;
+}
+
+.hero-eyebrow span {
+  color: var(--coral);
+  padding: 0 0.12em;
+}
+
+.hero-title__line {
+  display: block;
+}
+
+.hero-spark {
+  position: absolute;
+  z-index: 3;
+  left: 75%;
+  top: 34.2%;
+  font-size: calc(var(--u) * 6.4);
+  line-height: 1;
+  color: var(--cobalt);
+  transform: rotate(12deg);
+}
+
+.lagoon-card {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--u) * 5.6);
+  top: 37.6%;
+  width: calc(var(--u) * 89);
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: calc(var(--u) * 4.2);
+  background: var(--ink);
+  box-shadow: calc(var(--u) * 1.45) calc(var(--u) * 1.45) 0 var(--ink);
+  transform: rotate(-1.3deg);
+  transform-origin: center;
+}
+
+.lagoon-card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tide-band {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  top: 58%;
+  height: 15.5%;
+  border-top: 3px solid var(--coral);
+  border-bottom: 3px solid var(--ink);
+  background: repeating-linear-gradient(
+    108deg,
+    var(--ink) 0,
+    var(--ink) calc(var(--u) * 4.6),
+    var(--cream) calc(var(--u) * 4.6),
+    var(--cream) calc(var(--u) * 9.2)
+  );
+}
+
+.hero-quote {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--u) * 5.8);
+  top: 78.4%;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: calc(var(--u) * 6.15);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.hero-stamp {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--u) * 5.2);
+  top: 78.6%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--u) * 17.6);
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: calc(var(--u) * 1.2) calc(var(--u) * 1.2) 0 var(--ink);
+  color: var(--cream-hi);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(7.5px, calc(var(--u) * 2.05), 12px);
+  line-height: 1.32;
+  letter-spacing: 0.1em;
+  transform: rotate(8deg);
+}
+
+.hero-bottomline {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--u) * 5.8);
+  right: calc(var(--u) * 5.8);
+  bottom: 2.7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: clamp(7.5px, calc(var(--u) * 2.08), 11.5px);
+  letter-spacing: 0.1em;
+  color: rgba(7, 42, 49, 0.72);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   STAGE 02 — current art
+   -------------------------------------------------------------------------- */
+
+.current-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(58% 36% at 92% 4%, rgba(94, 230, 216, 0.2), transparent 72%),
+    radial-gradient(50% 34% at 0% 100%, rgba(255, 98, 56, 0.2), transparent 70%),
+    linear-gradient(180deg, #072a31 0%, #06252c 100%);
+}
+
+.current-dots {
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--u) * 5.6);
+  top: calc(var(--u) * 8.2);
+  width: calc(var(--u) * 31);
+  height: calc(var(--u) * 19);
+  background: radial-gradient(circle, rgba(94, 230, 216, 0.42) 1.4px, transparent 1.7px);
+  background-size: calc(var(--u) * 2.6) calc(var(--u) * 2.6);
+  opacity: 0.7;
+  -webkit-mask-image: linear-gradient(135deg, #000, transparent 85%);
+  mask-image: linear-gradient(135deg, #000, transparent 85%);
+}
+
+.current-eyebrow {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--u) * 5.8);
+  top: calc(var(--u) * 7.6);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(9px, calc(var(--u) * 2.4), 13px);
+  letter-spacing: 0.12em;
+  color: var(--wf-w-accent, var(--aqua));
+  white-space: nowrap;
+}
+
+.current-title__script {
+  display: block;
+  margin-left: calc(var(--u) * 0.8);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: calc(var(--u) * 14.2);
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+  color: var(--cream);
+  white-space: nowrap;
+}
+
+.current-title__big {
+  display: block;
+  margin-top: calc(var(--u) * 1.5);
+  padding-left: calc(var(--u) * 0.4);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: calc(var(--u) * 16.3);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  color: var(--sun);
+  white-space: nowrap;
+}
+
+.current-doodle {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--u) * 5.8);
+  top: 34.4%;
+  width: 86%;
+  height: auto;
+}
+
+.current-doodle__wave {
+  stroke: var(--wf-w-accent, #5ee6d8);
+}
+
+.current-band {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: 51.6%;
+  height: 19.8%;
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--ink) 0,
+      var(--ink) calc(var(--u) * 4.6),
+      transparent calc(var(--u) * 4.6),
+      transparent calc(var(--u) * 11.2),
+      var(--cream) calc(var(--u) * 11.2),
+      var(--cream) calc(var(--u) * 13.2),
+      transparent calc(var(--u) * 13.2),
+      transparent calc(var(--u) * 19.6)
+    ),
+    linear-gradient(102deg, #ffd166 0%, #ff8552 46%, #5ee6d8 100%);
+}
+
+.current-ebbflood {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--u) * 5.8);
+  right: calc(var(--u) * 5.8);
+  bottom: 4.4%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 2);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(8px, calc(var(--u) * 2.2), 11.5px);
+  letter-spacing: 0.13em;
+  color: rgba(244, 234, 215, 0.72);
+  white-space: nowrap;
+}
+
+.ebbflood-mid {
+  color: rgba(244, 234, 215, 0.48);
+  letter-spacing: 0.18em;
+}
+
+.ebbflood-flood {
+  color: var(--sun);
+}
+
+/* --------------------------------------------------------------------------
+   Colophon
+   -------------------------------------------------------------------------- */
+
+.colophon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: calc(var(--u) * 4);
+  row-gap: calc(var(--u) * 2.8);
+  align-items: start;
+  /* The last line must be able to scroll clear of the fixed theme dock: its
+     measured height + 12 px is published as --demo-toast-lift (114 px when
+     the dock wraps to two rows on phones, fallback 112 px before JS runs). */
+  padding: calc(var(--u) * 5.4) calc(var(--u) * 5.8) calc(var(--u) * 5.8 + max(68px, var(--demo-toast-lift, 112px)));
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.colophon__brand {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(22px, calc(var(--u) * 6.2), 42px);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+.colophon__brand sup {
+  margin-left: 0.08em;
+  vertical-align: super;
+  font-size: 0.42em;
+  letter-spacing: 0;
+  color: var(--coral);
+}
+
+.colophon__meta {
+  font-family: var(--font-mono);
+  font-size: clamp(8px, calc(var(--u) * 2.15), 12px);
+  line-height: 1.65;
+  letter-spacing: 0.11em;
+  text-align: right;
+  text-transform: uppercase;
+  color: #0b343d;
+}
+
+.colophon__copy {
+  grid-column: 1 / -1;
+  max-width: 48ch;
+  margin: 0;
+  font-size: clamp(11px, calc(var(--u) * 2.95), 16px);
+  line-height: 1.52;
+  color: #0b343d;
+}
+
+/* --------------------------------------------------------------------------
+   Live UI layer — masthead, pool placement, readouts, hints
+   (everything marked data-water-ui is painted over the water canvas and
+   excluded from the page snapshot used by the shader)
+   -------------------------------------------------------------------------- */
+
+.masthead {
+  position: absolute;
+  z-index: 40;
+  top: calc(var(--u) * 5.3);
+  left: calc(var(--u) * 5.8);
+  right: calc(var(--u) * 5.8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 1.4);
+  pointer-events: none;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  min-width: 0;
+}
+
+.brand-mark {
+  display: block;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+}
+
+.brand {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(10px, calc(var(--u) * 2.75), 15px);
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.brand sup {
+  margin-left: 0.08em;
+  vertical-align: super;
+  font-size: 0.72em;
+  color: var(--coral);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48em;
+  padding: 0.42em 0.72em 0.4em;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: #f7efe1;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(8px, calc(var(--u) * 2.25), 12.5px);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(7, 42, 49, 0.14);
+}
+
+.status-dot {
+  flex: 0 0 auto;
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 2px rgba(255, 98, 56, 0.2);
+}
+
+.status-pill[data-mode="webgl"] .status-dot {
+  background: var(--wf-w-deep, #0f9d8e);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--wf-w-light, #5ee6d8) 55%, transparent);
+}
+
+.status-pill[data-mode="css"] .status-dot {
+  background: var(--coral);
+  box-shadow: 0 0 0 2px rgba(255, 98, 56, 0.2);
+}
+
+/* Pool wrappers are created by waterflow-ui around the real controls; this
+   demo page only pins them to their stage positions. */
+.wf-pool--button {
+  position: absolute;
+  display: block;
+  left: 50%;
+  top: 65.7%;
+  width: min(calc(var(--u) * 64), 340px);
+  height: clamp(68px, calc(var(--u) * 13), 84px);
+  transform: translate(-50%, -50%);
+}
+
+.wf-pool--slider {
+  position: absolute;
+  left: 50%;
+  top: 62.2%;
+  width: min(calc(var(--u) * 84), 470px);
+  height: clamp(64px, calc(var(--u) * 11), 78px);
+  transform: translate(-50%, -50%);
+}
+
+/* Demo-only button overrides: the base pill button, focus ring, slider thumb
+   and range input styles come from dist/waterflow.css. */
+.wf-button {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 1.1em;
+  font-family: var(--font-sans);
+  font-size: clamp(14.5px, calc(var(--u) * 4.1), 21px);
+}
+
+.wf-button__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 1.06em;
+  height: 1.06em;
+  color: var(--wf-w-hi, #fffdf6);
+  filter: drop-shadow(0 1px 1px rgba(2, 26, 34, 0.45));
+}
+
+.wf-button__icon-shine {
+  stroke: color-mix(in srgb, var(--wf-w-ink, #043643) 55%, transparent);
+}
+
+.wf-button__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wf-button[data-water-state="success"] .wf-button__icon {
+  color: var(--sun);
+  --wf-w-hi: var(--sun);
+}
+
+.slider-readout {
+  position: absolute;
+  z-index: 40;
+  left: 50%;
+  top: 72.5%;
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 2.4);
+  color: var(--cream);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.readout-label,
+.readout-mood {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(8.5px, calc(var(--u) * 2.35), 12.5px);
+  letter-spacing: 0.14em;
+  color: #e3efeb;
+}
+
+.readout-value {
+  min-width: 1.45em;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(24px, calc(var(--u) * 7.6), 46px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: var(--sun);
+  font-variant-numeric: tabular-nums;
+}
+
+.readout-mood {
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+.hint {
+  position: absolute;
+  z-index: 40;
+  left: 50%;
+  width: 94%;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: clamp(8.5px, calc(var(--u) * 2.35), 12.5px);
+  line-height: 1.5;
+  letter-spacing: 0.105em;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.hint span {
+  padding: 0 0.12em;
+}
+
+.hint--button {
+  top: 74.8%;
+  color: var(--ink);
+}
+
+.hint--slider {
+  top: 81.1%;
+  color: #e3efeb;
+}
+
+/* --------------------------------------------------------------------------
+   STAGE 03 — the water kit (switch, tabs, progress, toast)
+   -------------------------------------------------------------------------- */
+
+.stage--kit {
+  background:
+    radial-gradient(60% 30% at 96% 4%, rgba(94, 230, 216, 0.18), transparent 70%),
+    linear-gradient(180deg, #072a31 0%, #052028 100%);
+  color: var(--cream);
+  padding: calc(var(--u) * 8) calc(var(--u) * 5.6) calc(var(--u) * 9);
+}
+
+.kit-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: calc(var(--u) * 4.4);
+}
+
+/* A kit card is one documented component: a dark documentation card with the
+   live control in a coloured preview stage on top, then its reference section
+   flowing underneath without a second nested box. */
+.kit-card {
+  position: relative;
+  padding: clamp(10px, calc(var(--u) * 2.7), 16px);
+  overflow: hidden;
+  border: 1.5px solid rgba(244, 234, 215, 0.22);
+  border-radius: clamp(12px, calc(var(--u) * 3.6), 18px);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(94, 230, 216, 0.08), transparent 62%),
+    linear-gradient(180deg, #06222a 0%, #031318 100%);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+  color: var(--cream);
+}
+
+.kit-live {
+  position: relative;
+  padding: clamp(10px, calc(var(--u) * 3), 16px);
+  overflow: hidden;
+  border: 1.5px solid rgba(7, 42, 49, 0.55);
+  border-radius: clamp(9px, calc(var(--u) * 2.6), 13px);
+  color: var(--ink);
+}
+
+.kit-card--switch .kit-live {
+  background:
+    repeating-linear-gradient(115deg, rgba(7, 42, 49, 0.05) 0 12px, transparent 12px 26px),
+    linear-gradient(118deg, #5ee6d8 0%, #18a7a8 46%, #ffd166 100%);
+}
+
+.kit-card--switch .kit-card__readout,
+.kit-card--switch .kit-card__hint {
+  color: #04161c;
+}
+
+/* The gradient reaches its dark end at 30% (not 100%) so the accent readout
+   and hint low in the stage sit on dark water. The start is a touch darker
+   than the old card teal (#0a3f4a) and the texture dots are 0.07: the grape
+   accent is the darkest accent, and a dotted 8% highlight over #0c4d5a left
+   the accent titles at under 4.5:1. */
+.kit-card--tabs .kit-live {
+  background:
+    radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+    linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
+}
+
+.kit-card--progress .kit-live {
+  background:
+    repeating-linear-gradient(90deg, rgba(7, 42, 49, 0.1) 0 10px, transparent 10px 24px),
+    linear-gradient(120deg, #ffd166 0%, #ff8552 52%, #5ee6d8 100%);
+}
+
+.kit-card--toast .kit-live {
+  background:
+    radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.35), transparent 40%),
+    linear-gradient(135deg, #f7efe1 0%, #f1e5d1 60%, #ffd166 130%);
+}
+
+.kit-card--tabs .kit-live,
+.kit-card--radios .kit-live,
+.kit-card--meter .kit-live {
+  color: var(--cream);
+}
+
+.kit-card__title {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(9px, calc(var(--u) * 2.35), 12.5px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.kit-card__label {
+  display: block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(19px, calc(var(--u) * 5.4), 30px);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.kit-card__readout {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(9px, calc(var(--u) * 2.3), 12.5px);
+  letter-spacing: 0.1em;
+  color: #072a31;
+}
+
+.kit-card__hint {
+  margin: 12px 0 0;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: clamp(8px, calc(var(--u) * 2.15), 11.5px);
+  letter-spacing: 0.1em;
+}
+
+.kit-card__copy {
+  margin: 8px 0 0;
+  font-size: clamp(12.5px, calc(var(--u) * 3.2), 17px);
+  line-height: 1.45;
+}
+
+.kit-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.kit-switch-row .wf-pool--switch {
+  flex: 0 0 auto;
+}
+
+.kit-card--tabs .kit-card__title {
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+.kit-card--tabs .kit-card__readout {
+  margin-top: 10px;
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+.kit-card--tabs .kit-card__hint {
+  color: #d6e8e4;
+}
+
+.kit-card--tabs .wf-pool--tabs {
+  margin-top: 4px;
+}
+
+.kit-panels {
+  margin-top: 12px;
+}
+
+.kit-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 2px solid rgba(7, 42, 49, 0.85);
+  border-radius: 16px;
+  color: #072a31;
+}
+
+.kit-panel[hidden] {
+  display: none !important;
+}
+
+.kit-panel strong {
+  font-family: var(--font-display);
+  font-size: clamp(18px, calc(var(--u) * 4.4), 26px);
+  letter-spacing: -0.02em;
+}
+
+.kit-panel span {
+  font-size: clamp(13.5px, calc(var(--u) * 3.2), 17px);
+  line-height: 1.35;
+}
+
+.kit-panel--lagoon {
+  background:
+    repeating-linear-gradient(115deg, rgba(7, 42, 49, 0.14) 0 6px, transparent 6px 18px),
+    linear-gradient(120deg, #ffd166 0%, #ff9a57 100%);
+}
+
+.kit-panel--reef {
+  background: linear-gradient(140deg, #5ee6d8 0%, #f4ead7 55%, #ff6238 130%);
+}
+
+.kit-panel--deep {
+  background: linear-gradient(150deg, #0c3f6b 0%, #072a31 55%, #0f8f98 130%);
+  color: #f4ead7;
+}
+
+.kit-progress-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.kit-progress-value {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(26px, calc(var(--u) * 7.4), 44px);
+  line-height: 1;
+  color: #072a31;
+}
+
+.kit-card--progress .wf-pool--progress {
+  height: 34px;
+  min-height: 34px;
+}
+
+.kit-progress-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+}
+
+.kit-progress-foot .kit-card__hint {
+  margin: 0;
+}
+
+.kit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream-hi);
+  font-family: var(--font-sans);
+  font-size: clamp(14px, calc(var(--u) * 3.4), 17px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(7, 42, 49, 0.35);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.kit-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 rgba(7, 42, 49, 0.35);
+}
+
+.kit-btn:focus-visible {
+  outline: 3px solid #fffdf4;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   STAGE 04 — the water kit II (field, radios, disclosure, meter)
+   -------------------------------------------------------------------------- */
+
+.stage--more {
+  background:
+    radial-gradient(60% 30% at 8% 4%, rgba(94, 230, 216, 0.18), transparent 70%),
+    linear-gradient(180deg, #09333f 0%, #041c24 100%);
+  color: var(--cream);
+  padding: calc(var(--u) * 8) calc(var(--u) * 5.6) calc(var(--u) * 9);
+}
+
+/* --------------------------------------------------------------------------
+   STAGE 05 — the launch screen (library feature, replayed on demand)
+   -------------------------------------------------------------------------- */
+
+.stage--launch {
+  background:
+    radial-gradient(60% 30% at 92% 6%, rgba(94, 230, 216, 0.16), transparent 70%),
+    linear-gradient(180deg, #082f39 0%, #04181f 100%);
+  color: var(--cream);
+  padding: calc(var(--u) * 8) calc(var(--u) * 5.6) calc(var(--u) * 9);
+}
+
+.launch-replay-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 0 0 calc(var(--u) * 1.8);
+}
+
+.launch-replay-note {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(8.5px, calc(var(--u) * 2.2), 11px);
+  letter-spacing: 0.1em;
+  color: #cfe6e2;
+}
+
+.kit-card--field .kit-live {
+  background:
+    repeating-linear-gradient(115deg, rgba(7, 42, 49, 0.1) 0 12px, transparent 12px 26px),
+    linear-gradient(118deg, #ffd166 0%, #ff9a62 55%, #5ee6d8 130%);
+}
+
+.kit-card--field .kit-card__label {
+  margin-bottom: 8px;
+}
+
+.kit-card--field .wf-pool--field {
+  margin-top: 4px;
+}
+
+.kit-card--field .kit-card__readout {
+  margin-top: 10px;
+  color: #072a31;
+}
+
+.kit-card--radios .kit-live {
+  background:
+    radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+    linear-gradient(160deg, #0a3f4a 0%, #072a31 70%);
+}
+
+.kit-card--radios .kit-card__label {
+  margin-bottom: 8px;
+}
+
+.kit-card--radios .wf-pool--radios {
+  margin-top: 4px;
+}
+
+.kit-card--radios .kit-card__title,
+.kit-card--radios .kit-card__readout {
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+.kit-card--radios .kit-card__readout {
+  margin-top: 10px;
+}
+
+.kit-card--radios .kit-card__hint {
+  color: #d6e8e4;
+}
+
+.kit-card--disclosure .kit-live {
+  background:
+    radial-gradient(circle at 12px 12px, rgba(7, 42, 49, 0.12) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+    linear-gradient(135deg, #f7efe1 0%, #f1e5d1 60%, #ffd166 130%);
+}
+
+.kit-card--disclosure .kit-card__label {
+  margin-bottom: 8px;
+}
+
+.kit-disclosure-row {
+  margin-top: 4px;
+}
+
+.kit-disclosure__chevron {
+  display: inline-block;
+  font-size: 12px;
+  line-height: 1;
+  transition: transform 0.24s ease;
+}
+
+#detail-toggle[aria-expanded="true"] .kit-disclosure__chevron {
+  transform: rotate(180deg);
+}
+
+.kit-panel--detail {
+  margin-top: 12px;
+  background: linear-gradient(135deg, #d7f2c8 0%, #fff8ea 70%);
+  color: var(--ink);
+}
+
+.kit-card--disclosure .kit-card__readout {
+  margin-top: 10px;
+}
+
+.kit-card--meter .kit-live {
+  background:
+    radial-gradient(58% 70% at 100% 108%, rgba(215, 161, 59, 0.55), transparent 72%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 10px, transparent 10px 24px),
+    linear-gradient(120deg, #072a31 0%, #093a44 55%, #0c4f5a 100%);
+}
+
+.kit-card--meter .kit-card__title {
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+.kit-card--meter .kit-card__label {
+  color: var(--cream);
+}
+
+.kit-card--meter .kit-progress-value {
+  color: var(--sun);
+}
+
+.kit-card--meter .wf-pool--meter {
+  height: 34px;
+  min-height: 34px;
+}
+
+.kit-card--meter .kit-btn {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.kit-card--meter .kit-card__hint {
+  color: #e3efec;
+}
+
+/* --------------------------------------------------------------------------
+   STAGE 05 — the water kit III (checkbox, select, toggle group)
+   -------------------------------------------------------------------------- */
+
+.stage--three {
+  background:
+    radial-gradient(60% 30% at 92% 6%, rgba(94, 230, 216, 0.18), transparent 70%),
+    linear-gradient(180deg, #0a2f3a 0%, #03202a 100%);
+  color: var(--cream);
+  padding: calc(var(--u) * 8) calc(var(--u) * 5.6) calc(var(--u) * 9);
+}
+
+.kit-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.kit-check-copy {
+  min-width: 0;
+}
+
+.kit-check-row .wf-pool--checkbox {
+  flex: 0 0 auto;
+}
+
+.kit-card--checkbox .kit-live {
+  background:
+    repeating-linear-gradient(115deg, rgba(7, 42, 49, 0.08) 0 12px, transparent 12px 26px),
+    linear-gradient(118deg, #ffd166 0%, #9be7dc 58%, #5ee6d8 100%);
+}
+
+.kit-card--checkbox .kit-card__title,
+.kit-card--checkbox .kit-card__label,
+.kit-card--checkbox .kit-card__readout,
+.kit-card--checkbox .kit-card__hint {
+  color: #04161c;
+}
+
+/* `.kit-live` sets ink text; these two stages are dark, so the label must
+   take the cream ink (like the tabs/radios/meter cards) or it sits
+   dark-on-dark. */
+.kit-card--select .kit-live,
+.kit-card--toggle .kit-live {
+  background:
+    radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+    linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
+  color: var(--cream);
+}
+
+.kit-card--select .kit-card__label,
+.kit-card--toggle .kit-card__label {
+  margin-bottom: 8px;
+}
+
+.kit-card--select .wf-pool--select,
+.kit-card--toggle .wf-pool--toggle {
+  margin-top: 4px;
+}
+
+.kit-card--select .kit-card__title,
+.kit-card--select .kit-card__readout,
+.kit-card--toggle .kit-card__title,
+.kit-card--toggle .kit-card__readout {
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+.kit-card--select .kit-card__readout,
+.kit-card--toggle .kit-card__readout {
+  margin-top: 10px;
+}
+
+.kit-card--select .kit-card__hint,
+.kit-card--toggle .kit-card__hint {
+  color: #d6e8e4;
+}
+
+.toast-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + var(--demo-toast-lift, 112px));
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.toast-dock .wf-pool--toast {
+  max-width: min(100%, 360px);
+}
+
+/* --------------------------------------------------------------------------
+   Theme dock — thumb-reachable eight-theme switch (fixed bottom)
+   -------------------------------------------------------------------------- */
+
+.theme-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 70;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: fit-content;
+  max-width: calc(100% - 12px);
+  margin-inline: auto;
+  padding: 4px;
+  border: 2px solid #f4ead7;
+  border-radius: 22px;
+  background: #072a31;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+}
+
+/* Phone: eight 44 px chips in one row, swatch above its label, so the fixed
+   dock is a slim bar instead of a two-row block over the text. */
+.theme-dock__btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px 2px 3px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #f4ead7;
+  font-family: var(--font-sans);
+  font-size: clamp(7.5px, calc(var(--u) * 2.15), 9.5px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.theme-dock__label {
+  display: block;
+  line-height: 1.05;
+}
+
+.theme-dock__btn[aria-pressed="true"] {
+  background: var(--wf-w-accent, #5ee6d8);
+  color: #072a31;
+}
+
+/* On the active chip the swatch used to sit on its own colour and vanish
+   (e.g. #5ee6d8 on #5ee6d8). Turn it into a dark ink dot ringed in cream so
+   it stays visible on every theme's accent. */
+.theme-dock__btn[aria-pressed="true"] .theme-dock__swatch {
+  background: #072a31;
+  border-color: #f4ead7;
+  box-shadow: 0 0 0 1px #072a31;
+}
+
+.theme-dock__btn:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--wf-w-ink, #072a31);
+}
+
+.theme-dock__swatch {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+}
+
+.theme-dock__swatch--water { background: #5ee6d8; }
+.theme-dock__swatch--orange { background: #ffb05c; }
+.theme-dock__swatch--grape { background: #d2acff; }
+.theme-dock__swatch--apple { background: #a8e86e; }
+.theme-dock__swatch--berry { background: #bcdbff; }
+.theme-dock__swatch--matcha { background: #cfe36e; }
+.theme-dock__swatch--rose { background: #ffc0d4; }
+.theme-dock__swatch--midnight { background: #c4d0ff; }
+
+/* --------------------------------------------------------------------------
+   Docs shell navigation (docs pages) + the shared site index
+   The site index is the one navigation used on the demo and in the docs
+   shell: a Waterflow Select ("Jump to a page") and a Tabs tablist whose
+   panels hold real links. On the demo the Select and tablist are live
+   [data-water] controls inside #page, so the library mounts and styles them;
+   in the docs shell the same markup is static and the `.site-index--static`
+   rules below give it the same look and keep the guide pages water-free.
+   Phones / tablets (< 1280 px) on docs pages: the topbar toggle opens an
+   off-canvas site-index drawer from the left. Its bottom stops above the
+   theme dock (--demo-toast-lift is the dock height + 12, kept in sync by
+   demo.js), so the theme bar is never covered. Closed, the drawer is hidden
+   and moved off to the left: it covers no control and adds no horizontal
+   overflow.
+   -------------------------------------------------------------------------- */
+
+.docs-nav__toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  background: #f7efe1;
+  color: var(--ink);
+  box-shadow: 0 2px 0 rgba(7, 42, 49, 0.14);
+  text-decoration: none;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.docs-nav__toggle:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.docs-nav__toggle[aria-expanded="true"] {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.docs-nav__toggle-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 18px;
+}
+
+.docs-nav__toggle-icon span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.docs-nav__toggle-icon span:nth-child(2) {
+  width: 12px;
+}
+
+.docs-nav__toggle-icon span:nth-child(3) {
+  width: 15px;
+}
+
+.masthead .status-pill {
+  margin-left: auto;
+}
+
+.docs-nav {
+  position: fixed;
+  inset: 0;
+  z-index: 64;
+  pointer-events: none;
+}
+
+.docs-nav__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(4, 24, 29, 0.58);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms ease, visibility 0s linear 180ms;
+}
+
+.docs-nav__panel {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--demo-toast-lift, 112px) + 8px);
+  display: flex;
+  flex-direction: column;
+  width: min(84vw, 320px);
+  max-width: calc(100vw - 44px);
+  padding: max(14px, env(safe-area-inset-top)) 12px 14px 16px;
+  border-right: 2px solid var(--cream);
+  border-bottom: 2px solid var(--cream);
+  border-radius: 0 22px 22px 0;
+  background:
+    radial-gradient(120% 30% at 0% 0%, color-mix(in srgb, var(--wf-w-accent, #5ee6d8) 12%, transparent), transparent 70%),
+    #072a31;
+  color: var(--cream);
+  box-shadow: 18px 18px 44px rgba(0, 0, 0, 0.42);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateX(-105%);
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 220ms cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s linear 220ms;
+}
+
+.docs-nav[data-open="true"] .docs-nav__scrim {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 180ms ease;
+}
+
+.docs-nav[data-open="true"] .docs-nav__panel {
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 220ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.docs-nav__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(244, 234, 215, 0.22);
+}
+
+.docs-nav__title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--aqua);
+}
+
+.docs-nav__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid rgba(244, 234, 215, 0.4);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--cream);
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.docs-nav__close:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   The shared site index (demo card + docs drawer / desktop sidebar)
+   Built only from Waterflow patterns: a Select ("Jump to a page"), a Tabs
+   tablist ("Get started" / "Components") and real anchor links in the tab
+   panels. Every destination is a real <a href>; a <noscript> style reveals
+   all panels and hides the script-only Select / tablist.
+   -------------------------------------------------------------------------- */
+
+.site-index {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.site-index--nav {
+  gap: 8px;
+}
+
+.site-index__jump {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.site-index__jump-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 0;
+}
+
+.site-index__jump-label {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+.site-index__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: 10px;
+  color: var(--cream-hi);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.site-index__home[aria-current="page"] {
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+.site-index__home:hover {
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+.site-index__home:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--wf-ink, var(--wf-w-ink, var(--ink)));
+}
+
+.site-index__select-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+/* Static Select in the docs shell — same pill, type and chevron as the
+   library's Select pool, drawn from the active Waterflow theme tokens. */
+.site-index--static .site-index__select {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  margin: 0;
+  padding: 14px 48px 14px 20px;
+  border: 0;
+  border-radius: 999px;
+  background:
+    radial-gradient(120% 150% at 16% 0%, rgba(255, 255, 255, 0.14) 0%, transparent 46%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--wf-w-base, #0c8b96) 40%, #06232b) 0%,
+      color-mix(in srgb, var(--wf-w-deep, #04505f) 26%, #04181f) 100%
+    );
+  color: #fffdf6;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.005em;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 12px rgba(2, 41, 50, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -6px 14px rgba(2, 34, 43, 0.3),
+    0 2px 10px rgba(0, 0, 0, 0.3);
+  outline: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.site-index--static .site-index__select:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+.site-index--static .site-index__select option {
+  color: #072a31;
+  background: #fffdf6;
+}
+
+.site-index--static .site-index__select-wrap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  width: 9px;
+  height: 9px;
+  margin-top: -7px;
+  border-right: 2.5px solid rgba(255, 253, 246, 0.92);
+  border-bottom: 2.5px solid rgba(255, 253, 246, 0.92);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+/* Static Tabs in the docs shell — same track, lens and roving tabindex as
+   the library's Tabs pool. */
+.site-index--static .site-index__tabs {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 4px;
+  border-radius: 999px;
+  background:
+    radial-gradient(120% 150% at 16% 0%, rgba(255, 255, 255, 0.12) 0%, transparent 46%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--wf-w-base, #0c8b96) 36%, #06232b) 0%,
+      color-mix(in srgb, var(--wf-w-deep, #04505f) 24%, #04181f) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.site-index--static .site-index__tabs > [role="tab"] {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #e7f4f1;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 12px rgba(2, 41, 50, 0.45);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.site-index--static .site-index__tabs > [role="tab"]:hover {
+  color: #ffffff;
+}
+
+.site-index--static .site-index__tabs > [role="tab"][aria-selected="true"] {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.55);
+  background: linear-gradient(180deg, rgba(7, 42, 49, 0.62), rgba(7, 42, 49, 0.38));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -3px 8px rgba(2, 34, 43, 0.35),
+    0 2px 8px rgba(2, 28, 36, 0.3);
+}
+
+.site-index--static .site-index__tabs > [role="tab"]:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+.site-index--nav .site-index__tabs > [role="tab"] {
+  padding: 0 6px;
+  font-size: 13px;
+}
+
+/* Tab panels hold the real links. In the docs shell the panel lives inside
+   the 220 px sidebar, so it stays one column. */
+.site-index__panels {
+  min-width: 0;
+}
+
+.site-index__panel-title {
+  display: none;
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+.site-index__links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-index__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid rgba(244, 234, 215, 0.16);
+  border-radius: 12px;
+  background: rgba(244, 234, 215, 0.045);
+  color: var(--cream-hi);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.site-index__link .site-index__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-index__arrow {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--wf-w-accent, var(--aqua));
+  transition: transform 0.18s ease;
+}
+
+.site-index__link:hover {
+  border-color: color-mix(in srgb, var(--wf-w-accent, #5ee6d8) 55%, transparent);
+  background: color-mix(in srgb, var(--wf-w-accent, #5ee6d8) 10%, transparent);
+}
+
+.site-index__link:hover .site-index__arrow,
+.site-index__home:hover .site-index__arrow {
+  transform: translateX(2px);
+}
+
+.site-index__link:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--wf-ink, var(--wf-w-ink, var(--ink)));
+}
+
+.site-index__link[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--wf-w-accent, #5ee6d8) 58%, transparent);
+  background: color-mix(in srgb, var(--wf-w-accent, #5ee6d8) 14%, #072a31);
+  box-shadow: inset 3px 0 0 var(--wf-w-accent, #5ee6d8);
+  color: var(--cream-hi);
+}
+
+/* Demo page: the site-index card in its own stage. The live Select and
+   tablist are Waterflow controls (styled by dist/waterflow.css); these rules
+   lay out the card, the panels and the link grid around them. */
+.stage--index {
+  background:
+    radial-gradient(70% 40% at 92% 0%, rgba(255, 209, 102, 0.1), transparent 70%),
+    radial-gradient(80% 50% at 4% 100%, rgba(94, 230, 216, 0.14), transparent 70%),
+    linear-gradient(180deg, #06232b 0%, #072a31 48%, #05202a 100%);
+  color: var(--cream);
+  padding: calc(var(--u) * 8) calc(var(--u) * 5.6) calc(var(--u) * 9);
+}
+
+.site-index-card {
+  padding: clamp(12px, calc(var(--u) * 3.4), 18px);
+  border: 1.5px solid rgba(244, 234, 215, 0.22);
+  border-radius: clamp(14px, calc(var(--u) * 4), 20px);
+  background:
+    radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--wf-w-accent, #5ee6d8) 10%, transparent), transparent 65%),
+    linear-gradient(180deg, #06242c 0%, #03151b 100%);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.site-index--demo .site-index__links {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* --------------------------------------------------------------------------
+   STAGE 01b — introduction (water as material, credit)
+   -------------------------------------------------------------------------- */
+
+.stage--intro {
+  padding: calc(var(--u) * 8) calc(var(--u) * 5.8) calc(var(--u) * 7);
+  background:
+    radial-gradient(70% 50% at 100% 0%, rgba(94, 230, 216, 0.14), transparent 70%),
+    linear-gradient(180deg, #08313a 0%, #072a31 100%);
+  color: var(--cream);
+}
+
+.intro-eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(9px, calc(var(--u) * 2.4), 13px);
+  letter-spacing: 0.12em;
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+.intro-points {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--u) * 1.6);
+  margin: 0 0 calc(var(--u) * 2.6);
+  padding: 0;
+  list-style: none;
+}
+
+.intro-points li {
+  position: relative;
+  padding-left: 18px;
+  font-size: clamp(13px, calc(var(--u) * 3.35), 16px);
+  line-height: 1.46;
+  color: rgba(244, 234, 215, 0.84);
+}
+
+.intro-points li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.48em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--wf-w-accent, var(--aqua));
+  transform: rotate(-45deg);
+}
+
+.intro-credit a:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 2px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 5px var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Reference cards — the documentation layer
+   One self-contained spec card per control: what it is, options, usage and a
+   short markup snippet. Each lives in flow beside its live control (inside
+   the kit cards and under the hero / slider art frames), so the pool
+   positions above them never move.
+   -------------------------------------------------------------------------- */
+
+.docs {
+  position: relative;
+  z-index: 1;
+  margin-top: clamp(14px, calc(var(--u) * 3.6), 22px);
+  padding: clamp(12px, calc(var(--u) * 3.2), 18px) clamp(12px, calc(var(--u) * 3.2), 18px) clamp(12px, calc(var(--u) * 3), 16px);
+  border: 1.5px solid rgba(244, 234, 215, 0.24);
+  border-radius: clamp(10px, calc(var(--u) * 2.4), 15px);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(94, 230, 216, 0.1), transparent 62%),
+    linear-gradient(180deg, #06222a 0%, #031318 100%);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+  color: var(--cream);
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+.docs[id] {
+  scroll-margin-top: 16px;
+}
+
+.docs::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: clamp(12px, calc(var(--u) * 3.2), 18px);
+  width: 42px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--wf-w-accent, var(--aqua));
+  opacity: 0.9;
+}
+
+/* Inside a kit card the reference flows under the live stage: the card is
+   already the dark surface and the kicker rule is the divider. */
+.kit-card > .docs {
+  margin: clamp(10px, calc(var(--u) * 2.8), 16px) 0 0;
+  padding: clamp(2px, calc(var(--u) * 0.6), 4px) 1px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.kit-card > .docs::before {
+  display: none;
+}
+
+.docs__kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(8.5px, calc(var(--u) * 2.25), 11px);
+  letter-spacing: 0.13em;
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+.docs__kicker::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: rgba(244, 234, 215, 0.16);
+}
+
+.docs__what {
+  margin: 0 0 8px;
+  font-size: clamp(12.5px, calc(var(--u) * 3), 14.5px);
+  line-height: 1.52;
+  color: #f4ead7;
+}
+
+.docs__what strong {
+  color: var(--cream-hi);
+  font-weight: 700;
+}
+
+.docs code {
+  padding: 0.05em 0.28em;
+  border-radius: 4px;
+  background: rgba(94, 230, 216, 0.12);
+  color: #c8fff7;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.docs kbd {
+  display: inline-block;
+  padding: 0 0.34em;
+  border-radius: 4px;
+  background: #c8fff7;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  color: #04222a;
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  line-height: 1.35;
+}
+
+.docs__spec {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.docs__row {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  padding: 6px 0;
+}
+
+.docs__row:first-child {
+  padding-top: 0;
+}
+
+.docs__row + .docs__row {
+  border-top: 1px solid rgba(244, 234, 215, 0.12);
+}
+
+.docs__row dt {
+  justify-self: start;
+  margin: 0;
+  padding: 2px 5px 3px;
+  border: 1px solid rgba(255, 209, 102, 0.3);
+  border-radius: 5px;
+  background: rgba(255, 209, 102, 0.12);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(7.5px, calc(var(--u) * 2), 10px);
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sun);
+  white-space: nowrap;
+}
+
+.docs__row dd {
+  margin: 0;
+  font-size: clamp(11.5px, calc(var(--u) * 2.85), 13.5px);
+  line-height: 1.52;
+  color: rgba(244, 234, 215, 0.88);
+}
+
+.docs__snippet-label {
+  display: inline-block;
+  margin: 12px 0 0;
+  padding: 4px 10px 5px;
+  border: 1px solid rgba(94, 230, 216, 0.24);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: #0a242b;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(8px, calc(var(--u) * 2.1), 10.5px);
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 234, 215, 0.78);
+}
+
+.docs__code {
+  margin: 0;
+  padding: clamp(9px, calc(var(--u) * 2.4), 13px) clamp(10px, calc(var(--u) * 2.6), 14px);
+  overflow: hidden;
+  border: 1px solid rgba(94, 230, 216, 0.24);
+  border-radius: 0 9px 9px 9px;
+  background: #020d11;
+  color: #d9fffb;
+  font-family: var(--font-mono);
+  font-size: clamp(9.5px, calc(var(--u) * 2.45), 12px);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+.docs__code code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  white-space: inherit;
+  overflow-wrap: inherit;
+}
+
+.stage--hero > .docs {
+  margin: calc(var(--u) * 1.6) calc(var(--u) * 5.8) calc(var(--u) * 6.4);
+}
+
+.stage--current > .docs {
+  margin: calc(var(--u) * 1.2) calc(var(--u) * 5.8) calc(var(--u) * 7.5);
+}
+
+/* --------------------------------------------------------------------------
+   Wider screens
+   Tablet (700-999.98px): a capped 720px page, bigger type through --u,
+   water kit in two columns.
+   Desktop (1000px+): a 1180px stage in two columns — the hero poster on the
+   left, the note and the slider stacked on the right — with the water kit
+   and colophon spanning the full width underneath.
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 700px) {
+  .theme-dock {
+    gap: 2px 4px;
+    max-width: calc(100% - 16px);
+    border-radius: 26px;
+  }
+
+  .theme-dock__btn {
+    flex-direction: row;
+    gap: 5px;
+    min-width: 0;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    letter-spacing: 0.01em;
+  }
+
+  .theme-dock__swatch {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 999.98px) {
+  :root,
+  .page {
+    --u: min(1vw, 7.2px);
+  }
+
+  .page {
+    width: min(100%, 720px);
+  }
+
+  .kit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-index--demo .site-index__links--components {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  :root,
+  .page {
+    --u: calc((min(100vw, 1180px) - 84px) / 200);
+  }
+
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+    align-items: start;
+    width: min(100%, 1180px);
+    padding: 0 28px;
+    background: #072a31;
+  }
+
+  .stage--hero > .docs {
+    flex: 1 1 auto;
+  }
+
+  .desk-col {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .stage--index {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .stage--kit {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .stage--more {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+
+  .stage--three {
+    grid-column: 1 / -1;
+    grid-row: 5;
+  }
+
+  .stage--launch {
+    grid-column: 1 / -1;
+    grid-row: 6;
+  }
+
+  .colophon {
+    grid-column: 1 / -1;
+    grid-row: 7;
+  }
+
+  .stage--intro {
+    flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(var(--u) * 56.41);
+    padding: calc(var(--u) * 2.4) calc(var(--u) * 4.4);
+  }
+
+  .stage--current {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stage--current > .docs {
+    flex: 1 1 auto;
+  }
+
+  .intro-points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--u) * 1.3);
+    margin-bottom: calc(var(--u) * 1);
+  }
+
+  .intro-points li {
+    padding-left: 12px;
+    font-size: clamp(11px, calc(var(--u) * 2.2), 12.5px);
+    line-height: 1.35;
+  }
+
+  .kit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stage--index,
+  .stage--kit,
+  .stage--more,
+  .stage--three,
+  .stage--launch {
+    padding: calc(var(--u) * 8) calc(var(--u) * 5.2) calc(var(--u) * 9);
+  }
+
+  /* Wide demo: the Select and Tabs sit in a left control column, the real
+     links in a right panel column, so no pill stretches across 1000 px. */
+  .site-index--demo {
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    column-gap: 28px;
+    row-gap: 12px;
+    align-items: start;
+  }
+
+  .site-index--demo .site-index__jump {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .site-index--demo > .wf-pool--tabs {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .site-index--demo .site-index__panels {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .site-index--demo .site-index__links--components,
+  .site-index--demo .site-index__links--guides {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .colophon {
+    padding-bottom: calc(var(--u) * 5.8 + max(96px, var(--demo-toast-lift, 112px)));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Docs pages at >= 1280 px show the static site-index sidebar, so the topbar
+   drawer toggle is hidden. The demo's masthead jump link (#site-index) stays
+   visible at every width.
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 1280px) {
+  body[data-page="docs"] .docs-nav__toggle {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Accessibility: reduced motion keeps the still-water fallback truly still
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   DEMO ADDITIONS — component-card links + launch page link
+   The demo's reference cards moved to their own pages; each live card's
+   title is now a link to /docs/<slug>/.
+   ========================================================================== */
+
+.kit-card__link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: 4px;
+}
+
+.kit-card__link:hover {
+  text-decoration-color: currentColor;
+}
+
+.kit-card__link:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--ink);
+}
+
+.launch-replay-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--cream-hi);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(9.5px, calc(var(--u) * 2.4), 12.5px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.launch-replay-link:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 3px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 5px var(--ink);
+}
+
+/* Docs sample cards for the two components that live in the demo's art
+   frames (Button in the hero poster, Slider in the current frame). */
+.kit-card--button .kit-live {
+  background:
+    radial-gradient(circle at 84% 16%, rgba(255, 209, 102, 0.5) 0 15%, transparent 16%),
+    repeating-linear-gradient(115deg, rgba(7, 42, 49, 0.05) 0 12px, transparent 12px 26px),
+    linear-gradient(160deg, #f7efe1 0%, #f4ead7 55%, #ffd166 140%);
+  color: var(--ink);
+}
+
+.kit-card--slider .kit-live {
+  background:
+    radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+    linear-gradient(160deg, #0a3f4a 0%, #072a31 55%);
+  color: var(--cream);
+}
+
+.kit-card--launch .kit-live {
+  background:
+    radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.35), transparent 40%),
+    linear-gradient(135deg, #f7efe1 0%, #f1e5d1 60%, #ffd166 130%);
+  color: var(--ink);
+}
+
+/* Inline toast dock used by the Toast component page sample */
+.toast-dock--inline {
+  position: static;
+  bottom: auto;
+  z-index: auto;
+  min-height: 0;
+  padding: 12px 0 0;
+}
+
+.toast-dock--inline .wf-pool--toast {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   DOCUMENTATION SITE (generated pages)
+   Design tokens follow docs/design-system/waterflow-ui/OVERRIDES.md:
+   the Waterflow dark-lagoon palette and system fonts, with the skill's
+   type scale (12/14/16/20/26/34), 4–64 px spacing rhythm, 44 px targets,
+   visible focus, flat bordered surfaces, scrollable tables and code blocks.
+   ========================================================================== */
+
+.doc-body {
+  --doc-bg: #04181f;
+  --doc-surface: #072a31;
+  --doc-surface-2: #0a343d;
+  --doc-border: rgba(244, 234, 215, 0.16);
+  --doc-border-strong: rgba(244, 234, 215, 0.3);
+  --doc-text: #f4ead7;
+  --doc-text-muted: #c3d6d2;
+  --doc-accent: var(--wf-w-accent, #5ee6d8);
+  --doc-link: var(--wf-w-accent, #5ee6d8);
+  --doc-code-bg: #02141a;
+  --doc-code-text: #e9f4ef;
+  --doc-focus: #fffdf4;
+  --doc-radius: 16px;
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(90% 42% at 50% 0%, #0d3540 0%, #062028 46%, var(--doc-bg) 100%);
+  background-attachment: fixed;
+  color: var(--doc-text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.doc-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link — first focusable on docs pages */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--wf-w-accent, #5ee6d8);
+  color: #072a31;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 10px;
+  outline: 3px solid var(--doc-focus);
+  outline-offset: 2px;
+}
+
+/* Sticky top bar */
+.doc-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 48;
+  border-bottom: 1px solid var(--doc-border);
+  background: rgba(4, 24, 31, 0.94);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.doc-topbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 1280px;
+  min-height: 60px;
+  margin: 0 auto;
+  padding: 6px 16px;
+}
+
+.doc-brand {
+  gap: 8px;
+  min-height: 44px;
+  margin-left: -6px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  color: var(--doc-text);
+  text-decoration: none;
+}
+
+.doc-brand .brand-mark {
+  width: 28px;
+  height: 28px;
+}
+
+.doc-brand .brand {
+  color: var(--doc-text);
+  font-size: 14px;
+}
+
+/* The degree mark sits on the lagoon gradient: the demo coral (#ff6238) only
+   reaches 4.41:1 on #0d3540, so the docs brand marks use a lighter coral
+   (5.1:1 on #0d3540, more on the darker topbar). */
+.doc-brand .brand sup {
+  color: #ff7a55;
+}
+
+.doc-brand:hover .brand {
+  color: var(--wf-w-accent, #5ee6d8);
+}
+
+.doc-brand:focus-visible {
+  outline: 3px solid var(--doc-focus);
+  outline-offset: 2px;
+}
+
+.doc-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.doc-topbar .status-pill {
+  padding: 0.5em 0.62em 0.48em;
+  border-color: var(--doc-border-strong);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 420px) {
+  .doc-topbar__inner {
+    gap: 6px;
+    padding: 6px 12px;
+  }
+
+  .doc-brand .brand {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .doc-topbar .status-pill {
+    padding: 0.45em 0.5em;
+    font-size: 9px;
+    letter-spacing: 0.03em;
+  }
+}
+
+/* Main layout: single column on phones; 3 zones from 1280 px */
+.doc-main {
+  outline: none;
+}
+
+.doc-layout {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.doc-article {
+  min-width: 0;
+  padding: 20px 0 48px;
+}
+
+@media (min-width: 768px) {
+  .doc-layout {
+    padding: 0 28px;
+  }
+
+  .doc-article {
+    padding: 32px 0 56px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .doc-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 180px;
+    column-gap: 36px;
+    align-items: start;
+    justify-content: center;
+    max-width: 1280px;
+    padding: 0 28px;
+  }
+
+  .doc-article {
+    padding: 36px 0 72px;
+  }
+}
+
+/* Breadcrumb */
+.doc-breadcrumb {
+  margin: 0 0 10px;
+}
+
+.doc-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--doc-text-muted);
+}
+
+.doc-breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.doc-breadcrumb li + li::before {
+  content: "/";
+  color: rgba(244, 234, 215, 0.42);
+}
+
+.doc-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--doc-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.doc-breadcrumb a:hover {
+  color: var(--wf-w-hi, #b8fff4);
+}
+
+.doc-breadcrumb [aria-current="page"] {
+  color: var(--doc-text-muted);
+}
+
+/* Page header */
+.doc-header {
+  margin-bottom: 24px;
+}
+
+.doc-kicker {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wf-w-accent, #5ee6d8);
+}
+
+.doc-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(30px, 6vw, 38px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #fff8ea;
+}
+
+.doc-lede {
+  max-width: 62ch;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(17px, 2.6vw, 19px);
+  line-height: 1.55;
+  color: var(--doc-text);
+}
+
+/* Sections and long-form prose */
+.doc-section {
+  margin-top: 36px;
+}
+
+.doc-section h2,
+.doc-prose h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(22px, 3.4vw, 26px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #fff8ea;
+  scroll-margin-top: 84px;
+}
+
+.doc-section h3 {
+  margin: 18px 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--doc-text);
+  scroll-margin-top: 84px;
+}
+
+.doc-prose {
+  padding-bottom: 12px;
+}
+
+.doc-prose h2 {
+  margin-top: 40px;
+}
+
+.doc-prose h2:first-child {
+  margin-top: 8px;
+}
+
+.doc-prose h3 {
+  margin: 26px 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--doc-text);
+  scroll-margin-top: 84px;
+}
+
+.doc-prose p,
+.doc-section p {
+  max-width: 68ch;
+  margin: 0 0 16px;
+  line-height: 1.68;
+  color: var(--doc-text);
+}
+
+.doc-prose p a,
+.doc-prose li a,
+.doc-section p a,
+.doc-section li a {
+  color: var(--doc-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.doc-prose p a:hover,
+.doc-prose li a:hover,
+.doc-section p a:hover,
+.doc-section li a:hover {
+  color: var(--wf-w-hi, #b8fff4);
+}
+
+.doc-muted {
+  color: var(--doc-text-muted);
+}
+
+.doc-article code {
+  padding: 0.1em 0.36em;
+  border-radius: 5px;
+  background: rgba(94, 230, 216, 0.14);
+  color: #c8fff7;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+
+.doc-article kbd {
+  display: inline-block;
+  padding: 0 0.36em;
+  border-radius: 4px;
+  background: #c8fff7;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  color: #04222a;
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  line-height: 1.4;
+}
+
+/* Lists */
+.doc-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding-left: 22px;
+}
+
+.doc-list li {
+  max-width: 68ch;
+  line-height: 1.62;
+  color: var(--doc-text);
+}
+
+.doc-list li::marker {
+  color: var(--wf-w-accent, #5ee6d8);
+}
+
+/* "Use it for / Not for" */
+.doc-use-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .doc-use-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+}
+
+.doc-use {
+  padding: 16px 18px 8px;
+  border: 1px solid var(--doc-border);
+  border-radius: var(--doc-radius);
+  background: var(--doc-surface);
+}
+
+.doc-use h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.doc-use--yes h3 {
+  color: var(--wf-w-accent, #5ee6d8);
+}
+
+.doc-use--no h3 {
+  color: #ffb59c;
+}
+
+.doc-use .doc-list {
+  margin: 0;
+}
+
+/* Definition lists (options) */
+.doc-dl {
+  display: grid;
+  margin: 0 0 16px;
+  overflow: hidden;
+  border: 1px solid var(--doc-border);
+  border-radius: var(--doc-radius);
+  background: var(--doc-surface);
+}
+
+.doc-dl__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px 16px;
+  padding: 14px 16px;
+}
+
+@media (min-width: 640px) {
+  .doc-dl__row {
+    grid-template-columns: 170px minmax(0, 1fr);
+  }
+}
+
+.doc-dl__row + .doc-dl__row {
+  border-top: 1px solid var(--doc-border);
+}
+
+.doc-dl dt {
+  margin: 0;
+  padding-top: 3px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wf-w-accent, #5ee6d8);
+}
+
+.doc-dl dd {
+  margin: 0;
+  line-height: 1.62;
+  color: var(--doc-text);
+}
+
+/* Code blocks */
+.doc-code {
+  margin: 0 0 20px;
+  overflow: hidden;
+  border: 1px solid var(--doc-border-strong);
+  border-radius: 14px;
+  background: var(--doc-code-bg);
+}
+
+.doc-code__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  border-bottom: 1px solid var(--doc-border);
+  background: #062028;
+}
+
+.doc-code__label {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--doc-text-muted);
+}
+
+.doc-code__copy {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--doc-border-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--doc-text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.doc-code__copy:hover {
+  background: rgba(244, 234, 215, 0.08);
+}
+
+.doc-code__copy:focus-visible {
+  outline: 3px solid var(--doc-focus);
+  outline-offset: 2px;
+}
+
+.doc-code__icon {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.doc-code__icon--done {
+  display: none;
+}
+
+.doc-code[data-copied="true"] .doc-code__icon--done {
+  display: block;
+}
+
+.doc-code[data-copied="true"] .doc-code__icon--copy {
+  display: none;
+}
+
+.doc-code[data-copied="true"] .doc-code__copy {
+  border-color: var(--wf-w-accent, #5ee6d8);
+  color: var(--wf-w-accent, #5ee6d8);
+}
+
+.doc-code__pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  color: var(--doc-code-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  tab-size: 2;
+  -webkit-overflow-scrolling: touch;
+}
+
+.doc-code__pre:focus-visible {
+  outline: 3px solid var(--doc-focus);
+  outline-offset: -3px;
+}
+
+.doc-article .doc-code__pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+/* Tables */
+.table-scroll {
+  margin: 0 0 18px;
+  overflow-x: auto;
+  border: 1px solid var(--doc-border);
+  border-radius: var(--doc-radius);
+  background: var(--doc-surface);
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-scroll:focus-visible {
+  outline: 3px solid var(--doc-focus);
+  outline-offset: 2px;
+}
+
+.doc-table {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.doc-table th,
+.doc-table td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--doc-border);
+  color: var(--doc-text);
+}
+
+.doc-table thead th {
+  background: #062028;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--doc-text-muted);
+  white-space: nowrap;
+}
+
+.doc-table tbody th {
+  font-weight: 600;
+  white-space: normal;
+}
+
+.doc-table tbody tr:last-child th,
+.doc-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.doc-table a {
+  color: var(--doc-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.doc-table a:hover {
+  color: var(--wf-w-hi, #b8fff4);
+}
+
+.doc-table a:focus-visible {
+  outline: 3px solid var(--doc-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Link cards (related + guide next steps) */
+.doc-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 0 0 8px;
+}
+
+@media (min-width: 640px) {
+  .doc-cards {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+.doc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 44px;
+  padding: 14px 16px;
+  border: 1px solid var(--doc-border);
+  border-radius: 14px;
+  background: var(--doc-surface);
+  color: var(--doc-text);
+  text-decoration: none;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.doc-card:hover {
+  border-color: var(--wf-w-accent, #5ee6d8);
+  background: var(--doc-surface-2);
+}
+
+.doc-card:focus-visible {
+  outline: 3px solid var(--doc-focus);
+  outline-offset: 2px;
+}
+
+.doc-card__kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--doc-text-muted);
+}
+
+.doc-card__title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--doc-text);
+}
+
+.doc-card__note {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--doc-text-muted);
+}
+
+.doc-card__num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--wf-w-accent, #5ee6d8);
+}
+
+/* Previous / next pager */
+.doc-pager {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 40px 0 8px;
+  padding-top: 24px;
+  border-top: 1px solid var(--doc-border);
+}
+
+@media (min-width: 560px) {
+  .doc-pager {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.doc-pager__link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 1px solid var(--doc-border);
+  border-radius: 14px;
+  background: var(--doc-surface);
+  color: var(--doc-text);
+  text-decoration: none;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.doc-pager__link--next {
+  text-align: right;
+}
+
+.doc-pager__link:hover {
+  border-color: var(--wf-w-accent, #5ee6d8);
+  background: var(--doc-surface-2);
+}
+
+.doc-pager__link:focus-visible {
+  outline: 3px solid var(--doc-focus);
+  outline-offset: 2px;
+}
+
+.doc-pager__link--empty {
+  border-style: dashed;
+}
+
+.doc-pager__link--empty .doc-pager__name {
+  color: var(--doc-text-muted);
+  font-weight: 600;
+}
+
+.doc-pager__dir {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--doc-text-muted);
+}
+
+.doc-pager__name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--doc-text);
+}
+
+.doc-pager__num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--wf-w-accent, #5ee6d8);
+}
+
+/* Live sample card on component pages (also the page's capture root) */
+.doc-sample {
+  margin: 0 0 8px;
+  --wf-z-canvas: 30;
+  --wf-z-pool: 40;
+}
+
+.doc-sample__row {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 4px;
+}
+
+.doc-sample .wf-pool--button {
+  position: relative;
+  left: auto;
+  top: auto;
+  display: block;
+  width: min(100%, 340px);
+  height: clamp(68px, calc(var(--u) * 13), 84px);
+  margin: 8px auto 0;
+  transform: none;
+}
+
+.doc-sample .wf-pool--slider {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  max-width: 470px;
+  height: clamp(64px, calc(var(--u) * 11), 78px);
+  margin: 6px auto 0;
+  transform: none;
+}
+
+.doc-sample .slider-readout {
+  position: static;
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+  transform: none;
+}
+
+.doc-sample .hint {
+  position: static;
+  left: auto;
+  width: auto;
+  margin: 12px 0 0;
+  text-align: center;
+  white-space: normal;
+  transform: none;
+}
+
+.doc-sample .hint--button {
+  color: #072a31;
+}
+
+.doc-sample .hint--slider {
+  color: #e3efeb;
+}
+
+/* Right-rail "On this page" (desktop only) */
+.doc-toc {
+  display: none;
+}
+
+.doc-toc__title {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--doc-text-muted);
+}
+
+.doc-toc__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--doc-border);
+}
+
+.toc__link {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  margin-left: -1px;
+  padding: 4px 10px;
+  border-left: 2px solid transparent;
+  color: var(--doc-text-muted);
+  font-size: 13px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.toc__link:hover {
+  color: var(--doc-text);
+}
+
+.toc__link:focus-visible {
+  outline: 3px solid var(--doc-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.toc__link[aria-current="location"] {
+  border-left-color: var(--wf-w-accent, #5ee6d8);
+  color: var(--wf-w-accent, #5ee6d8);
+  font-weight: 700;
+}
+
+@media (min-width: 1280px) {
+  .doc-toc {
+    position: sticky;
+    top: 84px;
+    display: block;
+    align-self: start;
+    max-height: calc(100vh - 120px);
+    padding: 6px 0;
+    overflow-y: auto;
+  }
+}
+
+/* Docs sidebar at >= 1280 px: the same site index (Select + Tabs + link
+   panels) becomes a static sticky column beside the article. */
+@media (min-width: 1280px) {
+  body[data-page="docs"] .doc-layout > .docs-nav {
+    position: sticky;
+    inset: auto;
+    top: 84px;
+    left: auto;
+    z-index: 5;
+    display: block;
+    width: auto;
+    max-height: calc(100vh - 120px);
+    padding: 4px 0 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    scrollbar-width: thin;
+    transform: none;
+  }
+
+  body[data-page="docs"] .doc-layout > .docs-nav .docs-nav__scrim,
+  body[data-page="docs"] .doc-layout > .docs-nav .docs-nav__head {
+    display: none;
+  }
+
+  body[data-page="docs"] .doc-layout > .docs-nav .docs-nav__panel {
+    position: static;
+    display: block;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    pointer-events: auto;
+    transform: none;
+    visibility: visible;
+    transition: none;
+  }
+
+  body[data-page="docs"] .doc-layout > .docs-nav .site-index {
+    gap: 10px;
+  }
+
+  body[data-page="docs"] .doc-layout > .docs-nav .site-index__jump-head {
+    min-height: 36px;
+  }
+}
+
+/* Docs footer sitemap */
+.doc-footer {
+  margin-top: 56px;
+  padding: 36px 0 calc(40px + var(--demo-toast-lift, 84px));
+  border-top: 1px solid var(--doc-border);
+  background: linear-gradient(180deg, rgba(4, 24, 31, 0) 0%, #03131a 100%);
+  color: var(--doc-text);
+}
+
+.doc-footer__inner {
+  display: grid;
+  gap: 28px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+@media (min-width: 768px) {
+  .doc-footer__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    padding: 0 28px;
+  }
+}
+
+.doc-footer__brand {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.doc-footer__brand sup {
+  margin-left: 0.08em;
+  vertical-align: super;
+  font-size: 0.5em;
+  letter-spacing: 0;
+  color: #ff7a55;
+}
+
+.doc-footer__meta {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--doc-text-muted);
+}
+
+.doc-footer__credit {
+  max-width: 46ch;
+  margin: 0 0 4px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--doc-text-muted);
+}
+
+.doc-footer__links {
+  margin: 0;
+  font-size: 14px;
+  color: var(--doc-text-muted);
+}
+
+.doc-footer a {
+  color: var(--doc-link);
+  text-underline-offset: 3px;
+}
+
+.doc-footer__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.doc-footer a:focus-visible {
+  outline: 3px solid var(--doc-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.doc-footer__nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+}
+
+.doc-footer__head {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--doc-text-muted);
+}
+
+.doc-footer__nav ul {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-footer__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--doc-text);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.doc-footer__nav a:hover {
+  color: var(--wf-w-accent, #5ee6d8);
+  text-decoration: underline;
+}
+
+/* 404 */
+.doc-main--404 {
+  display: flex;
+  align-items: center;
+  min-height: calc(100vh - 60px);
+}
+
+.doc-404 {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 16px calc(140px + var(--demo-toast-lift, 84px));
+}
+
+.doc-404 .doc-lede {
+  margin-bottom: 24px;
+}

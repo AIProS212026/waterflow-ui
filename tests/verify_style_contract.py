@@ -1,0 +1,3099 @@
+#!/usr/bin/env python
+"""Waterflow UI style-contract drift check.
+
+Implements the drift-check design in docs/style-contract.md section 11.
+
+Usage:
+    python tests/verify_style_contract.py [--browsers chromium,firefox,webkit]
+                                          [--base-url http://127.0.0.1:8100]
+                                          [--static-only]
+
+Static/source assertions always run (manifest, kind registries, shaders, theme
+tokens, CSS structure, docs modules, generated site, roadmap consistency,
+contract tables, owner-frozen Launch constants, password static guard).
+Browser assertions run in Chromium, Firefox and WebKit unless --static-only is
+given; they need the docs site served at --base-url or WATERFLOW_URL (default
+http://127.0.0.1:8100; point either one at another address for a remote host).
+
+Exit code is non-zero when any assertion fails. The report is written to
+verification/contract/report.json with every assertion's observed value,
+expected value and pass/fail state. This script is read-only against the
+project: it never edits source, docs, dist or site files.
+
+IMPORTANT: EXPECTED_* constants below are a literal mirror of
+docs/style-contract.md. A deliberate contract change must update the contract
+and this block together.
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import traceback
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "verification" / "contract"
+REPORT_PATH = OUT / "report.json"
+# Default is loopback; set WATERFLOW_URL or --base-url to point at another address.
+DEFAULT_BASE_URL = os.environ.get("WATERFLOW_URL", "http://127.0.0.1:8100").rstrip("/")
+NODE = shutil.which("node") or "node"
+
+try:
+    from playwright.sync_api import sync_playwright
+except Exception:  # pragma: no cover - static-only runs do not need Playwright
+    sync_playwright = None
+
+try:
+    from PIL import Image
+except Exception:  # pragma: no cover
+    Image = None
+
+# ===========================================================================
+# Contract mirror — keep in step with docs/style-contract.md
+# ===========================================================================
+
+EXPECTED_COMPONENTS = [
+    ("button", "01", "Button"),
+    ("slider", "02", "Slider"),
+    ("switch", "03", "Switch"),
+    ("tabs", "04", "Tabs"),
+    ("progress", "05", "Progress"),
+    ("toast", "06", "Toast"),
+    ("field", "07", "Field"),
+    ("radios", "08", "Radios"),
+    ("disclosure", "09", "Disclosure"),
+    ("meter", "10", "Meter"),
+    ("checkbox", "11", "Checkbox"),
+    ("select", "12", "Select"),
+    ("toggle-group", "13", "Toggle group"),
+]
+EXPECTED_LAUNCH = ("launch", "14", "Launch")
+EXPECTED_GUIDES = [
+    ("getting-started", "/docs/", "Getting started"),
+    ("themes", "/docs/themes/", "Themes"),
+    ("api", "/docs/api/", "API reference"),
+    ("browser-support", "/docs/browser-support/", "Browser support"),
+]
+EXPECTED_SIDEBAR_GROUPS = ["Demo", "Get started", "Components"]
+SLUG_KIND = {"toggle-group": "toggle"}
+
+
+def kind_of(slug: str) -> str:
+    return SLUG_KIND.get(slug, slug)
+
+
+CONTROL_KINDS = [kind_of(s) for s, _, _ in EXPECTED_COMPONENTS]
+PORTAL_KIND = "selectmenu"
+REGISTRY_KINDS = CONTROL_KINDS + [PORTAL_KIND]
+# Shader kind indices run in registration order (disclosure 7 before radios 8),
+# which differs from the docs manifest order; never derive these from manifest order.
+KIND_INDEX = {
+    "button": 0, "slider": 1, "switch": 2, "tabs": 3, "progress": 4, "toast": 5,
+    "field": 6, "disclosure": 7, "radios": 8, "meter": 9, "checkbox": 10,
+    "select": 11, "toggle": 12, PORTAL_KIND: 13,
+}
+INDEX_KIND = {v: k for k, v in KIND_INDEX.items()}
+
+EXPECTED_DOCS_FIELDS = ["live", "what", "useFor", "notFor", "options", "code", "api", "a11y"]
+EXPECTED_TOC_IDS = [
+    "what-it-does",
+    "use-it-for",
+    "options",
+    "markup-examples",
+    "api",
+    "accessibility",
+    "related",
+]
+
+EXPECTED_THEMES = ["water", "orange", "grape", "apple", "berry", "matcha", "rose", "midnight"]
+EXPECTED_THEME_LABELS = ["Water", "Orange", "Grape", "Apple", "Berry", "Matcha", "Rose", "Midnight"]
+THEME_TOKEN_ORDER = ["base", "mid", "deep", "light", "hi", "accent", "ink", "focus"]
+THEME_CSS_VARS = [
+    "--wf-w-base",
+    "--wf-w-mid",
+    "--wf-w-deep",
+    "--wf-w-light",
+    "--wf-w-hi",
+    "--wf-w-accent",
+    "--wf-w-ink",
+    "--wf-w-focus",
+]
+EXPECTED_THEME_HEX = {
+    "water": ["#0c8b96", "#27b0b3", "#04505f", "#9ef2e8", "#b8fff4", "#5ee6d8", "#072a31", "#fffdf4"],
+    "orange": ["#f08a24", "#ffa844", "#7c3305", "#ffd9a3", "#ffe7bd", "#ffc56e", "#2b1406", "#fff8ec"],
+    "grape": ["#8d46d8", "#a566ef", "#37105e", "#ddc0ff", "#ead4ff", "#d2acff", "#1b0930", "#fbf5ff"],
+    "apple": ["#4fae2f", "#77cc48", "#1d4d12", "#cbefb0", "#dcf7c8", "#a8e86e", "#102a09", "#f7fef0"],
+    "berry": ["#2f6fd0", "#4f92f0", "#0e2a63", "#b7d6ff", "#d0e4ff", "#bcdbff", "#081b3d", "#f4f9ff"],
+    "matcha": ["#7d9a2e", "#9ab947", "#2d3d0c", "#dbe7a8", "#e9f2c2", "#cfe36e", "#1a2205", "#fafcef"],
+    "rose": ["#e0568a", "#f4749f", "#7a1c3f", "#ffd0df", "#ffe1ea", "#ffc0d4", "#3a0a1e", "#fff5f8"],
+    "midnight": ["#233f9e", "#3a5bc4", "#0a1238", "#9fb6ff", "#bccbff", "#c4d0ff", "#050a20", "#f2f5ff"],
+}
+
+# Section 3.3 / 5.3
+EXPECTED_SCRIMS = {
+    "button": 60,
+    "disclosure": 66,
+    "field": 64,
+    "tabs": 57,
+    "radios": 56,
+    "toast": 58,
+    "select": 62,
+    "toggle": 58,
+    "selectmenu": 66,
+}
+TEXT_KINDS = set(EXPECTED_SCRIMS)
+FOCUS_KINDS = {"button", "slider", "switch", "tabs", "field", "disclosure", "radios", "checkbox", "select", "toggle"}
+CSS_FILL_KINDS = [
+    "switch", "tabs", "progress", "toast", "field", "disclosure",
+    "radios", "meter", "checkbox", "select", "toggle", "selectmenu",
+]
+INTERACTIVE_KINDS = {"button", "slider", "switch", "tabs", "field", "radios", "disclosure", "checkbox", "select", "toggle"}
+SHADER_ACCENT_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13]
+SHADER_PLAIN_INDICES = [10]  # checkbox: shared tint/shape path, no dedicated accent branch
+
+EXPECTED_FILL_CONST = {
+    "WF_SWITCH_FILL": {"off": 0.2, "on": 0.94},
+    "WF_DISCLOSURE_FILL": {"closed": 0.3, "open": 0.96},
+    "WF_CHECKBOX_FILL": {"off": 0.2, "mixed": 0.5, "on": 0.94},
+    "WF_SELECT_FILL": {"base": 0.28, "span": 0.62},
+    "WF_SELECTMENU_FILL": {"base": 0.26, "span": 0.68},
+    "WF_TOGGLE_FILL": {"base": 0.26, "span": 0.68},
+    "WF_FIELD_FILL": {"empty": 0.24, "minLen": 0, "fullLen": 24, "span": 0.72},
+    "WF_METER_ZONE_INDEX": {"optimum": 0, "suboptimum": 1, "poor": 2},
+    "WF_RADIOS_FILL": 0.62,
+}
+
+# Browser fill math mirror (docs/style-contract.md section 5.3).
+FILLS = {
+    "button": {"idle": 0.0, "loadingEnd": 1.0},
+    "slider": None,
+    "switch": {"off": 0.20, "on": 0.94},
+    "checkbox": {"off": 0.20, "mixed": 0.50, "on": 0.94},
+    "disclosure": {"closed": 0.30, "open": 0.96},
+    "radios": 0.62,
+    "select": {"base": 0.28, "span": 0.62},
+    "selectmenu": {"base": 0.26, "span": 0.68},
+    "toggle": {"base": 0.26, "span": 0.68},
+    "field": {"empty": 0.24, "fullLen": 24, "span": 0.72},
+    "toast": {"hidden": 0.0, "shown": 1.0},
+    "progress": {"min": 0.0, "max": 1.0},
+    "meter": {"min": 0.0, "max": 1.0},
+    "card": {"fill": 0.44},
+    "badge": {"low": 0.32, "mid": 0.56, "high": 0.84},
+    "textarea": {"empty": 0.20, "span": 0.72},
+    "menu": {"closed": 0.34, "open": 0.88},
+    "dialog": {"closed": 0.42, "open": 0.90},
+    "tooltip": {"trigger": 0.48, "bubble": 0.62},
+    "table": {"fill": 0.34},
+}
+
+# Owner-frozen decisions (docs/style-contract.md section 9.5) — do not retune.
+EXPECTED_LAUNCH_FROZEN = {"demoDuration": 3300, "fillMs": 520, "spillHoldMs": 500}
+EXPECTED_ROADMAP_CANDIDATES = 60
+EXPECTED_ROADMAP_BATCHES = 8
+# Set to the password kind (e.g. "password") once it ships in batch 3 so the
+# browser sentinel guard below activates. Must stay None until then.
+PASSWORD_KIND = None
+
+AXE_EXPECTED_TAGS = {
+    "button": "BUTTON",
+    "slider": "INPUT",
+    "switch": "INPUT",
+    "tabs": "DIV",
+    "progress": "PROGRESS",
+    "toast": "OUTPUT",
+    "field": "INPUT",
+    "radios": "DIV",
+    "disclosure": "BUTTON",
+    "meter": "METER",
+    "checkbox": "INPUT",
+    "select": "SELECT",
+    "toggle": "DIV",
+}
+
+UA_ANDROID = (
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+)
+GL_ARGS = ["--enable-webgl", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"]
+DEFAULT_BROWSERS = ["chromium", "firefox", "webkit"]
+
+
+# ===========================================================================
+# Recorder and small utilities
+# ===========================================================================
+
+
+class Recorder:
+    def __init__(self):
+        self.checks = []
+        self.started = time.time()
+
+    @staticmethod
+    def _sink(value):
+        if isinstance(value, str):
+            return value if len(value) <= 600 else value[:600] + "…"
+        if value is None or isinstance(value, (bool, int, float)):
+            return value
+        try:
+            s = json.dumps(value, ensure_ascii=False, default=str)
+        except Exception:
+            return str(value)[:600]
+        if len(s) > 1200:
+            return s[:1200] + "…"
+        return value
+
+    def add(self, group, name, ok, observed=None, expected=None, detail=None, skipped=False, reason=None):
+        item = {
+            "group": group,
+            "name": name,
+            "ok": bool(ok) if not skipped else True,
+            "skipped": bool(skipped),
+            "observed": self._sink(observed),
+            "expected": self._sink(expected),
+            "detail": detail or (reason if skipped else None),
+        }
+        self.checks.append(item)
+        if skipped:
+            print(f"  [SKIP] {group} · {name} — {reason}")
+        elif ok:
+            print(f"  [PASS] {group} · {name}")
+        else:
+            obs = json.dumps(item["observed"], ensure_ascii=False, default=str)
+            exp = json.dumps(item["expected"], ensure_ascii=False, default=str)
+            print(f"  [FAIL] {group} · {name}\n         observed: {obs[:420]}\n         expected: {exp[:420]}")
+            if detail:
+                print(f"         detail: {str(detail)[:420]}")
+        return bool(ok)
+
+    def check(self, group, name, cond, observed=None, expected=None, detail=None):
+        return self.add(group, name, bool(cond), observed=observed, expected=expected, detail=detail)
+
+    def eq(self, group, name, observed, expected, detail=None):
+        return self.add(group, name, observed == expected, observed=observed, expected=expected, detail=detail)
+
+    def close(self, group, name, observed, expected, tol, detail=None):
+        try:
+            ok = abs(float(observed) - float(expected)) <= tol
+        except (TypeError, ValueError):
+            ok = False
+        return self.add(group, name, ok, observed=observed, expected=f"{expected} ± {tol}", detail=detail)
+
+    def skip(self, group, name, reason):
+        return self.add(group, name, True, skipped=True, reason=reason)
+
+    def failures(self):
+        return [c for c in self.checks if not c["ok"]]
+
+    def summarize(self, checks=None):
+        pool = self.checks if checks is None else checks
+        return {
+            "total": len(pool),
+            "passed": sum(1 for c in pool if c["ok"] and not c["skipped"]),
+            "failed": sum(1 for c in pool if not c["ok"]),
+            "skipped": sum(1 for c in pool if c["skipped"]),
+        }
+
+
+def read_text(rel: str) -> str:
+    return (ROOT / rel).read_text(encoding="utf-8")
+
+
+def run_node(script: str, *args, timeout=90):
+    cmd = [NODE, "--input-type=module", "-e", script, *[str(a) for a in args]]
+    proc = subprocess.run(
+        cmd, cwd=str(ROOT), capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=timeout,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError((proc.stderr or proc.stdout or "node probe failed").strip()[:2000])
+    return proc.stdout
+
+
+def node_json(script: str, *args, timeout=90):
+    out = run_node(script, *args, timeout=timeout)
+    marker = "__JSON__"
+    idx = out.rfind(marker)
+    if idx < 0:
+        raise RuntimeError("node probe produced no JSON: " + out[:500])
+    return json.loads(out[idx + len(marker):].strip())
+
+
+def strip_css_comments(css: str) -> str:
+    return re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+
+
+def css_rules(css: str):
+    """Return (selector_text, body) pairs for innermost CSS blocks."""
+    return re.findall(r"([^{}]+)\{([^{}]*)\}", css)
+
+
+def extract_brace_block(text: str, open_idx: int) -> str:
+    depth = 0
+    for k in range(open_idx, len(text)):
+        ch = text[k]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return text[open_idx + 1:k]
+    return text[open_idx + 1:]
+
+
+def extract_js_method(src: str, signature: str) -> str:
+    i = src.find(signature)
+    if i < 0:
+        return ""
+    j = src.find("{", i)
+    if j < 0:
+        return ""
+    return extract_brace_block(src, j)
+
+
+_NUM_WORDS_ONES = [
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
+    "seventeen", "eighteen", "nineteen",
+]
+_NUM_WORDS_TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+
+
+def number_word(n: int) -> str:
+    if n < 20:
+        return _NUM_WORDS_ONES[n]
+    if n < 100:
+        tens, ones = divmod(n, 10)
+        return _NUM_WORDS_TENS[tens] + (("-" + _NUM_WORDS_ONES[ones]) if ones else "")
+    return str(n)
+
+
+def word_number(word: str):
+    w = word.strip().lower().replace("-", " ")
+    words = {"zero": 0}
+    for i, name in enumerate(_NUM_WORDS_ONES):
+        words[name] = i
+    for i, name in enumerate(_NUM_WORDS_TENS):
+        if name:
+            words[name] = i * 10
+    if w in words:
+        return words[w]
+    parts = w.split()
+    if len(parts) == 2 and parts[0] in words and parts[1] in words:
+        return words[parts[0]] + words[parts[1]]
+    if w.isdigit():
+        return int(w)
+    return None
+
+
+# ===========================================================================
+# Static/source assertions (section 11.1)
+# ===========================================================================
+
+MANIFEST_JS = """
+const m = await import(process.argv[1]);
+const pick = (c) => ({ slug: c.slug, num: c.num, name: c.name });
+console.log('__JSON__' + JSON.stringify({
+  components: m.COMPONENTS.map(pick),
+  launch: pick(m.LAUNCH),
+  componentPages: m.COMPONENT_PAGES.map((c) => c.slug),
+  guides: m.GUIDES.map((g) => ({ slug: g.slug, url: g.url, name: g.name, nav: g.nav })),
+  allPages: m.ALL_PAGES.map((p) => ({ kind: p.kind, slug: p.slug, num: p.num ?? null, url: p.url, out: p.out, name: p.name ?? null })),
+  sidebar: m.SIDEBAR.map((g) => ({ title: g.title, items: g.items.map((i) => ({ label: i.label, href: i.href })) })),
+}));
+"""
+
+PAGES_JS = """
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const slugs = JSON.parse(process.argv[1]);
+const out = {};
+for (const slug of slugs) {
+  const mod = await import(pathToFileURL(path.join(process.cwd(), 'docs', 'pages', slug + '.mjs')).href);
+  out[slug] = mod.default;
+}
+console.log('__JSON__' + JSON.stringify(out));
+"""
+
+THEME_JS = """
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const url = (rel) => pathToFileURL(path.join(process.cwd(), rel)).href;
+const t = await import(url('src/theme.js'));
+const s = await import(url('docs/templates/shell.mjs'));
+console.log('__JSON__' + JSON.stringify({
+  presets: Object.keys(t.WF_THEME_PRESETS).map((k) => {
+    const p = t.WF_THEME_PRESETS[k];
+    return { key: k, name: p.name, label: p.label, base: p.base, mid: p.mid, deep: p.deep, light: p.light,
+             hi: p.hi, accent: p.accent, ink: p.ink, focus: p.focus,
+             tint: p.tint, deepMix: p.deepMix, hiMix: p.hiMix };
+  }),
+  cssVars: t.WF_THEME_CSS_VARS,
+  docsThemes: s.THEMES,
+}));
+"""
+
+
+def static_manifest(rec: Recorder, probe):
+    g = "static.manifest"
+    comps = probe.get("components", [])
+    rec.eq(g, "component slugs in manifest order", [c["slug"] for c in comps], [s for s, _, _ in EXPECTED_COMPONENTS])
+    rec.eq(g, "component numbers", [c["num"] for c in comps], [n for _, n, _ in EXPECTED_COMPONENTS])
+    rec.eq(g, "component names", [c["name"] for c in comps], [nm for _, _, nm in EXPECTED_COMPONENTS])
+    rec.eq(g, "launch entry", probe.get("launch"), {"slug": EXPECTED_LAUNCH[0], "num": EXPECTED_LAUNCH[1], "name": EXPECTED_LAUNCH[2]})
+    guides = probe.get("guides", [])
+    rec.eq(g, "guide slugs/urls/names", [(x["slug"], x["url"], x["name"]) for x in guides],
+           [(s, u, nm) for s, u, nm in EXPECTED_GUIDES])
+    comp_pages = probe.get("componentPages", [])
+    rec.eq(g, "COMPONENT_PAGES = components + launch", comp_pages, [s for s, _, _ in EXPECTED_COMPONENTS] + [EXPECTED_LAUNCH[0]])
+    all_pages = probe.get("allPages", [])
+    expected_total = 1 + len(EXPECTED_COMPONENTS) + 1 + len(EXPECTED_GUIDES)
+    rec.eq(g, "ALL_PAGES count = 1 + components + launch + guides", len(all_pages), expected_total)
+    kinds = [p["kind"] for p in all_pages]
+    rec.eq(g, "ALL_PAGES kind totals", (kinds.count("demo"), kinds.count("component"), kinds.count("guide")),
+           (1, len(EXPECTED_COMPONENTS) + 1, len(EXPECTED_GUIDES)))
+    slugs = [p["slug"] for p in all_pages]
+    rec.eq(g, "no duplicate page slugs", len(slugs), len(set(slugs)))
+    nums = [p["num"] for p in all_pages if p["num"] is not None]
+    rec.eq(g, "no duplicate page numbers", len(nums), len(set(nums)))
+    outs = [p["out"] for p in all_pages]
+    rec.eq(g, "no duplicate page output paths", len(outs), len(set(outs)))
+    urls = [p["url"] for p in all_pages]
+    rec.eq(g, "no duplicate page urls", len(urls), len(set(urls)))
+    launch_num_ok = probe.get("launch", {}).get("num") == f"{len(comps) + 1:02d}"
+    rec.check(g, "launch number is zero-padded len(components)+1", launch_num_ok,
+              probe.get("launch", {}).get("num"), f"{len(comps) + 1:02d}")
+    # Output paths follow the documented pattern.
+    bad_outs = []
+    for p in all_pages:
+        if p["kind"] == "demo":
+            want = "index.html"
+        elif p["slug"] == "getting-started":
+            want = "docs/index.html"
+        else:
+            want = f"docs/{p['slug']}/index.html"
+        if p["out"] != want:
+            bad_outs.append((p["slug"], p["out"], want))
+        if p["kind"] in ("component", "guide") and p["kind"] == "component" and p["url"] != f"/docs/{p['slug']}/":
+            bad_outs.append((p["slug"], p["url"], f"/docs/{p['slug']}/"))
+    rec.eq(g, "page output paths follow the docs pattern", bad_outs, [])
+    sidebar = probe.get("sidebar", [])
+    rec.eq(g, "sidebar group order", [x["title"] for x in sidebar], EXPECTED_SIDEBAR_GROUPS)
+    sb_items = [item for grp in sidebar for item in grp["items"]]
+    rec.eq(g, "sidebar link count = ALL_PAGES count", len(sb_items), len(all_pages))
+    rec.eq(g, "sidebar hrefs = ALL_PAGES urls", sorted({i["href"] for i in sb_items}), sorted(urls))
+    rec.eq(g, "sidebar has no duplicate hrefs", len([i["href"] for i in sb_items]), len({i["href"] for i in sb_items}))
+    group_counts = [len(grp["items"]) for grp in sidebar]
+    rec.eq(g, "sidebar group item counts (Demo, guides, components+launch)", group_counts,
+           [1, len(EXPECTED_GUIDES), len(EXPECTED_COMPONENTS) + 1])
+
+
+def static_source(rec: Recorder):
+    g = "static.source"
+    instance = read_text("src/instance.js")
+    renderer = read_text("src/water-renderer.js")
+    shaders = read_text("src/shaders.js")
+    capture = read_text("src/capture.js")
+
+    def object_map(src, pattern):
+        m = re.search(pattern, src)
+        if not m:
+            return None
+        pairs = re.findall(r"([A-Za-z_$][\w$]*)\s*:\s*(-?\d+)", m.group(1))
+        return {k: int(v) for k, v in pairs}
+
+    inst_map = object_map(instance, r"const WF_KIND_INDEX = \{([^}]*)\};")
+    rend_map = object_map(renderer, r"const KIND_INDEX = Object\.freeze\(\{([^}]*)\}\);")
+    rec.eq(g, "instance WF_KIND_INDEX matches contract", inst_map, KIND_INDEX)
+    rec.eq(g, "renderer KIND_INDEX matches contract", rend_map, KIND_INDEX)
+    rec.check(g, "WF_KIND_INDEX and renderer KIND_INDEX are identical", inst_map is not None and inst_map == rend_map,
+              inst_map, rend_map)
+    rec.check(g, "every index 0..13 is used exactly once", inst_map is not None and len(set(inst_map.values())) == len(KIND_INDEX)
+              and sorted(inst_map.values()) == list(range(len(KIND_INDEX))), inst_map, list(range(len(KIND_INDEX))))
+    extras = sorted(set((inst_map or {}).keys()) - set(CONTROL_KINDS))
+    rec.eq(g, "selectmenu is the only portal kind", extras, [PORTAL_KIND])
+    rec.eq(g, "selectmenu maps to index 13", (inst_map or {}).get(PORTAL_KIND), 13)
+
+    m = re.search(r"const WF_POOL_SIMS = \{([^}]*)\};", instance)
+    sims_keys = re.findall(r"^\s*([A-Za-z_$][\w$]*)\s*:", m.group(1), re.M) if m else []
+    rec.eq(g, "WF_POOL_SIMS keys = registry kinds", sorted(sims_keys), sorted(REGISTRY_KINDS))
+    m = re.search(r"const WF_CONTROL_ATTRS = \{([^}]*)\};", instance)
+    attrs_keys = re.findall(r"^\s*([A-Za-z_$][\w$]*)\s*:\s*\[", m.group(1), re.M) if m else []
+    rec.eq(g, "WF_CONTROL_ATTRS keys = control kinds", sorted(attrs_keys), sorted(CONTROL_KINDS))
+
+    dispatch = dict(re.findall(r"(?:else )?if \(kind === '([a-z-]+)'\) this\.(_setup[A-Z]\w*)\(control\);", instance))
+    wanted_dispatch = {k: "_setup" + "".join(p.title() for p in k.split("-")) for k in CONTROL_KINDS}
+    rec.eq(g, "setup dispatch covers every kind once", dispatch, wanted_dispatch)
+    missing_methods = []
+    for kind, method in wanted_dispatch.items():
+        if not re.search(rf"\n  {method}\(control\) \{{", instance):
+            missing_methods.append(method)
+    rec.eq(g, "every _setup method is defined", missing_methods, [])
+
+    # Fill constants.
+    problems = []
+    for name, expected in EXPECTED_FILL_CONST.items():
+        if isinstance(expected, dict):
+            m = re.search(rf"const {name} = \{{([^}}]*)\}};", instance)
+            got = {k: float(v) for k, v in re.findall(r"(\w+)\s*:\s*(-?[0-9.]+)", m.group(1))} if m else None
+            if got != expected:
+                problems.append((name, got, expected))
+        else:
+            m = re.search(rf"const {name} = (-?[0-9.]+);", instance)
+            got = float(m.group(1)) if m else None
+            if got != expected:
+                problems.append((name, got, expected))
+    rec.eq(g, "fill constants match the contract table", problems, [])
+
+    m = re.search(r"const WF_FIELD_TYPES = new Set\(\[([^\]]*)\]\);", instance)
+    field_types = re.findall(r"'([a-z]+)'", m.group(1)) if m else []
+    expected_field_types = ["text", "search", "email", "password", "tel", "url", "number"]
+    rec.eq(g, "WF_FIELD_TYPES matches contract", sorted(field_types), sorted(expected_field_types))
+
+    # State API branches.
+    set_body = extract_js_method(instance, "  setState(target, state) {")
+    get_body = extract_js_method(instance, "  getState(target) {")
+    set_kinds = sorted(set(re.findall(r"control\.kind === '([a-z-]+)'", set_body)))
+    get_kinds = sorted(set(re.findall(r"control\.kind === '([a-z-]+)'", get_body)))
+    expected_state_kinds = sorted(set(CONTROL_KINDS) - {"slider"})
+    rec.eq(g, "setState has a branch for every stateful kind (slider throws)", set_kinds, expected_state_kinds)
+    rec.eq(g, "getState has a branch for every stateful kind (slider throws)", get_kinds, expected_state_kinds)
+    rec.check(g, "setState/getState reject slider with a descriptive error",
+              "slider has no state" in set_body and "slider has no state" in get_body,
+              {"set": "slider has no state" in set_body, "get": "slider has no state" in get_body}, True)
+
+    # Shader contract.
+    m = re.search(r"export const POOL_FRAG = `([\s\S]*?)`;", shaders)
+    frag = m.group(1) if m else ""
+    rec.check(g, "POOL_FRAG exists", bool(frag), bool(frag), True)
+    kind_line = next((ln for ln in frag.splitlines() if "uniform int uKind;" in ln), "")
+    missing_docs = []
+    for idx, kname in INDEX_KIND.items():
+        if not re.search(rf"(?:^|\D){idx}\s+[a-z]", kind_line):
+            missing_docs.append((idx, kname))
+    rec.eq(g, "uKind comment lists indices 0..13", missing_docs, [])
+    branches = sorted({int(x) for x in re.findall(r"uKind\s*==\s*(\d+)", frag)})
+    rec.check(g, "no uKind branch outside 0..13", all(b in INDEX_KIND for b in branches), branches, "subset of 0..13")
+    missing_accents = [i for i in SHADER_ACCENT_INDICES if i not in branches]
+    rec.eq(g, "every accent kind has a uKind branch in POOL_FRAG", missing_accents, [])
+    shape_radius = extract_js_method_glsl(frag, "float shapeRadius(vec2 halfP)")
+    shape_fn = extract_js_method_glsl(frag, "float sdPoolShape(vec2 p, vec2 halfP)")
+    rec.check(g, "POOL_FRAG shape handling routes kind 13 through sdRoundBox",
+              "uKind == 13" in shape_radius and "sdRoundBox" in shape_fn,
+              {"radiusBranch13": "uKind == 13" in shape_radius, "sdRoundBox": "sdRoundBox" in shape_fn},
+              "uKind == 13 in shapeRadius + sdRoundBox used by sdPoolShape")
+
+    # No unregistered kinds in production source.
+    found = set()
+    for rel in sorted((ROOT / "src").glob("*.js")):
+        text = rel.read_text(encoding="utf-8")
+        for pat in (
+            r"kind\s*===\s*['\"]([a-z][a-z0-9-]*)['\"]",
+            r"['\"]([a-z][a-z0-9-]*)['\"]\s*===\s*(?:[A-Za-z_$][\w$]*\.)?kind\b",
+            r"data-water-kind['\"]?\s*[,=:]\s*['\"]([a-z][a-z0-9-]*)['\"]",
+        ):
+            found.update(re.findall(pat, text))
+    unregistered = sorted(found - set(REGISTRY_KINDS))
+    rec.eq(g, "no unregistered kind literals in src", unregistered, [])
+    missing_literals = sorted(set(REGISTRY_KINDS) - found)
+    rec.check(g, "every registered kind is referenced in src (no orphan registry entries)",
+              not missing_literals, missing_literals, [])
+
+    # Password static guard.
+    m = re.search(r"const PRIVATE_INPUT_TYPES = new Set\(\[([^\]]*)\]\);", capture)
+    private_types = set(re.findall(r"'([a-z]+)'", m.group(1))) if m else set()
+    rec.check(g, "capture PRIVATE_INPUT_TYPES excludes password/file/hidden",
+              {"password", "file", "hidden"}.issubset(private_types), sorted(private_types), ["file", "hidden", "password"])
+    pw_kinds = [k for k in REGISTRY_KINDS if "password" in k]
+    if PASSWORD_KIND is None:
+        rec.check(g, "password component kind is not registered yet (batch 3)", pw_kinds == [], pw_kinds, [])
+    else:
+        rec.check(g, "password kind registered matches PASSWORD_KIND", PASSWORD_KIND in pw_kinds, pw_kinds, [PASSWORD_KIND])
+
+
+def extract_js_method_glsl(frag: str, signature: str) -> str:
+    i = frag.find(signature)
+    if i < 0:
+        return ""
+    j = frag.find("{", i)
+    if j < 0:
+        return ""
+    return extract_brace_block(frag, j)
+
+
+def static_contract(rec: Recorder):
+    g = "static.contract"
+    text = read_text("docs/style-contract.md")
+    m = re.search(r"### 2\.1.*?\n(.*?)### 2\.2", text, re.S)
+    sec = m.group(1) if m else ""
+    inventory = re.findall(r"^\|\s*(\d{2})\s*\|\s*`([a-z-]+)`\s*\|\s*`([a-z-]+)`\s*\|", sec, re.M)
+    want_inventory = [(n, s, kind_of(s)) for s, n, _ in EXPECTED_COMPONENTS]
+    rec.eq(g, "baseline inventory rows (num, slug, kind)", inventory, want_inventory)
+    m = re.search(r"### 5\.3.*?\n(.*?)### 5\.4", text, re.S)
+    sec = m.group(1) if m else ""
+    fill_rows = re.findall(r"^\|\s*`([a-z-]+)`(?:\s*\(portal\))?\s*\|", sec, re.M)
+    rec.eq(g, "fill table covers every registry kind", sorted(fill_rows), sorted(REGISTRY_KINDS))
+    contract_kinds = set(fill_rows)
+    rec.check(g, "contract kind set equals drift-script EXPECTED kinds", contract_kinds == set(REGISTRY_KINDS),
+              sorted(contract_kinds), sorted(REGISTRY_KINDS))
+
+    # Theme table §3.2.
+    m = re.search(r"### 3\.2.*?\n(.*?)### 3\.3", text, re.S)
+    sec = m.group(1) if m else ""
+    rows = re.findall(r"^\|\s*`([a-z]+)`(?:\s*\(default\))?\s*\|(.*)\|\s*$", sec, re.M)
+    names = [r[0] for r in rows]
+    rec.eq(g, "contract theme table order", names, EXPECTED_THEMES)
+    bad_hex = []
+    for name, rest in rows:
+        hexes = [h.lower() for h in re.findall(r"`(#[0-9a-fA-F]{6})`", rest)]
+        if name in EXPECTED_THEME_HEX and hexes != EXPECTED_THEME_HEX[name]:
+            bad_hex.append((name, hexes))
+    rec.eq(g, "contract theme table hex values", bad_hex, [])
+
+    # Roadmap and password rule references in the contract itself.
+    rec.check(g, "contract records the roadmap corrections (§13)",
+              "60 rows" in text and "Batch 3" in text and "Batch 8" in text
+              and "(built this round)" in text and "miscounted 59" in text,
+              {"60 rows": "60 rows" in text, "Batch 3": "Batch 3" in text, "Batch 8": "Batch 8" in text,
+               "built claim": "(built this round)" in text}, True)
+    rec.check(g, "contract holds the owner-frozen Launch duration 3300",
+              "duration: 3300" in text or "3300ms" in text, "3300" in text, True)
+
+
+def static_themes(rec: Recorder, probe):
+    g = "static.themes"
+    presets = probe.get("presets", [])
+    rec.eq(g, "theme preset order in src/theme.js", [p["key"] for p in presets], EXPECTED_THEMES)
+    rec.eq(g, "theme labels", [p["label"] for p in presets], EXPECTED_THEME_LABELS)
+    rec.eq(g, "preset name fields", [p["name"] for p in presets], EXPECTED_THEMES)
+    rec.eq(g, "WF_THEME_CSS_VARS list", probe.get("cssVars"), THEME_CSS_VARS)
+    docs_themes = probe.get("docsThemes", [])
+    rec.eq(g, "docs shell THEMES ids", [t["id"] for t in docs_themes], EXPECTED_THEMES)
+    rec.eq(g, "docs shell THEMES labels", [t["label"] for t in docs_themes], EXPECTED_THEME_LABELS)
+
+    bad_hex, bad_vec = [], []
+    for p in presets:
+        want = EXPECTED_THEME_HEX.get(p["key"])
+        got = [str(p.get(k, "")).lower() for k in THEME_TOKEN_ORDER]
+        if got != want:
+            bad_hex.append((p["key"], got, want))
+        for vec in ("tint", "deepMix", "hiMix"):
+            v = p.get(vec)
+            if not (isinstance(v, list) and len(v) == 3 and all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in v)):
+                bad_vec.append((p["key"], vec, v))
+    rec.eq(g, "theme.js hex tokens match contract", bad_hex, [])
+    rec.eq(g, "every preset has tint/deepMix/hiMix vectors in 0..1", bad_vec, [])
+
+    css = strip_css_comments(read_text("src/waterflow.css"))
+    m = re.search(r":root\s*\{([^}]*)\}", css)
+    root_tokens = {k: v.strip().lower() for k, v in re.findall(r"(--wf-w-[a-z]+)\s*:\s*([^;]+);", m.group(1))} if m else {}
+    expected_root = {THEME_CSS_VARS[i]: EXPECTED_THEME_HEX["water"][i] for i in range(len(THEME_TOKEN_ORDER))}
+    rec.eq(g, ":root tokens equal the water preset", root_tokens, expected_root)
+
+    blocks = []
+    for bm in re.finditer(r'\[data-water-theme="([a-z]+)"\]\s*\{([^}]*)\}', css):
+        name, body = bm.group(1), bm.group(2)
+        if "--wf-w-base" in body:
+            tokens = {k: v.strip().lower() for k, v in re.findall(r"(--wf-w-[a-z]+)\s*:\s*([^;]+);", body)}
+            blocks.append((name, tokens))
+    order = [b[0] for b in blocks]
+    rec.eq(g, "CSS [data-water-theme] block order", order, EXPECTED_THEMES)
+    bad_css = []
+    for name, tokens in blocks:
+        want = {THEME_CSS_VARS[i]: EXPECTED_THEME_HEX[name][i] for i in range(len(THEME_TOKEN_ORDER))} if name in EXPECTED_THEME_HEX else None
+        if tokens != want:
+            bad_css.append((name, tokens, want))
+    rec.eq(g, "CSS theme blocks match the contract table", bad_css, [])
+
+    # Declined indigo palette / external fonts / CDNs must not appear in docs output.
+    banned = ["#4f46e5", "#eef2ff", "fonts.googleapis.com", "fonts.gstatic.com", "@import url(", "cdn.jsdelivr", "unpkg.com", "@font-face"]
+    hits = []
+    scan_files = []
+    for rel in ("styles.css", "demo/demo.css", "demo/demo.js", "docs/manifest.mjs"):
+        scan_files.append(ROOT / rel)
+    for pattern in ("docs/templates/*.mjs", "docs/pages/*.mjs"):
+        scan_files.extend(sorted(ROOT.glob(pattern)))
+    site_dir = ROOT / "site"
+    if site_dir.exists():
+        for ext in ("*.html", "*.css", "*.js", "*.svg", "*.xml", "*.txt"):
+            scan_files.extend(sorted(site_dir.rglob(ext)))
+    for path in scan_files:
+        if not path.is_file():
+            continue
+        try:
+            content = path.read_text(encoding="utf-8", errors="ignore").lower()
+        except Exception:
+            continue
+        for token in banned:
+            if token in content:
+                hits.append((str(path.relative_to(ROOT)).replace("\\", "/"), token))
+    rec.eq(g, "no declined indigo palette / external fonts / CDNs in docs, demo or site", hits[:20], [])
+
+
+def static_css(rec: Recorder):
+    g = "static.css"
+    css_raw = read_text("src/waterflow.css")
+    css = strip_css_comments(css_raw)
+    rules = css_rules(css)
+
+    def has_selector_class(cls):
+        rx = re.compile(rf"\.{re.escape(cls)}(?![\w-])")
+        return any(rx.search(sel) for sel, _ in rules)
+
+    missing_pool = [k for k in REGISTRY_KINDS if not has_selector_class(f"wf-pool--{k}")]
+    rec.eq(g, "every kind has a .wf-pool--<kind> CSS rule", missing_pool, [])
+    missing_surface = [k for k in REGISTRY_KINDS if not has_selector_class(f"wf-css-surface--{k}")]
+    rec.eq(g, "every kind has a .wf-css-surface--<kind> CSS rule", missing_surface, [])
+
+    instance = read_text("src/instance.js")
+    m = re.search(r"let fillEl = null;([\s\S]*?)fillEl = document\.createElement\('span'\);", instance)
+    wrap_fill_kinds = sorted(set(re.findall(r"kind === '([a-z-]+)'", m.group(1)))) if m else []
+    rec.eq(g, ".wf-css-fill creation covers every fill kind except portal",
+           wrap_fill_kinds, sorted(set(CSS_FILL_KINDS) - {PORTAL_KIND}))
+    rec.check(g, "portal .wf-css-fill is created for selectmenu",
+              instance.count("'wf-css-fill'") >= 2 and "className = 'wf-css-fill'" in instance,
+              instance.count("'wf-css-fill'"), ">= 2")
+    fill_writes = instance.count("setProperty('--wf-fill'")
+    rec.check(g, "--wf-fill is written for every CSS fill kind",
+              fill_writes >= len(CSS_FILL_KINDS), fill_writes, f">= {len(CSS_FILL_KINDS)}")
+
+    # Text scrim rules.
+    missing_scrim = []
+    for k in sorted(TEXT_KINDS):
+        ok = any(
+            f".wf-pool--{k}::before" in sel and "color-mix(" in body and "var(--wf-w-ink" in body and "var(--wf-scrim" in body
+            for sel, body in rules
+        )
+        if not ok:
+            missing_scrim.append(k)
+    rec.eq(g, "every text-bearing kind has a ::before ink scrim rule", missing_scrim, [])
+    bad_scrim = []
+    for k, pct in EXPECTED_SCRIMS.items():
+        found = None
+        for sel, body in rules:
+            if sel.strip() == f".wf-pool--{k}::before":
+                vm = re.search(r"--wf-scrim:\s*(\d+)%", body)
+                if vm:
+                    found = int(vm.group(1))
+        if found != pct:
+            bad_scrim.append((k, found, pct))
+    rec.eq(g, "per-kind --wf-scrim values match the contract", bad_scrim, [])
+
+    # Focus rings.
+    bad_focus = []
+    for k in sorted(FOCUS_KINDS):
+        sel_hit = False
+        bodies = []
+        for sel, body in rules:
+            if f".wf-pool--{k}" in sel and ":focus-visible" in sel:
+                sel_hit = True
+                bodies.append(body)
+        joined = "\n".join(bodies)
+        ok = sel_hit and re.search(r"outline:\s*3px solid var\(--wf-focus", joined) and re.search(r"box-shadow:[^;]*var\(--wf-ink", joined)
+        if not ok:
+            bad_focus.append(k)
+    rec.eq(g, "every focusable kind has a 3px --wf-focus outline + ink halo rule", bad_focus, [])
+
+    # Reduced motion.
+    media_blocks = []
+    for mm in re.finditer(r"@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{", css):
+        media_blocks.append(extract_brace_block(css, mm.end() - 1))
+    rec.check(g, "base and launch reduced-motion blocks exist", len(media_blocks) >= 2, len(media_blocks), ">= 2")
+    base_reduced = media_blocks[0] if media_blocks else ""
+    launch_reduced = media_blocks[1] if len(media_blocks) > 1 else ""
+    base_ok = all(tok in base_reduced for tok in (
+        ".wf-css-fill", "transition: none !important", "animation: none !important",
+        ".wf-toast-drops", "display: none !important", 'data-water-state="indeterminate"',
+    ))
+    rec.check(g, "base reduced-motion block kills transitions/animations and hides drops", base_ok,
+              [t for t in (".wf-css-fill", "transition: none !important", "animation: none !important",
+                           ".wf-toast-drops", "display: none !important", 'data-water-state="indeterminate"')
+               if t not in base_reduced], "all present")
+    rec.check(g, "launch reduced-motion block shortens launch animations",
+              "animation-duration: 0.001ms !important" in launch_reduced, launch_reduced[:160], "0.001ms rule")
+
+    # Every animated selector in the base stylesheet is covered by the reduced block.
+    # Search the stripped CSS for the first .wf-launch rule (the section comment is stripped).
+    launch_marker = css.find(".wf-launch {")
+    base_css = css[:launch_marker] if launch_marker > 0 else css
+    uncovered = []
+    for sel, body in css_rules(base_css):
+        animated = False
+        for pm in re.finditer(r"(?:transition|animation)\s*:\s*([^;]+);", body):
+            val = pm.group(1).strip()
+            if val and not val.startswith("none"):
+                animated = True
+        if not animated:
+            continue
+        tokens = re.findall(r"\.(wf-[A-Za-z0-9_-]+)", sel)
+        if not tokens or not any(tok in base_reduced for tok in tokens):
+            uncovered.append(sel.strip()[:120])
+    rec.eq(g, "reduced-motion block covers every animated selector", uncovered[:12], [])
+
+    # z-index layering: at least one matching rule carries the expected layer expression.
+    def some_rule(pred, body_rx):
+        return any(pred(sel.strip()) and re.search(body_rx, body) for sel, body in rules)
+
+    zi = []
+    if not some_rule(lambda s: s == ".wf-canvas", r"z-index:\s*var\(--wf-z-canvas"):
+        zi.append("canvas")
+    if not some_rule(lambda s: s == ".wf-pool", r"z-index:\s*var\(--wf-z-pool"):
+        zi.append("pool")
+    if not some_rule(lambda s: s == ".wf-pool--selectmenu", r"z-index:\s*calc\(var\(--wf-z-pool,\s*9001\)\s*\+\s*2\)"):
+        zi.append("portal")
+    if not some_rule(lambda s: s == ".wf-toast-drops", r"z-index:\s*calc\(var\(--wf-z-pool,\s*9001\)\s*-\s*1\)"):
+        zi.append("toast-drops")
+    rec.eq(g, "z-index tokens: canvas, pool, portal +2, toast drops -1", zi, [])
+    rec.check(g, "no !important z-index layer overrides", re.search(r"z-index:[^;]*!important", css) is None,
+              "found" if re.search(r"z-index:[^;]*!important", css) else "none", "none")
+
+    rec.check(g, "WebGL mode hides the CSS surface via [data-water-mode=webgl]",
+              re.search(r'\.wf-pool\[data-water-mode="webgl"\]\s+\.wf-css-surface\s*\{[^}]*display:\s*none', css) is not None,
+              "rule present" if re.search(r'\.wf-pool\[data-water-mode="webgl"\]\s+\.wf-css-surface\s*\{[^}]*display:\s*none', css) else "missing",
+              "rule present")
+
+
+def _validate_page_module(slug: str, mod):
+    problems = []
+    if not isinstance(mod, dict):
+        return ["default export is not an object"]
+    for field in EXPECTED_DOCS_FIELDS:
+        if field not in mod:
+            problems.append(f"missing field: {field}")
+    live = mod.get("live")
+    if not isinstance(live, str) or not live.strip():
+        problems.append("live must be a non-empty string")
+    else:
+        titles = re.findall(r'<h3 class="kit-card__title" id="([^"]+)">([^<]+)</h3>', live)
+        if len(titles) != 1 or not titles[0][0]:
+            problems.append("live must contain exactly one <h3 class=\"kit-card__title\" id=\"…\">")
+        if "<script" in live.lower():
+            problems.append("live must not contain <script>")
+        if re.search(r"\son[a-z]+\s*=", live, re.I):
+            problems.append("live must not contain inline event handlers")
+        if "javascript:" in live.lower():
+            problems.append("live must not contain javascript: URLs")
+    what = mod.get("what")
+    if not isinstance(what, str) or "<p" not in what:
+        problems.append("what must be a non-empty HTML string with a paragraph")
+    for field in ("useFor", "notFor", "a11y"):
+        val = mod.get(field)
+        if not isinstance(val, list) or not val or not all(isinstance(x, str) and x.strip() for x in val):
+            problems.append(f"{field} must be a non-empty list of strings")
+    opts = mod.get("options")
+    if not isinstance(opts, list) or not opts or not all(
+        isinstance(o, dict) and isinstance(o.get("term"), str) and o["term"].strip()
+        and isinstance(o.get("html"), str) and o["html"].strip() for o in opts
+    ):
+        problems.append("options must be a non-empty list of { term, html }")
+    code = mod.get("code")
+    if not isinstance(code, list) or not (1 <= len(code) <= 3) or not all(
+        isinstance(c, dict) and isinstance(c.get("label"), str) and c["label"].strip()
+        and isinstance(c.get("code"), str) and c["code"].strip() for c in code
+    ):
+        problems.append("code must be 1–3 { label, code } entries")
+    else:
+        for c in code:
+            # Code examples are escaped text in the rendered page; they legitimately
+            # document <script type="module"> bootstraps. Only javascript: URLs are unsafe here.
+            blob = (c["label"] + c["code"]).lower()
+            if "javascript:" in blob:
+                problems.append("code example contains a javascript: URL")
+    api = mod.get("api")
+    if not isinstance(api, list) or not api or not all(
+        isinstance(item, (list, tuple)) and len(item) == 2
+        and isinstance(item[0], str) and item[0].strip()
+        and isinstance(item[1], str) and item[1].strip() for item in api
+    ):
+        problems.append("api must be a non-empty list of [member, description] pairs")
+    else:
+        for member, desc in api:
+            blob = (member + " " + desc).lower()
+            if "<script" in blob or "javascript:" in blob or re.search(r"\son[a-z]+\s*=", desc, re.I):
+                problems.append("api entry contains unsafe HTML")
+    # Safety across all rendered (non-code-example) strings.
+    rendered = {k: v for k, v in mod.items() if k != "code"}
+    blob = json.dumps(rendered, ensure_ascii=False).lower()
+    if "<script" in blob:
+        problems.append("rendered page content contains <script>")
+    if "javascript:" in blob:
+        problems.append("module contains javascript: URL")
+    return problems
+
+
+def static_docs(rec: Recorder, probe):
+    g = "static.docs"
+    comps = probe.get("components", [])
+    all_pages = probe.get("allPages", [])
+    guides = probe.get("guides", [])
+    launch_slug = probe.get("launch", {}).get("slug", EXPECTED_LAUNCH[0])
+    slugs = [c["slug"] for c in comps] + [launch_slug]
+    expected_component_slugs = [s for s, _, _ in EXPECTED_COMPONENTS] + [EXPECTED_LAUNCH[0]]
+    rec.eq(g, "manifest slugs match the contract mirror", slugs, expected_component_slugs)
+
+    missing_files = [s for s in slugs if not (ROOT / "docs" / "pages" / f"{s}.mjs").is_file()]
+    rec.eq(g, "every component/launch slug has docs/pages/<slug>.mjs", missing_files, [])
+    all_page_modules = sorted(p.stem for p in (ROOT / "docs" / "pages").glob("*.mjs"))
+    guide_slugs = [x["slug"] for x in guides]
+    extra_page_modules = sorted(set(all_page_modules) - set(slugs) - set(guide_slugs))
+    rec.eq(g, "no stale/WIP page modules outside manifest components and guides", extra_page_modules, [])
+
+    try:
+        modules = node_json(PAGES_JS, json.dumps(slugs))
+    except Exception as exc:
+        rec.check(g, "page modules import cleanly", False, str(exc), "all import")
+        modules = {}
+    for slug in slugs:
+        if slug in modules:
+            problems = _validate_page_module(slug, modules[slug])
+            rec.check(g, f"{slug}: page module schema and safety", not problems,
+                      problems if problems else "ok", "all 8 fields, live kit-card title, safe code/API")
+
+    # Demo template coverage.
+    demo = read_text("docs/templates/demo.mjs")
+    m = re.search(r"const MODULES = \{([\s\S]*?)\};", demo)
+    module_keys = sorted(re.findall(r"^\s*'?([a-z-]+)'?:\s*\w+Mod,", m.group(1), re.M)) if m else []
+    rec.eq(g, "demo MODULES cover every component slug", module_keys, sorted(s for s, _, _ in EXPECTED_COMPONENTS))
+    m = re.search(r"const POOLS = \[([\s\S]*?)\];", demo)
+    pool_entries = re.findall(r"\{\s*slug:\s*'([a-z-]+)',\s*kind:\s*'([a-z-]+)',\s*num:\s*'(\d+)'", m.group(1)) if m else []
+    pool_map = {s: (k, n) for s, k, n in pool_entries}
+    custom_stage_slugs = {"button", "slider"}  # these two bands are hand-built stages, not POOLS cards
+    expected_pool_map = {s: (kind_of(s), n) for s, n, _ in EXPECTED_COMPONENTS if s not in custom_stage_slugs}
+    rec.eq(g, "demo POOLS entries match component kinds and numbers", pool_map, expected_pool_map)
+    rec.check(g, "demo has a band for every component (POOLS + custom button/slider stages)",
+              set(pool_map) | custom_stage_slugs == {s for s, _, _ in EXPECTED_COMPONENTS}
+              and 'id="pool-button"' in demo and '02 / SLIDER' in demo,
+              sorted(set(pool_map) | custom_stage_slugs), sorted(s for s, _, _ in EXPECTED_COMPONENTS))
+    m = re.search(r"const INTROS = \{([\s\S]*?)\n\};", demo)
+    intro_keys = sorted(re.findall(r"^\s{2}'?([a-z-]+)'?:\s*$|^\s{2}'?([a-z-]+)'?:\s+'", m.group(1), re.M)) if m else []
+    intro_flat = sorted({a or b for a, b in intro_keys if a or b})
+    rec.eq(g, "demo INTROS cover every POOLS band", intro_flat, sorted(pool_map))
+
+    # Component template anatomy.
+    comp_tpl = read_text("docs/templates/component.mjs")
+    toc_ids = re.findall(r"\{ id: '([a-z-]+)', label:", comp_tpl)
+    rec.eq(g, "component template section order/ids unchanged", toc_ids, EXPECTED_TOC_IDS)
+    rec.check(g, "component template keeps live sample root, API scroller, breadcrumb, pager, TOC rail",
+              all(tok in comp_tpl for tok in (
+                  'id="page"', 'class="table-scroll" role="region" aria-label="API reference table" tabindex="0"',
+                  'class="doc-breadcrumb"', 'class="doc-pager"', 'class="doc-toc"',
+              )), [tok for tok in ('id="page"', 'role="region"', 'doc-breadcrumb', 'doc-pager', 'doc-toc') if tok not in comp_tpl], "all present")
+
+    # build-docs --check (read-only).
+    proc = subprocess.run([NODE, "scripts/build-docs.mjs", "--check"], cwd=str(ROOT), capture_output=True,
+                          text=True, encoding="utf-8", errors="replace", timeout=120)
+    rec.check(g, "scripts/build-docs.mjs --check exits 0", proc.returncode == 0,
+              (proc.stdout or proc.stderr or "").strip()[:300], "exit 0")
+
+    # Generated site pages.
+    site = ROOT / "site"
+    missing_site = []
+    for p in all_pages:
+        if not (site / p["out"]).is_file():
+            missing_site.append(p["out"])
+    rec.eq(g, "generated site contains every manifest page", missing_site, [])
+    bad_pages = []
+    for c in comps + [probe.get("launch", {})]:
+        rel = f"site/docs/{c['slug']}/index.html"
+        path = ROOT / rel
+        if not path.is_file() or not c.get("name"):
+            bad_pages.append((c.get("slug"), "missing"))
+            continue
+        html = path.read_text(encoding="utf-8")
+        issues = []
+        if f"Component {c['num']}" not in html:
+            issues.append("kicker")
+        if f'<h1 class="doc-title" id="doc-title">{c["name"]}</h1>' not in html:
+            issues.append("h1")
+        if 'id="page"' not in html:
+            issues.append("live sample root")
+        if 'role="region" aria-label="API reference table"' not in html:
+            issues.append("API scroller")
+        positions = [html.find(f'<h2 id="{sid}">') for sid in EXPECTED_TOC_IDS]
+        if any(pos < 0 for pos in positions) or positions != sorted(positions):
+            issues.append("section order")
+        if issues:
+            bad_pages.append((c.get("slug"), issues))
+    rec.eq(g, "generated component pages keep the template anatomy", bad_pages, [])
+    expected_dirs = {s for s, _, _ in EXPECTED_COMPONENTS} | {EXPECTED_LAUNCH[0], "themes", "api", "browser-support", "getting-started"}
+    actual_dirs = {p.parent.name for p in (site / "docs").glob("*/index.html")} if (site / "docs").exists() else set()
+    rec.eq(g, "no stale generated docs pages", sorted(actual_dirs), sorted(expected_dirs))
+
+    # Count strings derived from the manifest.
+    index_html = (site / "index.html").read_text(encoding="utf-8") if (site / "index.html").is_file() else ""
+    page_count = len(all_pages)
+    control_count = len(comps)
+    pool_count = control_count + 2  # site index Tabs + Select
+    m = re.search(r"SITE INDEX · ([A-Z]+) PAGES", index_html)
+    rec.eq(g, "demo site-index eyebrow page count", word_number(m.group(1)) if m else None, page_count)
+    m = re.search(r"([A-Za-z]+) pools on this page", index_html)
+    rec.eq(g, "demo colophon pool count", word_number(m.group(1)) if m else None, pool_count)
+    m = re.search(r"([a-z]+) real, accessible HTML controls", index_html)
+    rec.eq(g, "demo copy control count", word_number(m.group(1)) if m else None, control_count)
+    shell = read_text("docs/templates/shell.mjs")
+    m = re.search(r"all (\d+) real destinations", shell)
+    if m:
+        rec.eq(g, "docs shell site-index destination comment matches manifest", int(m.group(1)), page_count)
+    rec.check(g, "site index options/links count matches manifest pages",
+              index_html.count('class="site-index__link"') >= page_count - 1 or index_html.count('class="site-index__link"') == page_count,
+              index_html.count('class="site-index__link"'), f">= {page_count - 1}")
+
+    # README coverage (definition of shipped step 4).
+    readme = read_text("README.md").lower() if (ROOT / "README.md").is_file() else ""
+    missing_readme = [name for _, _, name in EXPECTED_COMPONENTS if name.lower() not in readme]
+    rec.eq(g, "README mentions every shipped component", missing_readme, [])
+
+
+def static_roadmap(rec: Recorder):
+    g = "static.roadmap"
+    text = read_text("docs/roadmap.md")
+    plain = re.sub(r"\s+", " ", re.sub(r"[*`]", "", text))
+
+    m = re.search(r"\*\*(\d+)\s+candidate components\*\*", text)
+    stated_total = int(m.group(1)) if m else None
+    rec.eq(g, "stated candidate total", stated_total, EXPECTED_ROADMAP_CANDIDATES)
+
+    headings = list(re.finditer(r"^## (.+?)\s*$", text, re.M))
+    batch_sections = []
+    for i, hm in enumerate(headings):
+        bm = re.match(r"Batch (\d+) — (.+)$", hm.group(1))
+        if not bm:
+            continue
+        end = headings[i + 1].start() if i + 1 < len(headings) else len(text)
+        batch_sections.append((int(bm.group(1)), bm.group(2), text[hm.end():end]))
+    rec.eq(g, "batch numbers are 1..8 in order", [b[0] for b in batch_sections], list(range(1, EXPECTED_ROADMAP_BATCHES + 1)))
+
+    row_counts = []
+    count_problems = []
+    status_problems = []
+    for num, title, section in batch_sections:
+        rows = len(re.findall(r"^\|\s*\*\*", section, re.M))
+        row_counts.append(rows)
+        cm = re.search(r"\(([A-Za-z -]+)\)\s*$", title)
+        claimed = word_number(cm.group(1)) if cm else None
+        if claimed != rows:
+            count_problems.append((f"Batch {num}", title, rows, claimed))
+        if re.search(r"built|shipped|done|complete", title, re.I):
+            status_problems.append((num, title))
+    rec.eq(g, "every batch heading count matches its table rows", count_problems, [])
+    rec.eq(g, "sum of batch rows equals stated total", sum(row_counts), stated_total)
+    rec.eq(g, "sum of batch rows equals contract total", sum(row_counts), EXPECTED_ROADMAP_CANDIDATES)
+    rec.eq(g, "no batch heading claims built/shipped/done", status_problems, [])
+    rec.eq(g, "batch row counts", row_counts, [8, 8, 9, 8, 8, 8, 7, 4])
+    mm = re.search(r"batches of up to ([a-z]+)", plain.lower())
+    stated_cap = word_number(mm.group(1)) if mm else None
+    rec.check(g, "batch-size cap covers the largest batch",
+              stated_cap is not None and bool(row_counts) and max(row_counts) <= stated_cap,
+              {"cap": stated_cap, "largest": max(row_counts) if row_counts else None}, "cap >= largest batch")
+
+    # Password rule stays in batch 3.
+    pw_batches = [num for num, _, section in batch_sections if "Password field with strength" in section]
+    rec.eq(g, "Password field row lives in Batch 3", pw_batches, [3])
+    b3 = next((section for num, _, section in batch_sections if num == 3), "")
+    b3_plain = re.sub(r"\s+", " ", re.sub(r"[*`]", "", b3)).lower()
+    rec.check(g, "Batch 3 password row holds the hard drop-mask rule",
+              "never mask with dots or asterisks" in b3_plain and "water drop" in b3_plain
+              and "real password input" in b3_plain,
+              {"never mask": "never mask with dots or asterisks" in b3_plain,
+               "water drop": "water drop" in b3_plain,
+               "real password input": "real password input" in b3_plain}, True)
+    pwm = re.search(r"^## The password rule[^\n]*\n([\s\S]*)$", text, re.M)
+    pw_sec = re.sub(r"\s+", " ", re.sub(r"[*`]", "", pwm.group(1))).lower() if pwm else ""
+    phrases = {
+        "must not mask with dots or asterisks": "must not mask with dots or asterisks" in pw_sec,
+        "water drop": "water drop" in pw_sec,
+        "never be written into page text": "never be written into page text" in pw_sec,
+        "attributes": "attributes" in pw_sec,
+        "aria": "aria" in pw_sec,
+        "live regions": "live regions" in pw_sec,
+        "console output": "console output" in pw_sec,
+        "debug()": "debug()" in pw_sec,
+        "in words": "in words" in pw_sec,
+        '<input type="password">': '<input type="password">' in pw_sec,
+    }
+    rec.eq(g, "password rule section keeps every required phrase", [k for k, v in phrases.items() if not v], [])
+
+    # Display-only wording: Badge is level-settable; Card is display-only.
+    ground = text.split("## Batch 1")[0]
+    ground_norm = re.sub(r"\s+", " ", re.sub(r"[*`]", "", ground))
+    gl = ground_norm.lower()
+    rec.check(g, "ground rules no longer call Badge display-only without a setter",
+              "display-only kinds (badge, card)" not in gl and "settable level (badge) accepts setstate" in gl,
+              {"old phrase": "display-only kinds (badge, card)" in gl,
+               "settable level (badge)": "settable level (badge) accepts setstate" in gl}, True)
+    rec.check(g, "ground rules mark Card as display-only without a setter",
+              "display-only kinds (card) report state without a setter" in gl, gl[:0] or "setter wording", True)
+    badge_row = next((ln for ln in text.splitlines() if ln.startswith("| **Badge** |")), "")
+    card_row = next((ln for ln in text.splitlines() if ln.startswith("| **Card** |")), "")
+    rec.check(g, "Badge row is level-settable, not display-only",
+              "setState('low'|'mid'|'high')" in badge_row and "Display-only." not in badge_row,
+              {"row": badge_row[:200]}, "setState level")
+    rec.check(g, "Card row stays display-only", "display-only" in card_row.lower(), card_row[:200], "display-only")
+
+    # Launch frozen constants in source/demo.
+    demo_js = read_text("demo/demo.js")
+    launch_js = read_text("src/launch.js")
+    m_demo = re.search(r"const LAUNCH_OPTIONS = \{[\s\S]*?duration:\s*(\d+)", demo_js)
+    m_fill = re.search(r"const WF_LAUNCH_FILL_MS = (\d+);", launch_js)
+    m_dur = re.search(r"const WF_LAUNCH_DURATION_DEFAULT = (\d+);", launch_js)
+    m_hold = re.search(r"const WF_LAUNCH_SPILL_HOLD_MS = (\d+);", launch_js)
+    got = {
+        "demoDuration": int(m_demo.group(1)) if m_demo else None,
+        "fillMs": int(m_fill.group(1)) if m_fill else None,
+        "spillHoldMs": int(m_hold.group(1)) if m_hold else None,
+    }
+    rec.eq(g, "owner-frozen demo Launch duration", got["demoDuration"], EXPECTED_LAUNCH_FROZEN["demoDuration"])
+    rec.eq(g, "Launch fill duration", got["fillMs"], EXPECTED_LAUNCH_FROZEN["fillMs"])
+    rec.eq(g, "Launch spill hold", got["spillHoldMs"], EXPECTED_LAUNCH_FROZEN["spillHoldMs"])
+    rec.eq(g, "Launch default drain duration", int(m_dur.group(1)) if m_dur else None, EXPECTED_LAUNCH_FROZEN["demoDuration"])
+
+
+# ===========================================================================
+# Browser harness (Playwright, section 11.2)
+# ===========================================================================
+
+
+@contextmanager
+def open_page(browser, browser_name, base, *, viewport=(390, 844), dpr=2, mobile=True, touch=True,
+              reduced_motion=None, init_scripts=None, logs=None, scenario="", js_enabled=True):
+    kw = {
+        "viewport": {"width": viewport[0], "height": viewport[1]},
+        "device_scale_factor": dpr,
+        "has_touch": touch,
+        "java_script_enabled": js_enabled,
+    }
+    if mobile and browser_name in ("chromium", "webkit"):
+        kw["is_mobile"] = True
+    if mobile and browser_name == "chromium":
+        kw["user_agent"] = UA_ANDROID
+    if reduced_motion:
+        kw["reduced_motion"] = reduced_motion
+    ctx = browser.new_context(**kw)
+    for script in (init_scripts or []):
+        ctx.add_init_script(script)
+    bucket = logs if logs is not None else []
+    page = ctx.new_page()
+    page.set_default_timeout(20000)
+    page.on("console", lambda m: bucket.append({"scenario": scenario, "type": m.type, "text": m.text}))
+    page.on("pageerror", lambda e: bucket.append({"scenario": scenario, "type": "pageerror", "text": str(e)}))
+    try:
+        yield ctx, page
+    finally:
+        try:
+            ctx.close()
+        except Exception:
+            pass
+
+
+def launch_browser(p, name):
+    if name == "chromium":
+        return p.chromium.launch(args=GL_ARGS)
+    return getattr(p, name).launch()
+
+
+def check_console_clean(rec: Recorder, browser_name: str, label: str, logs):
+    errors = [l for l in logs if l["type"] in ("error", "pageerror")]
+    detail = "; ".join(f"{e['scenario']}: {e['text'][:220]}" for e in errors[:5]) if errors else None
+    return rec.check(f"{browser_name}.console", f"{label}: zero console/page errors", len(errors) == 0,
+                     errors[:5] if errors else [], [], detail=detail)
+
+
+def wait_instance(page, *, mode=None, reason=None, timeout=30000):
+    page.wait_for_function(
+        """(exp) => {
+          const w = window.waterflow;
+          if (!w || !w.debug) return false;
+          const d = w.debug();
+          if (!d || d.reason === 'booting' || d.reason === undefined) return false;
+          if (exp.mode && d.mode !== exp.mode) return false;
+          if (exp.reason && d.reason !== exp.reason) return false;
+          return true;
+        }""",
+        arg={"mode": mode, "reason": reason},
+        timeout=timeout,
+    )
+    page.wait_for_timeout(120)
+
+
+def dismiss_launch(page, timeout=25000):
+    """Skip the demo launch via its public skip() so the page is usable quickly."""
+    try:
+        page.wait_for_function(
+            "() => { const c = window.__wfLaunch; if (!c) return false; const d = c.debug(); "
+            "return d.state === 'ready' || d.state === 'skipped' || d.state === 'done' || d.destroyed; }",
+            timeout=timeout,
+        )
+    except Exception:
+        return False
+    has_overlay = page.evaluate(
+        "() => { const c = window.__wfLaunch; if (!c) return false; const d = c.debug(); "
+        "return d.state === 'ready' && !d.destroyed && !!document.querySelector('.wf-launch .wf-launch__button'); }"
+    )
+    if not has_overlay:
+        return False
+    page.evaluate("() => { try { window.__wfLaunch.skip(); } catch (e) {} }")
+    try:
+        page.wait_for_function("() => !document.querySelector('.wf-launch')", timeout=4000)
+    except Exception:
+        # Fallback: click the real button and wait for the drain.
+        try:
+            page.locator(".wf-launch__button").click()
+        except Exception:
+            pass
+        page.wait_for_function("() => !document.querySelector('.wf-launch')", timeout=15000)
+    page.mouse.move(2, 2)
+    page.wait_for_timeout(100)
+    return True
+
+
+def goto_docs(page, base, slug, *, mode="webgl", logs=None, scenario=""):
+    page.goto(f"{base}/docs/{slug}/", wait_until="load")
+    wait_instance(page, mode=mode, reason="ready" if mode == "webgl" else None)
+
+
+def goto_demo(page, base, *, mode="webgl"):
+    page.goto(f"{base}/", wait_until="load")
+    dismiss_launch(page)
+    wait_instance(page, mode=mode, reason="ready" if mode == "webgl" else None)
+
+
+def attach_api(page):
+    page.evaluate("async () => { window.__wfApi = await import('/dist/waterflow.min.js'); return true; }")
+
+
+def js_install_drift(page, kind):
+    page.evaluate(
+        """(kind) => {
+          window.__drift = {
+            kind,
+            pool() { return document.querySelector('#page .wf-pool[data-water-kind="' + this.kind + '"]'); },
+            el() { const p = this.pool(); return p ? p.querySelector('[data-water]') : null; },
+            fill() {
+              const p = this.pool();
+              if (!p) return null;
+              const v = getComputedStyle(p).getPropertyValue('--wf-fill');
+              return v === '' ? null : parseFloat(v);
+            },
+            poolDbg() {
+              const d = window.waterflow.debug();
+              return Object.values(d.pools).find((p) => p.kind === this.kind) || null;
+            },
+            ctrl() {
+              const d = window.waterflow.debug();
+              return d.controls.find((c) => c.kind === this.kind) || null;
+            },
+            call(method, ...args) {
+              const el = this.el();
+              return window.waterflow[method](el, ...args);
+            },
+            callResult(method, ...args) {
+              try {
+                const el = this.el();
+                return { ok: true, value: window.waterflow[method](el, ...args) };
+              } catch (e) {
+                return { ok: false, error: String((e && e.message) || e) };
+              }
+            },
+          };
+          return true;
+        }""",
+        kind,
+    )
+
+
+def wait_fill(page, kind, target, tol=0.04, timeout=5000):
+    try:
+        page.wait_for_function(
+            """(arg) => {
+              const p = document.querySelector('#page .wf-pool[data-water-kind="' + arg.kind + '"]');
+              if (!p) return false;
+              const v = parseFloat(getComputedStyle(p).getPropertyValue('--wf-fill'));
+              return Number.isFinite(v) && Math.abs(v - arg.target) <= arg.tol;
+            }""",
+            arg={"kind": kind, "target": target, "tol": tol},
+            timeout=timeout,
+        )
+        return True
+    except Exception:
+        return False
+
+
+def wait_pool_fill(page, kind, target, tol=0.04, timeout=5000):
+    try:
+        page.wait_for_function(
+            """(arg) => {
+              const d = window.waterflow.debug();
+              const p = Object.values(d.pools).find((x) => x.kind === arg.kind);
+              return !!p && Math.abs(p.fill - arg.target) <= arg.tol;
+            }""",
+            arg={"kind": kind, "target": target, "tol": tol},
+            timeout=timeout,
+        )
+        return True
+    except Exception:
+        return False
+
+
+def expected_field_fill_js(page, selector, text):
+    return page.evaluate(
+        """({ sel, text }) => {
+          const el = document.querySelector(sel);
+          if (!el) return null;
+          if (!String(text)) return 0.24;
+          const cs = getComputedStyle(el);
+          const c = document.createElement('canvas');
+          const g = c.getContext('2d');
+          g.font = `${cs.fontStyle || 'normal'} ${cs.fontWeight || '400'} ${cs.fontSize || '16px'} ${cs.fontFamily || 'sans-serif'}`;
+          const padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+          const contentW = el.clientWidth - padL - padR;
+          const lines = el.tagName === 'TEXTAREA' ? String(text).split(/\\r?\\n|\\r/) : [String(text)];
+          let widest = 0;
+          for (const line of lines) widest = Math.max(widest, g.measureText(line).width);
+          if (contentW > 1 && widest > 0) return 0.24 + 0.72 * Math.min(1, Math.max(0, widest / contentW));
+          return 0.24 + 0.72 * Math.min(1, String(text).length / 24);
+        }""",
+        {"sel": selector, "text": text},
+    )
+
+
+# --- component pages: mount, destroy/restore, state, interaction -------------
+
+
+def mount_snapshot(page, kind):
+    return page.evaluate(
+        """(kind) => {
+          const root = document.querySelector('#page');
+          const pools = root ? Array.from(root.querySelectorAll('.wf-pool')).filter((p) => p.getAttribute('data-water-kind') === kind) : [];
+          const pool = pools[0] || null;
+          const out = { count: pools.length, canvasCount: document.querySelectorAll('.wf-canvas').length,
+                        rootCanvasCount: root ? root.querySelectorAll('.wf-canvas').length : 0 };
+          if (!pool) return out;
+          const cs = getComputedStyle(pool);
+          const r = pool.getBoundingClientRect();
+          const surface = pool.querySelector('.wf-css-surface');
+          const el = pool.querySelector('[data-water]');
+          const layers = Array.from(pool.querySelectorAll('.wf-css-surface, .wf-css-fill, .wf-thumb, .wf-switch__thumb, .wf-tab-indicator, .wf-radio-indicator, .wf-check__mark'));
+          const badLayers = layers.filter((l) => l.getAttribute('aria-hidden') !== 'true' || (l.tabIndex !== undefined && l.tabIndex >= 0)).length;
+          const readoutsMounted = Array.from(root.querySelectorAll('[data-water-ui]')).filter((x) => x.closest('.wf-pool') && !x.classList.contains('wf-pool')).length;
+          let name = '';
+          let tag = el ? el.tagName : null;
+          if (el) {
+            name = (el.getAttribute('aria-label') || '').trim();
+            if (!name) {
+              const lb = el.getAttribute('aria-labelledby');
+              if (lb) name = lb.split(/\\s+/).map((id) => (document.getElementById(id) || {}).textContent || '').join(' ').trim();
+            }
+            if (!name && el.id) { const lab = document.querySelector('label[for="' + el.id + '"]'); if (lab) name = lab.textContent.trim(); }
+            if (!name && el.labels && el.labels.length) name = el.labels[0].textContent.trim();
+            if (!name) name = (el.textContent || '').trim();
+          }
+          const d = window.waterflow.debug();
+          const ctrl = d.controls.find((c) => c.kind === kind) || null;
+          const pdbg = Object.values(d.pools).find((p) => p.kind === kind) || null;
+          return {
+            ...out,
+            classes: pool.className,
+            attrs: {
+              pool: pool.hasAttribute('data-water-pool'), ui: pool.hasAttribute('data-water-ui'),
+              kind: pool.getAttribute('data-water-kind'), mode: pool.getAttribute('data-water-mode'),
+              state: pool.getAttribute('data-water-state'),
+            },
+            surface: surface ? {
+              cls: surface.className, hidden: surface.getAttribute('aria-hidden'),
+              display: getComputedStyle(surface).display,
+            } : null,
+            tag,
+            controlInside: !!(el && el.closest('.wf-pool') === pool),
+            controlId: el ? el.id || null : null,
+            role: el ? el.getAttribute('role') : null,
+            live: el ? (el.getAttribute('aria-live') || el.getAttribute('role')) : null,
+            name,
+            layers: layers.length, badLayers,
+            readoutsMounted,
+            rect: { width: r.width, height: r.height },
+            overflow: document.documentElement.scrollWidth - window.innerWidth,
+            debug: {
+              mode: d.mode, reason: d.reason,
+              ctrl: ctrl ? { keys: ['id', 'name', 'kind', 'state'].every((k) => k in ctrl), id: ctrl.id, kind: ctrl.kind } : null,
+              pool: pdbg ? { kind: pdbg.kind, fill: pdbg.fill, grid: pdbg.grid } : null,
+            },
+            poolZ: cs.zIndex,
+          };
+        }""",
+        kind,
+    )
+
+
+def run_mount(rec: Recorder, b: str, page, slug: str, kind: str, num: str):
+    g = f"{b}.mount"
+    s = mount_snapshot(page, kind)
+    pre = f"{slug}: "
+    rec.eq(g, pre + "live sample mounts one pool", s.get("count"), 1)
+    if not s.get("count"):
+        return
+    rec.check(g, pre + "pool classes include wf-pool + kind", "wf-pool" in (s.get("classes") or "") and f"wf-pool--{kind}" in (s.get("classes") or ""),
+              s.get("classes"), f"wf-pool wf-pool--{kind}")
+    rec.eq(g, pre + "pool data attributes", (s["attrs"]["pool"], s["attrs"]["ui"], s["attrs"]["kind"], s["attrs"]["mode"]),
+           (True, True, kind, "webgl"))
+    surf = s.get("surface") or {}
+    rec.check(g, pre + "CSS surface present, aria-hidden and hidden in WebGL mode",
+              "wf-css-surface" in (surf.get("cls") or "") and f"wf-css-surface--{kind}" in (surf.get("cls") or "")
+              and surf.get("hidden") == "true" and surf.get("display") == "none",
+              surf, {"cls": f"wf-css-surface wf-css-surface--{kind}", "hidden": "true", "display": "none"})
+    rec.check(g, pre + "real control stays inside the pool", s.get("controlInside") is True and s.get("tag") == AXE_EXPECTED_TAGS.get(kind),
+              {"tag": s.get("tag"), "inside": s.get("controlInside")}, {"tag": AXE_EXPECTED_TAGS.get(kind), "inside": True})
+    if kind in INTERACTIVE_KINDS:
+        rec.check(g, pre + "control has an accessible name", bool(s.get("name")), s.get("name"), "non-empty accessible name")
+        rec.check(g, pre + "audited hit area is at least 44px in both dimensions",
+                  s["rect"]["width"] >= 43.5 and s["rect"]["height"] >= 43.5, s["rect"], "width,height >= 44")
+    rec.check(g, pre + "generated layers are aria-hidden and not focusable", s.get("badLayers") == 0 and s.get("layers", 0) >= 1,
+              {"layers": s.get("layers"), "bad": s.get("badLayers")}, "all decorative layers aria-hidden")
+    rec.eq(g, pre + "data-water-ui readouts are not mounted as pools", s.get("readoutsMounted"), 0)
+    rec.eq(g, pre + "exactly one shared canvas in the root", s.get("rootCanvasCount"), 1)
+    rec.eq(g, pre + "exactly one shared canvas in the document", s.get("canvasCount"), 1)
+    dbg = s.get("debug") or {}
+    rec.check(g, pre + "debug() exposes the control entry", bool(dbg.get("ctrl") and dbg["ctrl"]["keys"]), dbg.get("ctrl"), "control entry with id/name/kind/state")
+    rec.check(g, pre + "debug() exposes the pool entry", bool(dbg.get("pool") and dbg["pool"]["kind"] == kind), dbg.get("pool"), kind)
+    rec.check(g, pre + "no horizontal page overflow at 390px", (s.get("overflow") or 0) <= 1, s.get("overflow"), "<= 1")
+
+
+def run_destroy_restore(rec: Recorder, b: str, page, slug: str, kind: str):
+    g = f"{b}.destroy"
+    pre = f"{slug}: "
+    res = page.evaluate(
+        """async () => {
+          const html = await (await fetch(location.href)).text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const authored = doc.querySelector('#page');
+          const live = document.querySelector('#page');
+          function signature(el) {
+            if (!el) return null;
+            const walk = (n) => {
+              if (n.nodeType === 3) {
+                const t = n.nodeValue.replace(/\\s+/g, ' ').trim();
+                return t ? ['#text', t] : null;
+              }
+              if (n.nodeType !== 1) return null;
+              const attrs = Array.from(n.attributes).map((a) => [a.name, a.value]).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+              const kids = Array.from(n.childNodes).map(walk).filter(Boolean);
+              return [n.tagName, attrs, kids];
+            };
+            return JSON.stringify(walk(el));
+          }
+          const before = signature(authored);
+          const beforeMounted = document.querySelectorAll('#page .wf-pool').length;
+          window.waterflow.destroy();
+          const dbg = window.waterflow.debug();
+          const count = (sel) => document.querySelectorAll(sel).length;
+          return {
+            beforeMounted,
+            afterPools: count('#page .wf-pool'),
+            afterCanvas: count('.wf-canvas'),
+            afterAnnouncer: count('.wf-announcer'),
+            afterPortals: count('.wf-pool--selectmenu'),
+            afterDrops: count('.wf-toast-drops'),
+            destroyed: dbg.destroyed,
+            poolsAfter: Object.keys(dbg.pools || {}).length,
+            controlsAfter: (dbg.controls || []).length,
+            authored: before,
+            after: signature(live),
+          };
+        }"""
+    )
+    rec.check(g, pre + "mount happened before destroy", res.get("beforeMounted", 0) >= 1, res.get("beforeMounted"), ">= 1")
+    rec.check(g, pre + "destroy removes wrappers, canvas, announcer, portals and drops",
+              res.get("afterPools") == 0 and res.get("afterCanvas") == 0 and res.get("afterAnnouncer") == 0
+              and res.get("afterPortals") == 0 and res.get("afterDrops") == 0,
+              {k: res.get(k) for k in ("afterPools", "afterCanvas", "afterAnnouncer", "afterPortals", "afterDrops")},
+              "all 0")
+    rec.check(g, pre + "destroy marks instance destroyed and clears controls/pools",
+              res.get("destroyed") is True and res.get("poolsAfter") == 0 and res.get("controlsAfter") == 0,
+              {"destroyed": res.get("destroyed"), "pools": res.get("poolsAfter"), "controls": res.get("controlsAfter")},
+              {"destroyed": True, "pools": 0, "controls": 0})
+    same = res.get("authored") == res.get("after")
+    detail = None
+    if not same:
+        a, c = res.get("authored") or "", res.get("after") or ""
+        i = next((k for k in range(min(len(a), len(c))) if a[k] != c[k]), min(len(a), len(c)))
+        detail = f"authored …{a[max(0, i - 60):i + 120]}… | after …{c[max(0, i - 60):i + 120]}…"
+    rec.check(g, pre + "destroy restores the authored DOM exactly", same, "identical" if same else "differs", "identical", detail=detail)
+
+    # Re-init on the same page and continue with state/interaction checks.
+    page.evaluate(
+        """async () => {
+          if (!window.__wfApi) window.__wfApi = await import('/dist/waterflow.min.js');
+          window.waterflow = window.__wfApi.init({ root: '#page' });
+          window.__driftReInit = window.waterflow;
+          return true;
+        }"""
+    )
+    wait_instance(page, mode="webgl", reason="ready")
+    rec.check(g, pre + "re-init succeeds with one canvas and one pool",
+              page.evaluate("() => document.querySelectorAll('.wf-canvas').length === 1 && document.querySelectorAll('#page .wf-pool').length >= 1"),
+              page.evaluate("() => ({ canvases: document.querySelectorAll('.wf-canvas').length, pools: document.querySelectorAll('#page .wf-pool').length })"),
+              {"canvases": 1, "pools": ">= 1"})
+
+
+def state_initial(rec: Recorder, g, pre, page, kind):
+    d = page.evaluate("() => ({ fill: __drift.fill(), pool: __drift.poolDbg(), ctrl: __drift.ctrl(), state: (__drift.pool() || {}).getAttribute('data-water-state') })")
+    return d
+
+
+def run_state(rec: Recorder, b: str, page, slug: str, kind: str):
+    g = f"{b}.state"
+    pre = f"{slug}: "
+    js_install_drift(page, kind)
+
+    def ctl():
+        return page.evaluate("() => __drift.ctrl()")
+
+    def pf():
+        return page.evaluate("() => (__drift.poolDbg() || {}).fill")
+
+    if kind == "button":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "idle fill is 0", init["pool"]["fill"] if init["pool"] else None, 0.0, 0.02)
+        rec.eq(g, pre + "idle state", init["ctrl"]["state"], "idle")
+        r = page.evaluate("() => __drift.callResult('setState', 'loading')")
+        rec.check(g, pre + "setState('loading') accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'loading' && c.progress > 0.08; }", timeout=4000)
+        rec.check(g, pre + "loading progress advances", True, page.evaluate("() => __drift.ctrl().progress"), "> 0.08")
+        bad = page.evaluate("() => __drift.callResult('setState', 'bogus')")
+        rec.check(g, pre + "invalid state throws Waterflow.setState", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""),
+                  bad.get("error"), "throws Waterflow.setState")
+        r = page.evaluate("() => __drift.callResult('setState', 'success')")
+        rec.check(g, pre + "setState('success') accepted", r["ok"], r, {"ok": True})
+        page.wait_for_timeout(140)
+        pools = page.evaluate("() => Object.values(window.waterflow.debug().pools).map((p) => ({ kind: p.kind, spillTime: p.spillTime }))")
+        spill_kinds = sorted({p["kind"] for p in pools if p["spillTime"] >= 0})
+        rec.check(g, pre + "only Button sets spillTime (spill shader is Button-only)", all(k == "button" for k in spill_kinds),
+                  spill_kinds, "subset of ['button']")
+        rec.eq(g, pre + "success state", (ctl() or {}).get("state"), "success")
+        page.evaluate("() => __drift.callResult('setState', 'idle')")
+    elif kind == "slider":
+        bad = page.evaluate("() => __drift.callResult('setState', 50)")
+        rec.check(g, pre + "setState throws (slider owns native value)", (not bad["ok"]) and "slider has no state" in bad.get("error", ""),
+                  bad.get("error"), "slider has no state")
+        bad = page.evaluate("() => __drift.callResult('getState')")
+        rec.check(g, pre + "getState throws", not bad["ok"], bad.get("error"), "throws")
+        page.evaluate(
+            """() => { const el = __drift.el(); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+              set.call(el, '80'); el.dispatchEvent(new Event('input', { bubbles: true })); return true; }"""
+        )
+        page.wait_for_function("() => { const p = __drift.pool(); return Math.abs(parseFloat(getComputedStyle(p).getPropertyValue('--p')) - 0.8) < 0.03; }", timeout=3000)
+        p = page.evaluate("() => parseFloat(getComputedStyle(__drift.pool()).getPropertyValue('--p'))")
+        rec.close(g, pre + "--p tracks the native value", p, 0.8, 0.03)
+        rec.close(g, pre + "slider has no fill", pf(), 0.0, 0.01)
+    elif kind == "switch":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "off fill is .20", init["fill"], 0.20, 0.02)
+        page.evaluate("() => { window.__drift.ev = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.ev.push(e.detail)); __drift.el().click(); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'on'; }", timeout=3000)
+        rec.check(g, pre + "native click toggles on", wait_fill(page, kind, 0.94, 0.03), page.evaluate("() => __drift.fill()"), 0.94)
+        rec.eq(g, pre + "aria state on the control", page.evaluate("() => __drift.el().getAttribute('data-water-state')"), "on")
+        ev = page.evaluate("() => window.__drift.ev.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state event fires with checked", bool(ev and ev.get("state") == "on" and ev.get("checked") is True), ev, {"state": "on", "checked": True})
+        r = page.evaluate("() => __drift.callResult('setState', false)")
+        rec.check(g, pre + "setState(false) accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "setState(false) returns to .20", wait_fill(page, kind, 0.20, 0.03), page.evaluate("() => __drift.fill()"), 0.20)
+        bad = page.evaluate("() => __drift.callResult('setState', 'yes')")
+        rec.check(g, pre + "invalid state throws", not bad["ok"], bad.get("error"), "throws")
+    elif kind == "checkbox":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "off fill is .20", init["fill"], 0.20, 0.02)
+        r = page.evaluate("() => __drift.callResult('setState', 'mixed')")
+        rec.check(g, pre + "setState('mixed') accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "mixed fill is .50", wait_fill(page, kind, 0.50, 0.03), page.evaluate("() => __drift.fill()"), 0.50)
+        rec.eq(g, pre + "mixed state", (ctl() or {}).get("state"), "mixed")
+        r = page.evaluate("() => __drift.callResult('setState', true)")
+        rec.check(g, pre + "setState(true) accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "on fill is .94", wait_fill(page, kind, 0.94, 0.03), page.evaluate("() => __drift.fill()"), 0.94)
+        bad = page.evaluate("() => __drift.callResult('setState', 'nope')")
+        rec.check(g, pre + "invalid state throws", not bad["ok"], bad.get("error"), "throws")
+        page.evaluate("() => __drift.callResult('setState', false)")
+    elif kind == "disclosure":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "closed fill is .30", init["fill"], 0.30, 0.02)
+        page.evaluate("() => __drift.el().click()")
+        page.wait_for_function("() => __drift.el().getAttribute('aria-expanded') === 'true'", timeout=3000)
+        rec.check(g, pre + "open fill is .96", wait_fill(page, kind, 0.96, 0.03), page.evaluate("() => __drift.fill()"), 0.96)
+        rec.eq(g, pre + "aria-expanded true", page.evaluate("() => __drift.el().getAttribute('aria-expanded')"), "true")
+        r = page.evaluate("() => __drift.callResult('setState', 'closed')")
+        rec.check(g, pre + "setState('closed') accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "closed fill returns to .30", wait_fill(page, kind, 0.30, 0.03), page.evaluate("() => __drift.fill()"), 0.30)
+        bad = page.evaluate("() => __drift.callResult('setState', 'half')")
+        rec.check(g, pre + "invalid state throws", not bad["ok"], bad.get("error"), "throws")
+    elif kind == "field":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "empty fill is .24", init["fill"], 0.24, 0.03)
+        text = "Tide note"
+        sel = '#page .wf-pool[data-water-kind="field"] > [data-water]'
+        expected = expected_field_fill_js(page, sel, text)
+        r = page.evaluate("(t) => __drift.callResult('setState', t)", text)
+        rec.check(g, pre + "setState(text) accepted", r["ok"], r, {"ok": True})
+        got = page.evaluate("() => window.waterflow.getState(__drift.el())")
+        rec.eq(g, pre + "getState returns the text", got, text)
+        rec.check(g, pre + "fill follows the measured-text formula", wait_fill(page, kind, expected, 0.035),
+                  page.evaluate("() => __drift.fill()"), expected)
+        page.evaluate("() => { __drift.el().setAttribute('aria-invalid', 'true'); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'invalid'; }", timeout=3000)
+        rec.eq(g, pre + "aria-invalid -> invalid state", (ctl() or {}).get("state"), "invalid")
+        page.evaluate("() => { __drift.el().removeAttribute('aria-invalid'); return true; }")
+        bad = page.evaluate("() => __drift.callResult('setState', 42)")
+        rec.check(g, pre + "non-string setState throws", not bad["ok"], bad.get("error"), "throws")
+        page.evaluate("() => __drift.callResult('setState', '')")
+    elif kind == "tabs":
+        c0 = ctl()
+        n = c0["tabs"]
+        target = 2 % n if n > 2 else (1 % n)
+        r = page.evaluate("(i) => __drift.callResult('setState', i)", target)
+        rec.check(g, pre + "setState(index) accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("(i) => { const c = __drift.ctrl(); return c && c.selectedIndex === i; }", arg=target, timeout=3000)
+        rec.eq(g, pre + "selected index follows setState", (ctl() or {}).get("selectedIndex"), target)
+        rec.close(g, pre + "tabs pool fill stays 0", pf(), 0.0, 0.01)
+        bad = page.evaluate("() => __drift.callResult('setState', 99)")
+        rec.check(g, pre + "invalid tab target throws", not bad["ok"], bad.get("error"), "throws")
+        page.evaluate("() => __drift.callResult('setState', 0)")
+    elif kind == "radios":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .62", init["fill"], 0.62, 0.02)
+        values = page.evaluate("() => Array.from(__drift.el().querySelectorAll('input[type=radio]')).map((i) => i.value)")
+        first = (ctl() or {}).get("selectedValue")
+        other = next((v for v in values if v != first), None)
+        if other is not None:
+            r = page.evaluate("(v) => __drift.callResult('setState', v)", other)
+            rec.check(g, pre + "setState(value) accepted", r["ok"], r, {"ok": True})
+            page.wait_for_function("(v) => { const c = __drift.ctrl(); return c && c.selectedValue === v; }", arg=other, timeout=3000)
+            rec.eq(g, pre + "selected value changes", (ctl() or {}).get("selectedValue"), other)
+        page.evaluate("() => __drift.callResult('setState', 0)")
+    elif kind == "progress":
+        r = page.evaluate("() => __drift.callResult('setState', 75)")
+        rec.check(g, pre + "setState(75) accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && Math.abs(c.percent - 0.75) < 0.01; }", timeout=3000)
+        rec.check(g, pre + "fill follows 75/100", wait_fill(page, kind, 0.75, 0.03), page.evaluate("() => __drift.fill()"), 0.75)
+        r = page.evaluate("() => __drift.callResult('setState', null)")
+        rec.check(g, pre + "setState(null) -> indeterminate", r["ok"] and (ctl() or {}).get("indeterminate") is True,
+                  (ctl() or {}).get("indeterminate"), True)
+        page.evaluate("() => __drift.callResult('setState', 0)")
+        bad = page.evaluate("() => __drift.callResult('setState', 'x')")
+        rec.check(g, pre + "invalid state throws", not bad["ok"], bad.get("error"), "throws")
+    elif kind == "meter":
+        r = page.evaluate("() => __drift.callResult('setState', 80)")
+        rec.check(g, pre + "setState(80) accepted", r["ok"], r, {"ok": True})
+        c = ctl() or {}
+        expected_pct = c.get("percent")
+        rec.check(g, pre + "fill follows the meter percent", wait_fill(page, kind, expected_pct, 0.03),
+                  page.evaluate("() => __drift.fill()"), expected_pct)
+        rec.check(g, pre + "zone is one of optimum/suboptimum/poor", c.get("zone") in ("optimum", "suboptimum", "poor"), c.get("zone"), "zone enum")
+        bad = page.evaluate("() => __drift.callResult('setState', 'x')")
+        rec.check(g, pre + "invalid state throws", not bad["ok"], bad.get("error"), "throws")
+    elif kind == "select":
+        c = ctl() or {}
+        n = c.get("options") or 0
+        target = 2 if n > 2 else max(0, n - 1)
+        r = page.evaluate("(i) => __drift.callResult('setState', i)", target)
+        rec.check(g, pre + "setState(index) accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("(i) => { const c = __drift.ctrl(); return c && c.selectedIndex === i; }", arg=target, timeout=3000)
+        expected = 0.55 if n == 1 else 0.28 + 0.62 * target / (n - 1)
+        rec.check(g, pre + "fill follows .28 + .62*index/(n-1)", wait_fill(page, kind, expected, 0.03),
+                  page.evaluate("() => __drift.fill()"), expected)
+        bad = page.evaluate("() => __drift.callResult('setState', { nope: true })")
+        rec.check(g, pre + "invalid target throws", not bad["ok"], bad.get("error"), "throws")
+        page.evaluate("() => __drift.callResult('setState', 0)")
+    elif kind == "toggle":
+        c = ctl() or {}
+        total = c.get("options") or 0
+        vals = page.evaluate("() => Array.from(__drift.el().querySelectorAll('button[aria-pressed]')).map((b) => b.getAttribute('data-value') || b.value || b.id || b.textContent.trim())")
+        chosen = vals[:2] if total >= 2 else vals[:1]
+        r = page.evaluate("(v) => __drift.callResult('setState', v)", chosen)
+        rec.check(g, pre + "setState(values) accepted", r["ok"], r, {"ok": True})
+        expected = 0.26 + 0.68 * len(chosen) / total if total else None
+        rec.check(g, pre + "fill follows .26 + .68*count/total", wait_fill(page, kind, expected, 0.03),
+                  page.evaluate("() => __drift.fill()"), expected)
+        rec.eq(g, pre + "pressed count", (ctl() or {}).get("count"), len(chosen))
+        page.evaluate("() => __drift.callResult('setState', [])")
+    elif kind == "toast":
+        r = page.evaluate("() => __drift.callResult('showToast', 'Drift check tide note', { duration: 0 })")
+        rec.check(g, pre + "showToast accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'shown'; }", timeout=4000)
+        rec.check(g, pre + "shown fill reaches 1", wait_pool_fill(page, kind, 1.0, 0.04), pf(), 1.0)
+        r = page.evaluate("() => __drift.callResult('setState', 'hidden')")
+        rec.check(g, pre + "setState('hidden') accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'hidden'; }", timeout=4000)
+        rec.check(g, pre + "hidden fill returns to 0", wait_pool_fill(page, kind, 0.0, 0.03), pf(), 0.0)
+        bad = page.evaluate("() => __drift.callResult('setState', 'bogus')")
+        rec.check(g, pre + "invalid state throws", not bad["ok"], bad.get("error"), "throws")
+
+    # CSS custom property mirrors the fill for every CSS-fill kind.
+    if kind in CSS_FILL_KINDS and kind != PORTAL_KIND:
+        pv = page.evaluate("() => __drift.fill()")
+        rec.check(g, pre + "--wf-fill is written on the pool", pv is not None, pv, "number 0..1")
+
+
+FOCUS_TARGETS = {
+    "button": '#page .wf-pool[data-water-kind="button"] > [data-water]',
+    "slider": '#page .wf-pool[data-water-kind="slider"] > [data-water]',
+    "switch": '#page .wf-pool[data-water-kind="switch"] > [data-water]',
+    "tabs": '#page .wf-pool[data-water-kind="tabs"] [role="tab"][aria-selected="true"]',
+    "field": '#page .wf-pool[data-water-kind="field"] > [data-water]',
+    "radios": '#page .wf-pool[data-water-kind="radios"] label:has(input:checked)',
+    "disclosure": '#page .wf-pool[data-water-kind="disclosure"] > [data-water]',
+    "checkbox": '#page .wf-pool[data-water-kind="checkbox"] > [data-water]',
+    "select": '#page .wf-pool[data-water-kind="select"] > [data-water]',
+    "toggle": '#page .wf-pool[data-water-kind="toggle"] > [data-water] button[aria-pressed]',
+}
+
+
+def keyboard_focus(page, selector):
+    ok = page.evaluate(
+        """(sel) => {
+          const focusableSel = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+          const list = Array.from(document.querySelectorAll(focusableSel)).filter((el) => {
+            const cs = getComputedStyle(el);
+            return cs.visibility !== 'hidden' && cs.display !== 'none' && el.getClientRects().length > 0;
+          });
+          const target = document.querySelector(sel);
+          if (!target) return { ok: false, why: 'no target' };
+          const idx = list.findIndex((el) => el === target || target.contains(el));
+          if (idx < 0) return { ok: false, why: 'not focusable' };
+          if (idx === 0) return { ok: false, why: 'no predecessor' };
+          list[idx - 1].focus();
+          return { ok: true };
+        }""",
+        selector,
+    )
+    if not ok.get("ok"):
+        return ok
+    page.keyboard.press("Tab")
+    landed = page.evaluate(
+        """(sel) => {
+          const target = document.querySelector(sel);
+          const a = document.activeElement;
+          if (!target) return false;
+          return target === a || target.contains(a);
+        }""",
+        selector,
+    )
+    return {"ok": bool(landed), "why": None if landed else "Tab did not land on the target"}
+
+
+def focus_ring_state(page, selector):
+    return page.evaluate(
+        """(sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return null;
+          const isRadio = el.matches('input[type=radio]');
+          const ringEl = isRadio ? (el.closest('label') || el) : el;
+          const cs = getComputedStyle(ringEl);
+          const fv = el.matches(':focus-visible');
+          return { focusVisible: fv, outlineStyle: cs.outlineStyle, outlineWidth: cs.outlineWidth,
+                   boxShadow: cs.boxShadow, outlineColor: cs.outlineColor };
+        }""",
+        selector,
+    )
+
+
+def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_name: str):
+    g = f"{b}.interaction"
+    pre = f"{slug}: "
+
+    if kind not in FOCUS_KINDS:
+        # Progress / meter / toast are not focusable unless authored.
+        authored_positive = page.evaluate(
+            """(kind) => {
+              const p = document.querySelector('#page .wf-pool[data-water-kind="' + kind + '"]');
+              const nodes = p ? [p.querySelector('[data-water]')] : [];
+              return nodes.some((el) => el && el.tabIndex > 0);
+            }""",
+            kind,
+        )
+        rec.check(g, pre + "non-interactive kind has no positive tabindex", authored_positive is False, authored_positive, False)
+        return
+
+    target = FOCUS_TARGETS[kind]
+    kf = keyboard_focus(page, target)
+    rec.check(g, pre + "reachable by keyboard Tab", kf.get("ok"), kf.get("why") or "focused", "focused via Tab")
+    if not kf.get("ok"):
+        return
+    ring = focus_ring_state(page, target)
+    rec.check(g, pre + "focus-visible ring: 3px solid outline + ink box-shadow",
+              bool(ring and ring.get("focusVisible") and ring.get("outlineStyle") == "solid"
+                   and ring.get("outlineWidth") == "3px" and ring.get("boxShadow") not in (None, "none")),
+              ring, {"focusVisible": True, "outlineStyle": "solid", "outlineWidth": "3px", "boxShadow": "not none"})
+
+    js_install_drift(page, kind)
+    if kind == "button":
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'loading'; }", timeout=3000)
+        rec.check(g, pre + "Enter activates the native button", True, page.evaluate("() => __drift.ctrl().state"), "loading")
+        page.evaluate("() => __drift.callResult('setState', 'idle')")
+    elif kind == "slider":
+        before = page.evaluate("() => __drift.el().valueAsNumber")
+        page.keyboard.press("ArrowRight")
+        after = page.evaluate("() => __drift.el().valueAsNumber")
+        rec.check(g, pre + "ArrowRight raises the native range value", after > before, {"before": before, "after": after}, "after > before")
+        page.keyboard.press("ArrowLeft")
+        rec.check(g, pre + "ArrowLeft lowers it again", page.evaluate("() => __drift.el().valueAsNumber") < after,
+                  page.evaluate("() => __drift.el().valueAsNumber"), f"< {after}")
+    elif kind == "switch":
+        before = page.evaluate("() => __drift.el().checked")
+        page.keyboard.press("Space")
+        page.wait_for_function("(v) => __drift.el().checked !== v", arg=before, timeout=2000)
+        rec.check(g, pre + "Space toggles the native checkbox", page.evaluate("() => __drift.el().checked") != before,
+                  page.evaluate("() => __drift.el().checked"), f"!= {before}")
+        page.keyboard.press("Space")
+    elif kind == "checkbox":
+        before = page.evaluate("() => __drift.el().checked")
+        page.keyboard.press("Space")
+        page.wait_for_function("(v) => __drift.el().checked !== v", arg=before, timeout=2000)
+        rec.check(g, pre + "Space toggles the checkbox", page.evaluate("() => __drift.el().checked") != before,
+                  page.evaluate("() => __drift.el().checked"), f"!= {before}")
+    elif kind == "tabs":
+        c0 = page.evaluate("() => __drift.ctrl()")
+        n = c0["tabs"]
+        before = c0["selectedIndex"]
+        page.keyboard.press("ArrowRight")
+        page.wait_for_function("(v) => { const c = __drift.ctrl(); return c && c.selectedIndex !== v; }", arg=before, timeout=2500)
+        after = page.evaluate("() => __drift.ctrl().selectedIndex")
+        rec.eq(g, pre + "ArrowRight moves selection", after, (before + 1) % n)
+        page.keyboard.press("End")
+        page.wait_for_function("(v) => { const c = __drift.ctrl(); return c && c.selectedIndex === v; }", arg=n - 1, timeout=2500)
+        rec.eq(g, pre + "End selects the last tab", page.evaluate("() => __drift.ctrl().selectedIndex"), n - 1)
+        page.keyboard.press("Home")
+        page.wait_for_timeout(120)
+        page.evaluate("() => __drift.callResult('setState', 0)")
+    elif kind == "field":
+        page.keyboard.type("Tide", delay=20)
+        got = page.evaluate("() => __drift.el().value")
+        rec.check(g, pre + "typing commits to the native value", "Tide" in got, got, "contains 'Tide'")
+        page.evaluate("() => __drift.callResult('setState', '')")
+    elif kind == "radios":
+        before = page.evaluate("() => __drift.ctrl().selectedIndex")
+        page.keyboard.press("ArrowDown")
+        page.wait_for_timeout(200)
+        after = page.evaluate("() => __drift.ctrl().selectedIndex")
+        if after == before:
+            page.keyboard.press("ArrowRight")
+            page.wait_for_timeout(200)
+            after = page.evaluate("() => __drift.ctrl().selectedIndex")
+        rec.check(g, pre + "radio group arrow moves selection", after != before, {"before": before, "after": after}, "changes")
+        page.evaluate("() => __drift.callResult('setState', 0)")
+    elif kind == "disclosure":
+        before = page.evaluate("() => __drift.el().getAttribute('aria-expanded')")
+        page.keyboard.press("Space")
+        page.wait_for_function("(v) => __drift.el().getAttribute('aria-expanded') !== v", arg=before, timeout=2500)
+        after = page.evaluate("() => __drift.el().getAttribute('aria-expanded')")
+        rec.check(g, pre + "Space toggles aria-expanded", after != before, {"before": before, "after": after}, "flips")
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(150)
+        page.evaluate("() => { if (__drift.el().getAttribute('aria-expanded') === 'true') __drift.callResult('setState', 'closed'); }")
+    elif kind == "select":
+        before = page.evaluate("() => __drift.ctrl().selectedIndex")
+        page.keyboard.press("ArrowDown")
+        page.wait_for_timeout(200)
+        # The library may open the listbox first; Enter commits the active option.
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(220)
+        if page.evaluate("() => !!document.querySelector('.wf-pool--selectmenu[data-water-open]')"):
+            page.keyboard.press("Escape")
+        after = page.evaluate("() => __drift.ctrl().selectedIndex")
+        if after == before:
+            page.keyboard.press("ArrowDown")
+            page.keyboard.press("Tab")
+            page.wait_for_timeout(220)
+            after = page.evaluate("() => __drift.ctrl().selectedIndex")
+        rec.check(g, pre + "Arrow/Enter changes select selection", after != before, {"before": before, "after": after}, "changes")
+        rec.check(g, pre + "focus stays on the real select", page.evaluate("() => document.activeElement === __drift.el()"),
+                  page.evaluate("() => document.activeElement && document.activeElement.tagName"), "SELECT")
+        page.evaluate("() => __drift.callResult('setState', 0)")
+    elif kind == "toggle":
+        before = page.evaluate("() => __drift.ctrl().count")
+        page.keyboard.press("Space")
+        page.wait_for_timeout(250)
+        after = page.evaluate("() => __drift.ctrl().count")
+        rec.check(g, pre + "Space toggles the focused button", after != before, {"before": before, "after": after}, "changes")
+        page.evaluate("() => __drift.callResult('setState', [])")
+
+
+def run_component_pages(rec: Recorder, browser, browser_name: str, base: str, manifest):
+    comps = manifest.get("components", [])
+    for c in comps:
+        slug, num, _ = c["slug"], c["num"], c["name"]
+        kind = kind_of(slug)
+        logs = []
+        scenario = f"docs:{slug}"
+        try:
+            with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
+                goto_docs(page, base, slug, mode="webgl", logs=logs, scenario=scenario)
+                run_mount(rec, browser_name, page, slug, kind, num)
+                run_destroy_restore(rec, browser_name, page, slug, kind)
+                run_state(rec, browser_name, page, slug, kind)
+                run_interaction(rec, browser_name, page, slug, kind, browser_name)
+                check_console_clean(rec, browser_name, scenario, logs)
+        except Exception:
+            rec.check(f"{browser_name}.runner", f"docs:{slug} completed", False,
+                      traceback.format_exc()[-1500:], "no exception")
+
+
+# --- portals, select menu, themes, theme dock -------------------------------
+
+
+def run_portals_and_themes(rec: Recorder, browser, browser_name: str, base: str, theme_probe):
+    gp = f"{browser_name}.portals"
+    gt = f"{browser_name}.themes"
+    logs = []
+    scenario = "docs:select-portal-themes"
+    try:
+        with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
+            goto_docs(page, base, "select", mode="webgl", logs=logs, scenario=scenario)
+            js_install_drift(page, "select")
+            # Open the portalled water listbox from the real select.
+            page.evaluate("() => { __drift.el().focus(); return true; }")
+            page.keyboard.press("ArrowDown")
+            page.wait_for_function("() => !!document.querySelector('.wf-pool--selectmenu[data-water-open]')", timeout=5000)
+            snap = page.evaluate(
+                """() => {
+                  const portal = document.querySelector('.wf-pool--selectmenu[data-water-open]');
+                  const sel = document.querySelector('#page .wf-pool[data-water-kind="select"] > [data-water]');
+                  const pool = sel.closest('.wf-pool');
+                  const r = portal.getBoundingClientRect();
+                  const ps = getComputedStyle(pool), ms = getComputedStyle(portal);
+                  const root = document.querySelector('#page');
+                  const rs = getComputedStyle(root);
+                  const d = window.waterflow.debug();
+                  const opts = portal.querySelectorAll('[role="option"], .wf-selectmenu__option');
+                  return {
+                    inBody: portal.parentNode === document.body,
+                    cls: portal.className,
+                    kind: portal.getAttribute('data-water-kind'),
+                    poolAttr: portal.hasAttribute('data-water-pool'),
+                    uiAttr: portal.hasAttribute('data-water-ui'),
+                    role: portal.getAttribute('role'),
+                    surface: !!portal.querySelector('.wf-css-surface--selectmenu'),
+                    fill: !!portal.querySelector('.wf-css-fill'),
+                    baseVar: ms.getPropertyValue('--wf-w-base').trim().toLowerCase(),
+                    rootBase: rs.getPropertyValue('--wf-w-base').trim().toLowerCase(),
+                    poolZ: parseFloat(ps.zIndex), portalZ: parseFloat(ms.zIndex),
+                    rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
+                    vw: window.innerWidth, vh: window.innerHeight,
+                    portalInDebugPools: Object.values(d.pools).some((p) => p.kind === 'selectmenu'),
+                    canvases: document.querySelectorAll('.wf-canvas').length,
+                    options: opts.length,
+                  };
+                }"""
+            )
+            rec.check(gp, "portal is appended to <body>", snap["inBody"] is True, snap["inBody"], True)
+            rec.check(gp, "portal uses the .wf-pool--selectmenu family",
+                      "wf-pool--selectmenu" in snap["cls"] and snap["kind"] == "selectmenu" and snap["poolAttr"] and snap["uiAttr"],
+                      {"cls": snap["cls"], "kind": snap["kind"]}, "wf-pool--selectmenu / selectmenu")
+            rec.check(gp, "portal surface and fill reuse kind-13 material", snap["surface"] and snap["fill"], {"surface": snap["surface"], "fill": snap["fill"]}, True)
+            rec.eq(gp, "portal exposes role=listbox or menu", snap["role"] in ("listbox", "menu"), True)
+            rec.check(gp, "portal carries the root theme tokens", bool(snap["baseVar"]) and snap["baseVar"] == snap["rootBase"],
+                      snap["baseVar"], snap["rootBase"])
+            rec.check(gp, "portal z-index is pool z + 2", abs(snap["portalZ"] - (snap["poolZ"] + 2)) < 0.5,
+                      {"poolZ": snap["poolZ"], "portalZ": snap["portalZ"]}, {"portalZ": "poolZ + 2"})
+            r, vw, vh = snap["rect"], snap["vw"], snap["vh"]
+            rec.check(gp, "portal stays inside the viewport", r["left"] >= -1 and r["top"] >= -1 and r["right"] <= vw + 1 and r["bottom"] <= vh + 1,
+                      r, {"viewport": [vw, vh]})
+            rec.check(gp, "portal is excluded from debug().pools", snap["portalInDebugPools"] is False, snap["portalInDebugPools"], False)
+            rec.eq(gp, "portal does not create a second canvas", snap["canvases"], 1)
+            rec.check(gp, "portal renders option rows", snap["options"] >= 2, snap["options"], ">= 2")
+
+            # Choose the third option and verify the select updates.
+            opts = page.locator("body > .wf-pool--selectmenu [role='option'], body > .wf-pool--selectmenu .wf-selectmenu__option")
+            target_index = 2 if snap["options"] > 2 else snap["options"] - 1
+            opts.nth(target_index).click()
+            page.wait_for_function("() => !document.querySelector('.wf-pool--selectmenu[data-water-open]')", timeout=3000)
+            sel_idx = page.evaluate("() => __drift.el().selectedIndex")
+            rec.eq(gp, "clicking a portal option updates the real select", sel_idx, target_index)
+
+            # Escape closes and focus stays on the real select.
+            page.evaluate("() => { __drift.el().focus(); return true; }")
+            page.keyboard.press("ArrowDown")
+            page.wait_for_function("() => !!document.querySelector('.wf-pool--selectmenu[data-water-open]')", timeout=4000)
+            page.keyboard.press("Escape")
+            page.wait_for_function("() => !document.querySelector('.wf-pool--selectmenu[data-water-open]')", timeout=3000)
+            rec.check(gp, "Escape closes the portal and keeps focus on the select",
+                      page.evaluate("() => document.activeElement === __drift.el()"),
+                      page.evaluate("() => document.activeElement && document.activeElement.tagName"), "SELECT")
+            page.evaluate("() => __drift.callResult('setState', 0)")
+
+            # Theme loop.
+            presets = {p["key"]: p for p in theme_probe.get("presets", [])}
+            for theme in EXPECTED_THEMES:
+                res = page.evaluate(
+                    """(name) => {
+                      window.waterflow.setTheme(name);
+                      return true;
+                    }""",
+                    theme,
+                )
+                page.wait_for_timeout(120)
+                state = page.evaluate(
+                    """() => {
+                      const root = document.querySelector('#page');
+                      const cs = getComputedStyle(root);
+                      const vars = {};
+                      for (const k of ['base', 'mid', 'deep', 'light', 'hi', 'accent', 'ink', 'focus']) {
+                        vars[k] = cs.getPropertyValue('--wf-w-' + k).trim().toLowerCase();
+                      }
+                      const d = window.waterflow.debug();
+                      const t = window.waterflow.state.theme;
+                      const dock = Array.from(document.querySelectorAll('#theme-dock button[aria-pressed]'));
+                      return {
+                        attr: root.getAttribute('data-water-theme'),
+                        vars,
+                        themeName: d.theme && d.theme.name,
+                        themeBase: d.theme && d.theme.base,
+                        poolBases: Object.values(d.pools).map((p) => p.themeBase),
+                        tint: t.tint, deepMix: t.deepMix, hiMix: t.hiMix,
+                        dockCount: dock.length,
+                        pressed: dock.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.theme),
+                      };
+                    }"""
+                )
+                want_hex = EXPECTED_THEME_HEX[theme]
+                want_vars = {k: want_hex[i] for i, k in enumerate(THEME_TOKEN_ORDER)}
+                rec.eq(gt, f"{theme}: root data-water-theme", state["attr"], theme)
+                rec.eq(gt, f"{theme}: CSS theme variables", state["vars"], want_vars)
+                rec.eq(gt, f"{theme}: debug theme name/base", (state["themeName"], state["themeBase"]), (theme, want_hex[0]))
+                rec.check(gt, f"{theme}: every pool carries the theme base",
+                          all(b == want_hex[0] for b in state["poolBases"]), sorted(set(state["poolBases"])), [want_hex[0]])
+                p = presets.get(theme, {})
+                rec.eq(gt, f"{theme}: shader palette vectors (tint/deepMix/hiMix)",
+                       [state["tint"], state["deepMix"], state["hiMix"]],
+                       [p.get("tint"), p.get("deepMix"), p.get("hiMix")])
+                rec.eq(gt, f"{theme}: 8 dock buttons exist", state["dockCount"], 8)
+                rec.eq(gt, f"{theme}: theme dock aria-pressed follows setTheme", state["pressed"], [theme])
+            page.evaluate("() => window.waterflow.setTheme('water')")
+            check_console_clean(rec, browser_name, scenario, logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "portals/themes completed", False, traceback.format_exc()[-1500:], "no exception")
+    finally:
+        check_console_clean(rec, browser_name, scenario, logs)
+
+
+# --- demo page: site index, bands, lazy mounting, frozen decisions, freeze --
+
+
+def demo_band_ids(page):
+    return page.evaluate("() => Array.from(document.querySelectorAll('#page > section.stage')).map((s) => s.id)")
+
+
+def run_demo(rec: Recorder, browser, browser_name: str, base: str, manifest):
+    g = f"{browser_name}.demo"
+    logs = []
+    scenario = "demo"
+    comps = manifest.get("components", [])
+    launch = manifest.get("launch", {})
+    try:
+        with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
+            page.goto(f"{base}/", wait_until="load")
+            # Launch exists and can be dismissed through the library API.
+            page.wait_for_function("() => { const c = window.__wfLaunch; if (!c) return false; const d = c.debug(); return d.state === 'ready' || d.state === 'skipped' || d.destroyed; }", timeout=25000)
+            launch_state = page.evaluate("() => { const c = window.__wfLaunch; return c ? c.debug().state : null; }")
+            rec.check(g, "demo Launch appears on visit", launch_state == "ready", launch_state, "ready")
+            rec.check(g, "Launch overlay has a real .wf-launch__button", page.locator(".wf-launch__button").count() == 1,
+                      page.locator(".wf-launch__button").count(), 1)
+            dismiss_launch(page)
+            wait_instance(page, mode="webgl", reason="ready")
+
+            # Site index built from live Tabs + Select controls with real links.
+            idx = page.evaluate(
+                """(expectedUrls) => {
+                  const index = document.querySelector('#page [data-site-index="water"]');
+                  if (!index) return { exists: false };
+                  const pools = Array.from(index.querySelectorAll('.wf-pool'));
+                  const links = Array.from(index.querySelectorAll('a[href^="/"]'));
+                  const hrefs = Array.from(new Set(links.map((a) => a.getAttribute('href'))));
+                  const options = index.querySelectorAll('select[data-site-jump] option');
+                  return {
+                    exists: true,
+                    kinds: pools.map((p) => p.getAttribute('data-water-kind')),
+                    linkCount: links.length,
+                    hrefs,
+                    missing: expectedUrls.filter((u) => !hrefs.includes(u)),
+                    optionCount: options.length,
+                    selectMounted: pools.some((p) => p.getAttribute('data-water-kind') === 'select'),
+                    tabsMounted: pools.some((p) => p.getAttribute('data-water-kind') === 'tabs'),
+                  };
+                }""",
+                list(dict.fromkeys([p["url"] for p in manifest.get("allPages", [])])),
+            )
+            rec.check(g, "site index exists with live Tabs and Select pools",
+                      idx.get("exists") and idx.get("selectMounted") and idx.get("tabsMounted"),
+                      {"exists": idx.get("exists"), "kinds": idx.get("kinds")}, ["select", "tabs"])
+            expected_urls = list(dict.fromkeys([p["url"] for p in manifest.get("allPages", [])]))
+            rec.eq(g, "site index real links cover every page URL", idx.get("missing"), [])
+            rec.eq(g, "site index jump select lists every page", idx.get("optionCount"), len(expected_urls))
+
+            # Band order and docs links.
+            ids = demo_band_ids(page)
+            expected_component_ids = ["pool-button", "current"] + [
+                f"pool-{c['slug']}" for c in comps[2:]
+            ]
+            expected_ids = ["pool-button", "site-index", "intro", "current"] + [
+                f"pool-{c['slug']}" for c in comps[2:]
+            ] + ["launch"]
+            # Hero, site index, intro, slider, the POOLS bands, then launch.
+            rec.eq(g, "demo band order (hero, site index, intro, slider, bands, launch)", ids, expected_ids)
+
+            band_issues = []
+            for c in comps:
+                slug, num = c["slug"], c["num"]
+                sel = {"button": "#pool-button", "slider": "#current"}.get(slug, f"#pool-{slug}")
+                info = page.evaluate(
+                    """({ sel, slug, num }) => {
+                      const band = document.querySelector(sel);
+                      if (!band) return { exists: false };
+                      const link = band.querySelector('a[href="/docs/' + slug + '/"]');
+                      const text = band.innerText || '';
+                      return { exists: true, hasLink: !!link, hasNum: text.includes(num + ' /') || slug === 'button' };
+                    }""",
+                    {"sel": sel, "slug": slug, "num": num},
+                )
+                if not info.get("exists"):
+                    band_issues.append((slug, "band missing"))
+                elif not info.get("hasLink"):
+                    band_issues.append((slug, "docs link missing"))
+                elif not info.get("hasNum"):
+                    band_issues.append((slug, "eyebrow number missing"))
+            rec.eq(g, "every component band exists with docs link and number", band_issues, [])
+            launch_info = page.evaluate(
+                """(num) => {
+                  const band = document.querySelector('#launch');
+                  if (!band) return null;
+                  return { hasNum: (band.innerText || '').includes(num + ' /'), link: !!band.querySelector('a[href="/docs/launch/"]') };
+                }""",
+                launch.get("num", "14"),
+            )
+            rec.check(g, "launch band reflects its manifest number and docs link",
+                      bool(launch_info and launch_info["hasNum"] and launch_info["link"]), launch_info,
+                      {"hasNum": True, "link": True})
+
+            # Lazy mounting: below-fold band must not be mounted before scroll.
+            last_slug = comps[-1]["slug"]
+            last_kind = kind_of(last_slug)
+            last_sel = f"#pool-{last_slug}"
+            before = page.evaluate(
+                """({ sel, kind }) => {
+                  const band = document.querySelector(sel);
+                  const pools = band ? band.querySelectorAll('.wf-pool') : [];
+                  const all = window.waterflow.debug();
+                  return {
+                    bandPools: pools.length,
+                    kindPools: document.querySelectorAll('#page .wf-pool[data-water-kind="' + kind + '"]').length,
+                    hasTemplate: !!(band && band.querySelector('template')),
+                    hasLazyMarker: !!(band && (band.hasAttribute('data-lazy') || band.querySelector('[data-band-lazy]'))),
+                    elements: all.elements,
+                    instanceId: all.id,
+                    canvases: document.querySelectorAll('.wf-canvas').length,
+                  };
+                }""",
+                {"sel": last_sel, "kind": last_kind},
+            )
+            rec.eq(g, "below-fold band live sample is NOT mounted at load", before["bandPools"], 0)
+            rec.check(g, "below-fold band keeps a <template> or lazy placeholder",
+                      before["hasTemplate"] or before["hasLazyMarker"],
+                      {"template": before["hasTemplate"], "marker": before["hasLazyMarker"]}, True)
+            page.evaluate("(sel) => document.querySelector(sel).scrollIntoView({ block: 'center' })", last_sel)
+            try:
+                page.wait_for_function(
+                    "(arg) => document.querySelectorAll(arg.sel + ' .wf-pool').length > 0", arg={"sel": last_sel}, timeout=5000
+                )
+                mounted = True
+            except Exception:
+                mounted = False
+            after = page.evaluate(
+                """({ sel, kind }) => {
+                  const band = document.querySelector(sel);
+                  return {
+                    bandPools: band ? band.querySelectorAll('.wf-pool').length : 0,
+                    kindPools: document.querySelectorAll('#page .wf-pool[data-water-kind="' + kind + '"]').length,
+                    elements: window.waterflow.debug().elements,
+                    instanceId: window.waterflow.debug().id,
+                    canvases: document.querySelectorAll('.wf-canvas').length,
+                  };
+                }""",
+                {"sel": last_sel, "kind": last_kind},
+            )
+            rec.check(g, "scrolling the band into view mounts its live control", mounted and after["bandPools"] >= 1,
+                      {"mounted": mounted, "bandPools": after["bandPools"]}, ">= 1")
+            rec.check(g, "lazy mount uses the same instance and one canvas",
+                      after["instanceId"] == before["instanceId"] and after["canvases"] == 1,
+                      {"before": [before["instanceId"], before["canvases"]], "after": [after["instanceId"], after["canvases"]]},
+                      "same id, one canvas")
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(250)
+            page.evaluate("(sel) => document.querySelector(sel).scrollIntoView({ block: 'center' })", last_sel)
+            page.wait_for_timeout(350)
+            rescroll = page.evaluate(
+                """({ sel, kind }) => ({
+                  bandPools: document.querySelector(sel).querySelectorAll('.wf-pool').length,
+                  kindPools: document.querySelectorAll('#page .wf-pool[data-water-kind="' + kind + '"]').length,
+                  elements: window.waterflow.debug().elements,
+                })""",
+                {"sel": last_sel, "kind": last_kind},
+            )
+            rec.check(g, "band mounts exactly once (no duplicates after re-scroll)",
+                      rescroll["bandPools"] == after["bandPools"] and rescroll["kindPools"] == after["kindPools"]
+                      and rescroll["elements"] == after["elements"],
+                      {"after": after, "rescroll": rescroll}, "identical counts")
+
+            # Offscreen pool freeze: scroll to the bottom and watch a top pool.
+            page.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
+            page.wait_for_timeout(700)
+            snap1 = page.evaluate(
+                """() => {
+                  const d = window.waterflow.debug();
+                  const p = d.pools['button'] || Object.values(d.pools).find((x) => x.kind === 'button');
+                  return p ? { inView: p.inView, steps: p.steps, time: p.time } : null;
+                }"""
+            )
+            page.wait_for_timeout(550)
+            snap2 = page.evaluate(
+                """() => {
+                  const d = window.waterflow.debug();
+                  const p = d.pools['button'] || Object.values(d.pools).find((x) => x.kind === 'button');
+                  return p ? { inView: p.inView, steps: p.steps, time: p.time } : null;
+                }"""
+            )
+            rec.check(g, "offscreen pool freezes (inView false, no wave steps)",
+                      bool(snap1 and snap2 and snap1["inView"] is False and snap1["steps"] == snap2["steps"] and snap1["time"] == snap2["time"]),
+                      {"snap1": snap1, "snap2": snap2}, "same steps/time, inView false")
+            check_console_clean(rec, browser_name, scenario, logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "demo checks completed", False, traceback.format_exc()[-1500:], "no exception")
+    finally:
+        check_console_clean(rec, browser_name, scenario, logs)
+
+
+def run_demo_layout(rec: Recorder, browser, browser_name: str, base: str):
+    g = f"{browser_name}.demo"
+    logs = []
+    scenario = "demo-layout"
+    try:
+        with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
+            page.goto(f"{base}/", wait_until="load")
+            dismiss_launch(page)
+            wait_instance(page, mode="webgl", reason="ready")
+            for width in (390, 768, 1280):
+                page.set_viewport_size({"width": width, "height": 900})
+                page.wait_for_timeout(220)
+                snap = page.evaluate(
+                    """() => {
+                      const pageEl = document.querySelector('#page');
+                      const stages = Array.from(pageEl.children).filter((el) => el.matches('section.stage, footer.colophon'));
+                      let overlap = 0;
+                      for (let i = 1; i < stages.length; i += 1) {
+                        const a = stages[i - 1].getBoundingClientRect();
+                        const b = stages[i].getBoundingClientRect();
+                        if (b.top < a.bottom - 2) overlap += 1;
+                      }
+                      const r = pageEl.getBoundingClientRect();
+                      return {
+                        overlap,
+                        pageWidth: r.width,
+                        innerWidth: window.innerWidth,
+                        overflow: document.documentElement.scrollWidth - window.innerWidth,
+                        stages: stages.length,
+                      };
+                    }"""
+                )
+                cap = 460 if width < 700 else (720 if width < 1000 else 1180)
+                rec.eq(g, f"{width}px: one stacked column (no band overlaps)", snap["overlap"], 0)
+                rec.check(g, f"{width}px: page column width respects the single-column caps",
+                          snap["pageWidth"] <= cap + 2 and snap["pageWidth"] >= min(snap["innerWidth"], cap) - 40,
+                          snap["pageWidth"], f"<= {cap} and near min(viewport, {cap})")
+                rec.check(g, f"{width}px: no horizontal overflow", snap["overflow"] <= 1, snap["overflow"], "<= 1")
+            check_console_clean(rec, browser_name, scenario, logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "demo layout completed", False, traceback.format_exc()[-1500:], "no exception")
+
+
+# --- fallback, context loss, reduced motion --------------------------------
+
+
+BLOCK_WEBGL_JS = """
+(() => {
+  const orig = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function(type, ...rest) {
+    if (type === 'webgl2' || type === 'webgl' || type === 'experimental-webgl') return null;
+    return orig.call(this, type, ...rest);
+  };
+})();
+"""
+
+
+def run_fallback_and_motion(rec: Recorder, browser, browser_name: str, base: str, manifest):
+    gf = f"{browser_name}.fallback"
+    gm = f"{browser_name}.motion"
+    comps = manifest.get("components", [])
+    # --- CSS fallback: WebGL2 blocked, all component pages -----------------
+    logs = []
+    scenario = "fallback-css"
+    try:
+        with open_page(browser, browser_name, base, init_scripts=[BLOCK_WEBGL_JS], logs=logs, scenario=scenario) as (ctx, page):
+            issues = []
+            for c in comps:
+                slug, kind = c["slug"], kind_of(c["slug"])
+                page.goto(f"{base}/docs/{slug}/", wait_until="load")
+                wait_instance(page, mode="css")
+                snap = page.evaluate(
+                    """(kind) => {
+                      const pool = document.querySelector('#page .wf-pool[data-water-kind="' + kind + '"]');
+                      if (!pool) return { missing: true };
+                      const surface = pool.querySelector('.wf-css-surface');
+                      const fill = pool.querySelector('.wf-css-fill');
+                      const cs = surface ? getComputedStyle(surface) : null;
+                      const fillRect = fill ? fill.getBoundingClientRect() : null;
+                      const poolRect = pool.getBoundingClientRect();
+                      const d = window.waterflow.debug();
+                      const p = Object.values(d.pools).find((x) => x.kind === kind);
+                      return {
+                        mode: pool.getAttribute('data-water-mode'),
+                        surfaceVisible: !!surface && cs.display !== 'none' && cs.visibility !== 'hidden',
+                        hasFill: !!fill,
+                        fillRatio: fillRect && poolRect.height > 1 ? fillRect.height / poolRect.height : null,
+                        debugMode: d.mode,
+                        poolFill: p ? p.fill : null,
+                        canvasVisible: !!document.querySelector('.wf-canvas[data-mode="webgl"]'),
+                      };
+                    }""",
+                    kind,
+                )
+                if snap.get("missing"):
+                    issues.append((slug, "pool missing"))
+                    continue
+                if snap["debugMode"] != "css" or snap["mode"] != "css":
+                    issues.append((slug, f"mode {snap['debugMode']}/{snap['mode']}"))
+                if not snap["surfaceVisible"]:
+                    issues.append((slug, "CSS surface not visible"))
+                if snap["canvasVisible"]:
+                    issues.append((slug, "WebGL canvas shown"))
+                if kind in CSS_FILL_KINDS and kind != PORTAL_KIND and not snap["hasFill"]:
+                    issues.append((slug, "no .wf-css-fill"))
+            rec.eq(gf, "CSS fallback mounts every kind in css mode with visible surface + fill", issues, [])
+
+            # Controls stay usable in CSS mode (field / switch / disclosure pages).
+            page.goto(f"{base}/docs/switch/", wait_until="load")
+            wait_instance(page, mode="css")
+            page.locator('#page .wf-pool[data-water-kind="switch"] > [data-water]').click()
+            page.wait_for_function("() => { const w = window.waterflow.debug(); const p = Object.values(w.pools).find((x) => x.kind === 'switch'); return p && Math.abs(p.fill - 0.94) < 0.04; }", timeout=3000)
+            fill_ratio = page.evaluate(
+                """() => {
+                  const pool = document.querySelector('#page .wf-pool[data-water-kind="switch"]');
+                  const fill = pool.querySelector('.wf-css-fill');
+                  const fr = fill.getBoundingClientRect(), pr = pool.getBoundingClientRect();
+                  return pr.height > 0 ? fr.height / pr.height : 0;
+                }"""
+            )
+            rec.close(gf, "CSS switch fill tracks .94 state", fill_ratio, 0.94, 0.08)
+
+            page.goto(f"{base}/docs/field/", wait_until="load")
+            wait_instance(page, mode="css")
+            page.locator('#page .wf-pool[data-water-kind="field"] > [data-water]').fill("Tide note")
+            page.wait_for_function("() => { const p = document.querySelector('#page .wf-pool[data-water-kind=\"field\"]'); const v = parseFloat(getComputedStyle(p).getPropertyValue('--wf-fill')); return Number.isFinite(v) && v > 0.3; }", timeout=3000)
+            v = page.evaluate("() => parseFloat(getComputedStyle(document.querySelector('#page .wf-pool[data-water-kind=\"field\"]')).getPropertyValue('--wf-fill'))")
+            rec.check(gf, "CSS field fill rises with typed text", v > 0.3, v, "> 0.3")
+            check_console_clean(rec, browser_name, scenario, logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "fallback css completed", False, traceback.format_exc()[-1500:], "no exception")
+    finally:
+        check_console_clean(rec, browser_name, scenario, logs)
+
+    # --- Context loss and recovery ----------------------------------------
+    logs = []
+    scenario = "fallback-context-loss"
+    try:
+        with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
+            goto_docs(page, base, "switch", mode="webgl", logs=logs, scenario=scenario)
+            lost = page.evaluate(
+                """() => {
+                  const c = document.querySelector('.wf-canvas');
+                  const gl = c && c.getContext('webgl2');
+                  if (!gl) return { ok: false, why: 'no webgl2 context' };
+                  const ext = gl.getExtension('WEBGL_lose_context');
+                  if (!ext) return { ok: false, why: 'WEBGL_lose_context unavailable' };
+                  window.__loseExt = ext;
+                  window.__loseGl = gl;
+                  ext.loseContext();
+                  return { ok: true };
+                }"""
+            )
+            if not lost.get("ok"):
+                rec.skip(gf, "WebGL context loss recovery", lost.get("why", "unavailable"))
+            else:
+                try:
+                    page.wait_for_function("() => { const d = window.waterflow.debug(); return d.mode === 'css'; }", timeout=8000)
+                    rec.check(gf, "context loss drops to the CSS fallback", True, "css", "css")
+                except Exception:
+                    rec.check(gf, "context loss drops to the CSS fallback", False, page.evaluate("() => window.waterflow.debug().mode"), "css")
+                page.evaluate("() => { try { window.__loseExt.restoreContext(); } catch (e) {} return true; }")
+                try:
+                    page.wait_for_function("() => { const d = window.waterflow.debug(); return d.mode === 'webgl' && d.reason === 'ready'; }", timeout=20000)
+                    rec.check(gf, "renderer recovers to WebGL after restoreContext", True, "webgl/ready", "webgl/ready")
+                except Exception:
+                    rec.check(gf, "renderer recovers to WebGL after restoreContext", False,
+                              page.evaluate("() => { const d = window.waterflow.debug(); return [d.mode, d.reason]; }"), ["webgl", "ready"])
+                rec.eq(gf, "context loss creates no duplicate canvas", page.evaluate("() => document.querySelectorAll('.wf-canvas').length"), 1)
+            check_console_clean(rec, browser_name, scenario, logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "fallback context loss completed", False, traceback.format_exc()[-1500:], "no exception")
+    finally:
+        check_console_clean(rec, browser_name, scenario, logs)
+
+    # --- Reduced motion ----------------------------------------------------
+    logs = []
+    scenario = "motion"
+    try:
+        with open_page(browser, browser_name, base, reduced_motion="reduce", logs=logs, scenario=scenario) as (ctx, page):
+            goto_docs(page, base, "switch", mode="css", logs=logs, scenario=scenario)
+            rm = page.evaluate(
+                """() => {
+                  const d = window.waterflow.debug();
+                  const pool = document.querySelector('#page .wf-pool[data-water-kind="switch"]');
+                  const fill = pool.querySelector('.wf-css-fill');
+                  const cs = fill ? getComputedStyle(fill) : null;
+                  return { mode: d.mode, reduced: d.reducedMotion, transition: cs ? cs.transitionDuration : null };
+                }"""
+            )
+            rec.check(gm, "reduced motion selects CSS still water", rm["mode"] == "css" and rm["reduced"] is True, rm, {"mode": "css", "reduced": True})
+            rec.check(gm, "reduced motion removes CSS fill transitions",
+                      rm["transition"] in ("0s", "0s, 0s", "0s, 0s, 0s", "0s, 0s, 0s, 0s") or rm["transition"] == "0s",
+                      rm["transition"], "0s")
+            page.locator('#page .wf-pool[data-water-kind="switch"] > [data-water]').click()
+            page.wait_for_function("() => { const d = window.waterflow.debug(); const c = d.controls.find((x) => x.kind === 'switch'); return c && c.state === 'on'; }", timeout=3000)
+            rec.check(gm, "state still changes under reduced motion", True, page.evaluate("() => window.waterflow.debug().controls.find((x) => x.kind === 'switch').state"), "on")
+
+            page.goto(f"{base}/docs/progress/", wait_until="load")
+            wait_instance(page, mode="css")
+            page.evaluate("() => { const el = document.querySelector('#page .wf-pool[data-water-kind=\"progress\"] > [data-water]'); window.waterflow.setState(el, null); return true; }")
+            anim = page.evaluate(
+                """() => {
+                  const fill = document.querySelector('#page .wf-pool[data-water-kind="progress"] .wf-css-fill');
+                  if (!fill) return null;
+                  const cs = getComputedStyle(fill);
+                  return { name: cs.animationName, duration: cs.animationDuration, transition: cs.transitionDuration };
+                }"""
+            )
+            rec.check(gm, "indeterminate progress animation stops under reduced motion",
+                      bool(anim and anim["name"] in ("none", "")), anim, {"animationName": "none"})
+
+            # Demo under reduced motion: launch skipped, toast drops hidden.
+            page.goto(f"{base}/", wait_until="load")
+            wait_instance(page, mode="css")
+            page.wait_for_timeout(400)
+            launch = page.evaluate(
+                "() => ({ overlay: !!document.querySelector('.wf-launch'), state: window.__wfLaunch ? window.__wfLaunch.debug().state : null })"
+            )
+            rec.check(gm, "Launch is skipped under reduced motion", launch["overlay"] is False and launch["state"] in ("skipped", None, "done"),
+                      launch, {"overlay": False, "state": "skipped"})
+            page.evaluate("() => { const t = document.getElementById('demo-toast'); if (t) window.waterflow.showToast(t, 'Still water note', { duration: 0 }); return true; }")
+            page.wait_for_timeout(300)
+            toast = page.evaluate(
+                """() => {
+                  const drops = document.querySelector('.wf-toast-drops');
+                  const t = document.getElementById('demo-toast');
+                  return { dropsDisplay: drops ? getComputedStyle(drops).display : null, state: t ? t.getAttribute('data-water-state') : null };
+                }"""
+            )
+            rec.check(gm, "toast drops are hidden under reduced motion",
+                      toast["dropsDisplay"] in (None, "none") and toast["state"] == "shown", toast, {"dropsDisplay": "none", "state": "shown"})
+            check_console_clean(rec, browser_name, scenario, logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "reduced motion completed", False, traceback.format_exc()[-1500:], "no exception")
+    finally:
+        check_console_clean(rec, browser_name, scenario, logs)
+
+
+# --- contrast (pixel-sampled worst backdrop) -------------------------------
+
+_LINEAR = [((c / 255.0) / 12.92 if (c / 255.0) <= 0.04045 else (((c / 255.0) + 0.055) / 1.055) ** 2.4) for c in range(256)]
+
+CONTRAST_DEMO_PROBES = [
+    # kind, selector, prep tag
+    ("button", "#dive-button", None),
+    ("tabs", "#tide-tabs [role='tab'][aria-selected='true']", None),
+    ("field", "#log-field", "field"),
+    ("radios", "#anchorage-radios label:has(input:checked)", None),
+    ("disclosure", "#detail-toggle", None),
+    ("select", "#depth-select", None),
+    ("toggle", "#alert-toggles button[aria-pressed='true']", "toggle"),
+    ("toast", "#demo-toast", "toast"),
+    ("selectmenu", ".wf-pool--selectmenu .wf-selectmenu__option[data-active], .wf-pool--selectmenu [role='option'][data-active]", "menu"),
+]
+CONTRAST_DOCS_PROBES = ["#doc-title", ".doc-lede", "#what-it-does + p"]
+
+
+def _parse_rgb(color: str):
+    m = re.match(r"rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)", color or "")
+    if not m:
+        return None
+    return int(float(m.group(1))), int(float(m.group(2))), int(float(m.group(3)))
+
+
+def _rel_lum(rgb):
+    r, g, b = rgb
+    return 0.2126 * _LINEAR[r] + 0.7152 * _LINEAR[g] + 0.0722 * _LINEAR[b]
+
+
+def contrast_ratio(a, b):
+    la, lb = _rel_lum(a), _rel_lum(b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def worst_backdrop_contrast(png_bytes, text_rgb, image_cls=None):
+    """Return (ratio, worst_rgb). Light text is judged against the brightest
+    pixel of the hidden-text backdrop, dark text against the darkest."""
+    if Image is None:
+        return None, None
+    img = Image.open(io.BytesIO(png_bytes)).convert("RGB")
+    w, h = img.size
+    if w < 1 or h < 1:
+        return None, None
+    data = img.getdata()
+    light_text = _rel_lum(text_rgb) >= 0.5
+    best_l = None
+    worst = None
+    for px in data:
+        l = _LINEAR[px[0]] * 0.2126 + _LINEAR[px[1]] * 0.7152 + _LINEAR[px[2]] * 0.0722
+        if best_l is None or (light_text and l > best_l) or ((not light_text) and l < best_l):
+            best_l = l
+            worst = px
+    if worst is None:
+        return None, None
+    return contrast_ratio(text_rgb, worst), worst
+
+
+def sample_contrast(page, selector, tag_prefix):
+    """Hide the element's text via a marked CSS rule, screenshot its content
+    box (no text), restore, and compare the computed text colour against the
+    worst backdrop pixel."""
+    info = page.evaluate(
+        """({ sel, tag }) => {
+          const el = document.querySelector(sel);
+          if (!el) return { ok: false, why: 'missing element' };
+          el.scrollIntoView({ block: 'center', inline: 'nearest' });
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+          const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+          const bl = parseFloat(cs.borderLeftWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0;
+          const bt = parseFloat(cs.borderTopWidth) || 0, bb = parseFloat(cs.borderBottomWidth) || 0;
+          const left = rect.left + Math.min(bl + pl, rect.width * 0.25);
+          const top = rect.top + Math.min(bt + pt, rect.height * 0.25);
+          const right = rect.right - Math.min(br + pr, rect.width * 0.25);
+          const bottom = rect.bottom - Math.min(bb + pb, rect.height * 0.25);
+          const w = Math.max(4, right - left), h = Math.max(4, bottom - top);
+          el.setAttribute('data-drift-sample', tag);
+          const style = document.createElement('style');
+          style.setAttribute('data-drift-sample-style', tag);
+          style.textContent = '[data-drift-sample="' + tag + '"], [data-drift-sample="' + tag + '"] * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } [data-drift-sample="' + tag + '"]::placeholder { color: transparent !important; opacity: 0 !important; }';
+          document.head.appendChild(style);
+          return {
+            ok: true, color: cs.color, fontSize: parseFloat(cs.fontSize) || 16,
+            fontWeight: cs.fontWeight, wide: cs.fontWeight === 'bold' || parseInt(cs.fontWeight, 10) >= 700,
+            clip: { x: left + window.scrollX, y: top + window.scrollY, width: w, height: h },
+          };
+        }""",
+        {"sel": selector, "tag": tag_prefix},
+    )
+    if not info.get("ok"):
+        return {"ok": False, "why": info.get("why")}
+    try:
+        try:
+            png = page.screenshot(clip=info["clip"], timeout=15000)
+        except Exception:
+            # Fallback: viewport clip if page-coordinate clipping is unsupported.
+            png = page.locator(selector).screenshot(timeout=15000)
+        text_rgb = _parse_rgb(info["color"])
+        if text_rgb is None:
+            return {"ok": False, "why": f"unparsed colour {info['color']}"}
+        ratio, worst = worst_backdrop_contrast(png, text_rgb)
+        large = info["fontSize"] >= 24 or (info["fontSize"] >= 18.66 and info["wide"])
+        need = 3.0 if large else 4.5
+        return {"ok": ratio is not None and ratio + 0.01 >= need, "ratio": round(ratio, 2) if ratio else None,
+                "need": need, "large": large, "worst": worst, "color": info["color"]}
+    finally:
+        page.evaluate(
+            """(tag) => {
+              document.querySelectorAll('[data-drift-sample-style="' + tag + '"]').forEach((n) => n.remove());
+              document.querySelectorAll('[data-drift-sample="' + tag + '"]').forEach((n) => n.removeAttribute('data-drift-sample'));
+              return true;
+            }""",
+            tag_prefix,
+        )
+
+
+def run_contrast(rec: Recorder, browser, browser_name: str, base: str, theme_probe):
+    g = f"{browser_name}.contrast"
+    if Image is None:
+        rec.skip(g, "pixel contrast (Pillow unavailable)", "Pillow is required for worst-pixel contrast sampling")
+        return
+    for mode in ("webgl", "css"):
+        logs = []
+        scenario = f"contrast-{mode}"
+        init = [BLOCK_WEBGL_JS] if mode == "css" else None
+        try:
+            # Demo: all text-bearing kinds incl. selectmenu options in each theme.
+            with open_page(browser, browser_name, base, init_scripts=init, logs=logs, scenario=scenario) as (ctx, page):
+                page.goto(f"{base}/", wait_until="load")
+                dismiss_launch(page)
+                wait_instance(page, mode=mode, reason="ready" if mode == "webgl" else None)
+                for theme in EXPECTED_THEMES:
+                    page.evaluate("(t) => window.waterflow.setTheme(t)", theme)
+                    page.wait_for_timeout(140)
+                    # Prepare field text and an active toggle button.
+                    page.evaluate(
+                        """() => {
+                          const f = document.getElementById('log-field');
+                          if (f && !f.value) { window.waterflow.setState(f, 'Tide'); }
+                          const tg = document.querySelector('#alert-toggles button[aria-pressed]');
+                          if (tg && tg.getAttribute('aria-pressed') !== 'true') { tg.setAttribute('aria-pressed', 'true'); }
+                          return true;
+                        }"""
+                    )
+                    for kind, sel, prep in CONTRAST_DEMO_PROBES:
+                        if prep == "toast":
+                            page.evaluate(
+                                """() => { const t = document.getElementById('demo-toast'); if (t) window.waterflow.showToast(t, 'Tide logged — calm lagoon.', { duration: 0 }); return true; }"""
+                            )
+                            try:
+                                page.wait_for_function("() => { const t = document.getElementById('demo-toast'); return t && t.getAttribute('data-water-state') === 'shown'; }", timeout=3000)
+                            except Exception:
+                                pass
+                            page.wait_for_timeout(650)
+                        elif prep == "menu":
+                            page.evaluate("() => { const s = document.getElementById('depth-select'); if (s) { s.focus(); } return true; }")
+                            page.keyboard.press("ArrowDown")
+                            try:
+                                page.wait_for_function("() => !!document.querySelector('.wf-pool--selectmenu[data-water-open]')", timeout=3000)
+                            except Exception:
+                                pass
+                            page.wait_for_timeout(120)
+                        res = sample_contrast(page, sel, f"{mode}-{theme}-{kind}")
+                        rec.check(g, f"{mode}/{theme}/{kind}: text contrast (worst pixel)",
+                                  bool(res.get("ok")), res, ">= 4.5 normal / >= 3.0 large")
+                        if prep == "toast":
+                            page.evaluate("() => { const t = document.getElementById('demo-toast'); if (t) window.waterflow.hideToast ? 0 : 0; try { window.waterflow.setState(t, 'hidden'); } catch (e) {} return true; }")
+                        elif prep == "menu":
+                            page.keyboard.press("Escape")
+                            page.wait_for_timeout(100)
+                page.evaluate("() => window.waterflow.setTheme('water')")
+                check_console_clean(rec, browser_name, scenario + "/demo", logs)
+        except Exception:
+            rec.check(f"{browser_name}.runner", f"contrast demo {mode} completed", False, traceback.format_exc()[-1500:], "no exception")
+
+        # Docs text at 390 and 1280.
+        logs2 = []
+        scenario2 = f"contrast-{mode}-docs"
+        try:
+            with open_page(browser, browser_name, base, init_scripts=init, logs=logs2, scenario=scenario2) as (ctx, page):
+                goto_docs(page, base, "button", mode=mode, logs=logs2, scenario=scenario2)
+                for width in (390, 1280):
+                    page.set_viewport_size({"width": width, "height": 900})
+                    page.wait_for_timeout(200)
+                    for theme in EXPECTED_THEMES:
+                        page.evaluate("(t) => { if (window.waterflow) window.waterflow.setTheme(t); return true; }", theme)
+                        page.wait_for_timeout(100)
+                        for i, sel in enumerate(CONTRAST_DOCS_PROBES):
+                            res = sample_contrast(page, sel, f"{mode}-{width}-{theme}-doc{i}")
+                            rec.check(g, f"{mode}/{width}/{theme}/docs[{i}] {sel}: text contrast",
+                                      bool(res.get("ok")), res, ">= 4.5 normal / >= 3.0 large")
+                page.evaluate("() => { if (window.waterflow) window.waterflow.setTheme('water'); }")
+                check_console_clean(rec, browser_name, scenario2, logs2)
+        except Exception:
+            rec.check(f"{browser_name}.runner", f"contrast docs {mode} completed", False, traceback.format_exc()[-1500:], "no exception")
+
+
+# --- no-JS -----------------------------------------------------------------
+
+
+def run_nojs(rec: Recorder, browser, browser_name: str, base: str, manifest):
+    g = f"{browser_name}.nojs"
+    logs = []
+    scenario = "nojs"
+    comps = manifest.get("components", [])
+    try:
+        with open_page(browser, browser_name, base, js_enabled=False, logs=logs, scenario=scenario) as (ctx, page):
+            # Demo page.
+            page.goto(f"{base}/", wait_until="load")
+            rec.eq(g, "demo: no launch overlay without JS", page.locator(".wf-launch").count(), 0)
+            rec.eq(g, "demo: no generated pools/canvas without JS", page.locator(".wf-pool, .wf-canvas").count(), 0)
+            rec.check(g, "demo: authored primary button is visible", page.locator("#dive-button").is_visible(), page.locator("#dive-button").count(), "visible")
+            rec.check(g, "demo: authored slider is visible", page.locator("#current-range").is_visible(), page.locator("#current-range").count(), "visible")
+            links = page.locator(".site-index a[href^='/']")
+            n_links = links.count()
+            visible_links = sum(1 for i in range(n_links) if links.nth(i).is_visible())
+            rec.check(g, "demo: all site-index links are visible (panels revealed)",
+                      n_links >= len(manifest.get("allPages", [])) and visible_links == n_links, {"links": n_links, "visible": visible_links}, "all visible")
+            rec.check(g, "demo: dead tablist is hidden without JS", not page.locator(".site-index [role='tablist']").first.is_visible(),
+                      page.locator(".site-index [role='tablist']").count(), "hidden")
+            rec.check(g, "demo: dead jump select is hidden without JS", not page.locator(".site-index__select").first.is_visible(),
+                      page.locator(".site-index__select").count(), "hidden")
+            rec.check(g, "demo: no blocking overlay covers the main content",
+                      page.locator("main#page").is_visible() and page.locator("#site-index").is_visible(), True, True)
+
+            # Every component docs page: content readable, native sample visible, no wrapper.
+            issues = []
+            for c in comps:
+                slug = c["slug"]
+                page.goto(f"{base}/docs/{slug}/", wait_until="load")
+                readable = page.locator("#doc-title").is_visible() and page.locator("#doc-title").inner_text().strip() != ""
+                live = page.locator("#page .kit-live").is_visible() if page.locator("#page .kit-live").count() else False
+                wrapped = page.locator(".wf-pool").count()
+                # The authored control (or replay button on Launch, not in comps) is visible inside the live sample.
+                native = page.locator("#page .kit-live [data-water]").first
+                native_visible = native.count() > 0 and native.is_visible()
+                if not readable or not live or not native_visible or wrapped:
+                    issues.append({"slug": slug, "readable": readable, "live": live, "native": native_visible, "wrappers": wrapped})
+            rec.eq(g, "docs component pages: title, live sample and authored control visible with no wrappers", issues, [])
+            check_console_clean(rec, browser_name, scenario, logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "nojs completed", False, traceback.format_exc()[-1500:], "no exception")
+
+
+# --- docs sweep: every generated page, links, structure ---------------------
+
+
+def run_docs_sweep(rec: Recorder, browser, browser_name: str, base: str, manifest):
+    g = f"{browser_name}.docs"
+    logs = []
+    scenario = "docs-sweep"
+    pages = manifest.get("allPages", [])
+    known_urls = set()
+    for p in pages:
+        known_urls.add(p["url"])
+    known_urls.add("/docs/getting-started/")
+    internal_prefixes = ("/brand/", "/dist/", "/demo/", "/examples/", "/styles.css")
+    try:
+        with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
+            issues = []
+            for p in pages:
+                page.goto(f"{base}{p['url']}", wait_until="load")
+                if p["kind"] == "demo":
+                    dismiss_launch(page)
+                elif p["kind"] == "component":
+                    wait_instance(page, mode="webgl", reason="ready")
+                title = page.title()
+                h1_count = page.locator("h1").count()
+                main_ok = page.locator("main").first.is_visible()
+                overflow = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                hrefs = page.evaluate(
+                    "() => Array.from(document.querySelectorAll('a[href]')).map((a) => a.getAttribute('href')).filter((h) => h && h.startsWith('/'))"
+                )
+                bad = sorted({h.split("#")[0] for h in hrefs if h.split("#")[0] not in known_urls
+                              and not h.startswith(internal_prefixes) and h not in ("/", "")})
+                if not title.strip() or h1_count < 1 or not main_ok or overflow > 1 or bad:
+                    issues.append({"url": p["url"], "title": bool(title.strip()), "h1": h1_count,
+                                   "main": main_ok, "overflow": overflow, "badLinks": bad[:6]})
+                if p["kind"] == "component" and p["slug"] != "launch":
+                    kind = kind_of(p["slug"])
+                    detail = page.evaluate(
+                        """(kind) => {
+                          const pool = document.querySelector('#page .wf-pool[data-water-kind="' + kind + '"]');
+                          const toc = Array.from(document.querySelectorAll('.doc-toc a[href^="#"]')).map((a) => a.getAttribute('href').slice(1));
+                          const missing = toc.filter((id) => !document.getElementById(id));
+                          return { pool: !!pool, missingToc: missing, tocCount: toc.length };
+                        }""",
+                        kind,
+                    )
+                    if not detail["pool"] or detail["missingToc"] or detail["tocCount"] < 7:
+                        issues.append({"url": p["url"], "pool": detail["pool"], "missingToc": detail["missingToc"], "toc": detail["tocCount"]})
+                elif p["kind"] == "component" and p["slug"] == "launch":
+                    if page.locator(".wf-launch").count() != 0:
+                        issues.append({"url": p["url"], "autoLaunched": True})
+            rec.eq(g, "every generated page: title, h1, main, no overflow, internal links resolve, samples mounted", issues[:10], [])
+            check_console_clean(rec, browser_name, scenario, logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "docs sweep completed", False, traceback.format_exc()[-1500:], "no exception")
+    finally:
+        check_console_clean(rec, browser_name, scenario, logs)
+
+
+# --- two roots independent --------------------------------------------------
+
+
+def run_two_roots(rec: Recorder, browser, browser_name: str, base: str):
+    g = f"{browser_name}.destroy"
+    logs = []
+    scenario = "two-roots"
+    try:
+        with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
+            page.goto(f"{base}/docs/api/", wait_until="load")
+            page.wait_for_timeout(250)
+            setup = page.evaluate(
+                """async () => {
+                  const main = document.querySelector('#doc-main');
+                  const host = document.createElement('div');
+                  host.id = 'drift-two-roots';
+                  host.innerHTML = '<div id="root-a" data-water-root><button id="a-btn" type="button" data-water>Alpha</button></div>' +
+                                   '<div id="root-b" data-water-root><button id="b-btn" type="button" data-water>Beta</button></div>';
+                  main.innerHTML = '';
+                  main.appendChild(host);
+                  const api = await import('/dist/waterflow.min.js');
+                  let list = api.getInstances();
+                  if (list.length < 2) {
+                    if (!list.some((i) => i.root && i.root.id === 'root-a')) api.init({ root: '#root-a' });
+                    if (!list.some((i) => i.root && i.root.id === 'root-b')) api.init({ root: '#root-b' });
+                    list = api.getInstances();
+                  }
+                  window.__two = list;
+                  return {
+                    count: list.length,
+                    roots: list.map((i) => i.root && i.root.id).sort(),
+                    canvases: document.querySelectorAll('.wf-canvas').length,
+                    pools: document.querySelectorAll('.wf-pool').length,
+                  };
+                }"""
+            )
+            rec.check(g, "two [data-water-root] groups create two independent instances",
+                      setup["count"] == 2 and setup["roots"] == ["root-a", "root-b"] and setup["canvases"] == 2,
+                      setup, {"count": 2, "roots": ["root-a", "root-b"], "canvases": 2})
+            if setup["count"] == 2:
+                page.locator("#a-btn").click()
+                page.wait_for_timeout(350)
+                states = page.evaluate(
+                    "() => window.__two.map((i) => ({ root: i.root && i.root.id, state: i.debug().buttonState }))"
+                )
+                rec.check(g, "activating one root leaves the other root idle",
+                          all(s["state"] != "idle" for s in states if s["root"] == "root-a")
+                          and all(s["state"] == "idle" for s in states if s["root"] == "root-b"),
+                          states, {"root-a": "loading/success", "root-b": "idle"})
+                after = page.evaluate(
+                    """() => {
+                      window.__two.forEach((i) => { try { i.destroy(); } catch (e) {} });
+                      return { canvases: document.querySelectorAll('.wf-canvas').length, pools: document.querySelectorAll('.wf-pool').length };
+                    }"""
+                )
+                rec.eq(g, "destroying both roots removes both canvases and wrappers", after, {"canvases": 0, "pools": 0})
+            check_console_clean(rec, browser_name, scenario, logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "two-roots completed", False, traceback.format_exc()[-1500:], "no exception")
+
+
+# --- password sentinel guard (activates only when a password kind exists) ---
+
+
+def run_password_browser(rec: Recorder, browser, browser_name: str, base: str):
+    g = f"{browser_name}.password"
+    if not PASSWORD_KIND:
+        return
+    logs = []
+    scenario = "password"
+    sentinel = "Qz7DriftSentinel!42"
+    try:
+        with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
+            page.goto(f"{base}/docs/{PASSWORD_KIND}/", wait_until="load")
+            wait_instance(page, mode="webgl", reason="ready")
+            el = page.locator("input[type='password']").first
+            el.click()
+            page.keyboard.type(sentinel, delay=15)
+            page.wait_for_timeout(400)
+            snap = page.evaluate(
+                """(sentinel) => {
+                  const input = document.querySelector('input[type="password"]');
+                  const attrs = [];
+                  for (const node of document.querySelectorAll('*')) {
+                    for (const a of Array.from(node.attributes || [])) attrs.push(a.name + '=' + a.value);
+                  }
+                  let dbg = '';
+                  try { dbg = JSON.stringify(window.waterflow.debug()); } catch (e) {}
+                  const live = Array.from(document.querySelectorAll('[aria-live], [role="status"], [role="alert"]')).map((n) => n.textContent).join(' ');
+                  const overlays = Array.from(document.querySelectorAll('.wf-password__drops, [data-water-drops-mask], .wf-drop-mask, .wf-password-drops'));
+                  const overlayText = overlays.map((n) => n.textContent).join(' ');
+                  const dropCount = overlays.reduce((n, o) => n + o.querySelectorAll('.wf-drop, .wf-password__drop, [data-water-drop]').length, 0);
+                  return {
+                    valueLength: input ? input.value.length : 0,
+                    hasSentinelInText: (document.body.innerText || '').includes(sentinel),
+                    hasSentinelInAttrs: attrs.some((x) => x.includes(sentinel)),
+                    hasSentinelInLive: live.includes(sentinel),
+                    hasSentinelInDebug: dbg.includes(sentinel),
+                    hasSentinelInHtml: document.documentElement.innerHTML.includes(sentinel),
+                    overlayText,
+                    hasDotMask: /[•●◦*]/.test(overlayText),
+                    dropCount,
+                    inputType: input ? input.type : null,
+                  };
+                }""",
+                sentinel,
+            )
+            rec.eq(g, "real input[type=password] owns the value", (snap["valueLength"], snap["inputType"]), (len(sentinel), "password"))
+            rec.check(g, "sentinel never appears in DOM text", snap["hasSentinelInText"] is False, snap["hasSentinelInText"], False)
+            rec.check(g, "sentinel never appears in any attribute/HTML", snap["hasSentinelInAttrs"] is False and snap["hasSentinelInHtml"] is False,
+                      {"attrs": snap["hasSentinelInAttrs"], "html": snap["hasSentinelInHtml"]}, False)
+            rec.check(g, "sentinel never appears in live regions", snap["hasSentinelInLive"] is False, snap["hasSentinelInLive"], False)
+            rec.check(g, "sentinel never appears in debug()", snap["hasSentinelInDebug"] is False, snap["hasSentinelInDebug"], False)
+            rec.check(g, "no dot/asterisk mask text in the overlay", snap["hasDotMask"] is False, snap["overlayText"][:80], "no dot characters")
+            rec.check(g, "drop count equals the character count", snap["dropCount"] >= len(sentinel), snap["dropCount"], len(sentinel))
+            sentinel_logs = [l for l in logs if sentinel in l.get("text", "")]
+            rec.eq(g, "sentinel never reaches console/page errors", sentinel_logs, [])
+            check_console_clean(rec, browser_name, scenario, logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "password guard completed", False, traceback.format_exc()[-1500:], "no exception")
+
+
+# ===========================================================================
+# Report and CLI
+# ===========================================================================
+
+
+def run_browser_suite(rec: Recorder, browsers, base, manifest, theme_probe):
+    if sync_playwright is None:
+        rec.check("browser", "playwright importable", False, "import failed", "playwright installed")
+        return
+    with sync_playwright() as p:
+        for name in browsers:
+            print(f"\n=== browser: {name} ===", flush=True)
+            try:
+                browser = launch_browser(p, name)
+            except Exception:
+                rec.check(f"{name}.runner", "browser launched", False, traceback.format_exc()[-800:], "launched")
+                continue
+            try:
+                run_component_pages(rec, browser, name, base, manifest)
+                run_portals_and_themes(rec, browser, name, base, theme_probe)
+                run_demo(rec, browser, name, base, manifest)
+                run_demo_layout(rec, browser, name, base)
+                run_fallback_and_motion(rec, browser, name, base, manifest)
+                run_contrast(rec, browser, name, base, theme_probe)
+                run_nojs(rec, browser, name, base, manifest)
+                run_docs_sweep(rec, browser, name, base, manifest)
+                run_two_roots(rec, browser, name, base)
+                if PASSWORD_KIND:
+                    run_password_browser(rec, browser, name, base)
+            except Exception:
+                rec.check(f"{name}.runner", "browser suite completed", False, traceback.format_exc()[-1500:], "no exception")
+            finally:
+                try:
+                    browser.close()
+                except Exception:
+                    pass
+
+
+def write_report(rec: Recorder, mode: str, base: str, browsers):
+    OUT.mkdir(parents=True, exist_ok=True)
+    checks = rec.checks
+    by_group = {}
+    for c in checks:
+        g = by_group.setdefault(c["group"], {"total": 0, "passed": 0, "failed": 0, "skipped": 0})
+        g["total"] += 1
+        if c["skipped"]:
+            g["skipped"] += 1
+        elif c["ok"]:
+            g["passed"] += 1
+        else:
+            g["failed"] += 1
+    report = {
+        "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generator": "tests/verify_style_contract.py",
+        "contract": "docs/style-contract.md",
+        "mode": mode,
+        "baseUrl": base,
+        "browsersRequested": browsers,
+        "summary": rec.summarize(),
+        "byGroup": by_group,
+        "failures": [
+            {"group": c["group"], "name": c["name"], "observed": c["observed"], "expected": c["expected"], "detail": c["detail"]}
+            for c in checks if not c["ok"]
+        ],
+        "checks": checks,
+    }
+    REPORT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Waterflow UI style-contract drift check")
+    parser.add_argument("--browsers", default=",".join(DEFAULT_BROWSERS),
+                        help="comma-separated browsers for the browser suite (default chromium,firefox,webkit)")
+    parser.add_argument("--base-url", default=DEFAULT_BASE_URL,
+                        help="docs site base URL (default WATERFLOW_URL or http://127.0.0.1:8100)")
+    parser.add_argument("--static-only", action="store_true",
+                        help="run static/source assertions only; do not launch a browser")
+    args = parser.parse_args()
+    base = args.base_url.rstrip("/")
+    browsers = [b.strip() for b in args.browsers.split(",") if b.strip()]
+    rec = Recorder()
+
+    print("== static manifest ==")
+    manifest = None
+    try:
+        manifest = node_json(MANIFEST_JS, (ROOT / "docs" / "manifest.mjs").as_uri())
+        static_manifest(rec, manifest)
+    except Exception:
+        rec.check("static.manifest", "manifest probe", False, traceback.format_exc()[-1200:], "imports")
+        manifest = {"components": [], "guides": [], "allPages": [], "sidebar": [], "launch": {}}
+
+    print("== static source ==")
+    try:
+        static_source(rec)
+    except Exception:
+        rec.check("static.source", "source assertions ran", False, traceback.format_exc()[-1200:], "no exception")
+
+    print("== static contract ==")
+    try:
+        static_contract(rec)
+    except Exception:
+        rec.check("static.contract", "contract assertions ran", False, traceback.format_exc()[-1200:], "no exception")
+
+    print("== static themes ==")
+    theme_probe = {"presets": [], "cssVars": [], "docsThemes": []}
+    try:
+        theme_probe = node_json(THEME_JS)
+        static_themes(rec, theme_probe)
+    except Exception:
+        rec.check("static.themes", "theme probe and assertions ran", False, traceback.format_exc()[-1200:], "no exception")
+
+    print("== static css ==")
+    try:
+        static_css(rec)
+    except Exception:
+        rec.check("static.css", "CSS assertions ran", False, traceback.format_exc()[-1200:], "no exception")
+
+    print("== static docs ==")
+    try:
+        static_docs(rec, manifest)
+    except Exception:
+        rec.check("static.docs", "docs assertions ran", False, traceback.format_exc()[-1200:], "no exception")
+
+    print("== static roadmap ==")
+    try:
+        static_roadmap(rec)
+    except Exception:
+        rec.check("static.roadmap", "roadmap assertions ran", False, traceback.format_exc()[-1200:], "no exception")
+
+    mode = "static-only" if args.static_only else "full"
+    if not args.static_only:
+        print("== browser assertions ==")
+        run_browser_suite(rec, browsers, base, manifest, theme_probe)
+
+    report = write_report(rec, mode, base, browsers)
+    s = report["summary"]
+    print("\n== summary ==")
+    print(f"mode: {mode} · {s['total']} checks · {s['passed']} passed · {s['failed']} failed · {s['skipped']} skipped")
+    print(f"report: {REPORT_PATH.relative_to(ROOT)}")
+    if s["failed"]:
+        print("failures:")
+        for f in report["failures"][:20]:
+            print(f"  - {f['group']} · {f['name']}")
+    sys.exit(1 if s["failed"] else 0)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(130)

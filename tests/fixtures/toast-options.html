@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Waterflow — toast options fixture</title>
+  <link rel="stylesheet" href="../../dist/waterflow.min.css" />
+  <style>
+    html, body { margin: 0; padding: 0; min-height: 100%; background: #f2ead9; color: #172b2f; font-family: sans-serif; }
+    .art { height: 180px; background: linear-gradient(135deg, #0b3a44 0%, #0f7f8a 55%, #e7b34b 130%); }
+    #toast-options-root { padding: 24px 16px; min-height: 260px; }
+    #toast-options { min-width: 220px; max-width: 340px; }
+  </style>
+</head>
+<body>
+  <div class="art">Toast options fixture art</div>
+  <div id="toast-options-root" data-water-root>
+    <output id="toast-options" data-water aria-live="polite" aria-atomic="true"></output>
+  </div>
+  <script type="module">
+    import Waterflow from '../../dist/waterflow.min.js';
+    window.__wfToastOpts = Waterflow.init({ root: '#toast-options-root', toastDrops: 2, toastSpeed: 2, toastMs: 900 });
+  </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+/**
+ * Site manifest for the Waterflow UI documentation site.
+ *
+ * One source of truth for page order, slugs, numbers, titles, summaries and
+ * the sidebar groups. The generator (scripts/build-docs.mjs) and the page
+ * modules in docs/pages/ read from here.
+ */
+
+export const SITE = {
+  name: 'Waterflow UI',
+  url: 'https://waterflowui.loc.cc',
+  version: '0.1.0',
+  tagline: 'Water as interface material',
+  credit: { label: 'LiquidGlass', href: 'https://liquidglass.onemorethink.dev/' },
+  license: 'MIT',
+};
+
+/** The thirteen controls, in documentation order (numbers 01–13). */
+export const COMPONENTS = [
+  {
+    slug: 'button',
+    num: '01',
+    name: 'Button',
+    summary: 'A real button that fills like a vessel and spills over its rim, bending the page behind it.',
+  },
+  {
+    slug: 'slider',
+    num: '02',
+    name: 'Slider',
+    summary: 'A native range input whose channel keeps a current, pushes a bow wave and leaves a wake.',
+  },
+  {
+    slug: 'switch',
+    num: '03',
+    name: 'Switch',
+    summary: 'A real checkbox dressed as a switch that opens a sluice across its pool and drains it again.',
+  },
+  {
+    slug: 'tabs',
+    num: '04',
+    name: 'Tabs',
+    summary: 'An ARIA tablist over a water pool where a bright lens slides under the selected tab.',
+  },
+  {
+    slug: 'progress',
+    num: '05',
+    name: 'Progress',
+    summary: 'A native progress vessel that fills left to right with a moving crest.',
+  },
+  {
+    slug: 'toast',
+    num: '06',
+    name: 'Toast',
+    summary: 'A polite live region where drops fall, run together and merge into one pool that opens into the message — drop count and speed configurable.',
+  },
+  {
+    slug: 'field',
+    num: '07',
+    name: 'Field',
+    summary: 'A real text field or textarea whose pool rises with its text while a lens tracks the caret.',
+  },
+  {
+    slug: 'radios',
+    num: '08',
+    name: 'Radios',
+    summary: 'Native radio inputs with a water lens under the selected label and a wake across the pool.',
+  },
+  {
+    slug: 'disclosure',
+    num: '09',
+    name: 'Disclosure',
+    summary: 'A real button with aria-expanded that pours water up the column and toggles its panel.',
+  },
+  {
+    slug: 'meter',
+    num: '10',
+    name: 'Meter',
+    summary: 'A native meter drawn as a water gauge whose fill and crest are tinted by zone.',
+  },
+  {
+    slug: 'checkbox',
+    num: '11',
+    name: 'Checkbox',
+    summary: 'A real checkbox in a square pool: shallow off, raised on, half-way mixed.',
+  },
+  {
+    slug: 'select',
+    num: '12',
+    name: 'Select',
+    summary: 'A native single select whose pool level follows the chosen option, with a water-styled option list.',
+  },
+  {
+    slug: 'toggle-group',
+    num: '13',
+    name: 'Toggle group',
+    summary: 'A group of aria-pressed buttons that each raise the pool a step when pressed.',
+  },
+];
+
+/** The launch screen — page 14, documented beside the components. */
+export const LAUNCH = {
+  slug: 'launch',
+  num: '14',
+  name: 'Launch',
+  summary: 'A full-viewport water launch screen — the Button spills for 500 ms before melting — that drains in uneven fingers to reveal the page.',
+};
+
+/** Components 01–14 in pager order. */
+export const COMPONENT_PAGES = [...COMPONENTS, LAUNCH];
+
+/** The four guide pages (Getting started is /docs/). */
+export const GUIDES = [
+  {
+    slug: 'getting-started',
+    url: '/docs/',
+    name: 'Getting started',
+    nav: 'Getting started',
+    summary: 'Add Waterflow UI to a page, mount your first control and find your way around the docs.',
+  },
+  {
+    slug: 'themes',
+    url: '/docs/themes/',
+    name: 'Themes',
+    nav: 'Themes',
+    summary: 'Eight water presets, custom colours and the CSS variables every pool reads.',
+  },
+  {
+    slug: 'api',
+    url: '/docs/api/',
+    name: 'API reference',
+    nav: 'API',
+    summary: 'Waterflow.init, launch, the instance members, state helpers, events and styling hooks.',
+  },
+  {
+    slug: 'browser-support',
+    url: '/docs/browser-support/',
+    name: 'Browser support',
+    nav: 'Browser support',
+    summary: 'Engines, WebGL2 with the CSS still-water fallback, reduced motion and snapshot limits.',
+  },
+];
+
+export const slugOfKind = (kind) => (kind === 'toggle' ? 'toggle-group' : kind);
+export const componentHref = (slug) => `/docs/${slug}/`;
+export const pageUrl = (slug) => (slug === 'getting-started' ? '/docs/' : `/docs/${slug}/`);
+
+/** Sidebar: 19 links in three groups. */
+export const SIDEBAR = [
+  {
+    title: 'Demo',
+    items: [{ label: 'Live demo', href: '/', match: '/' }],
+  },
+  {
+    title: 'Get started',
+    items: GUIDES.map((g) => ({ label: g.nav, href: g.url })),
+  },
+  {
+    title: 'Components',
+    items: COMPONENT_PAGES.map((c) => ({ label: c.name, num: c.num, href: componentHref(c.slug) })),
+  },
+];
+
+export const ALL_PAGES = [
+  { kind: 'demo', slug: 'demo', url: '/', out: 'index.html', title: 'Waterflow UI — live water components demo', nav: '/' },
+  ...COMPONENT_PAGES.map((c) => ({ kind: 'component', ...c, url: componentHref(c.slug), out: `docs/${c.slug}/index.html`, nav: componentHref(c.slug) })),
+  ...GUIDES.map((g) => ({ kind: 'guide', ...g, out: g.slug === 'getting-started' ? 'docs/index.html' : `docs/${g.slug}/index.html` })),
+];

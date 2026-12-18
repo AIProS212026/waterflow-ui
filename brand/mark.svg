@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Waterflow UI — Refractive Pill mark">
+  <style>
+    .wf-c1m-s-accent { stop-color: var(--wf-w-accent, #5ee6d8); }
+    .wf-c1m-s-mid { stop-color: var(--wf-w-mid, #27b0b3); }
+    .wf-c1m-s-base { stop-color: var(--wf-w-base, #0c8b96); }
+    .wf-c1m-s-deep { stop-color: var(--wf-w-deep, #04505f); }
+    .wf-c1m-s-hi { stop-color: var(--wf-w-hi, #b8fff4); }
+    .wf-c1m-s-light { stop-color: var(--wf-w-light, #9ef2e8); }
+    .wf-c1m-stroke-hi { stroke: var(--wf-w-hi, #b8fff4); }
+  </style>
+  <defs>
+    <clipPath id="wf-c1-mark-tile">
+      <rect x="2" y="2" width="60" height="60" rx="16"/>
+    </clipPath>
+    <clipPath id="wf-c1-mark-wave">
+      <path d="M 0 32 C 12 24, 22 24, 32 31 C 42 38, 52 38, 64 30 L 64 64 L 0 64 Z"/>
+    </clipPath>
+    <clipPath id="wf-c1-mark-above">
+      <path d="M 0 0 L 64 0 L 64 30 C 52 38, 42 38, 32 31 C 22 24, 12 24, 0 32 Z"/>
+    </clipPath>
+    <linearGradient id="wf-c1-mark-bg" x1="0" y1="2" x2="0" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0a353e"/>
+      <stop offset="100%" stop-color="#041c22"/>
+    </linearGradient>
+    <linearGradient id="wf-c1-mark-water" x1="0" y1="24" x2="0" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" class="wf-c1m-s-accent" stop-color="#5ee6d8" stop-opacity="0.92"/>
+      <stop offset="36%" class="wf-c1m-s-mid" stop-color="#27b0b3" stop-opacity="0.92"/>
+      <stop offset="72%" class="wf-c1m-s-base" stop-color="#0c8b96" stop-opacity="0.95"/>
+      <stop offset="100%" class="wf-c1m-s-deep" stop-color="#04505f" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="wf-c1-mark-caustic" x1="0" y1="24" x2="0" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" class="wf-c1m-s-hi" stop-color="#b8fff4" stop-opacity="0.58"/>
+      <stop offset="100%" class="wf-c1m-s-light" stop-color="#9ef2e8" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#wf-c1-mark-tile)">
+    <rect x="2" y="2" width="60" height="60" fill="url(#wf-c1-mark-bg)"/>
+
+    <!-- Unbent cream stripes above water, clipped at the waterline -->
+    <g fill="#f4ead7" clip-path="url(#wf-c1-mark-above)">
+      <path d="M 15.8 2 L 23.8 2 L 12.4 40 L 4.4 40 Z"/>
+      <path d="M 32.8 2 L 40.8 2 L 29.4 40 L 21.4 40 Z"/>
+      <path d="M 49.8 2 L 57.8 2 L 46.4 40 L 38.4 40 Z"/>
+    </g>
+
+    <!-- Water pool & refracted submerged stripes -->
+    <g clip-path="url(#wf-c1-mark-wave)">
+      <rect x="2" y="24" width="60" height="38" fill="url(#wf-c1-mark-water)"/>
+      <g fill="url(#wf-c1-mark-caustic)">
+        <path d="M 7.69 20 L 15.69 20 L 20.49 68 L 12.49 68 Z"/>
+        <path d="M 23.72 20 L 31.72 20 L 36.52 68 L 28.52 68 Z"/>
+        <path d="M 38.17 20 L 46.17 20 L 50.97 68 L 42.97 68 Z"/>
+      </g>
+    </g>
+
+    <!-- Meniscus shadow and luminous crest -->
+    <path d="M 0 32 C 12 24, 22 24, 32 31 C 42 38, 52 38, 64 30" transform="translate(0, 2)" fill="none" stroke="#041c22" stroke-opacity="0.32" stroke-width="3"/>
+    <path d="M 0 32 C 12 24, 22 24, 32 31 C 42 38, 52 38, 64 30" fill="none" stroke="#b8fff4" class="wf-c1m-stroke-hi" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Subtle inner rim -->
+  <rect x="2.625" y="2.625" width="58.75" height="58.75" rx="15.375" fill="none" stroke="#b8fff4" class="wf-c1m-stroke-hi" stroke-opacity="0.22" stroke-width="1.25"/>
+</svg>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Waterflow — known-limits fixture</title>
+  <link rel="stylesheet" href="../../dist/waterflow.min.css" />
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; background: #ffffff; color: #123; font-family: sans-serif; }
+    .art { height: 120px; background: linear-gradient(135deg, #0b3a44 0%, #0f7f8a 55%, #e7b34b 130%); }
+    .stack { display: flex; flex-direction: column; gap: 14px; padding: 20px; max-width: 400px; box-sizing: border-box; background: #f4efe3; }
+    .stack label { font-weight: 700; }
+    #lim-field, #lim-field-wide, #lim-notes { width: 100%; max-width: 100%; font: 16px/1.4 Arial, Helvetica, sans-serif; }
+    #lim-panel-a, #lim-panel-b, #lim-panel-c { padding: 10px 12px; border: 2px solid #123; border-radius: 10px; background: #fff8ea; }
+    #lim-button { align-self: flex-start; }
+    #lim-out-plain, #lim-out-blind { display: inline-block; }
+    /* capture root: deterministic colours so pixel counts tell whether live form
+       state (typed text, select option, checked boxes, range/progress/meter
+       values) reached the snapshot. Password text is cyan and must never be
+       copied. */
+    #cap-root { width: 440px; padding: 16px; box-sizing: border-box; background: #101820; color: #ffffff; font: 16px/1.4 monospace; }
+    #cap-root label { display: block; margin-top: 10px; font: 12px/1.2 monospace; color: #808080; }
+    #cap-text, #cap-notes, #cap-select, #cap-password {
+      display: block; width: 100%; box-sizing: border-box; font: 20px/1.4 monospace;
+      background: #000000; color: #ff00ff; border: 1px solid #444444;
+    }
+    #cap-notes { height: 66px; resize: none; }
+    #cap-password { color: #00ffff; }
+    #cap-check, #cap-radio { width: 40px; height: 40px; accent-color: #00ff00; }
+    #cap-range { width: 300px; accent-color: #00ffff; }
+    #cap-progress, #cap-meter { display: block; width: 300px; height: 30px; accent-color: #ffff00; }
+  </style>
+</head>
+<body>
+  <div class="art">Known-limits fixture art</div>
+  <div class="stack">
+    <label for="lim-disclosure">Tide notes</label>
+    <button type="button" id="lim-disclosure" data-water aria-expanded="false" aria-controls="lim-panel-a">Show tide notes</button>
+    <div id="lim-panel-a" hidden>Panel A: first panel.</div>
+    <div id="lim-panel-b" hidden>Panel B: added to aria-controls later.</div>
+
+    <output id="lim-out-plain" data-water>Plain readout</output>
+    <output id="lim-out-explicit" data-water="toast" aria-live="polite">Saved</output>
+    <output id="lim-out-live" data-water role="status">Status line</output>
+    <output id="lim-out-blind" data-water>Another plain readout</output>
+
+    <label for="lim-field">Lagoon narrow</label>
+    <input id="lim-field" type="text" data-water value="iiii" />
+    <label for="lim-field-wide">Lagoon wide</label>
+    <input id="lim-field-wide" type="text" data-water value="MMMM" />
+    <label for="lim-notes">Notes</label>
+    <textarea id="lim-notes" data-water>Calm</textarea>
+
+    <button type="button" id="lim-button" data-water>Limits button</button>
+  </div>
+
+  <div id="cap-root">
+    <label for="cap-text">text</label>
+    <input id="cap-text" type="text" value="" />
+    <label for="cap-notes">notes</label>
+    <textarea id="cap-notes"></textarea>
+    <label for="cap-select">select</label>
+    <select id="cap-select">
+      <option value="i">i</option>
+      <option value="wide">MMMMMMMMMMMMMMMMMMMM</option>
+    </select>
+    <label><input id="cap-check" type="checkbox" /> check</label>
+    <label><input id="cap-radio" type="radio" name="cap-radios" /> radio</label>
+    <input id="cap-range" type="range" min="0" max="100" value="0" />
+    <progress id="cap-progress" max="100" value="0"></progress>
+    <meter id="cap-meter" min="0" max="100" value="0"></meter>
+    <label for="cap-password">password</label>
+    <input id="cap-password" type="password" value="" />
+  </div>
+  <script type="module" src="../../dist/waterflow.min.js"></script>
+</body>
+</html>

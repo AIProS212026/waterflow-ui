@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Waterflow — bare page fixture</title>
+  <link rel="stylesheet" href="../../dist/waterflow.min.css" />
+  <style>
+    body { margin: 0; padding: 24px; background: #f2ead9; color: #172b2f; font-family: sans-serif; }
+    .spacer { height: 150px; }
+  </style>
+</head>
+<body>
+  <div class="spacer" id="top">bare page — no framework, no init script</div>
+  <button type="button" id="bare-button" data-water>Go</button>
+  <div class="spacer"></div>
+  <input id="bare-range" type="range" min="0" max="10" step="1" value="5" data-water />
+  <div class="spacer"></div>
+  <script type="module" src="../../dist/waterflow.min.js"></script>
+</body>
+</html>
