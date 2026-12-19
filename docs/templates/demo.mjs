@@ -47,6 +47,15 @@ import timePickerMod from '../pages/time-picker.mjs';
 import colourPickerMod from '../pages/colour-picker.mjs';
 import fileDropMod from '../pages/file-drop.mjs';
 import dualRangeMod from '../pages/dual-range.mjs';
+import ratingMod from '../pages/rating.mjs';
+import tagInputMod from '../pages/tag-input.mjs';
+import passwordFieldMod from '../pages/password-field.mjs';
+import calendarMod from '../pages/calendar.mjs';
+import breadcrumbMod from '../pages/breadcrumb.mjs';
+import paginationMod from '../pages/pagination.mjs';
+import stepperMod from '../pages/stepper.mjs';
+import treeViewMod from '../pages/tree-view.mjs';
+import bottomTabBarMod from '../pages/bottom-tab-bar.mjs';
 
 const MODULES = {
   button: buttonMod,
@@ -78,6 +87,15 @@ const MODULES = {
   'colour-picker': colourPickerMod,
   'file-drop': fileDropMod,
   'dual-range': dualRangeMod,
+  rating: ratingMod,
+  'tag-input': tagInputMod,
+  'password-field': passwordFieldMod,
+  calendar: calendarMod,
+  breadcrumb: breadcrumbMod,
+  pagination: paginationMod,
+  stepper: stepperMod,
+  'tree-view': treeViewMod,
+  'bottom-tab-bar': bottomTabBarMod,
 };
 
 const CSS_KINDS = {
@@ -88,6 +106,10 @@ const CSS_KINDS = {
   'colour-picker': 'color',
   'file-drop': 'filedrop',
   'dual-range': 'range',
+  'tag-input': 'tag',
+  'password-field': 'password',
+  'tree-view': 'tree',
+  'bottom-tab-bar': 'bottomtabs',
 };
 const cssKind = (slug) => CSS_KINDS[slug] || slug;
 
@@ -147,9 +169,27 @@ const INTROS = {
     'A file input slid under a water pool. Drag files over it to ripple and release, or tap to browse — the list, meta and level follow the count and size.',
   'dual-range':
     'Two real range inputs in one channel. Drag either lens-shaped handle, or Tab to a thumb and use the arrow keys — the water fills the span between them.',
+  rating:
+    'Native radios drawn as five water drops. Pick a drop to fill the ones up to it, hover to preview, or click the same drop again to clear.',
+  'tag-input':
+    'A real text entry that mints removable chips. Type and press Enter or comma to add, Backspace in an empty field to remove the last one — capped at six.',
+  'password-field':
+    'A real password input that masks each character with a water drop — never dots — and reports strength in words. The value never leaves the input. This sample starts empty, so type into it to see the drops and the meter fill.',
+  calendar:
+    'A month grid of real buttons built over a static fallback. Arrows move by day, Page Up and Page Down change month, Enter selects — bounded to the low-water window.',
+  breadcrumb:
+    'A real nav and list with a water lens behind the current page. The trail wraps on narrow screens and its links navigate normally.',
+  pagination:
+    'A real nav of page links with ellipsis gaps and a sliding lens. Arrows walk the visible pages, Enter follows the link.',
+  stepper:
+    'A wizard trail over three panels. Completed and current steps stay reachable, upcoming steps stay locked, and the lens slides to the current step.',
+  'tree-view':
+    'An ARIA tree of reef habitats. Arrows move between visible rows, Left and Right collapse or expand, Enter selects — the lens sits behind the selected row.',
+  'bottom-tab-bar':
+    'A bottom tab bar fixed in the thumb zone. Arrow keys cycle the destinations, Enter follows the link, and the lens slides under the active tab.',
 };
 
-/** Full-width bands 03–29, in document order (one control each). */
+/** Full-width bands 03–38, in document order (one control each). */
 const POOLS = [
   { slug: 'switch', kind: 'switch', num: '03', label: 'SWITCH', labelledby: 'switch-label', titleId: 'kit-switch-title', ink: false },
   { slug: 'tabs', kind: 'tabs', num: '04', label: 'TABS', labelledby: 'kit-tabs-title', titleId: 'kit-tabs-title', ink: true },
@@ -178,6 +218,15 @@ const POOLS = [
   { slug: 'colour-picker', kind: 'color', num: '27', label: 'COLOUR PICKER', labelledby: 'color-label', titleId: 'color-card-title', ink: true },
   { slug: 'file-drop', kind: 'filedrop', num: '28', label: 'FILE DROP', labelledby: 'filedrop-label', titleId: 'filedrop-card-title', ink: true },
   { slug: 'dual-range', kind: 'range', num: '29', label: 'DUAL-THUMB RANGE', labelledby: 'range-label', titleId: 'range-card-title', ink: true },
+  { slug: 'rating', kind: 'rating', num: '30', label: 'RATING', labelledby: 'rating-label', titleId: 'rating-card-title', ink: true },
+  { slug: 'tag-input', kind: 'tag', num: '31', label: 'TAG INPUT', labelledby: 'tag-label', titleId: 'tag-input-card-title', ink: true },
+  { slug: 'password-field', kind: 'password', num: '32', label: 'PASSWORD FIELD', labelledby: 'password-label', titleId: 'password-field-card-title', ink: true },
+  { slug: 'calendar', kind: 'calendar', num: '33', label: 'CALENDAR', labelledby: 'calendar-label', titleId: 'calendar-card-title', ink: true },
+  { slug: 'breadcrumb', kind: 'breadcrumb', num: '34', label: 'BREADCRUMB', labelledby: 'breadcrumb-label', titleId: 'breadcrumb-card-title', ink: true },
+  { slug: 'pagination', kind: 'pagination', num: '35', label: 'PAGINATION', labelledby: 'pagination-label', titleId: 'pagination-card-title', ink: true },
+  { slug: 'stepper', kind: 'stepper', num: '36', label: 'STEPPER', labelledby: 'stepper-label', titleId: 'stepper-card-title', ink: true },
+  { slug: 'tree-view', kind: 'tree', num: '37', label: 'TREE VIEW', labelledby: 'tree-label', titleId: 'tree-view-card-title', ink: true },
+  { slug: 'bottom-tab-bar', kind: 'bottomtabs', num: '38', label: 'BOTTOM TAB BAR', labelledby: 'bottomtabs-label', titleId: 'bottom-tab-bar-card-title', ink: true },
 ];
 
 /**
@@ -244,7 +293,7 @@ ${HERO_FRAME_INNER}    </div>
        ============================================================ -->
   <section class="stage stage--index" id="site-index" aria-labelledby="site-index-title">
     <div class="stage__inner">
-      <p class="kit-eyebrow" aria-hidden="true">SITE INDEX · THIRTY-FIVE PAGES</p>
+      <p class="kit-eyebrow" aria-hidden="true">SITE INDEX · FORTY-FOUR PAGES</p>
       <h2 class="kit-title" id="site-index-title">Find your way</h2>
       <p class="kit-intro">Switch the tabs to browse every page as real links, or use the jump list to go straight there. The same index sits in the docs sidebar and phone drawer.</p>
       <nav class="site-index-nav" aria-label="Site index">
@@ -260,7 +309,7 @@ ${indent(siteIndex({ prefix: 'site', currentHref: '/', live: true, context: 'dem
     <div class="stage__inner">
       <p class="intro-eyebrow" aria-hidden="true">DOCUMENTATION · A NOTE ON THE MATERIAL</p>
       <h2 class="intro-title" id="intro-title">The material is water.</h2>
-      <p class="intro-lead">A small component library where water is the interface material: twenty-nine real, accessible HTML controls sit in shallow pools that bend a live snapshot of the page, and a launch screen drains to reveal it. The site index above is built from the library's own Tabs and Select — with real links inside.</p>
+      <p class="intro-lead">A small component library where water is the interface material: thirty-eight real, accessible HTML controls sit in shallow pools that bend a live snapshot of the page, and a launch screen drains to reveal it. The site index above is built from the library's own Tabs and Select — with real links inside.</p>
       <ul class="intro-points">
         <li><strong>Real controls.</strong> Native HTML, keys, screen readers.</li>
         <li><strong>Never stuck.</strong> CSS still water without WebGL2.</li>
@@ -290,14 +339,14 @@ ${CURRENT_FRAME_INNER}      </div>
 ${POOLS.map(kitSection).join('\n\n')}
 
   <!-- ============================================================
-       STAGE 30 — THE LAUNCH SCREEN
+       STAGE 39 — THE LAUNCH SCREEN
        The welcome screen is part of the library: Waterflow.launch()
        runs it on load (demo.js) with the library's own Button component
        as its start control, and the button below runs it again.
        ============================================================ -->
   <section class="stage stage--launch" id="launch" aria-labelledby="launch-stage-title">
     <div class="stage__inner">
-      <p class="kit-eyebrow" aria-hidden="true">30 / THE LAUNCH SCREEN</p>
+      <p class="kit-eyebrow" aria-hidden="true">39 / THE LAUNCH SCREEN</p>
       <h2 class="kit-title" id="launch-stage-title">Drain to reveal${anchorHandle('launch', 'Launch')}</h2>
       <p class="kit-intro">The welcome screen you just passed through is part of the library: one call, the library's own Button component over a sheet of water that tears into uneven fingers and falls off the bottom edge.</p>
       <div class="launch-replay-row">
@@ -310,8 +359,8 @@ ${POOLS.map(kitSection).join('\n\n')}
 
   <footer class="colophon">
     <div class="colophon__brand">Waterflow<sup>°</sup></div>
-    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. Thirty-one pools on this page — the twenty-nine controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
-    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Textarea<br />Menu · Dialog · Tooltip<br />Badge · Card · Table<br />Combobox · Number stepper<br />One-time code · Search<br />Date picker · Time picker<br />Colour picker · File drop<br />Dual-thumb range · Launch</div>
+    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. Forty pools on this page — the thirty-eight controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
+    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Textarea<br />Menu · Dialog · Tooltip<br />Badge · Card · Table<br />Combobox · Number stepper<br />One-time code · Search<br />Date picker · Time picker<br />Colour picker · File drop<br />Dual-thumb range · Rating<br />Tag input · Password field<br />Calendar · Breadcrumb<br />Pagination · Stepper<br />Tree view · Bottom tab bar<br />Launch</div>
   </footer>
 
   <div class="toast-dock" data-water-ui>

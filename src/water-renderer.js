@@ -100,6 +100,15 @@ const KIND_INDEX = Object.freeze({
   color: 27,
   filedrop: 28,
   range: 29,
+  rating: 30,
+  tag: 31,
+  password: 32,
+  calendar: 33,
+  breadcrumb: 34,
+  pagination: 35,
+  stepper: 36,
+  tree: 37,
+  bottomtabs: 38,
 });
 
 function compileShader(gl, type, source) {

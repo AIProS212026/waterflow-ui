@@ -7,11 +7,12 @@
 # waterflow-ui
 
 Water as an interface material. Waterflow UI is a small, zero-dependency component
-library: twenty-nine real, accessible HTML controls — **button, slider, switch,
+library: thirty-eight real, accessible HTML controls — **button, slider, switch,
 tabs, progress, toast, field, radios, disclosure, meter, checkbox, select,
 toggle group, textarea, menu, dialog, tooltip, badge, card, table, combobox,
 number stepper, one-time code, search, date picker, time picker, colour
-picker, file drop, dual-thumb range** — each sitting in a shallow
+picker, file drop, dual-thumb range, rating, tag input, password field,
+calendar, breadcrumb, pagination, stepper, tree view, bottom tab bar** — each sitting in a shallow
 pool whose surface bends a live snapshot of the page behind it, ripples when
 touched and settles when left alone. It also ships a reusable full-viewport
 **launch screen** (`Waterflow.launch()`) that liquefies and drains away to reveal
@@ -26,14 +27,15 @@ left like a tide coming in.
   (text, number, search, checkbox, radio, range, date, time, colour, file),
   `<select>`, `<textarea>`, `<dialog>`, `<table>`, `<progress>`, `<meter>`,
   `<output>` or an ARIA widget (`tablist`, `progressbar`, `radiogroup`, `group`
-  of `aria-pressed` buttons, `menu`, `combobox` + `listbox`, `tooltip`, code and
-  range groups); keyboard, form and screen-reader behaviour stay intact — no
+  of `aria-pressed` buttons, `menu`, `combobox` + `listbox`, `tooltip`, `grid`,
+  `tree`, code, range and tag groups); keyboard, form and screen-reader behaviour stay intact — no
   fake divs replace the real element. Usage is declarative: add `data-water` and
   the library mounts the water around it (explicit `data-water="…"` opts into
   the kinds that share a tag with another component — `checkbox`, `textarea`,
   `menu`, `dialog`, `tooltip`, `badge`, `card`, `table`, `combobox`, `number`,
-  `code`, `search`, `date`, `time`, `color`, `filedrop`, `range`; a bare
-  `<input type="checkbox" data-water>` stays a Switch and a plain
+  `code`, `search`, `date`, `time`, `color`, `filedrop`, `range`, `rating`,
+  `tag`, `password`, `calendar`, `breadcrumb`, `pagination`, `stepper`, `tree`,
+  `bottomtabs`; a bare `<input type="checkbox" data-water>` stays a Switch and a plain
   `<textarea data-water>` stays a Field).
 - **Never stuck.** WebGL2 renders the water. When WebGL2 is unavailable, when
   `prefers-reduced-motion: reduce` is set, when the page snapshot fails, or when
@@ -63,7 +65,7 @@ left like a tide coming in.
 **Live demo:** <https://waterflowui.loc.cc/> — the documentation site: the
 all-components demo on `/` (the library launch screen on every visit, then the
 **site index** built from the library's own Tabs and Select, an introduction,
-twenty-nine live controls on preview cards whose titles open their pages, launch
+thirty-eight live controls on preview cards whose titles open their pages, launch
 replay and the eight-theme dock — no code blocks). **Documentation** lives under
 <https://waterflowui.loc.cc/docs/>: four guides
 ([getting started](https://waterflowui.loc.cc/docs/),
@@ -219,14 +221,16 @@ declarative `data-water-launch` element and the event.
 
 ## Components
 
-All twenty-nine are detected from the real element and its role/tag, with
+All thirty-eight are detected from the real element and its role/tag, with
 explicit opt-ins where one tag serves several components: `data-water="checkbox"`
 (a bare `<input type="checkbox" data-water>` stays a Switch),
 `data-water="textarea"` (a plain `<textarea data-water>` stays the single-line
 Field), `data-water="menu"`/`"dialog"`/`"tooltip"` on a button (or a link for
-tooltip), `data-water="badge"`/`"card"`/`"table"`/`"combobox"`, and the Batch 2
+tooltip), `data-water="badge"`/`"card"`/`"table"`/`"combobox"`, the Batch 2
 kinds `data-water="number"`/`"code"`/`"search"`/`"date"`/`"time"`/`"color"`/
-`"filedrop"`/`"range"`. There is no `data-water="swim"` style kind option.
+`"filedrop"`/`"range"`, and the Batch 3 kinds `data-water="rating"`/`"tag"`/
+`"password"`/`"calendar"`/`"breadcrumb"`/`"pagination"`/`"stepper"`/`"tree"`/
+`"bottomtabs"`. There is no `data-water="swim"` style kind option.
 
 | Component | Real element | State attribute on control + pool | Event on the control (bubbles) |
 | --- | --- | --- | --- |
@@ -259,6 +263,15 @@ kinds `data-water="number"`/`"code"`/`"search"`/`"date"`/`"time"`/`"color"`/
 | Colour picker | `<input type="color" data-water="color">`; library appends `.wf-color__hex` text field + lazy swatch portal | `data-water-state="filled\|invalid"`, `--wf-fill` 0.56, `--wf-color`, hex `aria-invalid`, `aria-expanded`, `aria-controls`, `aria-activedescendant` | `waterflow:input` `{value, hex, name, percent}`; `waterflow:state` `{state, value, hex, name, percent}` |
 | File drop | `<input type="file" data-water="filedrop" multiple data-water-max-files data-water-max-size data-water-prompt>` | `data-water-state="empty\|filled\|over\|invalid"`, `data-water-dragover`, `--wf-fill` 0.18–0.92, `.wf-drop__content`/`__list` | `waterflow:input` `{files, count, size, percent, over}`; `waterflow:state` `{state, count, size, percent, over}` |
 | Dual-thumb range | `[data-water="range"]` group with two `<input type="range">` (min, max), optional `data-water-min-gap` | `data-water-state="ready"`, `data-water-active="min\|max"`, `data-water-dragging`, `--wf-range-a`/`-b`, `--wf-fill` (span), `.wf-range__thumb--min`/`--max` | `waterflow:input` `{value, values, min, max, percent, span, which, source}`; `waterflow:state` `{state:'ready', values, min, max, percent, span, which}` |
+| Rating | `[data-water="rating"][role="radiogroup"]` with native radios in `.wf-rating__item` labels | `data-water-state="empty\|selected\|invalid"`, `data-water-on` on filled labels, `data-water-rating="N"`, `--wf-fill` 0.16–0.94 | `waterflow:input` `{value, index, max, percent}`; `waterflow:state` `{state:'selected'\|'cleared', value, index, max, percent}` |
+| Tag input | `[data-water="tag"][role="group"]` with `.wf-tags__list` + `.wf-tags__entry`, `data-water-initial`, `data-water-max-tags`, `data-water-name` | `data-water-state="empty\|filled\|invalid"`, `--wf-fill` 0.18–0.92, generated chips/hidden inputs/status | `waterflow:input` `{tags, count, percent}`; `waterflow:state` `{state:'added'\|'removed'\|'updated'\|'cleared', tags, count, percent, tag, source}` |
+| Password field | `<input type="password" data-water="password">`; library appends drop mask, strength meter and a word-only status | `data-water-state="empty\|weak\|fair\|strong\|invalid"`, `data-water-strength`, `--wf-fill` 0.16/0.36/0.64/0.92 | `waterflow:input` `{length, strength, score, percent}`; `waterflow:state` `{state, strength, score, percent, source}` — never the value |
+| Calendar | `[data-water="calendar"][role="group"]` with `data-water-selected\|today\|min\|max`; library replaces children with a month grid | `data-water-state="empty\|selected"`, `--wf-fill` 0.30/0.78, `aria-selected`, `aria-current="date"` | `waterflow:input` `{value, percent}`; `waterflow:state` `{state:'selected'\|'cleared', value, month, year, percent, source}` |
+| Breadcrumb | `<nav data-water="breadcrumb">` wrapping an `<ol>`; library appends `.wf-breadcrumb__lens` | `data-water-state="ready"`, `--wf-fill` 0.44, `--wf-crumb-x`/`-w` | — none |
+| Pagination | `<nav data-water="pagination" data-water-total data-water-current data-water-href>` with `li[data-water-page="N"] > a` and optional prev/next | `data-water-state="ready"`, `aria-current="page"`, `hidden` items, generated `.wf-pagination__gap`, `--wf-page-x`/`-w`, `--wf-fill` 0.18–0.92 | `waterflow:state` `{state:'selected', page, current, total, percent, source}` |
+| Stepper | `[data-water="stepper"][role="group"]` with `[data-water-step][aria-controls]` steps, optional `data-water-current`; panels found by id | `data-water-state="ready"` on host; steps carry `completed\|current\|upcoming`, `aria-current="step"`, future steps disabled, panels `hidden`, `--wf-step-x/y/w/h`, `--wf-fill` 0.20–0.90 | `waterflow:state` `{state:'selected', index, current, step, label, completed, total, percent, source}` |
+| Tree view | `<ul data-water="tree" role="tree">` with `[role="treeitem"]` items, `.wf-tree__row`, toggles and `[role="group"]` | `data-water-state="ready"`, `aria-expanded`, `aria-selected`, roving `tabindex`, generated toggles, `.wf-tree__lens`, `--wf-tree-x/y/w/h/op`, `--wf-fill` 0.42 | `waterflow:state` `{state:'selected'\|'cleared'\|'expanded'\|'collapsed', value, id, label, expanded, visible, total, percent, source}`; `waterflow:input` `{value, id, label, source}` |
+| Bottom tab bar | `<nav data-water="bottomtabs" role="tablist">` with `[data-water-tab]` links/buttons | `data-water-state="selected"`, `aria-orientation="horizontal"`, `aria-selected`, roving `tabindex`, `.wf-bottomtabs__lens`, `--wf-bt-x`/`-w`, `--wf-fill` 0 | `waterflow:state` `{state:'selected', index, tabId, href, panelId, total, percent:0, source}` |
 
 Every event carries its payload in `event.detail` and bubbles, so one listener
 on the root catches them all.
@@ -1210,6 +1223,295 @@ water. The explicit `data-water="checkbox"` matters: a bare
   `[lo, hi]`. `destroy()` removes the handle spans and restores the inputs'
   attributes.
 
+### Rating
+
+```html
+<p id="rating-label">Tide report rating</p>
+<div data-water="rating" role="radiogroup" aria-labelledby="rating-label">
+  <label class="wf-rating__item">
+    <input type="radio" name="tide-rating" value="1" />
+    <span class="wf-rating__glyph" aria-hidden="true">1</span>
+    <span class="wf-sr-only">1 out of 5</span>
+  </label>
+  <!-- … one label + native radio per value … -->
+</div>
+```
+
+- A `role="radiogroup"` of real radio inputs; each radio sits invisibly over
+  its `.wf-rating__item` label. The library inserts an `aria-hidden`
+  `.wf-rating__drop` span where one is missing and sets `data-water-on` on
+  every label up to the selected one; non-touch hover previews the same fill.
+  Clicking the already-selected label cancels the native click and clears
+  every radio.
+- `--wf-fill = 0.16 + 0.78 × value / max` (empty 16%, top 94%);
+  `data-water-state` is `empty`, `selected` or `invalid` on the group and
+  pool, and the pool carries `data-water-rating="N"`. `aria-invalid="true"` on
+  the group mirrors to `invalid`.
+- Native radio arrow keys fire `change`, which the library follows; it adds
+  `Home`/`End` to select the first or last drop and focus it.
+- `waterflow:input {value, index, max, percent}` and `waterflow:state
+  {state:'selected'|'cleared', value, index, max, percent}` bubble on change.
+  `setState(group, 4)` picks the radio by value (falling back to a 1-based
+  position), string value/id or element; `null`, `0` or `""` clears; anything
+  else throws. `getState(group)` returns the value or `null`. `destroy()`
+  removes generated drops and restores checked state and attributes.
+
+### Tag input
+
+```html
+<p id="tag-label">Reef tags</p>
+<div data-water="tag" role="group" aria-labelledby="tag-label"
+     data-water-name="reef-tags" data-water-max-tags="6" data-water-initial="reef, lagoon">
+  <ul class="wf-tags__list" aria-label="Selected tags"></ul>
+  <input class="wf-tags__entry" type="text" aria-label="Add a tag" autocomplete="off" />
+</div>
+```
+
+- A real text entry (`.wf-tags__entry`, or the first `input[type="text"]`)
+  beside a list that is cleared and rebuilt from `data-water-initial`
+  (comma/semicolon/newline separated, trimmed, de-duplicated
+  case-insensitively, capped at `data-water-max-tags`, default 6). Each tag is
+  `li.wf-tags__chip[data-water-tag]` with `.wf-tags__text` and a real
+  `button.wf-tags__remove` named *Remove &lt;tag&gt;*; one hidden
+  `input.wf-tags__value` per tag is appended to the host with
+  `name = data-water-name` (default `tags`). A hidden `role="status"
+  aria-live="polite"` element reports *No tags selected*, *N tag(s)* or
+  *N tags, maximum reached*.
+- Typing `,`, `;` or a newline splits the entry on `input`; `Enter`, `,` and
+  `;` commit it on keydown; `Backspace` in an empty entry removes the last
+  tag. Chip × buttons remove their tag and return focus to the entry.
+- `--wf-fill = 0.18 + 0.74 × min(count / 5, 1)`; `data-water-state` is
+  `empty`, `filled` or `invalid`.
+- `waterflow:input {tags, count, percent}` and `waterflow:state {state:
+  'added'|'removed'|'updated'|'cleared', tags, count, percent, tag, source}`
+  bubble. `setState(host, "reef, kelp")`, an array of strings or `null`
+  replaces/clears the tags; anything else throws. `getState(host)` returns a
+  copy of the array. `destroy()` restores the original list children, entry
+  value and attributes and removes generated nodes.
+
+### Password field
+
+```html
+<label for="vault-passphrase">Vault passphrase</label>
+<input class="wf-password" type="password" id="vault-passphrase"
+       data-water="password" autocomplete="new-password" spellcheck="false" />
+```
+
+- **Never dots.** The real `<input type="password">` owns focus, selection,
+  keyboard editing, paste and autofill, but its text is rendered transparent
+  (`color: transparent`, `-webkit-text-fill-color: transparent`,
+  `-webkit-text-security: none`). The library appends an `aria-hidden`,
+  `pointer-events: none` `.wf-password__drops` overlay containing one
+  `.wf-password__drop` span per character plus a caret, so each typed or
+  pasted character adds a drop and deleting removes one — including under
+  `prefers-reduced-motion: reduce`, where drops are static and never fall back
+  to bullets.
+- **The value never leaves the input.** It is never written to page text,
+  attributes, ARIA, live regions, console output, error messages, `debug()`
+  output, snapshots or event details — events carry only length and strength
+  metadata. The status text speaks strength as a word.
+- Strength scores length ≥ 8, length ≥ 12, mixed case, a digit and a symbol:
+  ≤ 1 is `weak`, 2 is `fair`, ≥ 3 is `strong`; empty is `empty`.
+  `--wf-fill` is `{empty: 0.16, weak: 0.36, fair: 0.64, strong: 0.92}`; a
+  three-segment `.wf-password__meter` lights one, two or three segments. The
+  pool carries `data-water-strength`; `data-water-state` is `empty`, `weak`,
+  `fair`, `strong` or `invalid`; the hidden `role="status"` (added to the
+  input's `aria-describedby`) reads *Password strength: weak.*
+- `waterflow:input {length, strength, score, percent}` and `waterflow:state
+  {state, strength, score, percent, source}` bubble. `setState(input, string)`
+  writes the native value and refreshes the mask; a non-string throws.
+  `getState(input)` returns the native value — the application's own
+  responsibility to keep. `destroy()` removes the overlay, meter and status.
+
+### Calendar
+
+```html
+<div data-water="calendar" role="group" aria-labelledby="calendar-label"
+     data-water-selected="2026-12-18" data-water-today="2026-12-19"
+     data-water-min="2026-12-01" data-water-max="2027-02-28">
+  <p class="wf-calendar__fallback">Calendar — enable JavaScript to pick a date.</p>
+</div>
+```
+
+- The authored children are kept aside and replaced by a generated
+  `.wf-calendar__panel`: prev/next month buttons, a `role="grid"` of six rows
+  × seven real day buttons labelled by a polite live month title, and a
+  Monday-first weekday header. Each day carries `data-iso`, an `aria-label`
+  with the full date, `aria-selected="true"` on the chosen day,
+  `aria-current="date"` on today, `data-outside` on adjacent-month days and
+  disabled + `aria-disabled` outside `data-water-min`/`max`. Roving
+  `tabindex` puts 0 on the active day only.
+- Arrow keys move by day or week, `Home`/`End` jump to the week's ends,
+  `PageUp`/`PageDown` move a month (`Shift` a year, day clamped), `Enter` or
+  `Space` selects; moving across months flips the view. Prev/next disable at
+  the bounds.
+- `--wf-fill` is 0.30 empty and 0.78 selected; `data-water-state` is
+  `empty` or `selected`. `waterflow:input {value, percent}` and
+  `waterflow:state {state:'selected'|'cleared', value, month, year, percent,
+  source}` bubble. `setState(host, "2027-01-05")` validates ISO and bounds,
+  selects and moves the view; `""` clears; invalid or out-of-range throws
+  (`… calendar state must be an ISO date string or ""` / `… calendar date is
+  outside data-water-min/data-water-max`). `getState(host)` returns the ISO
+  string or `""`. `destroy()` removes the panel and restores the authored
+  children.
+
+### Breadcrumb
+
+```html
+<nav data-water="breadcrumb" aria-label="Breadcrumb trail">
+  <ol>
+    <li><a href="/docs/">Docs</a></li>
+    <li><span aria-current="page">Breadcrumb sample</span></li>
+  </ol>
+</nav>
+```
+
+- A real `<nav>` + `<ol>` trail with a generated `aria-hidden`,
+  `pointer-events: none` `.wf-breadcrumb__lens` appended to the pool. The
+  current item — `[aria-current="page"]`, else the last `<li>` — is measured
+  against the pool into `--wf-crumb-x`/`--wf-crumb-w`, refreshed on resize,
+  scroll, `document.fonts.ready` and `refresh()`. Links are never intercepted.
+- `--wf-fill` is a constant 0.44; `data-water-state="ready"`. Breadcrumb has
+  no state: it emits no events and `setState`/`getState` throw
+  (`Waterflow.setState: breadcrumb has no state — follow its links`).
+  `destroy()` removes the lens and restores the authored markup.
+
+### Pagination
+
+```html
+<nav data-water="pagination" aria-label="Tide log pages"
+     data-water-total="12" data-water-current="3" data-water-href="?page={page}">
+  <a data-water-page="prev" aria-label="Previous page" href="?page=2">‹</a>
+  <ol>
+    <li data-water-page="1"><a href="?page=1">1</a></li>
+    <!-- … one li per page … -->
+  </ol>
+  <a data-water-page="next" aria-label="Next page" href="?page=4">›</a>
+</nav>
+```
+
+- Collects every numeric `li[data-water-page]` and its anchor plus optional
+  prev/next arrows (`[data-water-page="prev"|"next"]`). Above seven pages the
+  visible set is first, last and current ±1; other items get `hidden` and
+  generated `li.wf-pagination__gap[aria-hidden]` ellipsis items are inserted
+  before each jump. Hrefs are rewritten from `data-water-href` (default
+  `?page={page}`), the current link gets `aria-current="page"` and
+  `tabindex="0"` (others `-1`), and arrows get `aria-disabled="true"` +
+  `tabindex="-1"` at the bounds.
+- Clicking an enabled link selects the page and lets the browser navigate;
+  disabled arrows cancel the click. With focus inside the nav,
+  `ArrowLeft`/`ArrowRight`/`Home`/`End` select and focus the new current link.
+  Lens geometry uses `--wf-page-x`/`--wf-page-w`;
+  `--wf-fill = 0.18 + 0.74 × (current − 1) / (total − 1)`.
+- `waterflow:state {state:'selected', page, current, total, percent, source}`
+  bubbles. `setState(nav, 4)` (integer or digit string, 1..total) selects
+  without navigating; anything else throws. `getState(nav)` returns the page
+  number. `destroy()` removes gaps, restores hrefs/hidden/aria-current/
+  tabindex and drops the lens.
+
+### Stepper
+
+```html
+<div data-water="stepper" role="group" aria-labelledby="stepper-label" data-water-current="2">
+  <button type="button" class="wf-stepper__step" data-water-step="choose" aria-controls="panel-choose">
+    <span class="wf-stepper__index" aria-hidden="true">1</span>
+    <span class="wf-stepper__label">Choose</span>
+  </button>
+  <!-- … more steps … -->
+</div>
+<p id="panel-choose">Step 1 — …</p>
+```
+
+- Steps are `[data-water-step]` buttons (anchors work too) whose
+  `aria-controls` points at panels anywhere in the document. The initial step
+  comes from `data-water-current` (1-based) or an authored
+  `aria-current="step"`, else the first. Earlier steps become
+  `data-water-state="completed"`, the active one `current` +
+  `aria-current="step"`, later ones `upcoming` and disabled (`disabled` on
+  buttons; `aria-disabled="true"` + `tabindex="-1"` on anchors). Non-active
+  panels get `hidden`. A decorative `.wf-stepper__lens` is appended to the
+  pool and positioned through `--wf-step-x/y/w/h`;
+  `--wf-fill = 0.20 + 0.70 × index / (N − 1)`.
+- Clicking a step moves to it when not disabled; `ArrowLeft`/`Home` move back
+  (future steps stay locked) and focus follows.
+- `waterflow:state {state:'selected', index, current, step, label, completed,
+  total, percent, source}` bubbles. `setState(host, 2)` accepts a 1-based
+  number/digit string, value, id, panel id, label (case-insensitive) or
+  element; unknown input throws `Waterflow.setState: unknown stepper step
+  "…"`. `getState(host)` returns the one-based current step. `destroy()`
+  restores step attributes and each panel's original `hidden` value.
+
+### Tree view
+
+```html
+<ul data-water="tree" role="tree" aria-labelledby="tree-label">
+  <li class="wf-tree__item" role="treeitem" data-water-value="reef-shelf" aria-expanded="true" aria-selected="false">
+    <div class="wf-tree__row">
+      <button type="button" class="wf-tree__toggle"><span aria-hidden="true">▾</span></button>
+      <span class="wf-tree__label">Reef shelf</span>
+    </div>
+    <ul class="wf-tree__group" role="group">
+      <li class="wf-tree__item" role="treeitem" data-water-value="tide-pool" aria-selected="true">
+        <div class="wf-tree__row">
+          <span class="wf-tree__spacer" aria-hidden="true"></span>
+          <span class="wf-tree__label">Tide pool</span>
+        </div>
+      </li>
+    </ul>
+  </li>
+</ul>
+```
+
+- Keeps the authored `role="tree"` / `role="treeitem"` / `role="group"`
+  structure. Toggles get `aria-label` *Collapse/Expand &lt;label&gt;* and
+  `tabindex="-1"`; a toggle is generated for parents without one. Collapsed
+  groups are `hidden`; every item gets `aria-selected` and roving `tabindex`
+  (0 on the visible active item). Values come from `data-water-value`, then
+  id, then a label slug. A decorative `.wf-tree__lens` sits behind the
+  selected row (`--wf-tree-x/y/w/h/op`); `--wf-fill` is a constant 0.42.
+- `ArrowDown`/`ArrowUp` move among visible items, `Home`/`End` jump to the
+  ends, `ArrowRight` expands or moves to the first child, `ArrowLeft`
+  collapses or moves to the parent, `Enter`/`Space` select. Clicking a row
+  selects; clicking a toggle only expands/collapses.
+- `waterflow:state {state:'selected'|'cleared'|'expanded'|'collapsed', value,
+  id, label, expanded, visible, total, percent, source}` and
+  `waterflow:input {value, id, label, source}` bubble. `setState(tree,
+  'tide-pool')` expands collapsed ancestors then selects; it also accepts an
+  element, zero-based index, value, id or case-insensitive label, or `null`/
+  `""` to clear; unknown input throws. `getState(tree)` returns the selected
+  value or `null`. `destroy()` restores attributes and removes generated
+  toggles and the lens.
+
+### Bottom tab bar
+
+```html
+<nav data-water="bottomtabs" role="tablist" aria-label="Primary destinations">
+  <a class="wf-bottomtabs__tab" role="tab" data-water-tab="guide" href="/docs/" aria-selected="true">
+    <span class="wf-bottomtabs__icon" aria-hidden="true">◈</span>
+    <span class="wf-bottomtabs__label">Guide</span>
+  </a>
+  <!-- … up to four more destinations … -->
+</nav>
+```
+
+- A fixed pill bar in the thumb zone: the pool is `position: fixed`, centred
+  with `width: min(calc(100% − 24px), 460px)` and placed
+  `calc(max(12px, env(safe-area-inset-bottom)) + var(--demo-toast-lift, 112px)
+  + 8px)` from the bottom (override `--demo-toast-lift` to clear a dock). The
+  library sets `aria-orientation="horizontal"`, keeps `aria-selected` and
+  roving `tabindex` in sync, and appends a thin `.wf-bottomtabs__lens`
+  positioned with `--wf-bt-x`/`--wf-bt-w`. `--wf-fill` stays 0.
+- Clicks select and then follow the link (enabled links are never prevented;
+  `aria-disabled="true"` cancels). With focus in the tablist,
+  `ArrowLeft`/`ArrowRight` cycle, `Home`/`End` jump to the ends and focus
+  follows.
+- `waterflow:state {state:'selected', index, tabId, href, panelId, total,
+  percent:0, source}` bubbles. `setState(nav, 2)` accepts a zero-based index
+  or digit string, tab element, tab id, element id, label
+  (case-insensitive) or href; unknown input throws. `getState(nav)` returns
+  the zero-based active index. `destroy()` restores tab attributes and
+  removes the lens and pool.
+
 ## Themes
 
 Water colour is themeable. Eight juice-and-water presets ship in the CSS, the
@@ -1515,10 +1817,10 @@ working GPU take the GPU path.
 The documentation is a static site published at <https://waterflowui.loc.cc/>
 — the live demo on `/` and docs under `/docs/`. It is generated from `docs/` by
 `node scripts/build-docs.mjs` (zero dependencies, Node ≥ 18) into `site/`:
-thirty-five pages plus `404.html`, `sitemap.xml`, `robots.txt`, `_headers`,
+forty-four pages plus `404.html`, `sitemap.xml`, `robots.txt`, `_headers`,
 `_redirects`, the `/docs/getting-started/` redirect and copies of `dist/`
 (7 files), `brand/` (5), `examples/plain.html`, `styles.css`, `demo/demo.css`
-and `demo/demo.js` (57 files in total). `node scripts/build-docs.mjs --check`
+and `demo/demo.js` (66 files in total). `node scripts/build-docs.mjs --check`
 fails if `site/` is out of date. Every page is a complete HTML document
 (`lang="en"`, its own title, meta description and trailing-slash canonical on
 `https://waterflowui.loc.cc`), loads `dist/waterflow.css`, `styles.css` and
@@ -1534,7 +1836,7 @@ records where Waterflow's own decisions win over the UI UX Pro Max guidance).
 | Themes | `https://waterflowui.loc.cc/docs/themes/` | guide |
 | API reference | `https://waterflowui.loc.cc/docs/api/` | guide |
 | Browser support | `https://waterflowui.loc.cc/docs/browser-support/` | guide |
-| Button … Launch (01–30) | `https://waterflowui.loc.cc/docs/button/` … `https://waterflowui.loc.cc/docs/launch/` | one component page per control and for the launch screen |
+| Button … Launch (01–39) | `https://waterflowui.loc.cc/docs/button/` … `https://waterflowui.loc.cc/docs/launch/` | one component page per control and for the launch screen |
 
 ### The live demo (`/`)
 
@@ -1543,25 +1845,28 @@ the launch screen drains away, the hero poster holds the **Dive in** button
 and its hint, and its masthead link (`#docs-nav-toggle`, 44 px, "Jump to the
 site index") jumps to the index on the page. The **site index** follows
 (`section#site-index`, "Find your way") — the shared navigation rendered live
-inside `#page`: a *Jump to a page* `<select>` (`#site-jump`, 35 options in
+inside `#page`: a *Jump to a page* `<select>` (`#site-jump`, 44 options in
 three optgroups, whose options open in the library's water listbox), a Waterflow Tabs tablist (`#site-tabs`: Get started /
 Components) with a water lens, a **Live demo** home link marked current
 (`a.site-index__home`), and two tab panels of **real links** — four guides and
-thirty component/launch pages (`a.site-index__link`, 34 links), each
-≥ 44 px tall; two link columns on phones, four for components on desktop, and
-a two-column stage from 1000 px (controls left, links right). Both the select
-and the tablist carry `data-water`, so they are the library's own Select and
-Tabs controls: **thirty-one pools** share the page's canvas (twenty-nine
-controls plus these two). The desk column below carries the introduction
-("The material is water.") with the LiquidGlass credit and the slider stage
-("Ride the current"), then **one full-width band per control** (`03–29 / …`,
+thirty-nine component/launch pages (`a.site-index__link`, 43 links), each
+≥ 44 px tall, in one column at every width (full-width select, full-width
+tabs, then the one-column Components list stacked below). Both the select and
+the tablist carry `data-water`, so they are the library's own Select and
+Tabs controls: **forty pools** share the page's canvas (thirty-eight controls
+plus these two). The bands below stack in one vertical column: the
+introduction ("The material is water.") with the LiquidGlass credit, the
+slider stage ("Ride the current"), then **one full-width band per control**
+(`03–38 / …`,
 each a live preview card whose title is a link to the component's page —
 `a.kit-card__link`, `id="card-link-<slug>"`; the card's accessible name still
 comes from its control label, `aria-labelledby` → `switch-label`,
 `field-label`, `textarea-label`, `combobox-label`, `number-label`,
 `code-label`, `search-label`, `date-label`, `time-label`, `color-label`,
-`filedrop-label`, `range-label` or the card title),
-followed by `30 / THE LAUNCH SCREEN` ("Drain to reveal"), which pairs the
+`filedrop-label`, `range-label`, `rating-label`, `tag-label`,
+`password-label`, `calendar-label`, `breadcrumb-label`, `pagination-label`,
+`stepper-label`, `tree-label`, `bottomtabs-label` or the card title),
+followed by `39 / THE LAUNCH SCREEN` ("Drain to reveal"), which pairs the
 **Replay launch** button (`#replay-launch`) with a link to `/docs/launch/`.
 The colophon closes the page. The hero reads **"Water that flows."**
 (`WATER` / `THAT.` / `flows.`). The hero also links to the Button page
@@ -1572,8 +1877,8 @@ both sit above the page art, are real keyboard tab stops with a visible focus
 ring, and have 44 px hit height.
 
 **Mount on scroll.** Every component band on the demo — the hero Button
-(`#pool-button`), the Slider stage (`#current`) and all twenty-seven remaining
-control bands (stages 01–29) — carries `data-water-band="lazy" data-lazy`.
+(`#pool-button`), the Slider stage (`#current`) and all thirty-six remaining
+control bands (stages 01–38) — carries `data-water-band="lazy" data-lazy`.
 `demo.js` excludes the controls inside those bands from the first
 `Waterflow.init()` pass with `data-water-defer` and mounts them only when an
 IntersectionObserver sees the band within 96 px of the viewport: it removes
@@ -1622,17 +1927,17 @@ removes every pool and restores the authored DOM.
     still fills in its CSS surface and drains the overlay.
   - **Module script blocked or crashed:** the launch never runs, so the plain
     demo page is what loads.
-  The other thirty-four pages never auto-launch; `/docs/launch/` has its own
+  The other forty-three pages never auto-launch; `/docs/launch/` has its own
   **Replay launch** button that runs the same `Waterflow.launch()` with
   `focusTarget: '#replay-launch'`.
 - **Site index — built from the library's own Tabs and Select.** One shared
   `siteIndex()` template renders the navigation on the demo (live) and in the
-  docs shell (static, wired by `demo.js`): a *Jump to a page* select with 35
+  docs shell (static, wired by `demo.js`): a *Jump to a page* select with 44
   options in three optgroups (Live demo; Get started; Components) that open in
   the Waterflow select's water listbox on the demo (the long list scrolls inside
   the floating menu), two tabs
   (Get started / Components), a **Live demo** home link, and panels of real
-  `<a href>` links — 34 guide and component/launch links, each ≥ 44 px tall, with
+  `<a href>` links — 43 guide and component/launch links, each ≥ 44 px tall, with
   the current page marked `aria-current="page"`. There is no numbered rail
   anywhere. On the demo the masthead toggle is an anchor to `#site-index`; on
   docs pages the same 44 px button (`aria-controls="docs-nav"`, "Open site
@@ -1647,19 +1952,17 @@ removes every pool and restores the authored DOM.
   hides the select and tab controls and shows both link panels — every
   destination remains a real link — and the docs index becomes a plain
   in-flow section.
-- **Phone and desktop layout.** Mobile-first from 320 px up; below 700 px the
-  page is the single column (max 460 px, capped `--u`), the site index is a
-  compact two-column link grid, and the fixed theme dock stacks each chip's
-  swatch above its label so all eight chips fit one row at 390 px (two rows at
-  320 px). At 700–999 px it is a centred 720 px stage with larger type, a
-  three-column component link grid and the horizontal pill dock. From 1000 px
-  it is a 1180 px stage: the hero poster fills the left column while the note
-  and slider stack in the right column so both columns end level; the site
-  index stage puts its select and tabs in a left column and the link panels in
-  a right column, and the bands and colophon span the full width. Type and
-  pool sizes grow with the single `--u` variable. The shared canvas and the
-  thirty-one pools track live window resizes (1440 → 390 → 1280 recaptures
-  the snapshot and moves every pool with its control).
+- **Phone and desktop layout.** Mobile-first from 320 px up; every width is
+  one stacked vertical column of full-width bands (no side rail, no two-column
+  rows) capped at 460 px below 700 px, 720 px at 700–999 px and 1180 px from
+  1000 px, with the single `--u` variable growing type and pool sizes. The
+  site index stays one column at every width: full-width select, full-width
+  tabs, then the 39-link Components list stacked below. The fixed theme dock
+  stacks each chip's swatch above its label so all eight chips fit one row at
+  390 px (two rows at 320 px); from 700 px the chips become a horizontal pill
+  row. The shared canvas and the forty pools track live window resizes
+  (1440 → 390 → 1280 recaptures the snapshot and moves every pool with its
+  control).
 
 ### Guides and component pages
 
@@ -1670,13 +1973,13 @@ removes every pool and restores the authored DOM.
   about 1.8 s), tables inside focusable horizontal-scroll regions and link
   cards — and no live water sample: guide pages never mount the library.
 - **Component pages** (`/docs/button/` … `/docs/launch/`, one per control in
-  sidebar order plus the launch screen, numbered `01`–`30`): breadcrumb →
+  sidebar order plus the launch screen, numbered `01`–`39`): breadcrumb →
   kicker `Component 0N` + `<h1>` + lede → a **live sample**
   (`section.kit-card.doc-sample#page`, also the page's Waterflow capture root)
   → **What it does** → **Use it for / Not for** → **Options** (`<dl>`) →
   **Markup & examples** (code blocks with Copy) → **API** (`<table>`) →
   **Accessibility** → **Related** cards → previous/next pager. Each of the
-  twenty-nine control pages mounts exactly one pool over one shared canvas
+  thirty-eight control pages mounts exactly one pool over one shared canvas
   (`LIVE WATER` on the topbar status pill; `STILL WATER · CSS` without WebGL2,
   where the sample keeps a CSS still-water surface and stays interactive).
   `/docs/launch/` mounts nothing until **Replay launch** is pressed: that runs
@@ -1881,6 +2184,18 @@ Generated DOM and state attributes you can style:
   `.wf-drop__content` (`__prompt`, `__meta`, `__list`, `__item`, `__name`,
   `__size`) and `.wf-drop__status`, and the dual-range handle spans
   `.wf-range__thumb--min` / `--max`.
+- Batch 3 generated parts: `.wf-rating__drop` (one per radio where missing);
+  tag chips `.wf-tags__chip` with `.wf-tags__value`, `.wf-tags__text` and the
+  `.wf-tags__remove` button, plus `.wf-tags__list` and `.wf-tags__status`
+  when the markup omits them; the password overlay `.wf-password__drops`
+  holding one `.wf-password__drop` per character plus `.wf-password__caret`,
+  the strength meter `.wf-password__meter` (`__segment`s) and the word-only
+  `.wf-password__status`; the generated month grid `.wf-calendar__panel`
+  (`__head`, `__nav`, `__prev`, `__title`, `__next`, `__weekdays`, `__grid`,
+  `__row`, `__day`); the sliding lenses `.wf-breadcrumb__lens`,
+  `.wf-pagination__lens` (with `.wf-pagination__gap` / `.wf-pagination__ellipsis`),
+  `.wf-stepper__lens`, `.wf-tree__lens` and `.wf-bottomtabs__lens`; and
+  generated `.wf-tree__toggle` buttons where the markup omits them.
 - `.wf-table__scroller` (the focusable horizontal scroll region wrapped around a
   Table, `role="region"` + `tabindex="0"`), `dialog[data-water-dialog]` and its
   `::backdrop` (the native modal panel opened by a Dialog trigger), and the
@@ -1947,8 +2262,8 @@ How it is kept:
   behind small text.
 - **Focus rings** follow each theme (`--wf-w-focus` outline, `--wf-w-ink` halo).
 
-`tests/verify_final.py` verifies this in its `contrast` section: 145 named cases
-on the demo (including all eight dock chips) and 116 on the plain example, across
+`tests/verify_final.py` verifies this in its `contrast` section: 191 named cases
+on the demo (including all eight dock chips) and 151 on the plain example, across
 all eight presets and both renderer modes (`webgl` and `css` with WebGL2
 blocked). Text is hidden
 with a stylesheet before sampling, each screenshot is decoded in the page and
@@ -1969,35 +2284,37 @@ clipped table cells and long code lines are measured by scrolling their own
 scroller). Live sample cards on component pages are excluded there because
 the `contrast` section above samples the same controls through screenshots.
 
-Measured worst-pixel contrast (2026-12-19, `python tests/verify_final.py all`,
-390×844 at DPR 1, headless Playwright on Windows; every named case is sampled
-in all eight presets and both renderer modes). Themes in the table are in
-order: water, orange, grape, apple, berry, matcha, rose, midnight.
+Measured worst-pixel contrast (2026-12-19, `python tests/verify_final.py
+contrast keyboard --browsers chromium,firefox,webkit --targets demo,plain` on
+the rebuilt Batch 3 site, merged into `verification/final/report.json`; 390×844
+at DPR 1, headless Playwright on Windows; every named case is sampled in all
+eight presets and both renderer modes). Themes in the table are in order:
+water, orange, grape, apple, berry, matcha, rose, midnight.
 
 | Browser | Page | Cases | WebGL2 min (eight themes, in order) | CSS fallback min (eight themes, in order) | Lowest case |
 | --- | --- | --- | --- | --- | --- |
-| Chromium | Demo (`/`) | 145 | 5.13 / 5.75 / 6.33 / 5.16 / 5.78 / 5.39 / 6.22 / 6.33 | 5.10 / 5.56 / 6.13 / 5.04 / 5.57 / 5.28 / 5.69 / 6.33 | `card-copy` 5.04 (apple, CSS) / `field-value` 5.13 (water, WebGL2) |
-| Chromium | Plain example | 116 | 4.94 / 5.12 / 5.12 / 5.01 / 5.12 / 5.10 / 5.12 / 5.12 | 4.98 / 5.12 / 5.12 / 4.89 / 5.12 / 5.12 / 5.12 / 5.12 | `tab-oolong` 4.89 (apple, CSS) / `tea-badge-label` 4.94 (water, WebGL2) |
-| Firefox | Demo (`/`) | 145 | 5.08 / 5.74 / 6.36 / 5.13 / 5.61 / 5.35 / 6.36 / 6.36 | 5.11 / 5.59 / 6.21 / 5.06 / 5.64 / 5.32 / 5.72 / 6.36 | `card-copy` 5.06 (apple, CSS) / `field-value` 5.08 (water, WebGL2) |
-| Firefox | Plain example | 116 | 4.98 / 5.17 / 5.17 / 5.06 / 5.17 / 5.17 / 5.17 / 5.17 | 4.91 / 5.17 / 5.17 / 4.86 / 5.17 / 5.09 / 5.17 / 5.17 | `toggle-ginger` 4.86 (apple, CSS) / `tea-badge-label` 4.98 (water, WebGL2) |
-| WebKit | Demo (`/`) | 145 | 5.05 / 5.67 / 6.40 / 5.16 / 5.70 / 5.35 / 6.40 / 6.40 | 5.11 / 5.56 / 6.19 / 5.06 / 5.63 / 5.30 / 5.71 / 6.40 | `field-value` 5.05 (water, WebGL2) / `card-copy` 5.06 (apple, CSS) |
-| WebKit | Plain example | 116 | 5.10 / 5.14 / 5.14 / 5.14 / 5.14 / 5.14 / 5.14 / 5.14 | 4.92 / 5.14 / 5.14 / 4.88 / 5.14 / 5.14 / 5.14 / 5.14 | `toggle-ginger` 4.88 (apple, CSS) / `field-placeholder` 5.10 (water, WebGL2) |
+| Chromium | Demo (`/`) | 191 | 4.99 / 5.64 / 6.01 / 5.01 / 5.51 / 5.30 / 5.60 / 6.33 | 5.10 / 5.57 / 6.19 / 5.05 / 5.58 / 5.28 / 5.69 / 6.33 | `card-heading` 5.05 (apple, CSS) / `field-value` 4.99 (water, WebGL2) |
+| Chromium | Plain example | 151 | 4.89 / 5.12 / 5.12 / 4.95 / 5.12 / 5.05 / 5.12 / 5.12 | 4.98 / 5.12 / 5.12 / 4.95 / 5.12 / 5.12 / 5.12 / 5.12 | `tab-oolong` 4.95 (apple, CSS) / `tea-badge-label` 4.89 (water, WebGL2) |
+| Firefox | Demo (`/`) | 191 | 5.08 / 6.06 / 6.36 / 5.14 / 5.60 / 5.39 / 6.36 / 6.36 | 5.11 / 5.59 / 6.22 / 5.06 / 5.64 / 5.32 / 5.72 / 6.36 | `card-heading` 5.06 (apple, CSS) / `field-value` 5.08 (water, WebGL2) |
+| Firefox | Plain example | 151 | 5.17 / 5.17 / 5.17 / 5.03 / 5.17 / 5.17 / 5.17 / 5.17 | 4.91 / 5.17 / 5.17 / 4.86 / 5.17 / 5.08 / 5.17 / 5.17 | `toggle-ginger` 4.86 (apple, CSS) / `field-value` 5.03 (apple, WebGL2) |
+| WebKit | Demo (`/`) | 191 | 5.12 / 5.80 / 6.40 / 5.12 / 6.12 / 5.37 / 6.40 / 6.40 | 5.11 / 5.57 / 6.19 / 5.06 / 5.64 / 5.30 / 5.71 / 6.40 | `card-heading` 5.06 (apple, CSS) / `field-value` 5.12 (water, WebGL2) |
+| WebKit | Plain example | 151 | 5.06 / 5.14 / 5.14 / 5.13 / 5.14 / 5.14 / 5.14 / 5.14 | 4.92 / 5.14 / 5.14 / 4.93 / 5.14 / 5.14 / 5.14 / 5.14 | `toggle-ginger` 4.92 (water, CSS) / `tea-badge-label` 5.06 (water, WebGL2) |
 
 Each number is the lowest worst-pixel ratio in that browser / page / renderer
-/ theme. The threshold is 4.5:1 for body text and 3:1 for large text (25
+/ theme. The threshold is 4.5:1 for body text and 3:1 for large text (34
 large-text cases on the demo, 4 on the plain example, all above 3:1).
 
-Across all 12,528 case measurements (4,176 per browser: 261 cases × 8 themes ×
+Across all 16,416 case measurements (5,472 per browser: 342 cases × 8 themes ×
 2 renderers), the lowest ratio was **4.86:1** — Firefox, plain example, apple,
 `toggle-ginger`, CSS fallback (body text, needs 4.5:1). The lowest body-text ratio was
 4.86:1 (Firefox, plain example, apple, `toggle-ginger`, CSS fallback) and the lowest
-large-text ratio was 5.04:1 (Chromium, demo, apple, `card-heading`, CSS fallback). No case
+large-text ratio was 5.05:1 (Chromium, demo, apple, `card-heading`, CSS fallback). No case
 falls below its own threshold in any engine, preset or renderer.
 
 The same run proves the colours actually change: the sampled tabs/button pool
 pixels shift between presets by an RGB distance (Euclidean, 0–441 scale) of at
-least 10.3 in WebGL2 (nearest-pair minimum range 10.3–13.9) and at least 14.5
-in CSS fallback (range 14.5–19.0) across all 28 preset pairs, both pages and
+least 10.3 in WebGL2 (nearest-pair minimum range 10.3–13.9) and at least 13.9
+in CSS fallback (range 13.9–19.0) across all 28 preset pairs, both pages and
 all three engines; root CSS variables and pool themes follow `setTheme`, the CSS
 fallback water gradient differs for every preset.
 
@@ -2073,31 +2390,37 @@ falling from ~0.22 ms to ~0.08 ms per frame; the captured window was
 1180×2180 for a 1180×10628 page at 1× instead of a downscaled full-height
 4096 px texture.
 
-Measured run (2026-12-19, `python tests/verify_final.py all`, 3377.4 s,
-headless Playwright on Windows):
+Measured run (2026-12-19, `python tests/verify_final.py all` on the Batch 3
+tree, 4013.3 s, headless Playwright on Windows; the failing sections fixed and
+re-run as noted below):
 
 | Browser | Library fixture checks | Gate checks | Demo checks | Plain example checks | Skipped | Failed |
 | --- | --- | --- | --- | --- | --- | --- |
-| Chromium | 138 passed | 43 passed | 948 passed | 371 passed | 0 | 0 |
-| Firefox | 138 passed | 43 passed | 948 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
-| WebKit | 138 passed | 43 passed | 946 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
-| **Total** | **414 passed** | **129 passed** | **2842 passed + 2 skipped** | **1113 passed + 2 skipped** | **4** | **0** |
+| Chromium | 138 passed | 43 passed | 1074 passed | 371 passed | 0 | 0 |
+| Firefox | 138 passed | 43 passed | 1074 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
+| WebKit | 138 passed | 43 passed | 1072 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
+| **Total** | **414 passed** | **129 passed** | **3220 passed + 2 skipped** | **1113 passed + 2 skipped** | **4** | **0** |
 
-**4498 passed, 0 failed, 4 skipped across 66 sections.** All 66 sections
+**4876 passed, 0 failed, 4 skipped across 66 sections.** All 66 sections
 pass in all three engines in `verification/final/report.json` (the gate's 43
 checks per browser include the Button spill-visible-before-host-melt checks at
-390×844 and 1280×900 and the CSS-fallback hold check). The full run took
-3377.4 s; its only failure was a WebKit launch-gate focus-timing flake
-(WebKit restores focus to the launch button on the next task, so the test now
-waits a tick before sampling `activeElement`), and that `gate` section was
-re-run green — 43/43 in all three engines. The 4 skipped checks
-are one touch swipe-drag on the slider per target in Firefox and WebKit:
-Playwright's continuous CDP touch-event stream is Chromium-only, so those runs
-verified a tap on the slider channel instead. WebKit's demo `keyboard` section
-also records two fewer checks (55 vs 57) because Safari's default Tab order
-skips links, so the two hero link Tab-stop checks (the copy-link handle and
-the Button page link) are asserted only in Chromium and Firefox; every other
-check ran in all three engines.
+390×844 and 1280×900 and the CSS-fallback hold check). The full `all` run took
+4013.3 s and reported 4690 passed, 57 failed, 4 skipped across the 66
+sections; the failures exposed three defects, all fixed in the tree: the
+breadcrumb current-page lens and the bottom tab bar's selected pill now use
+ink-tinted glass scrims so their white text clears 4.5:1 over the light
+fallback and plain page content, the plain example lifts its toast dock above
+the bottom tab bar (`--demo-toast-lift: 0px`), and the plain keyboard Tab walk
+skips the added Batch 3 specimen panels. After rebuilding, the affected
+sections (`contrast` on demo and plain, `keyboard` on plain) were re-run green
+in Chromium, Firefox and WebKit (975.0 s) and merged into `report.json`. The 4
+skipped checks are one touch swipe-drag on the slider per target in Firefox
+and WebKit: Playwright's continuous CDP touch-event stream is Chromium-only,
+so those runs verified a tap on the slider channel instead. WebKit's demo
+`keyboard` section also records two fewer checks (55 vs 57) because Safari's
+default Tab order skips links, so the two hero link Tab-stop checks (the
+copy-link handle and the Button page link) are asserted only in Chromium and
+Firefox; every other check ran in all three engines.
 
 Sections per target: `flow`, `touch`, `keyboard`, `extras`, `fallback`, `layout`, `contrast`, `progress`, `perf` — `flow` also
 checks that the backdrop snapshot respects `MAX_TEXTURE_SIZE` (4096 and 2048), that the GL
@@ -2123,17 +2446,17 @@ the message stays readable in place — and that custom drops/speed settings are
 ignored there too (no drops, no arrival attribute, no animation) — plus, on the demo target of
 every browser, a `docs` section (35 checks: the demo as a showroom — the hero
 wording and the LiquidGlass credit, the `#site-index` stage between the hero
-and the intro (eyebrow "SITE INDEX · THIRTY-FIVE PAGES", a 44 px masthead
-anchor to `#site-index`, a home link marked current, a live Select with 35
+and the intro (eyebrow "SITE INDEX · FORTY-FOUR PAGES", a 44 px masthead
+anchor to `#site-index`, a home link marked current, a live Select with 44
 destinations in Demo / Get started / Components optgroups, live Tabs that
-switch by click and ArrowLeft/ArrowRight, 34 real `a[href]` links — 4 guides
-and 30 component/launch pages — 44 px tall and inside the card, and no
-numbered rail and no demo drawer: no `#docs-nav`, no `#ref-index`), 27 kit
+switch by click and ArrowLeft/ArrowRight, 43 real `a[href]` links — 4 guides
+and 39 component/launch pages — 44 px tall and inside the card, and no
+numbered rail and no demo drawer: no `#docs-nav`, no `#ref-index`), 36 kit
 cards in a single column at 1280 px, the launch stage's replay button and
 launch-page link, no code blocks or reference cards, the masthead brand mark
 (~28 px) and the favicon links, the eight-theme dock, phone (390) and desktop
 (1280) layout of the demo index (one full-width column at every width: select,
-tabs, then the one-column 30-link Components panel below) and the static site
+tabs, then the one-column 39-link Components panel below) and the static site
 index in the docs
 shell — the under-1280 px drawer (toggle, scrollable nav, shared
 select/tabs/links, focus trap in order close → home → select → active tab →
@@ -2144,12 +2467,12 @@ px sidebar with the toggle hidden, article middle, TOC right; sidebar tabs
 switch groups; select opens `/docs/api/`; `/docs/switch/` marks its link current), plus a
 no-JavaScript pass (`<noscript>` CSS reveals both link panels and hides the
 script-only controls, clicking a real link reaches `/docs/select/`, and the demo index
-stays visible) and a `pages` section (503 checks: all thirty-five generated
+stays visible) and a `pages` section (629 checks: all forty-four generated
 pages at 390 and 1280 px — HTTP 200, title, description, canonical, lang, one
 h1, eight theme chips, no horizontal overflow; in-page anchors; the demo's
-34-link site index and four live pools at load (site index Tabs/Select, toast
-dock and hero button over one canvas; the twenty-eight bands mount on scroll); the
-35-destination site index (home link + 34 links) marking the current page, the
+43-link site index and four live pools at load (site index Tabs/Select, toast
+dock and hero button over one canvas; the thirty-seven bands mount on scroll); the
+44-destination site index (home link + 43 links) marking the current page, the
 skip link and TOC = h2s; guide and component-page structure (code blocks with
 Copy, API tables in focusable scroll regions, key terms, related cards,
 prev/next pager); one live interaction per control sample and the launch
@@ -2185,10 +2508,10 @@ keeps progress moving with `requestAnimationFrame` never called, lands sticky su
 after idle), the demo destroy/restore and lazy-mounting scenarios (pre-destroy
 drives the eight Batch 1 controls into non-default state; destroy removes all
 pools, portals, the table scroller and generated hooks and restores the
-authored DOM; re-init mounts all 31 controls in kind order; the lazy scenario
+authored DOM; re-init mounts all 40 controls in kind order; the lazy scenario
 checks 4 eager pools at load — hero button, site-index Select/Tabs and toast
-dock — 28 deferred bands, per-band mounting on the same instance and canvas as
-each is scrolled to, no duplicate on re-scroll, and 31 mounted controls at the
+dock — 37 deferred bands, per-band mounting on the same instance and canvas as
+each is scrolled to, no duplicate on re-scroll, and 40 mounted controls at the
 end), the plain-script `tests/fixtures/global.html` fixture and `scripts/verify-package.mjs`), one `gate` section (43
 checks: the library launch screen on phone and desktop — every visit and
 reload, the modal dialog and inert page, the focused launch control asserted
@@ -2211,7 +2534,7 @@ the no-WebGL2 CSS mask fallback, the standalone ES module fixture
 fixture) and a `layout` section that checks 320, 390, 768, 1280 and 1440 px (the
 docs shell's closed drawer and 44 px toggle at 320/768; the demo's
 single-column bands at every width with its one-column site index panel —
-full-width select, full-width tabs, the 30-link panel stacked below; no
+full-width select, full-width tabs, the 39-link panel stacked below; no
 numbered rail) plus a live 1440 → 390 → 1280 resize on one instance. The
 `contrast` section writes 16 per-theme screenshots per browser, page and renderer
 (32 per browser and page across both renderers; 192 in total).
@@ -2282,7 +2605,7 @@ exports and evaluates the global build in a DOM-less `vm` context plus its
 CommonJS and AMD branches.
 
 `scripts/build-docs.mjs` is a zero-dependency generator (Node ≥ 18,
-`node:fs`/`node:path`/`node:url` only): it renders the thirty-five pages from
+`node:fs`/`node:path`/`node:url` only): it renders the forty-four pages from
 `docs/manifest.mjs`, the component and guide modules in `docs/pages/` and the
 templates in `docs/templates/`, writes `site/404.html`, `site/sitemap.xml`,
 `site/robots.txt`, `site/_headers`, `site/_redirects` and the
@@ -2320,11 +2643,11 @@ Repository layout:
 | `scripts/build-docs.mjs` | Zero-dependency docs-site generator (`docs/` + `styles.css` + `demo/demo.js` → `site/`); `--check` compares the generated files with `site/`. |
 | `scripts/verify-package.mjs` | Checks the package manifest, exports, dist, SSR import, UMD global/AMD/CommonJS vm builds and tarball contents. |
 | `dist/` | Built `waterflow.js`, `waterflow.min.js`, `waterflow.global.js`, `waterflow.global.min.js`, `waterflow.css`, `waterflow.min.css`, `waterflow.d.ts` — the npm payload. |
-| `docs/` | Docs content model: `manifest.mjs` (pages, sidebar, site constants), `pages/` (29 component modules + 5 guide/launch modules), `templates/` (shell, demo, component, guide, demo art). |
+| `docs/` | Docs content model: `manifest.mjs` (pages, sidebar, site constants), `pages/` (38 component modules + 5 guide/launch modules), `templates/` (shell, demo, component, guide, demo art). |
 | `docs/design-system/waterflow-ui/` | Persisted design system (`MASTER.md`, `tokens.css`, `tokens.json`, `OVERRIDES.md`) generated with the UI UX Pro Max skill; `OVERRIDES.md` lists where Waterflow's own decisions win. |
 | `styles.css` | Demo and docs styling: the showroom styles (site index stage, kit cards, hero/current frames) plus the docs layer (top bar, static site index sidebar / drawer, TOC, prose, code blocks, tables, cards, pager, footer, `404`). |
 | `demo/demo.js` | The one module script every page loads: theme dock, site index wiring (jump select + static tablists; drawer on docs), copy buttons, focus trap, page-aware Waterflow init, launch on the demo only, `window.waterflow`. |
-| `site/` | Generated documentation site (57 files: 35 pages + `404.html`, `sitemap.xml`, `robots.txt`, `_headers`, `_redirects`, the `/docs/getting-started/` redirect + copied `dist/`, `brand/`, `examples/plain.html`, `styles.css`, `demo/demo.css`, `demo/demo.js`). Not in the npm tarball. |
+| `site/` | Generated documentation site (66 files: 44 pages + `404.html`, `sitemap.xml`, `robots.txt`, `_headers`, `_redirects`, the `/docs/getting-started/` redirect + copied `dist/`, `brand/`, `examples/plain.html`, `styles.css`, `demo/demo.css`, `demo/demo.js`). Not in the npm tarball. |
 | `examples/plain.html` | Plain article page with the library dropped in (no `init()` call, `data-water-theme="orange"` on `<body>`). |
 | `tests/fixtures/` | `bare.html`, `two.html`, `lab.html`, `components.html`, `theme.html`, `global.html`, `launch-standalone.html`, `launch-global.html` and `limits.html` (dynamic disclosure panels, plain vs live `<output>` readouts, text-width field fill, textarea caret and snapshot form state) fixtures used by the library and gate tests. |
 | `tests/verify_final.py` | Acceptance suite; writes `verification/final/report.json` and screenshots. |

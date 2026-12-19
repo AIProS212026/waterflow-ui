@@ -1,6 +1,6 @@
 /**
- * Component page template: /docs/<slug>/ for the twenty-nine controls and the
- * launch screen (page 30). Order: breadcrumb → kicker + h1 + lede → live
+ * Component page template: /docs/<slug>/ for the thirty-eight controls and the
+ * launch screen (page 39). Order: breadcrumb → kicker + h1 + lede → live
  * sample (also the page's Waterflow capture root, #page) → what it does →
  * use it for / not for → options → markup & examples → API → accessibility →
  * related → previous/next pager, with an "On this page" rail on desktop.
@@ -17,6 +17,10 @@ const CSS_KINDS = {
   'colour-picker': 'color',
   'file-drop': 'filedrop',
   'dual-range': 'range',
+  'tag-input': 'tag',
+  'password-field': 'password',
+  'tree-view': 'tree',
+  'bottom-tab-bar': 'bottomtabs',
 };
 const cssKind = (slug) => CSS_KINDS[slug] || slug;
 

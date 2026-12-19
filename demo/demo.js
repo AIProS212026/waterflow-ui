@@ -113,6 +113,33 @@ const filedropReadoutEl = document.getElementById('filedrop-readout');
 const rangeEl = document.getElementById('tide-range');
 const rangeReadoutEl = document.getElementById('range-readout');
 
+const ratingEl = document.getElementById('tide-rating');
+const ratingReadoutEl = document.getElementById('rating-readout');
+
+const tagEl = document.getElementById('tide-tags');
+const tagReadoutEl = document.getElementById('tag-readout');
+
+const passwordEl = document.getElementById('tide-password');
+const passwordReadoutEl = document.getElementById('password-readout');
+
+const calendarEl = document.getElementById('tide-calendar');
+const calendarReadoutEl = document.getElementById('calendar-readout');
+
+const breadcrumbEl = document.getElementById('tide-breadcrumb');
+const breadcrumbReadoutEl = document.getElementById('breadcrumb-readout');
+
+const paginationEl = document.getElementById('tide-pagination');
+const paginationReadoutEl = document.getElementById('pagination-readout');
+
+const stepperEl = document.getElementById('tide-stepper');
+const stepperReadoutEl = document.getElementById('stepper-readout');
+
+const treeEl = document.getElementById('tide-tree');
+const treeReadoutEl = document.getElementById('tree-readout');
+
+const bottomtabsEl = document.getElementById('tide-bottomtabs');
+const bottomtabsReadoutEl = document.getElementById('bottomtabs-readout');
+
 const themeDockEl = document.getElementById('theme-dock');
 const themeButtons = themeDockEl ? Array.from(themeDockEl.querySelectorAll('[data-theme]')) : [];
 
@@ -541,6 +568,156 @@ function renderRangeReadout(detail) {
         ? (hi - lo) / (max - min)
         : 0;
   rangeReadoutEl.textContent = `${lo}–${hi} M · SPAN ${Math.round(span * 100)}%`;
+}
+
+const RATING_FILL = { empty: 0.16, span: 0.78 };
+
+function renderRatingReadout(detail) {
+  if (!ratingReadoutEl || !ratingEl) return;
+  let value = null;
+  let max = ratingEl.querySelectorAll('input[type="radio"]').length;
+  let percent = RATING_FILL.empty;
+  if (detail && typeof detail === 'object') {
+    if (typeof detail.max === 'number') max = detail.max;
+    if (detail.state === 'cleared' || detail.value === null || detail.value === undefined) value = null;
+    else value = detail.value;
+    if (typeof detail.percent === 'number') percent = detail.percent;
+    else if (value !== null && max > 0) percent = RATING_FILL.empty + RATING_FILL.span * Math.min(1, value / max);
+  } else {
+    const checked = ratingEl.querySelector('input[type="radio"]:checked');
+    if (checked) {
+      const n = parseFloat(checked.value);
+      value = Number.isFinite(n) && n > 0 ? n : null;
+      if (value !== null && max > 0) percent = RATING_FILL.empty + RATING_FILL.span * Math.min(1, value / max);
+    }
+  }
+  const pct = Math.round(percent * 100);
+  ratingReadoutEl.textContent = value === null ? `NO RATING · ${pct}%` : `${value} OF ${max} · ${pct}%`;
+}
+
+const TAG_FILL = { base: 0.18, span: 0.74, full: 5 };
+
+function renderTagReadout(detail) {
+  if (!tagReadoutEl || !tagEl) return;
+  let count = 0;
+  let percent = TAG_FILL.base;
+  if (detail && typeof detail === 'object') {
+    count = typeof detail.count === 'number' ? detail.count : 0;
+    percent = typeof detail.percent === 'number' ? detail.percent : TAG_FILL.base + TAG_FILL.span * Math.min(1, count / TAG_FILL.full);
+  } else {
+    const chips = tagEl.querySelectorAll('.wf-tags__chip').length;
+    if (chips > 0) count = chips;
+    else {
+      const raw = tagEl.getAttribute('data-water-initial') || '';
+      count = raw
+        .split(/[,;\n]/)
+        .map((t) => t.trim())
+        .filter(Boolean).length;
+    }
+    percent = TAG_FILL.base + TAG_FILL.span * Math.min(1, count / TAG_FILL.full);
+  }
+  tagReadoutEl.textContent = `${count} ${count === 1 ? 'TAG' : 'TAGS'} · ${Math.round(percent * 100)}%`;
+}
+
+/* Password readouts come only from event metadata (strength, percent) —
+   the page never reads or renders the input's value. */
+function renderPasswordReadout(detail) {
+  if (!passwordReadoutEl) return;
+  const strength = detail && typeof detail.strength === 'string' ? detail.strength : 'empty';
+  const percent = detail && typeof detail.percent === 'number' ? detail.percent : 0.16;
+  passwordReadoutEl.textContent = `STRENGTH · ${strength.toUpperCase()} · ${Math.round(percent * 100)}%`;
+}
+
+const CALENDAR_FILL = { empty: 0.3, selected: 0.78 };
+
+function renderCalendarReadout(detail) {
+  if (!calendarReadoutEl || !calendarEl) return;
+  let value = '';
+  let percent = CALENDAR_FILL.empty;
+  if (detail && typeof detail === 'object') {
+    value = typeof detail.value === 'string' ? detail.value : '';
+    percent = typeof detail.percent === 'number' ? detail.percent : value ? CALENDAR_FILL.selected : CALENDAR_FILL.empty;
+  } else {
+    value = calendarEl.getAttribute('data-water-selected') || '';
+    percent = value ? CALENDAR_FILL.selected : CALENDAR_FILL.empty;
+  }
+  calendarReadoutEl.textContent = value ? `${value} · ${Math.round(percent * 100)}%` : `NO DATE · ${Math.round(percent * 100)}%`;
+}
+
+function renderBreadcrumbReadout() {
+  if (!breadcrumbReadoutEl || !breadcrumbEl) return;
+  const count = breadcrumbEl.querySelectorAll('li').length;
+  breadcrumbReadoutEl.textContent = `${count} TRAIL ${count === 1 ? 'ITEM' : 'ITEMS'} · 44%`;
+}
+
+const PAGINATION_FILL = { base: 0.18, span: 0.74 };
+
+function renderPaginationReadout(detail) {
+  if (!paginationReadoutEl || !paginationEl) return;
+  let page = 1;
+  let total = 1;
+  let percent = PAGINATION_FILL.base;
+  if (detail && typeof detail === 'object') {
+    page = typeof detail.page === 'number' ? detail.page : page;
+    total = typeof detail.total === 'number' ? detail.total : total;
+    percent = typeof detail.percent === 'number' ? detail.percent : percent;
+  } else {
+    const currentRaw = parseInt(paginationEl.getAttribute('data-water-current') || '1', 10);
+    const totalRaw = parseInt(paginationEl.getAttribute('data-water-total') || '', 10);
+    const items = paginationEl.querySelectorAll('li[data-water-page]').length;
+    total = Number.isFinite(totalRaw) && totalRaw > 0 ? totalRaw : items || 1;
+    page = Number.isFinite(currentRaw) ? Math.min(total, Math.max(1, currentRaw)) : 1;
+    percent = total > 1 ? PAGINATION_FILL.base + PAGINATION_FILL.span * ((page - 1) / (total - 1)) : PAGINATION_FILL.base;
+  }
+  paginationReadoutEl.textContent = `PAGE ${page} OF ${total} · ${Math.round(percent * 100)}%`;
+}
+
+const STEPPER_FILL = { base: 0.2, span: 0.7 };
+
+function renderStepperReadout(detail) {
+  if (!stepperReadoutEl || !stepperEl) return;
+  const steps = Array.from(stepperEl.querySelectorAll('[data-water-step]'));
+  const total = steps.length || 1;
+  let current = 1;
+  let label = '';
+  let percent = STEPPER_FILL.base;
+  if (detail && typeof detail === 'object') {
+    current = typeof detail.current === 'number' ? detail.current : current;
+    label = typeof detail.label === 'string' ? detail.label : '';
+    percent = typeof detail.percent === 'number' ? detail.percent : percent;
+  } else {
+    const attr = parseInt(stepperEl.getAttribute('data-water-current') || '1', 10);
+    current = Number.isFinite(attr) ? Math.min(total, Math.max(1, attr)) : 1;
+    percent = total > 1 ? STEPPER_FILL.base + STEPPER_FILL.span * ((current - 1) / (total - 1)) : STEPPER_FILL.base;
+  }
+  if (!label) {
+    const step = steps[Math.max(0, current - 1)];
+    const labelEl = step ? step.querySelector('.wf-stepper__label') : null;
+    label = (labelEl ? labelEl.textContent : step ? step.textContent : '').replace(/\s+/g, ' ').trim();
+  }
+  stepperReadoutEl.textContent = `STEP ${current} OF ${total} · ${label.toUpperCase()} · ${Math.round(percent * 100)}%`;
+}
+
+function renderTreeReadout(detail) {
+  if (!treeReadoutEl || !treeEl) return;
+  const percent = detail && typeof detail.percent === 'number' ? detail.percent : 0.42;
+  const selected = treeEl.querySelector('[role="treeitem"][aria-selected="true"]');
+  const labelEl = selected ? selected.querySelector('.wf-tree__label') : null;
+  const label = (labelEl ? labelEl.textContent : selected ? selected.textContent : '').replace(/\s+/g, ' ').trim();
+  treeReadoutEl.textContent = label
+    ? `SELECTED · ${label.toUpperCase()} · ${Math.round(percent * 100)}%`
+    : `NO SELECTION · ${Math.round(percent * 100)}%`;
+}
+
+function renderBottomtabsReadout(detail) {
+  if (!bottomtabsReadoutEl || !bottomtabsEl) return;
+  const percent = detail && typeof detail.percent === 'number' ? detail.percent : 0;
+  const active = bottomtabsEl.querySelector('[role="tab"][aria-selected="true"]');
+  const labelEl = active ? active.querySelector('.wf-bottomtabs__label') : null;
+  const label = (labelEl ? labelEl.textContent : active ? active.textContent : '').replace(/\s+/g, ' ').trim();
+  bottomtabsReadoutEl.textContent = label
+    ? `ACTIVE · ${label.toUpperCase()} · ${Math.round(percent * 100)}%`
+    : `NO ACTIVE TAB · ${Math.round(percent * 100)}%`;
 }
 
 /* --------------------------------------------------------------------------
@@ -1206,4 +1383,52 @@ if (rangeEl) {
   renderRangeReadout();
   rangeEl.addEventListener('waterflow:input', (event) => renderRangeReadout(event.detail));
   rangeEl.addEventListener('waterflow:state', (event) => renderRangeReadout(event.detail));
+}
+
+if (ratingEl) {
+  renderRatingReadout();
+  ratingEl.addEventListener('waterflow:input', (event) => renderRatingReadout(event.detail));
+  ratingEl.addEventListener('waterflow:state', (event) => renderRatingReadout(event.detail));
+}
+
+if (tagEl) {
+  renderTagReadout();
+  tagEl.addEventListener('waterflow:input', (event) => renderTagReadout(event.detail));
+  tagEl.addEventListener('waterflow:state', (event) => renderTagReadout(event.detail));
+}
+
+if (passwordEl) {
+  renderPasswordReadout();
+  passwordEl.addEventListener('waterflow:input', (event) => renderPasswordReadout(event.detail));
+  passwordEl.addEventListener('waterflow:state', (event) => renderPasswordReadout(event.detail));
+}
+
+if (calendarEl) {
+  renderCalendarReadout();
+  calendarEl.addEventListener('waterflow:input', (event) => renderCalendarReadout(event.detail));
+  calendarEl.addEventListener('waterflow:state', (event) => renderCalendarReadout(event.detail));
+}
+
+if (breadcrumbEl) {
+  renderBreadcrumbReadout();
+}
+
+if (paginationEl) {
+  renderPaginationReadout();
+  paginationEl.addEventListener('waterflow:state', (event) => renderPaginationReadout(event.detail));
+}
+
+if (stepperEl) {
+  renderStepperReadout();
+  stepperEl.addEventListener('waterflow:state', (event) => renderStepperReadout(event.detail));
+}
+
+if (treeEl) {
+  renderTreeReadout();
+  treeEl.addEventListener('waterflow:state', (event) => renderTreeReadout(event.detail));
+}
+
+if (bottomtabsEl) {
+  renderBottomtabsReadout();
+  bottomtabsEl.addEventListener('waterflow:state', (event) => renderBottomtabsReadout(event.detail));
 }

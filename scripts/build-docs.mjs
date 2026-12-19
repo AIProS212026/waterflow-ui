@@ -7,7 +7,7 @@
  *
  *   /                      live demo (all components, no code blocks)
  *   /docs/                 Getting started
- *   /docs/<slug>/          29 component pages + /docs/launch/
+ *   /docs/<slug>/          38 component pages + /docs/launch/
  *   /docs/getting-started/ 301 redirect to /docs/ (page + meta refresh fallback)
  *   /docs/themes/ /docs/api/ /docs/browser-support/
  *   404.html  sitemap.xml  robots.txt  _headers  _redirects
@@ -38,7 +38,7 @@ const PAGES_DIR = path.join(ROOT, 'docs', 'pages');
 const CHECK = process.argv.includes('--check');
 
 const DEMO_DESCRIPTION =
-  'Waterflow UI live demo: twenty-nine real, accessible HTML controls whose pools bend a live snapshot of the page behind them, plus a full-viewport water launch screen, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass. Each component title links to its page for options, code and API.';
+  'Waterflow UI live demo: thirty-eight real, accessible HTML controls whose pools bend a live snapshot of the page behind them, plus a full-viewport water launch screen, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass. Each component title links to its page for options, code and API.';
 
 /** Copy a directory tree into the output file map (posix relative paths). */
 function addTree(files, absDir, relDir) {

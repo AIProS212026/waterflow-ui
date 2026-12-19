@@ -96,7 +96,7 @@ uniform vec2 uWindowOrigin;  // window top-left in canvas CSS px (root origin + 
 uniform vec2 uWindowSize;    // captured window size in CSS px
 uniform vec2 uPoolSize;
 uniform vec2 uGrid;
-uniform int uKind;          // 0 button, 1 slider, 2 switch, 3 tabs, 4 progress, 5 toast, 6 field, 7 disclosure, 8 radios, 9 meter, 10 checkbox, 11 select, 12 toggle, 13 select menu, 14 textarea, 15 menu, 16 dialog, 17 tooltip, 18 badge, 19 card, 20 table, 21 combobox, 22 number, 23 code, 24 search, 25 date, 26 time, 27 color, 28 filedrop, 29 range
+uniform int uKind;          // 0 button, 1 slider, 2 switch, 3 tabs, 4 progress, 5 toast, 6 field, 7 disclosure, 8 radios, 9 meter, 10 checkbox, 11 select, 12 toggle, 13 select menu, 14 textarea, 15 menu, 16 dialog, 17 tooltip, 18 badge, 19 card, 20 table, 21 combobox, 22 number, 23 code, 24 search, 25 date, 26 time, 27 color, 28 filedrop, 29 range, 30 rating, 31 tag, 32 password, 33 calendar, 34 breadcrumb, 35 pagination, 36 stepper, 37 tree, 38 bottomtabs
 uniform float uTime;        // advances only while this pool is active
 uniform float uFlowPhase;   // slider current advection (radians-ish)
 uniform float uCurrent;     // 0..1 recent interaction strength
@@ -126,11 +126,12 @@ float shapeRadius(vec2 halfP) {
   if (uKind == 13 || uKind == 28) return min(24.0, min(halfP.x, halfP.y));
   if (uKind == 14 || uKind == 19) return min(26.0, min(halfP.x, halfP.y));
   if (uKind == 20) return min(24.0, min(halfP.x, halfP.y));
+  if (uKind == 31 || uKind == 33 || uKind == 34 || uKind == 37) return min(24.0, min(halfP.x, halfP.y));
   return halfP.y;
 }
 
 float sdPoolShape(vec2 p, vec2 halfP) {
-  if (uKind == 13 || uKind == 14 || uKind == 19 || uKind == 20 || uKind == 28) {
+  if (uKind == 13 || uKind == 14 || uKind == 19 || uKind == 20 || uKind == 28 || uKind == 31 || uKind == 33 || uKind == 34 || uKind == 37) {
     return sdRoundBox(p, halfP, shapeRadius(halfP));
   }
   return sdCapsule(p, halfP);
@@ -290,9 +291,18 @@ void main() {
   if (uKind == 26) deepAmt = max(deepAmt, 0.5);
   if (uKind == 27) deepAmt = max(deepAmt, 0.5);
   if (uKind == 28) deepAmt = max(deepAmt, 0.56);
+  if (uKind == 30) deepAmt = max(deepAmt, 0.56);
+  if (uKind == 31) deepAmt = max(deepAmt, 0.6);
+  if (uKind == 32) deepAmt = max(deepAmt, 0.6);
+  if (uKind == 33) deepAmt = max(deepAmt, 0.6);
+  if (uKind == 34) deepAmt = max(deepAmt, 0.58);
+  if (uKind == 35) deepAmt = max(deepAmt, 0.58);
+  if (uKind == 36) deepAmt = max(deepAmt, 0.58);
+  if (uKind == 37) deepAmt = max(deepAmt, 0.56);
+  if (uKind == 38) deepAmt = max(deepAmt, 0.6);
   // Pools that carry text keep their highlights quieter so labels stay legible
   // under the scrim without draining the colour out of the water.
-  float textQuiet = (uKind == 0 || uKind == 3 || uKind == 5 || uKind == 6 || uKind == 7 || uKind == 8 || uKind == 11 || uKind == 12 || uKind == 13 || uKind == 14 || uKind == 15 || uKind == 16 || uKind == 17 || uKind == 18 || uKind == 19 || uKind == 20 || uKind == 21 || uKind == 22 || uKind == 23 || uKind == 24 || uKind == 25 || uKind == 26 || uKind == 27 || uKind == 28) ? 1.0 : 0.0;
+  float textQuiet = (uKind == 0 || uKind == 3 || uKind == 5 || uKind == 6 || uKind == 7 || uKind == 8 || uKind == 11 || uKind == 12 || uKind == 13 || uKind == 14 || uKind == 15 || uKind == 16 || uKind == 17 || uKind == 18 || uKind == 19 || uKind == 20 || uKind == 21 || uKind == 22 || uKind == 23 || uKind == 24 || uKind == 25 || uKind == 26 || uKind == 27 || uKind == 28 || uKind == 30 || uKind == 31 || uKind == 32 || uKind == 33 || uKind == 34 || uKind == 35 || uKind == 36 || uKind == 37 || uKind == 38) ? 1.0 : 0.0;
 
   vec3 col = refr;
   col *= mix(vec3(1.0), uTint, deepAmt * 0.66);
@@ -615,6 +625,91 @@ void main() {
     float hx = (luv.x - uFocus) * aspect;
     float lens = exp(-hx * hx * 14.0) * exp(-pow((luv.y - 0.5) * 3.2, 2.0));
     col += hiSoft() * lens * (0.09 + 0.26 * uCurrent);
+  }
+
+  // --- rating: a bead lens under the chosen drop plus ripple rings ----------
+  if (uKind == 30) {
+    vec2 rv = (luv - vec2(uFocus, 0.5)) * vec2(aspect, 1.0);
+    float rr = length(rv);
+    float lens = exp(-rr * rr * 7.0);
+    col += hiSoft() * lens * (0.05 + 0.2 * uCurrent);
+    float rings = pow(max(0.0, 1.0 - abs(sin(rr * 17.0 - uTime * 5.0 - uFlowPhase * 1.3))), 9.0);
+    col += hiMix(0.25) * rings * (0.02 + 0.26 * uCurrent) * smoothstep(1.0, 0.05, rr);
+  }
+
+  // --- tag input: chip swell row and a caret lens ---------------------------
+  if (uKind == 31) {
+    float sx = (luv.x - uFocus) * aspect;
+    float lens = exp(-sx * sx * 4.6);
+    col += hiSoft() * lens * (0.035 + 0.16 * uCurrent);
+    float chips = pow(max(0.0, 1.0 - abs(sin(luv.x * aspect * 4.4 + luv.y * 3.2 - uFlowPhase * 1.3))), 12.0);
+    col += hiSoft() * chips * (0.012 + 0.2 * uCurrent);
+  }
+
+  // --- password field: a caret lens with concentric drop rings --------------
+  if (uKind == 32) {
+    float px = (luv.x - uFocus) * aspect;
+    float lens = exp(-px * px * 5.0);
+    col += hiSoft() * lens * (0.04 + 0.17 * uCurrent);
+    vec2 dv = (luv - vec2(uFocus, 0.5)) * vec2(aspect, 1.0);
+    float rr = length(dv);
+    float rings = pow(max(0.0, 1.0 - abs(sin(rr * 16.0 - uTime * 4.4))), 9.0);
+    col += hiSoft() * rings * (0.012 + 0.18 * uCurrent) * smoothstep(0.9, 0.05, rr);
+  }
+
+  // --- calendar: a lens band on the active week row -------------------------
+  if (uKind == 33) {
+    float cy = luv.y - uFocusY;
+    float cx = (luv.x - 0.5) * aspect;
+    float band = exp(-cy * cy * 38.0) * (0.74 + 0.26 * exp(-cx * cx * 1.2));
+    col += hiSoft() * band * (0.04 + 0.16 * uCurrent);
+    float streak = pow(max(0.0, 1.0 - abs(sin(luv.y * aspect * 5.0 + luv.x * 2.0 - uFlowPhase * 1.2))), 12.0);
+    col += hiSoft() * streak * (0.006 + 0.04 * uCurrent);
+  }
+
+  // --- breadcrumb: a trailing lens and current-page sheen -------------------
+  if (uKind == 34) {
+    float bx = (luv.x - uFocus) * aspect;
+    float lens = exp(-bx * bx * 3.6);
+    col += hiSoft() * lens * (0.04 + 0.16 * uCurrent);
+    float streak = pow(max(0.0, 1.0 - abs(sin(luv.x * aspect * 4.2 - uFlowPhase * 1.3 + luv.y * 2.4))), 12.0);
+    col += hiSoft() * streak * (0.012 + 0.2 * uCurrent);
+  }
+
+  // --- pagination: pager lens with a quiet stepping swell -------------------
+  if (uKind == 35) {
+    float gx = (luv.x - uFocus) * aspect;
+    float lens = exp(-gx * gx * 4.8);
+    col += hiSoft() * lens * (0.045 + 0.18 * uCurrent);
+    float dots = pow(max(0.0, 1.0 - abs(sin(luv.x * aspect * 6.0 - uFlowPhase * 1.4))), 12.0);
+    col += hiSoft() * dots * (0.01 + 0.18 * uCurrent);
+  }
+
+  // --- stepper: a trail running along the step track ------------------------
+  if (uKind == 36) {
+    float sx = (luv.x - uFocus) * aspect;
+    float lens = exp(-sx * sx * 4.4);
+    col += hiSoft() * lens * (0.045 + 0.18 * uCurrent);
+    float trail = pow(max(0.0, 1.0 - abs(sin(luv.x * aspect * 3.4 - uFlowPhase * 1.6 + luv.y * 2.2))), 10.0);
+    col += hiSoft() * trail * (0.015 + 0.22 * uCurrent);
+  }
+
+  // --- tree view: a row band under the selected node ------------------------
+  if (uKind == 37) {
+    float ty = luv.y - uFocusY;
+    float band = exp(-ty * ty * 32.0) * (0.78 + 0.22 * exp(-pow((luv.x - 0.5) * 1.6, 2.0)));
+    col += hiSoft() * band * (0.04 + 0.16 * uCurrent);
+    float streak = pow(max(0.0, 1.0 - abs(sin(luv.y * aspect * 5.0 + luv.x * 2.0 - uFlowPhase * 1.2))), 12.0);
+    col += hiSoft() * streak * (0.006 + 0.04 * uCurrent);
+  }
+
+  // --- bottom tab bar: a lens under the active tab and a top glint ----------
+  if (uKind == 38) {
+    float bx = (luv.x - uFocus) * aspect;
+    float lens = exp(-bx * bx * 3.2);
+    col += hiSoft() * lens * (0.05 + 0.2 * uCurrent);
+    float glint = pow(max(0.0, 1.0 - abs(sin(luv.y * 9.0 - uFlowPhase * 1.2 + luv.x * 2.0))), 12.0);
+    col += hiSoft() * glint * (0.03 + 0.16 * uCurrent);
   }
 
   // --- button hover: a meniscus ring, a soft centre and a small glint ------

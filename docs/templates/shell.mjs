@@ -51,7 +51,7 @@ export function themeDock() {
  * The site index — the one navigation used on the demo and in the docs
  * drawer/sidebar. It is built from the library's own patterns:
  *
- *   - a Waterflow Select ("Jump to a page") with all 35 real destinations
+ *   - a Waterflow Select ("Jump to a page") with all 44 real destinations
  *     grouped by section; on the demo it is live ([data-water]) and mounted by
  *     the instance, in the docs shell it carries the same look and is wired to
  *     location.href by demo.js;

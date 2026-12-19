@@ -430,19 +430,28 @@
       line-height: 1.15;
     }
     .panel--combobox .panel__status { color: #21302d; }
-    /* Batch 2 components (22–29) */
+    /* Batch 2 and 3 components (22–38) */
     .panel--number,
     .panel--code,
     .panel--search,
     .panel--color,
-    .panel--range {
+    .panel--range,
+    .panel--rating,
+    .panel--tag,
+    .panel--pagination,
+    .panel--stepper {
       background:
         repeating-linear-gradient(115deg, rgba(33, 48, 45, 0.1) 0 10px, rgba(33, 48, 45, 0) 10px 24px),
         linear-gradient(120deg, #c8f3ee 0%, #ffd166 100%);
     }
     .panel--date,
     .panel--time,
-    .panel--filedrop {
+    .panel--filedrop,
+    .panel--password,
+    .panel--calendar,
+    .panel--breadcrumb,
+    .panel--tree,
+    .panel--bottomtabs {
       background:
         radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
         linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
@@ -450,18 +459,36 @@
     }
     .panel--date h2,
     .panel--time h2,
-    .panel--filedrop h2 { color: var(--wf-w-accent, #9cefe3); }
+    .panel--filedrop h2,
+    .panel--password h2,
+    .panel--calendar h2,
+    .panel--breadcrumb h2,
+    .panel--tree h2,
+    .panel--bottomtabs h2 { color: var(--wf-w-accent, #9cefe3); }
     .panel--date .panel__status,
     .panel--time .panel__status,
-    .panel--filedrop .panel__status { color: var(--wf-w-accent, #9cefe3); }
-    .panel--filedrop .plain-label { color: #f7f0df; }
+    .panel--filedrop .panel__status,
+    .panel--password .panel__status,
+    .panel--calendar .panel__status,
+    .panel--breadcrumb .panel__status,
+    .panel--tree .panel__status,
+    .panel--bottomtabs .panel__status { color: var(--wf-w-accent, #9cefe3); }
+    .panel--filedrop .plain-label,
+    .panel--password .plain-label,
+    .panel--calendar .plain-label,
+    .panel--breadcrumb .plain-label,
+    .panel--tree .plain-label,
+    .panel--bottomtabs .plain-label { color: #f7f0df; }
     .panel--number label,
     .panel--code label,
     .panel--search label,
     .panel--color label,
     .panel--date label,
     .panel--time label,
-    .panel--filedrop label {
+    .panel--filedrop label,
+    .panel--password label,
+    .panel--calendar label,
+    .panel--tag label {
       display: block;
       margin-bottom: 8px;
       font-size: 22px;
@@ -508,6 +535,12 @@
       pointer-events: none;
     }
     .toast-dock .wf-pool--toast { max-width: min(100%, 380px); }
+    /* This page has no theme dock, so the library's fixed bottom tab bar sits
+       in the thumb zone (--demo-toast-lift defaults to the demo dock's height
+       otherwise); the toast dock lifts above the bar. */
+    body { --demo-toast-lift: 0px; }
+    body:has(.wf-pool--bottomtabs) .toast-dock { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 96px); }
+    body:has(.wf-pool--bottomtabs) .post { padding-bottom: 260px; }
 
     /* Wide screens: a roomier reading column, larger type and panels, while
        the phone layout above stays exactly as it is. */
@@ -560,13 +593,15 @@
     <p class="post__lede">
       This page is an ordinary article: hand-written HTML and CSS, no bundler, no framework,
       no JavaScript of its own beyond a handful of small listeners. Waterflow UI is dropped in with
-      one stylesheet and one module script, and it finds the twenty-nine ordinary form elements below by
+      one stylesheet and one module script, and it finds the thirty-eight ordinary form elements below by
       itself. All of them are real controls — a button, a range, a checkbox switch, a checkbox, a
       select, a toggle group, a tablist, a progress element, a text field, a textarea, a radio group,
       a disclosure button, a meter, a menu trigger, a dialog trigger, a tooltip trigger, a badge, a
       card, a sortable table, a combobox, a number stepper, a one-time code, a search field, a date
-      picker, a time picker, a colour picker, a file drop, a dual-thumb range and a polite live
-      region — and the water is drawn in a single canvas laid over a snapshot of this article.
+      picker, a time picker, a colour picker, a file drop, a dual-thumb range, a rating, a tag input,
+      a password field, a calendar, a breadcrumb, a pagination nav, a stepper, a tree view, a bottom
+      tab bar and a polite live region — and the water is drawn in a single canvas laid over a
+      snapshot of this article.
     </p>
 
     <section class="panel panel--brew" aria-labelledby="brew-heading">
@@ -894,6 +929,151 @@
       <p class="panel__status" id="tea-range-status">2–6 MIN · SPAN 40%</p>
     </section>
 
+    <section class="panel panel--rating" aria-labelledby="tea-rating-heading">
+      <h2 id="tea-rating-heading">Rating</h2>
+      <p class="plain-label" id="tea-rating-label">Cup rating</p>
+      <div class="wf-rating" id="tea-rating" data-water="rating" role="radiogroup" aria-labelledby="tea-rating-label" aria-describedby="tea-rating-status">
+        <label class="wf-rating__item"><input type="radio" name="tea-rating" value="1" /><span class="wf-rating__glyph" aria-hidden="true">1</span><span class="wf-sr-only">1 out of 5</span></label>
+        <label class="wf-rating__item"><input type="radio" name="tea-rating" value="2" /><span class="wf-rating__glyph" aria-hidden="true">2</span><span class="wf-sr-only">2 out of 5</span></label>
+        <label class="wf-rating__item"><input type="radio" name="tea-rating" value="3" /><span class="wf-rating__glyph" aria-hidden="true">3</span><span class="wf-sr-only">3 out of 5</span></label>
+        <label class="wf-rating__item"><input type="radio" name="tea-rating" value="4" checked /><span class="wf-rating__glyph" aria-hidden="true">4</span><span class="wf-sr-only">4 out of 5</span></label>
+        <label class="wf-rating__item"><input type="radio" name="tea-rating" value="5" /><span class="wf-rating__glyph" aria-hidden="true">5</span><span class="wf-sr-only">5 out of 5</span></label>
+      </div>
+      <p class="panel__status" id="tea-rating-status">4 OF 5 · 78%</p>
+    </section>
+
+    <section class="panel panel--tag" aria-labelledby="tea-tag-heading">
+      <h2 id="tea-tag-heading">Tag input</h2>
+      <p class="plain-label" id="tea-tag-label">Brew notes tags</p>
+      <div class="wf-tags" id="tea-tags" data-water="tag" role="group" aria-labelledby="tea-tag-label" data-water-name="tea-tags" data-water-max-tags="4" data-water-initial="green, oolong" aria-describedby="tea-tags-status">
+        <ul class="wf-tags__list" aria-label="Selected tags"></ul>
+        <input class="wf-tags__entry" id="tea-tag-entry" type="text" aria-label="Add a tag" autocomplete="off" placeholder="Add a tag…" />
+      </div>
+      <p class="panel__status" id="tea-tags-status">2 TAGS · 48%</p>
+    </section>
+
+    <section class="panel panel--password" aria-labelledby="tea-password-heading">
+      <h2 id="tea-password-heading">Password field</h2>
+      <label for="tea-password">Tasting passphrase</label>
+      <input class="wf-password" type="password" id="tea-password" data-water="password" autocomplete="new-password" aria-describedby="tea-password-status" spellcheck="false" autocapitalize="off" />
+      <p class="panel__status" id="tea-password-status">STRENGTH · EMPTY · 16%</p>
+    </section>
+
+    <section class="panel panel--calendar" aria-labelledby="tea-calendar-heading">
+      <h2 id="tea-calendar-heading">Calendar</h2>
+      <p class="plain-label" id="tea-calendar-label">Next tasting day</p>
+      <div class="wf-calendar" id="tea-calendar" data-water="calendar" role="group" aria-labelledby="tea-calendar-label" data-water-selected="2026-12-24" data-water-today="2026-12-19" data-water-min="2026-12-01" data-water-max="2027-02-28" aria-describedby="tea-calendar-status">
+        <p class="wf-calendar__fallback">Calendar — enable JavaScript to pick a date.</p>
+      </div>
+      <p class="panel__status" id="tea-calendar-status">2026-12-24 · 78%</p>
+    </section>
+
+    <section class="panel panel--breadcrumb" aria-labelledby="tea-breadcrumb-heading">
+      <h2 id="tea-breadcrumb-heading">Breadcrumb</h2>
+      <nav class="wf-breadcrumb" id="tea-breadcrumb" data-water="breadcrumb" aria-label="Breadcrumb trail" aria-describedby="tea-breadcrumb-status">
+        <ol class="wf-breadcrumb__list">
+          <li><a href="#brew-button">Brew</a></li>
+          <li><a href="#strength-range">Steep</a></li>
+          <li><span aria-current="page">Slow tea</span></li>
+        </ol>
+      </nav>
+      <p class="panel__status" id="tea-breadcrumb-status">3 TRAIL ITEMS · 44%</p>
+    </section>
+
+    <section class="panel panel--pagination" aria-labelledby="tea-pagination-heading">
+      <h2 id="tea-pagination-heading">Pagination</h2>
+      <nav class="wf-pagination" id="tea-pagination" data-water="pagination" aria-label="Tea log pages" data-water-total="8" data-water-current="2" data-water-href="#tea-log-{page}" aria-describedby="tea-pagination-status">
+        <a class="wf-pagination__arrow" data-water-page="prev" aria-label="Previous page" href="#tea-log-1">‹</a>
+        <ol class="wf-pagination__list">
+          <li data-water-page="1"><a href="#tea-log-1">1</a></li>
+          <li data-water-page="2"><a href="#tea-log-2">2</a></li>
+          <li data-water-page="3"><a href="#tea-log-3">3</a></li>
+          <li data-water-page="4"><a href="#tea-log-4">4</a></li>
+          <li data-water-page="5"><a href="#tea-log-5">5</a></li>
+          <li data-water-page="6"><a href="#tea-log-6">6</a></li>
+          <li data-water-page="7"><a href="#tea-log-7">7</a></li>
+          <li data-water-page="8"><a href="#tea-log-8">8</a></li>
+        </ol>
+        <a class="wf-pagination__arrow" data-water-page="next" aria-label="Next page" href="#tea-log-3">›</a>
+      </nav>
+      <p class="panel__status" id="tea-pagination-status">PAGE 2 OF 8 · 29%</p>
+    </section>
+
+    <section class="panel panel--stepper" aria-labelledby="tea-stepper-heading">
+      <h2 id="tea-stepper-heading">Stepper</h2>
+      <p class="plain-label" id="tea-stepper-label">Tea ritual</p>
+      <div class="wf-stepper" id="tea-stepper" data-water="stepper" role="group" aria-labelledby="tea-stepper-label" data-water-current="2" aria-describedby="tea-stepper-status">
+        <button type="button" class="wf-stepper__step" data-water-step="warm" aria-controls="tea-step-warm"><span class="wf-stepper__index" aria-hidden="true">1</span><span class="wf-stepper__label">Warm</span></button>
+        <button type="button" class="wf-stepper__step" data-water-step="steep" aria-controls="tea-step-steep"><span class="wf-stepper__index" aria-hidden="true">2</span><span class="wf-stepper__label">Steep</span></button>
+        <button type="button" class="wf-stepper__step" data-water-step="pour" aria-controls="tea-step-pour"><span class="wf-stepper__index" aria-hidden="true">3</span><span class="wf-stepper__label">Pour</span></button>
+      </div>
+      <div class="wf-stepper__panels">
+        <p class="wf-stepper__panel" id="tea-step-warm">Step 1 — Warm the pot with hot water, then tip it out.</p>
+        <p class="wf-stepper__panel" id="tea-step-steep">Step 2 — Add the leaves and steep for three minutes.</p>
+        <p class="wf-stepper__panel" id="tea-step-pour">Step 3 — Pour every last drop into the cup.</p>
+      </div>
+      <p class="panel__status" id="tea-stepper-status">STEP 2 OF 3 · STEEP · 55%</p>
+    </section>
+
+    <section class="panel panel--tree" aria-labelledby="tea-tree-heading">
+      <h2 id="tea-tree-heading">Tree view</h2>
+      <p class="plain-label" id="tea-tree-label">Tea shelf</p>
+      <ul class="wf-tree__root" id="tea-tree" data-water="tree" role="tree" aria-labelledby="tea-tree-label" aria-describedby="tea-tree-status">
+        <li class="wf-tree__item" role="treeitem" id="tea-tree-green" data-water-value="green" aria-expanded="true" aria-selected="false">
+          <div class="wf-tree__row">
+            <button type="button" class="wf-tree__toggle" aria-label="Collapse Green teas"><span aria-hidden="true">▾</span></button>
+            <span class="wf-tree__label">Green teas</span>
+          </div>
+          <ul class="wf-tree__group" role="group">
+            <li class="wf-tree__item" role="treeitem" id="tea-tree-dragon" data-water-value="dragon-well" aria-selected="true">
+              <div class="wf-tree__row"><span class="wf-tree__spacer" aria-hidden="true"></span><span class="wf-tree__label">Dragon well</span></div>
+            </li>
+            <li class="wf-tree__item" role="treeitem" id="tea-tree-sencha" data-water-value="sencha" aria-selected="false">
+              <div class="wf-tree__row"><span class="wf-tree__spacer" aria-hidden="true"></span><span class="wf-tree__label">Sencha</span></div>
+            </li>
+          </ul>
+        </li>
+        <li class="wf-tree__item" role="treeitem" id="tea-tree-black" data-water-value="black" aria-expanded="true" aria-selected="false">
+          <div class="wf-tree__row">
+            <button type="button" class="wf-tree__toggle" aria-label="Collapse Black teas"><span aria-hidden="true">▾</span></button>
+            <span class="wf-tree__label">Black teas</span>
+          </div>
+          <ul class="wf-tree__group" role="group">
+            <li class="wf-tree__item" role="treeitem" id="tea-tree-assam" data-water-value="assam" aria-selected="false">
+              <div class="wf-tree__row"><span class="wf-tree__spacer" aria-hidden="true"></span><span class="wf-tree__label">Assam</span></div>
+            </li>
+            <li class="wf-tree__item" role="treeitem" id="tea-tree-keemun" data-water-value="keemun" aria-selected="false">
+              <div class="wf-tree__row"><span class="wf-tree__spacer" aria-hidden="true"></span><span class="wf-tree__label">Keemun</span></div>
+            </li>
+          </ul>
+        </li>
+        <li class="wf-tree__item" role="treeitem" id="tea-tree-aged" data-water-value="aged" aria-expanded="false" aria-selected="false">
+          <div class="wf-tree__row">
+            <button type="button" class="wf-tree__toggle" aria-label="Expand Aged"><span aria-hidden="true">▾</span></button>
+            <span class="wf-tree__label">Aged</span>
+          </div>
+          <ul class="wf-tree__group" role="group">
+            <li class="wf-tree__item" role="treeitem" id="tea-tree-puerh" data-water-value="pu-erh" aria-selected="false">
+              <div class="wf-tree__row"><span class="wf-tree__spacer" aria-hidden="true"></span><span class="wf-tree__label">Pu-erh</span></div>
+            </li>
+          </ul>
+        </li>
+      </ul>
+      <p class="panel__status" id="tea-tree-status">SELECTED · DRAGON WELL · 42%</p>
+    </section>
+
+    <section class="panel panel--bottomtabs" aria-labelledby="tea-bottomtabs-heading">
+      <h2 id="tea-bottomtabs-heading">Bottom tab bar</h2>
+      <p class="plain-label" id="tea-bottomtabs-label">Jump around the note</p>
+      <nav class="wf-bottomtabs" id="tea-bottomtabs" data-water="bottomtabs" role="tablist" aria-label="Jump around the note" aria-orientation="horizontal" aria-describedby="tea-bottomtabs-status">
+        <a class="wf-bottomtabs__tab" role="tab" data-water-tab="brew" href="#brew-button" aria-selected="true" tabindex="0"><span class="wf-bottomtabs__icon" aria-hidden="true">◈</span><span class="wf-bottomtabs__label">Brew</span></a>
+        <a class="wf-bottomtabs__tab" role="tab" data-water-tab="steep" href="#strength-range" aria-selected="false" tabindex="-1"><span class="wf-bottomtabs__icon" aria-hidden="true">⌘</span><span class="wf-bottomtabs__label">Steep</span></a>
+        <a class="wf-bottomtabs__tab" role="tab" data-water-tab="notes" href="#tea-tabs" aria-selected="false" tabindex="-1"><span class="wf-bottomtabs__icon" aria-hidden="true">◐</span><span class="wf-bottomtabs__label">Notes</span></a>
+        <a class="wf-bottomtabs__tab" role="tab" data-water-tab="range" href="#tea-range" aria-selected="false" tabindex="-1"><span class="wf-bottomtabs__icon" aria-hidden="true">◎</span><span class="wf-bottomtabs__label">Range</span></a>
+      </nav>
+      <p class="panel__status" id="tea-bottomtabs-status">ACTIVE · BREW · 0%</p>
+    </section>
+
     <p>
       When the cup is empty, tip the leaves out and let the pot dry upside down. The next
       brew starts clean, and the water on this page settles back to stillness.
@@ -911,7 +1091,8 @@
       Built with waterflow-ui — button, slider, switch, tabs, progress, toast, field, radios,
       disclosure, meter, checkbox, select, toggle group, textarea, menu, dialog, tooltip, badge,
       card, table, combobox, number stepper, one-time code, search, date picker, time picker,
-      colour picker, file drop and dual-thumb range, nothing else.
+      colour picker, file drop, dual-thumb range, rating, tag input, password field, calendar,
+      breadcrumb, pagination, stepper, tree view and bottom tab bar, nothing else.
     </p>
   </article>
 
@@ -1153,6 +1334,79 @@
     teaRange.addEventListener('waterflow:input', function (event) {
       var d = event.detail;
       teaRangeStatus.textContent = d.values[0] + '–' + d.values[1] + ' MIN · SPAN ' + Math.round(d.span * 100) + '%';
+    });
+
+    var teaRating = document.getElementById('tea-rating');
+    var teaRatingStatus = document.getElementById('tea-rating-status');
+    teaRating.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      var pct = Math.round(d.percent * 100) + '%';
+      teaRatingStatus.textContent = d.value === null || d.value === undefined
+        ? 'NO RATING · ' + pct
+        : d.value + ' OF ' + d.max + ' · ' + pct;
+    });
+
+    var teaTags = document.getElementById('tea-tags');
+    var teaTagsStatus = document.getElementById('tea-tags-status');
+    teaTags.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaTagsStatus.textContent = d.count + (d.count === 1 ? ' TAG · ' : ' TAGS · ') + Math.round(d.percent * 100) + '%';
+    });
+
+    /* Password status is written from event metadata only (strength, percent) —
+       the value is never read or shown. */
+    var teaPassword = document.getElementById('tea-password');
+    var teaPasswordStatus = document.getElementById('tea-password-status');
+    function renderTeaPassword(event) {
+      var d = event.detail || {};
+      var strength = typeof d.strength === 'string' ? d.strength : 'empty';
+      var pct = typeof d.percent === 'number' ? Math.round(d.percent * 100) : 16;
+      teaPasswordStatus.textContent = 'STRENGTH · ' + strength.toUpperCase() + ' · ' + pct + '%';
+    }
+    teaPassword.addEventListener('waterflow:input', renderTeaPassword);
+    teaPassword.addEventListener('waterflow:state', renderTeaPassword);
+
+    var teaCalendar = document.getElementById('tea-calendar');
+    var teaCalendarStatus = document.getElementById('tea-calendar-status');
+    teaCalendar.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      var pct = Math.round(d.percent * 100) + '%';
+      teaCalendarStatus.textContent = d.value ? d.value + ' · ' + pct : 'NO DATE · ' + pct;
+    });
+
+    var teaPagination = document.getElementById('tea-pagination');
+    var teaPaginationStatus = document.getElementById('tea-pagination-status');
+    teaPagination.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaPaginationStatus.textContent = 'PAGE ' + d.page + ' OF ' + d.total + ' · ' + Math.round(d.percent * 100) + '%';
+    });
+
+    var teaStepper = document.getElementById('tea-stepper');
+    var teaStepperStatus = document.getElementById('tea-stepper-status');
+    teaStepper.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaStepperStatus.textContent = 'STEP ' + d.current + ' OF ' + d.total + ' · ' + String(d.label || '').toUpperCase() + ' · ' + Math.round(d.percent * 100) + '%';
+    });
+
+    var teaTree = document.getElementById('tea-tree');
+    var teaTreeStatus = document.getElementById('tea-tree-status');
+    teaTree.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      var pct = Math.round((typeof d.percent === 'number' ? d.percent : 0.42) * 100) + '%';
+      var selected = teaTree.querySelector('[role="treeitem"][aria-selected="true"]');
+      var labelEl = selected ? selected.querySelector('.wf-tree__label') : null;
+      var label = labelEl ? labelEl.textContent.replace(/\s+/g, ' ').trim() : '';
+      teaTreeStatus.textContent = label ? 'SELECTED · ' + label.toUpperCase() + ' · ' + pct : 'NO SELECTION · ' + pct;
+    });
+
+    var teaBottomtabs = document.getElementById('tea-bottomtabs');
+    var teaBottomtabsStatus = document.getElementById('tea-bottomtabs-status');
+    teaBottomtabs.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      var active = teaBottomtabs.querySelector('[role="tab"][aria-selected="true"]');
+      var labelEl = active ? active.querySelector('.wf-bottomtabs__label') : null;
+      var label = labelEl ? labelEl.textContent.replace(/\s+/g, ' ').trim() : '';
+      teaBottomtabsStatus.textContent = 'ACTIVE · ' + (label ? label.toUpperCase() : 'NONE') + ' · ' + Math.round((typeof d.percent === 'number' ? d.percent : 0) * 100) + '%';
     });
   </script>
   <script type="module" src="../dist/waterflow.min.js"></script>

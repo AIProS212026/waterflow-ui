@@ -92,8 +92,17 @@ EXPECTED_COMPONENTS = [
     ("colour-picker", "27", "Colour picker"),
     ("file-drop", "28", "File drop"),
     ("dual-range", "29", "Dual-thumb range"),
+    ("rating", "30", "Rating"),
+    ("tag-input", "31", "Tag input"),
+    ("password-field", "32", "Password field"),
+    ("calendar", "33", "Calendar"),
+    ("breadcrumb", "34", "Breadcrumb"),
+    ("pagination", "35", "Pagination"),
+    ("stepper", "36", "Stepper"),
+    ("tree-view", "37", "Tree view"),
+    ("bottom-tab-bar", "38", "Bottom tab bar"),
 ]
-EXPECTED_LAUNCH = ("launch", "30", "Launch")
+EXPECTED_LAUNCH = ("launch", "39", "Launch")
 EXPECTED_GUIDES = [
     ("getting-started", "/docs/", "Getting started"),
     ("themes", "/docs/themes/", "Themes"),
@@ -109,6 +118,10 @@ SLUG_KIND = {
     "colour-picker": "color",
     "file-drop": "filedrop",
     "dual-range": "range",
+    "tag-input": "tag",
+    "password-field": "password",
+    "tree-view": "tree",
+    "bottom-tab-bar": "bottomtabs",
 }
 
 
@@ -129,6 +142,8 @@ KIND_INDEX = {
     "card": 19, "table": 20, "combobox": 21,
     "number": 22, "code": 23, "search": 24, "date": 25, "time": 26,
     "color": 27, "filedrop": 28, "range": 29,
+    "rating": 30, "tag": 31, "password": 32, "calendar": 33, "breadcrumb": 34,
+    "pagination": 35, "stepper": 36, "tree": 37, "bottomtabs": 38,
 }
 INDEX_KIND = {v: k for k, v in KIND_INDEX.items()}
 
@@ -193,25 +208,37 @@ EXPECTED_SCRIMS = {
     "time": 66,
     "color": 66,
     "filedrop": 66,
+    "rating": 58,
+    "tag": 66,
+    "password": 66,
+    "calendar": 66,
+    "breadcrumb": 64,
+    "pagination": 64,
+    "stepper": 64,
+    "tree": 62,
+    "bottomtabs": 68,
 }
 TEXT_KINDS = set(EXPECTED_SCRIMS)
 FOCUS_KINDS = {
     "button", "slider", "switch", "tabs", "field", "disclosure", "radios", "checkbox",
     "select", "toggle", "textarea", "menu", "dialog", "tooltip", "combobox", "table", "card",
     "number", "code", "search", "date", "time", "color", "filedrop", "range",
+    "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs",
 }
 CSS_FILL_KINDS = [
     "switch", "tabs", "progress", "toast", "field", "disclosure",
     "radios", "meter", "checkbox", "select", "toggle", "selectmenu",
     "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox",
     "number", "code", "search", "date", "time", "color", "filedrop", "range",
+    "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs",
 ]
 INTERACTIVE_KINDS = {
     "button", "slider", "switch", "tabs", "field", "radios", "disclosure", "checkbox",
     "select", "toggle", "textarea", "menu", "dialog", "tooltip", "combobox", "table",
     "number", "code", "search", "date", "time", "color", "filedrop", "range",
+    "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs",
 }
-SHADER_ACCENT_INDICES = list(range(0, 10)) + list(range(11, 30))
+SHADER_ACCENT_INDICES = list(range(0, 10)) + list(range(11, 39))
 SHADER_PLAIN_INDICES = [10]  # checkbox keeps the plain shape/tint path
 
 EXPECTED_FILL_CONST = {
@@ -240,6 +267,15 @@ EXPECTED_FILL_CONST = {
     "WF_COLOR_FILL": 0.56,
     "WF_FILEDROP_FILL": {"base": 0.18, "span": 0.74},
     "WF_RANGE_FILL": {"min": 0.0, "max": 1.0},
+    "WF_RATING_FILL": {"empty": 0.16, "span": 0.78},
+    "WF_TAG_FILL": {"base": 0.18, "span": 0.74, "fullCount": 5},
+    "WF_PASSWORD_FILL": {"empty": 0.16, "weak": 0.36, "fair": 0.64, "strong": 0.92},
+    "WF_CALENDAR_FILL": {"empty": 0.30, "selected": 0.78},
+    "WF_BREADCRUMB_FILL": 0.44,
+    "WF_PAGINATION_FILL": {"base": 0.18, "span": 0.74},
+    "WF_STEPPER_FILL": {"base": 0.20, "span": 0.70},
+    "WF_TREE_FILL": 0.42,
+    "WF_BOTTOMTABS_FILL": 0.0,
 }
 
 # Browser fill math mirror (docs/style-contract.md section 5.3).
@@ -273,15 +309,23 @@ FILLS = {
     "color": 0.56,
     "filedrop": {"base": 0.18, "span": 0.74},
     "range": {"min": 0.0, "max": 1.0},
+    "rating": {"empty": 0.16, "span": 0.78},
+    "tag": {"base": 0.18, "span": 0.74, "fullCount": 5},
+    "password": {"empty": 0.16, "weak": 0.36, "fair": 0.64, "strong": 0.92},
+    "calendar": {"empty": 0.30, "selected": 0.78},
+    "breadcrumb": 0.44,
+    "pagination": {"base": 0.18, "span": 0.74},
+    "stepper": {"base": 0.20, "span": 0.70},
+    "tree": 0.42,
+    "bottomtabs": 0.0,
 }
 
 # Owner-frozen decisions (docs/style-contract.md section 9.5) — do not retune.
 EXPECTED_LAUNCH_FROZEN = {"demoDuration": 3300, "fillMs": 520, "spillHoldMs": 500}
 EXPECTED_ROADMAP_CANDIDATES = 60
 EXPECTED_ROADMAP_BATCHES = 8
-# Set to the password kind (e.g. "password") once it ships in batch 3 so the
-# browser sentinel guard below activates. Must stay None until then.
-PASSWORD_KIND = None
+# Activated in batch 3: the password kind ships, so the browser sentinel guard below runs.
+PASSWORD_KIND = "password"
 
 AXE_EXPECTED_TAGS = {
     "button": "BUTTON",
@@ -313,6 +357,15 @@ AXE_EXPECTED_TAGS = {
     "color": "INPUT",
     "filedrop": "INPUT",
     "range": "DIV",
+    "rating": "DIV",
+    "tag": "DIV",
+    "password": "INPUT",
+    "calendar": "DIV",
+    "breadcrumb": "NAV",
+    "pagination": "NAV",
+    "stepper": "DIV",
+    "tree": "UL",
+    "bottomtabs": "NAV",
 }
 
 UA_ANDROID = (
@@ -2015,6 +2068,502 @@ def run_state(rec: Recorder, b: str, page, slug: str, kind: str):
         rec.check(g, pre + "hidden fill returns to 0", wait_pool_fill(page, kind, 0.0, 0.03), pf(), 0.0)
         bad = page.evaluate("() => __drift.callResult('setState', 'bogus')")
         rec.check(g, pre + "invalid state throws", not bad["ok"], bad.get("error"), "throws")
+    elif kind == "rating":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "selected fill is .784", init["fill"], 0.784, 0.02)
+        rec.eq(g, pre + "initial state is selected", init["ctrl"]["state"], "selected")
+        rec.eq(g, pre + "initial value is 4", init["ctrl"]["value"], 4)
+        rec.eq(g, pre + "pool reports data-water-rating=5", page.evaluate("() => __drift.pool().getAttribute('data-water-rating')"), "5")
+        rec.eq(g, pre + "labels up to the checked one carry data-water-on",
+               page.evaluate("() => __drift.el().querySelectorAll('label[data-water-on]').length"), 4)
+        page.evaluate(
+            """() => {
+              window.__drift.rEv = []; window.__drift.rEvIn = [];
+              __drift.el().addEventListener('waterflow:state', (e) => window.__drift.rEv.push(e.detail));
+              __drift.el().addEventListener('waterflow:input', (e) => window.__drift.rEvIn.push(e.detail));
+              return true;
+            }"""
+        )
+        r = page.evaluate("() => __drift.callResult('setState', 2)")
+        rec.check(g, pre + "setState(2) accepted", r["ok"], r, {"ok": True})
+        expected = 0.16 + 0.78 * 2 / 5
+        rec.check(g, pre + "fill follows .16 + .78*value/max", wait_fill(page, kind, expected, 0.03),
+                  page.evaluate("() => __drift.fill()"), round(expected, 3))
+        rec.eq(g, pre + "value follows setState", (ctl() or {}).get("value"), 2)
+        rec.eq(g, pre + "getState returns the value", page.evaluate("() => window.waterflow.getState(__drift.el())"), 2)
+        ev = page.evaluate("() => window.__drift.rEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state reports selected with value/index/max/percent",
+                  bool(ev and ev.get("state") == "selected" and ev.get("value") == 2 and ev.get("index") == 1
+                       and ev.get("max") == 5 and abs((ev.get("percent") or 0) - expected) < 0.01), ev,
+                  {"state": "selected", "value": 2, "index": 1, "max": 5, "percent": round(expected, 3)})
+        evi = page.evaluate("() => window.__drift.rEvIn.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:input carries value/index/max/percent",
+                  bool(evi and evi.get("value") == 2 and evi.get("index") == 1 and evi.get("max") == 5), evi,
+                  {"value": 2, "index": 1, "max": 5})
+        bad = page.evaluate("() => __drift.callResult('setState', 'nope')")
+        rec.check(g, pre + "invalid state throws Waterflow.setState",
+                  (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        r = page.evaluate("() => __drift.callResult('setState', null)")
+        rec.check(g, pre + "setState(null) accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "cleared fill returns to .16", wait_fill(page, kind, 0.16, 0.03),
+                  page.evaluate("() => __drift.fill()"), 0.16)
+        rec.eq(g, pre + "cleared state is empty", (ctl() or {}).get("state"), "empty")
+        rec.eq(g, pre + "getState returns null when cleared", page.evaluate("() => window.waterflow.getState(__drift.el())"), None)
+        evc = page.evaluate("() => window.__drift.rEv.slice(-1)[0] || null")
+        rec.check(g, pre + "clearing event reports state cleared and value null",
+                  bool(evc and evc.get("state") == "cleared" and evc.get("value") is None), evc,
+                  {"state": "cleared", "value": None})
+        r = page.evaluate("() => __drift.callResult('setState', 4)")
+        rec.check(g, pre + "restoring setState(4) accepted", r["ok"] and wait_fill(page, kind, 0.784, 0.03), r, {"ok": True})
+    elif kind == "tag":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "initial fill is .476", init["fill"], 0.476, 0.02)
+        rec.eq(g, pre + "initial state is filled", init["ctrl"]["state"], "filled")
+        rec.eq(g, pre + "initial tags are reef and lagoon", init["ctrl"]["tags"], ["reef", "lagoon"])
+        rec.eq(g, pre + "initial chips and remove buttons",
+               page.evaluate("() => [__drift.el().querySelectorAll('.wf-tags__chip').length, __drift.el().querySelectorAll('button.wf-tags__remove').length]"), [2, 2])
+        rec.eq(g, pre + "hidden inputs mirror the tags under the authored name",
+               page.evaluate("() => Array.from(__drift.el().querySelectorAll('input.wf-tags__value')).map((i) => i.name + ':' + i.value)"),
+               ["reef-tags:reef", "reef-tags:lagoon"])
+        page.evaluate(
+            """() => {
+              window.__drift.tEv = [];
+              __drift.el().addEventListener('waterflow:state', (e) => window.__drift.tEv.push(e.detail));
+              return true;
+            }"""
+        )
+        r = page.evaluate("() => __drift.callResult('setState', 'reef, kelp, sand')")
+        rec.check(g, pre + "setState('reef, kelp, sand') accepted", r["ok"], r, {"ok": True})
+        expected = 0.18 + 0.74 * 3 / 5
+        rec.check(g, pre + "fill follows .18 + .74*min(count/5, 1)", wait_fill(page, kind, expected, 0.03),
+                  page.evaluate("() => __drift.fill()"), round(expected, 3))
+        rec.eq(g, pre + "count follows setState", (ctl() or {}).get("count"), 3)
+        rec.eq(g, pre + "getState returns the tag array", page.evaluate("() => window.waterflow.getState(__drift.el())"), ["reef", "kelp", "sand"])
+        rec.eq(g, pre + "chips, remove buttons and hidden inputs match the 3 tags",
+               page.evaluate("() => [__drift.el().querySelectorAll('.wf-tags__chip').length, __drift.el().querySelectorAll('button.wf-tags__remove').length, __drift.el().querySelectorAll('input.wf-tags__value').length]"),
+               [3, 3, 3])
+        ev = page.evaluate("() => window.__drift.tEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state reports updated with tags/count/percent/source",
+                  bool(ev and ev.get("state") == "updated" and ev.get("tags") == ["reef", "kelp", "sand"] and ev.get("count") == 3
+                       and ev.get("source") == "api" and abs((ev.get("percent") or 0) - expected) < 0.01), ev,
+                  {"state": "updated", "count": 3, "source": "api"})
+        bad = page.evaluate("() => __drift.callResult('setState', 42)")
+        rec.check(g, pre + "number setState throws", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""),
+                  bad.get("error"), "throws Waterflow.setState")
+        bad = page.evaluate("() => __drift.callResult('setState', ['alpha', 42])")
+        rec.check(g, pre + "non-string array entry throws", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""),
+                  bad.get("error"), "throws Waterflow.setState")
+        r = page.evaluate("() => __drift.callResult('setState', null)")
+        rec.check(g, pre + "setState(null) accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "cleared fill is .18", wait_fill(page, kind, 0.18, 0.03), page.evaluate("() => __drift.fill()"), 0.18)
+        rec.eq(g, pre + "cleared state is empty", (ctl() or {}).get("state"), "empty")
+        evc = page.evaluate("() => window.__drift.tEv.slice(-1)[0] || null")
+        rec.check(g, pre + "clearing event reports state cleared with zero tags",
+                  bool(evc and evc.get("state") == "cleared" and evc.get("count") == 0 and evc.get("tags") == []), evc,
+                  {"state": "cleared", "count": 0})
+        r = page.evaluate("() => __drift.callResult('setState', 'reef, lagoon')")
+        rec.check(g, pre + "restoring setState('reef, lagoon') accepted", r["ok"] and wait_fill(page, kind, 0.476, 0.03), r, {"ok": True})
+    elif kind == "password":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "empty fill is .16", init["fill"], 0.16, 0.02)
+        rec.eq(g, pre + "empty state", init["ctrl"]["state"], "empty")
+        rec.eq(g, pre + "empty strength", init["ctrl"]["strength"], "empty")
+        rec.eq(g, pre + "pool data-water-strength is empty", page.evaluate("() => __drift.pool().getAttribute('data-water-strength')"), "empty")
+        rec.eq(g, pre + "status speaks strength in words",
+               page.evaluate("() => { const s = __drift.pool().querySelector('.wf-password__status'); return s ? s.textContent : null; }"),
+               "Password strength: empty.")
+        rec.check(g, pre + "status id is referenced by aria-describedby",
+                  page.evaluate("() => { const s = __drift.pool().querySelector('.wf-password__status'); const ids = (__drift.el().getAttribute('aria-describedby') || '').split(/\\s+/); return !!(s && s.id && ids.includes(s.id)); }"),
+                  True, True)
+        page.evaluate(
+            """() => {
+              window.__drift.pwEv = []; window.__drift.pwEvIn = [];
+              __drift.el().addEventListener('waterflow:state', (e) => window.__drift.pwEv.push(e.detail));
+              __drift.el().addEventListener('waterflow:input', (e) => window.__drift.pwEvIn.push(e.detail));
+              return true;
+            }"""
+        )
+        secret = "Tidewater7!"
+        r = page.evaluate("(v) => __drift.callResult('setState', v)", secret)
+        rec.check(g, pre + "setState(secret) accepted", r["ok"], {"ok": r["ok"]}, {"ok": True})
+        rec.check(g, pre + "strong fill is .92", wait_fill(page, kind, 0.92, 0.03), page.evaluate("() => __drift.fill()"), 0.92)
+        c = ctl() or {}
+        rec.check(g, pre + "strong strength, score 4 and one drop per character",
+                  (c.get("state"), c.get("strength"), c.get("score"), c.get("drops")) == ("strong", "strong", 4, len(secret)),
+                  {"state": c.get("state"), "strength": c.get("strength"), "score": c.get("score"), "drops": c.get("drops")},
+                  {"state": "strong", "strength": "strong", "score": 4, "drops": len(secret)})
+        rec.check(g, pre + "getState returns the native value",
+                  page.evaluate("(v) => window.waterflow.getState(__drift.el()) === v", secret), True, True)
+        rec.eq(g, pre + "overlay draws one drop per character",
+               page.evaluate("() => __drift.pool().querySelectorAll('.wf-password__drop').length"), len(secret))
+        rec.eq(g, pre + "three strength segments light up",
+               page.evaluate("() => __drift.pool().querySelectorAll('.wf-password__segment[data-water-on]').length"), 3)
+        rec.eq(g, pre + "status speaks the strong word",
+               page.evaluate("() => __drift.pool().querySelector('.wf-password__status').textContent"), "Password strength: strong.")
+        overlay = page.evaluate(
+            """() => {
+              const o = __drift.pool().querySelector('.wf-password__drops');
+              if (!o) return null;
+              return { ariaHidden: o.getAttribute('aria-hidden'), pe: getComputedStyle(o).pointerEvents,
+                       dotMask: /[•●◦*]/.test(o.textContent),
+                       dropText: Array.from(o.querySelectorAll('.wf-password__drop')).every((d) => d.textContent === ''),
+                       color: getComputedStyle(__drift.el()).color };
+            }"""
+        )
+        rec.check(g, pre + "overlay is aria-hidden, click-through and carries no dot/asterisk mask",
+                  bool(overlay and overlay["ariaHidden"] == "true" and overlay["pe"] == "none"
+                       and overlay["dotMask"] is False and overlay["dropText"]), overlay,
+                  {"ariaHidden": "true", "pe": "none", "dotMask": False, "dropText": True})
+        rec.check(g, pre + "native input text colour is transparent (drops are the mask)",
+                  bool(overlay and overlay["color"] in ("rgba(0, 0, 0, 0)", "transparent")),
+                  overlay.get("color") if overlay else None, "rgba(0, 0, 0, 0)")
+        evs = page.evaluate(
+            """() => {
+              const last = (a) => a.slice(-1)[0] || null;
+              const s = last(window.__drift.pwEv), i = last(window.__drift.pwEvIn);
+              return {
+                state: s ? { keys: Object.keys(s).sort(), state: s.state, strength: s.strength, score: s.score, percent: s.percent, source: s.source } : null,
+                input: i ? { keys: Object.keys(i).sort(), length: i.length, strength: i.strength, score: i.score, percent: i.percent } : null,
+              };
+            }"""
+        )
+        rec.check(g, pre + "waterflow:input carries only length/strength/score/percent",
+                  bool(evs["input"] and evs["input"]["keys"] == ["length", "percent", "score", "strength"]
+                       and evs["input"]["length"] == len(secret) and evs["input"]["strength"] == "strong"), evs["input"],
+                  {"keys": ["length", "percent", "score", "strength"], "length": len(secret), "strength": "strong"})
+        rec.check(g, pre + "waterflow:state carries only state/strength/score/percent/source",
+                  bool(evs["state"] and evs["state"]["keys"] == ["percent", "score", "source", "state", "strength"]
+                       and evs["state"]["state"] == "strong" and evs["state"]["source"] == "api"), evs["state"],
+                  {"keys": ["percent", "score", "source", "state", "strength"], "state": "strong", "source": "api"})
+        leak = page.evaluate(
+            """(v) => {
+              const attrs = [];
+              for (const node of document.querySelectorAll('*')) for (const a of Array.from(node.attributes || [])) attrs.push(a.name + '=' + a.value);
+              let dbg = '';
+              try { dbg = JSON.stringify(window.waterflow.debug()); } catch (e) {}
+              const live = Array.from(document.querySelectorAll('[aria-live], [role="status"], [role="alert"]')).map((n) => n.textContent).join(' ');
+              const ev = JSON.stringify({ state: window.__drift.pwEv, input: window.__drift.pwEvIn });
+              return {
+                text: (document.body.innerText || '').includes(v), attrs: attrs.some((x) => x.includes(v)),
+                html: document.documentElement.innerHTML.includes(v), live: live.includes(v),
+                dbg: dbg.includes(v), ev: ev.includes(v),
+              };
+            }""",
+            secret,
+        )
+        rec.check(g, pre + "password value never reaches DOM text, attributes, live regions, debug() or events",
+                  not any(leak.values()), leak, {k: False for k in ("text", "attrs", "html", "live", "dbg", "ev")})
+        r = page.evaluate("() => __drift.callResult('setState', 'tide')")
+        rec.check(g, pre + "weak setState accepted and fill is .36", r["ok"] and wait_fill(page, kind, 0.36, 0.03),
+                  {"ok": r["ok"], "fill": page.evaluate("() => __drift.fill()")}, {"ok": True, "fill": 0.36})
+        c = ctl() or {}
+        rec.check(g, pre + "weak strength with 4 drops", (c.get("strength"), c.get("drops"), c.get("score")) == ("weak", 4, 0),
+                  {"strength": c.get("strength"), "drops": c.get("drops"), "score": c.get("score")}, {"strength": "weak", "drops": 4, "score": 0})
+        r = page.evaluate("() => __drift.callResult('setState', 'Tidewater')")
+        rec.check(g, pre + "fair setState accepted and fill is .64", r["ok"] and wait_fill(page, kind, 0.64, 0.03),
+                  {"ok": r["ok"], "fill": page.evaluate("() => __drift.fill()")}, {"ok": True, "fill": 0.64})
+        c = ctl() or {}
+        rec.check(g, pre + "fair strength with 9 drops", (c.get("strength"), c.get("drops"), c.get("score")) == ("fair", 9, 2),
+                  {"strength": c.get("strength"), "drops": c.get("drops"), "score": c.get("score")}, {"strength": "fair", "drops": 9, "score": 2})
+        bad = page.evaluate("() => __drift.callResult('setState', 42)")
+        rec.check(g, pre + "non-string setState throws Waterflow.setState",
+                  (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        r = page.evaluate("() => __drift.callResult('setState', '')")
+        rec.check(g, pre + "clearing accepted and fill returns to .16", r["ok"] and wait_fill(page, kind, 0.16, 0.03),
+                  {"ok": r["ok"], "fill": page.evaluate("() => __drift.fill()")}, {"ok": True, "fill": 0.16})
+        rec.eq(g, pre + "clearing removes every drop and resets the status",
+               page.evaluate("() => [__drift.pool().querySelectorAll('.wf-password__drop').length, __drift.pool().querySelector('.wf-password__status').textContent]"),
+               [0, "Password strength: empty."])
+    elif kind == "calendar":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "selected fill is .78", init["fill"], 0.78, 0.02)
+        rec.eq(g, pre + "initial state is selected", init["ctrl"]["state"], "selected")
+        rec.eq(g, pre + "initial value is 2026-12-18", init["ctrl"]["value"], "2026-12-18")
+        rec.eq(g, pre + "initial view is December 2026",
+               [init["ctrl"]["month"], init["ctrl"]["year"], init["ctrl"]["title"]], [12, 2026, "December 2026"])
+        rec.eq(g, pre + "grid renders 42 day buttons as role=gridcell",
+               page.evaluate("() => [__drift.el().querySelectorAll('.wf-calendar__day').length, __drift.el().querySelectorAll('[role=\"grid\"] [role=\"gridcell\"]').length]"), [42, 42])
+        rec.eq(g, pre + "selected day is marked aria-selected",
+               page.evaluate("() => { const b = __drift.el().querySelector('.wf-calendar__day[data-iso=\"2026-12-18\"]'); return b ? b.getAttribute('aria-selected') : null; }"), "true")
+        rec.eq(g, pre + "today is marked aria-current=date",
+               page.evaluate("() => { const b = __drift.el().querySelector('.wf-calendar__day[data-iso=\"2026-12-19\"]'); return b ? b.getAttribute('aria-current') : null; }"), "date")
+        rec.check(g, pre + "out-of-range day is disabled with aria-disabled",
+                  page.evaluate("() => { const b = __drift.el().querySelector('.wf-calendar__day[data-iso=\"2026-11-30\"]'); return !!(b && b.disabled && b.getAttribute('aria-disabled') === 'true'); }"), True, True)
+        rec.eq(g, pre + "roving tabindex: only the active day is tabbable",
+               page.evaluate("() => [__drift.el().querySelectorAll('.wf-calendar__day[tabindex=\"0\"]').length, __drift.el().querySelector('.wf-calendar__day[tabindex=\"0\"]').getAttribute('data-iso')]"),
+               [1, "2026-12-18"])
+        page.evaluate(
+            """() => {
+              window.__drift.calEv = []; window.__drift.calEvIn = [];
+              __drift.el().addEventListener('waterflow:state', (e) => window.__drift.calEv.push(e.detail));
+              __drift.el().addEventListener('waterflow:input', (e) => window.__drift.calEvIn.push(e.detail));
+              return true;
+            }"""
+        )
+        r = page.evaluate("() => __drift.callResult('setState', '2027-01-05')")
+        rec.check(g, pre + "setState('2027-01-05') accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "selected fill stays .78", wait_fill(page, kind, 0.78, 0.03), page.evaluate("() => __drift.fill()"), 0.78)
+        rec.eq(g, pre + "value and view follow setState",
+               page.evaluate("() => { const c = __drift.ctrl(); return [c.value, c.month, c.year, c.title]; }"), ["2027-01-05", 1, 2027, "January 2027"])
+        rec.eq(g, pre + "January 5 is marked selected in the rendered grid",
+               page.evaluate("() => { const b = __drift.el().querySelector('.wf-calendar__day[data-iso=\"2027-01-05\"]'); return b ? [b.getAttribute('aria-selected'), b.getAttribute('tabindex')] : null; }"),
+               ["true", "0"])
+        ev = page.evaluate("() => window.__drift.calEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state reports selected with value/month/year/source",
+                  bool(ev and ev.get("state") == "selected" and ev.get("value") == "2027-01-05" and ev.get("month") == 1
+                       and ev.get("year") == 2027 and ev.get("source") == "api" and abs((ev.get("percent") or 0) - 0.78) < 0.01), ev,
+                  {"state": "selected", "value": "2027-01-05", "month": 1, "year": 2027, "source": "api"})
+        evi = page.evaluate("() => window.__drift.calEvIn.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:input carries value/percent",
+                  bool(evi and evi.get("value") == "2027-01-05" and abs((evi.get("percent") or 0) - 0.78) < 0.01), evi,
+                  {"value": "2027-01-05", "percent": 0.78})
+        rec.eq(g, pre + "getState returns the ISO date", page.evaluate("() => window.waterflow.getState(__drift.el())"), "2027-01-05")
+        bad = page.evaluate("() => __drift.callResult('setState', '2027-05-01')")
+        rec.check(g, pre + "out-of-range date throws", (not bad["ok"]) and "outside data-water-min/data-water-max" in bad.get("error", ""),
+                  bad.get("error"), "outside data-water-min/data-water-max")
+        bad = page.evaluate("() => __drift.callResult('setState', '18-12-2026')")
+        rec.check(g, pre + "bad ISO format throws", (not bad["ok"]) and "ISO date string" in bad.get("error", ""),
+                  bad.get("error"), "ISO date string")
+        r = page.evaluate("() => __drift.callResult('setState', '')")
+        rec.check(g, pre + "setState('') clears the selection", r["ok"] and wait_fill(page, kind, 0.30, 0.03),
+                  {"ok": r["ok"], "fill": page.evaluate("() => __drift.fill()")}, {"ok": True, "fill": 0.30})
+        rec.eq(g, pre + "cleared state is empty", (ctl() or {}).get("state"), "empty")
+        rec.eq(g, pre + "getState returns an empty string when cleared", page.evaluate("() => window.waterflow.getState(__drift.el())"), "")
+        r = page.evaluate("() => __drift.callResult('setState', '2026-12-18')")
+        rec.check(g, pre + "restoring setState('2026-12-18') accepted",
+                  r["ok"] and wait_fill(page, kind, 0.78, 0.03) and page.evaluate("() => { const c = __drift.ctrl(); return c.value === '2026-12-18' && c.month === 12 && c.year === 2026; }"),
+                  {"ok": r["ok"], "fill": page.evaluate("() => __drift.fill()")}, {"ok": True, "fill": 0.78})
+    elif kind == "breadcrumb":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .44", init["fill"], 0.44, 0.02)
+        rec.eq(g, pre + "state is ready", init["ctrl"]["state"], "ready")
+        rec.eq(g, pre + "trail items and current index", [init["ctrl"]["items"], init["ctrl"]["currentIndex"]], [3, 2])
+        lens = page.evaluate(
+            """() => {
+              const p = __drift.pool(); const l = p.querySelector('.wf-breadcrumb__lens');
+              if (!l) return null; const cs = getComputedStyle(p);
+              return { ariaHidden: l.getAttribute('aria-hidden'), pe: getComputedStyle(l).pointerEvents,
+                       x: cs.getPropertyValue('--wf-crumb-x').trim(), w: cs.getPropertyValue('--wf-crumb-w').trim() };
+            }"""
+        )
+        lens_w = None
+        if lens and lens["w"].endswith("px"):
+            try:
+                lens_w = float(lens["w"][:-2])
+            except ValueError:
+                lens_w = None
+        rec.check(g, pre + "lens is aria-hidden, click-through and sized from --wf-crumb-x/--wf-crumb-w",
+                  bool(lens and lens["ariaHidden"] == "true" and lens["pe"] == "none" and lens["x"].endswith("px")
+                       and lens_w is not None and lens_w > 0), lens, {"ariaHidden": "true", "pe": "none", "w": "> 0px"})
+        bad = page.evaluate("() => __drift.callResult('setState', 'any')")
+        rec.check(g, pre + "setState throws (breadcrumb has no state)",
+                  (not bad["ok"]) and "breadcrumb has no state" in bad.get("error", ""), bad.get("error"), "breadcrumb has no state")
+        bad = page.evaluate("() => __drift.callResult('getState')")
+        rec.check(g, pre + "getState throws",
+                  (not bad["ok"]) and "breadcrumb has no state" in bad.get("error", ""), bad.get("error"), "breadcrumb has no state")
+    elif kind == "pagination":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "initial fill is .315", init["fill"], 0.18 + 0.74 * 2 / 11, 0.02)
+        rec.eq(g, pre + "state is ready", init["ctrl"]["state"], "ready")
+        rec.eq(g, pre + "current page and total", [init["ctrl"]["current"], init["ctrl"]["total"]], [3, 12])
+        rec.eq(g, pre + "visible window is [1, 2, 3, 4, 12] with one ellipsis", [init["ctrl"]["pages"], init["ctrl"]["ellipsis"]], [[1, 2, 3, 4, 12], 1])
+        cur = page.evaluate(
+            """() => {
+              const li = __drift.el().querySelector('li[data-water-page="3"]'); const a = li ? li.querySelector('a') : null;
+              return a ? { current: a.getAttribute('aria-current'), tabindex: a.getAttribute('tabindex'), href: a.getAttribute('href'), hidden: li.hasAttribute('hidden') } : null;
+            }"""
+        )
+        rec.eq(g, pre + "current page link is marked and focusable", cur,
+               {"current": "page", "tabindex": "0", "href": "?page=3", "hidden": False})
+        rec.check(g, pre + "off-window page is hidden and links carry rewritten hrefs",
+                  page.evaluate("() => { const li = __drift.el().querySelector('li[data-water-page=\"5\"]'); const a = li ? li.querySelector('a') : null; const li12 = __drift.el().querySelector('li[data-water-page=\"12\"] a'); return !!(li && li.hasAttribute('hidden') && a && li12 && li12.getAttribute('href') === '?page=12'); }"),
+                  True, True)
+        prev = page.evaluate(
+            """() => { const a = __drift.el().querySelector('[data-water-page="prev"]'); return { href: a.getAttribute('href'), tabindex: a.getAttribute('tabindex'), disabled: a.getAttribute('aria-disabled') }; }"""
+        )
+        rec.eq(g, pre + "prev arrow targets page 2 and stays enabled", prev, {"href": "?page=2", "tabindex": "0", "disabled": None})
+        rec.check(g, pre + "ellipsis gap is aria-hidden and generated",
+                  page.evaluate("() => { const g = __drift.el().querySelector('.wf-pagination__gap'); return !!(g && g.getAttribute('aria-hidden') === 'true' && g.hasAttribute('data-water-ui') && g.querySelector('.wf-pagination__ellipsis')); }"),
+                  True, True)
+        page.evaluate(
+            """() => {
+              window.__drift.pgEv = [];
+              __drift.el().addEventListener('waterflow:state', (e) => window.__drift.pgEv.push(e.detail));
+              return true;
+            }"""
+        )
+        r = page.evaluate("() => __drift.callResult('setState', 6)")
+        rec.check(g, pre + "setState(6) accepted", r["ok"], r, {"ok": True})
+        expected = 0.18 + 0.74 * 5 / 11
+        rec.check(g, pre + "fill follows .18 + .74*(current-1)/(total-1)", wait_fill(page, kind, expected, 0.03),
+                  page.evaluate("() => __drift.fill()"), round(expected, 3))
+        rec.eq(g, pre + "current follows setState", (ctl() or {}).get("current"), 6)
+        rec.eq(g, pre + "getState returns the current page", page.evaluate("() => window.waterflow.getState(__drift.el())"), 6)
+        rec.eq(g, pre + "window recentres on [1, 5, 6, 7, 12] with two ellipses",
+               page.evaluate("() => { const c = __drift.ctrl(); return [c.pages, c.ellipsis]; }"), [[1, 5, 6, 7, 12], 2])
+        ev = page.evaluate("() => window.__drift.pgEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state reports selected with page/current/total/source",
+                  bool(ev and ev.get("state") == "selected" and ev.get("page") == 6 and ev.get("current") == 6
+                       and ev.get("total") == 12 and ev.get("source") == "api" and abs((ev.get("percent") or 0) - expected) < 0.01), ev,
+                  {"state": "selected", "page": 6, "total": 12, "source": "api"})
+        bad = page.evaluate("() => __drift.callResult('setState', 0)")
+        rec.check(g, pre + "setState(0) throws", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        bad = page.evaluate("() => __drift.callResult('setState', 13)")
+        rec.check(g, pre + "setState(total+1) throws", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        bad = page.evaluate("() => __drift.callResult('setState', 'x')")
+        rec.check(g, pre + "non-numeric setState throws", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        r = page.evaluate("() => __drift.callResult('setState', 3)")
+        rec.check(g, pre + "restoring setState(3) accepted",
+                  r["ok"] and wait_fill(page, kind, 0.18 + 0.74 * 2 / 11, 0.03), r, {"ok": True})
+    elif kind == "stepper":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "initial fill is .55", init["fill"], 0.55, 0.02)
+        c = init["ctrl"]
+        rec.eq(g, pre + "initial step fields",
+               [c["state"], c["current"], c["index"], c["step"], c["label"], c["completed"], c["total"]],
+               ["ready", 2, 1, "rinse", "Rinse", 1, 3])
+        steps = page.evaluate(
+            """() => Array.from(__drift.el().querySelectorAll('[data-water-step]')).map((s) => ({ step: s.getAttribute('data-water-step'), state: s.getAttribute('data-water-state'), current: s.getAttribute('aria-current'), disabled: s.disabled }))"""
+        )
+        rec.eq(g, pre + "steps carry completed/current/upcoming states",
+               [(s["step"], s["state"], s["current"], s["disabled"]) for s in steps],
+               [("choose", "completed", None, False), ("rinse", "current", "step", False), ("dry", "upcoming", None, True)])
+        panels = page.evaluate(
+            """() => ['stepper-panel-choose', 'stepper-panel-rinse', 'stepper-panel-dry'].map((id) => { const p = document.getElementById(id); return p ? p.hasAttribute('hidden') : null; })"""
+        )
+        rec.eq(g, pre + "only the current step's panel is visible", panels, [True, False, True])
+        page.evaluate(
+            """() => {
+              window.__drift.stEv = [];
+              __drift.el().addEventListener('waterflow:state', (e) => window.__drift.stEv.push(e.detail));
+              return true;
+            }"""
+        )
+        r = page.evaluate("() => __drift.callResult('setState', 1)")
+        rec.check(g, pre + "setState(1) accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "fill at step 1 is .20", wait_fill(page, kind, 0.20, 0.03), page.evaluate("() => __drift.fill()"), 0.20)
+        c = ctl() or {}
+        rec.eq(g, pre + "step 1 is current with step, label and completed count",
+               [c.get("current"), c.get("step"), c.get("label"), c.get("completed")], [1, "choose", "Choose", 0])
+        rec.eq(g, pre + "getState returns the one-based step", page.evaluate("() => window.waterflow.getState(__drift.el())"), 1)
+        ev = page.evaluate("() => window.__drift.stEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state carries index/current/step/label/completed/total/source",
+                  bool(ev and ev.get("state") == "selected" and ev.get("index") == 0 and ev.get("current") == 1
+                       and ev.get("step") == "choose" and ev.get("label") == "Choose" and ev.get("completed") == 0
+                       and ev.get("total") == 3 and ev.get("source") == "api" and abs((ev.get("percent") or -1) - 0.20) < 0.01), ev,
+                  {"state": "selected", "index": 0, "current": 1, "step": "choose", "source": "api"})
+        rec.eq(g, pre + "step 2 locks and step 1 panel is shown",
+               page.evaluate("() => { const s = Array.from(__drift.el().querySelectorAll('[data-water-step]')); return { disabled: s.map((x) => x.disabled), chooseHidden: document.getElementById('stepper-panel-choose').hasAttribute('hidden'), rinseHidden: document.getElementById('stepper-panel-rinse').hasAttribute('hidden') }; }"),
+               {"disabled": [False, True, True], "chooseHidden": False, "rinseHidden": True})
+        bad = page.evaluate("() => __drift.callResult('setState', 'unknown-step')")
+        rec.check(g, pre + "unknown step throws", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        bad = page.evaluate("() => __drift.callResult('setState', 0)")
+        rec.check(g, pre + "zero step throws", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        r = page.evaluate("() => __drift.callResult('setState', 'rinse')")
+        rec.check(g, pre + "restoring setState('rinse') accepted", r["ok"] and wait_fill(page, kind, 0.55, 0.03), r, {"ok": True})
+    elif kind == "tree":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .42", init["fill"], 0.42, 0.02)
+        c = init["ctrl"]
+        rec.eq(g, pre + "initial tree fields",
+               [c["state"], c["selected"], c["selectedId"], c["selectedLabel"], c["selectedIndex"], c["visible"], c["total"], c["expanded"]],
+               ["ready", "tide-pool", "tree-tide", "Tide pool", 1, 7, 8, 2])
+        rec.eq(g, pre + "selected item is marked aria-selected and is the only tab stop",
+               page.evaluate("() => { const t = document.getElementById('tree-tide'); return [t.getAttribute('aria-selected'), t.getAttribute('tabindex'), __drift.el().querySelectorAll('[role=\"treeitem\"][tabindex=\"0\"]').length]; }"),
+               ["true", "0", 1])
+        rec.eq(g, pre + "toggles are removed from the tab order",
+               page.evaluate("() => Array.from(__drift.el().querySelectorAll('.wf-tree__toggle')).every((b) => b.getAttribute('tabindex') === '-1')"), True)
+        rec.check(g, pre + "collapsed deep-channel hides its group with hidden",
+                  page.evaluate("() => { const g = document.getElementById('tree-trench').closest('[role=\"group\"]'); return !!(g && g.hasAttribute('hidden')); }"), True, True)
+        lens = page.evaluate("() => { const l = __drift.pool().querySelector('.wf-tree__lens'); return l ? { ariaHidden: l.getAttribute('aria-hidden'), pe: getComputedStyle(l).pointerEvents } : null; }")
+        rec.check(g, pre + "lens is aria-hidden and click-through", bool(lens and lens["ariaHidden"] == "true" and lens["pe"] == "none"), lens, {"ariaHidden": "true", "pe": "none"})
+        page.evaluate(
+            """() => {
+              window.__drift.trEv = []; window.__drift.trEvIn = [];
+              __drift.el().addEventListener('waterflow:state', (e) => window.__drift.trEv.push(e.detail));
+              __drift.el().addEventListener('waterflow:input', (e) => window.__drift.trEvIn.push(e.detail));
+              return true;
+            }"""
+        )
+        r = page.evaluate("() => __drift.callResult('setState', 'sandbar')")
+        rec.check(g, pre + "setState('sandbar') accepted", r["ok"], r, {"ok": True})
+        rec.eq(g, pre + "sandbar becomes the selected item",
+               page.evaluate("() => { const c = __drift.ctrl(); return [c.selected, c.selectedId, c.selectedLabel, c.selectedIndex, document.getElementById('tree-sandbar').getAttribute('aria-selected')]; }"),
+               ["sandbar", "tree-sandbar", "Sandbar", 4, "true"])
+        ev = page.evaluate("() => window.__drift.trEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state reports selected with value/id/label/source",
+                  bool(ev and ev.get("state") == "selected" and ev.get("value") == "sandbar" and ev.get("id") == "tree-sandbar"
+                       and ev.get("label") == "Sandbar" and ev.get("source") == "api" and ev.get("total") == 8), ev,
+                  {"state": "selected", "value": "sandbar", "id": "tree-sandbar", "label": "Sandbar", "source": "api"})
+        evi = page.evaluate("() => window.__drift.trEvIn.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:input carries value/id/label/source",
+                  bool(evi and evi.get("value") == "sandbar" and evi.get("id") == "tree-sandbar" and evi.get("label") == "Sandbar" and evi.get("source") == "api"), evi,
+                  {"value": "sandbar", "id": "tree-sandbar", "label": "Sandbar", "source": "api"})
+        rec.eq(g, pre + "getState returns the selected value", page.evaluate("() => window.waterflow.getState(__drift.el())"), "sandbar")
+        r = page.evaluate("() => __drift.callResult('setState', 'trench')")
+        rec.check(g, pre + "setState('trench') expands its collapsed parent", r["ok"], r, {"ok": True})
+        rec.eq(g, pre + "deep-channel is expanded and trench is visible and selected",
+               page.evaluate("() => { const c = __drift.ctrl(); return [c.selected, c.selectedId, c.visible, c.expanded, document.getElementById('tree-deep').getAttribute('aria-expanded'), document.getElementById('tree-deep').querySelector('[role=\"group\"]').hasAttribute('hidden')]; }"),
+               ["trench", "tree-trench", 8, 3, "true", False])
+        r = page.evaluate("() => __drift.callResult('setState', null)")
+        rec.check(g, pre + "setState(null) clears the selection", r["ok"], r, {"ok": True})
+        rec.eq(g, pre + "cleared tree fields",
+               page.evaluate("() => { const c = __drift.ctrl(); return [c.selected, c.selectedId, c.selectedLabel, c.selectedIndex, window.waterflow.getState(__drift.el())]; }"),
+               [None, None, None, -1, None])
+        evc = page.evaluate("() => window.__drift.trEv.slice(-1)[0] || null")
+        rec.check(g, pre + "clearing event reports state cleared",
+                  bool(evc and evc.get("state") == "cleared" and evc.get("value") is None), evc, {"state": "cleared", "value": None})
+        bad = page.evaluate("() => __drift.callResult('setState', 'nope')")
+        rec.check(g, pre + "unknown tree item throws", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        r = page.evaluate("() => __drift.callResult('setState', 'tide-pool')")
+        rec.check(g, pre + "restoring setState('tide-pool') accepted", r["ok"], r, {"ok": True})
+        rec.eq(g, pre + "tide-pool is selected again",
+               page.evaluate("() => { const c = __drift.ctrl(); return [c.selected, c.selectedId, document.getElementById('tree-tide').getAttribute('aria-selected')]; }"),
+               ["tide-pool", "tree-tide", "true"])
+    elif kind == "bottomtabs":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "resting fill is 0", init["fill"], 0.0, 0.02)
+        rec.eq(g, pre + "state is selected", init["ctrl"]["state"], "selected")
+        rec.eq(g, pre + "initial tab fields",
+               [init["ctrl"]["selectedIndex"], init["ctrl"]["selectedId"], init["ctrl"]["href"], init["ctrl"]["tabs"]],
+               [0, "guide", "/docs/", 4])
+        rec.eq(g, pre + "nav exposes aria-orientation=horizontal",
+               page.evaluate("() => __drift.el().getAttribute('aria-orientation')"), "horizontal")
+        rec.eq(g, pre + "selected tab is marked and is the only tab stop",
+               page.evaluate("() => { const t = __drift.el().querySelector('[data-water-tab=\"guide\"]'); return [t.getAttribute('aria-selected'), t.getAttribute('tabindex'), __drift.el().querySelectorAll('[role=\"tab\"][tabindex=\"0\"]').length]; }"),
+               ["true", "0", 1])
+        rec.check(g, pre + "the pool is fixed to the viewport",
+                  page.evaluate("() => getComputedStyle(__drift.pool()).position"), "fixed", "fixed")
+        lens = page.evaluate("() => { const l = __drift.pool().querySelector('.wf-bottomtabs__lens'); return l ? { ariaHidden: l.getAttribute('aria-hidden'), pe: getComputedStyle(l).pointerEvents } : null; }")
+        rec.check(g, pre + "lens is aria-hidden and click-through", bool(lens and lens["ariaHidden"] == "true" and lens["pe"] == "none"), lens, {"ariaHidden": "true", "pe": "none"})
+        page.evaluate(
+            """() => {
+              window.__drift.btEv = [];
+              __drift.el().addEventListener('waterflow:state', (e) => window.__drift.btEv.push(e.detail));
+              return true;
+            }"""
+        )
+        url_before = page.url
+        r = page.evaluate("() => __drift.callResult('setState', 1)")
+        rec.check(g, pre + "setState(1) accepted", r["ok"], r, {"ok": True})
+        rec.eq(g, pre + "api tab becomes selected",
+               page.evaluate("() => { const c = __drift.ctrl(); const a = __drift.el().querySelector('[data-water-tab=\"api\"]'); const g = __drift.el().querySelector('[data-water-tab=\"guide\"]'); return [c.selectedIndex, c.selectedId, c.href, a.getAttribute('aria-selected'), a.getAttribute('tabindex'), g.getAttribute('aria-selected'), g.getAttribute('tabindex')]; }"),
+               [1, "api", "/docs/api/", "true", "0", "false", "-1"])
+        ev = page.evaluate("() => window.__drift.btEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state reports selected with index/tabId/href/total/percent/source",
+                  bool(ev and ev.get("state") == "selected" and ev.get("index") == 1 and ev.get("tabId") == "api"
+                       and ev.get("href") == "/docs/api/" and ev.get("total") == 4 and ev.get("percent") == 0 and ev.get("source") == "api"), ev,
+                  {"state": "selected", "index": 1, "tabId": "api", "href": "/docs/api/", "total": 4, "percent": 0, "source": "api"})
+        rec.eq(g, pre + "API setState does not navigate", page.url, url_before)
+        r = page.evaluate("() => __drift.callResult('setState', 'themes')")
+        rec.check(g, pre + "setState('themes') accepted", r["ok"] and (ctl() or {}).get("selectedIndex") == 2, r, {"ok": True})
+        rec.eq(g, pre + "getState returns the zero-based active index", page.evaluate("() => window.waterflow.getState(__drift.el())"), 2)
+        bad = page.evaluate("() => __drift.callResult('setState', 99)")
+        rec.check(g, pre + "out-of-range index throws", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        bad = page.evaluate("() => __drift.callResult('setState', 'nope')")
+        rec.check(g, pre + "unknown tab id throws", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        r = page.evaluate("() => __drift.callResult('setState', 0)")
+        rec.check(g, pre + "restoring setState(0) accepted", r["ok"] and (ctl() or {}).get("selectedIndex") == 0, r, {"ok": True})
 
     # CSS custom property mirrors the fill for every CSS-fill kind except Tabs
     # (its indicator is driven by --wf-tab-x/--wf-tab-w and the pool fill stays 0).
@@ -2049,17 +2598,41 @@ FOCUS_TARGETS = {
     "color": '#page .wf-pool[data-water-kind="color"] > [data-water]',
     "filedrop": '#page .wf-pool[data-water-kind="filedrop"] > [data-water]',
     "range": '#page .wf-pool[data-water-kind="range"] > [data-water] input[type="range"]',
+    "rating": '#page .wf-pool[data-water-kind="rating"] label:has(input:checked)',
+    "tag": '#page .wf-pool[data-water-kind="tag"] > [data-water] .wf-tags__entry',
+    "password": '#page .wf-pool[data-water-kind="password"] > [data-water]',
+    "calendar": '#page .wf-pool[data-water-kind="calendar"] .wf-calendar__day[tabindex="0"]',
+    "breadcrumb": '#page .wf-pool[data-water-kind="breadcrumb"] a[href]',
+    "pagination": '#page .wf-pool[data-water-kind="pagination"] a[aria-current="page"]',
+    "stepper": '#page .wf-pool[data-water-kind="stepper"] [data-water-step][aria-current="step"]',
+    "tree": '#page .wf-pool[data-water-kind="tree"] [role="treeitem"][tabindex="0"]',
+    "bottomtabs": '#page .wf-pool[data-water-kind="bottomtabs"] [role="tab"][aria-selected="true"]',
 }
+
+
+TAB_STOP_FILTER_JS = r"""
+          const focusableSel = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+          const nativeRadioTabStop = (el) => {
+            if (!(el.tagName === 'INPUT' && el.type === 'radio') || !el.name) return true;
+            const scope = el.form || document;
+            const nm = (window.CSS && CSS.escape) ? CSS.escape(el.name) : String(el.name).replace(/[^A-Za-z0-9_-]/g, '');
+            const grp = Array.from(scope.querySelectorAll('input[type="radio"][name="' + nm + '"]'));
+            if (grp.length < 2) return true;
+            const checked = grp.find((r) => r.checked);
+            return checked ? el === checked : el === grp[0];
+          };
+          const focusableList = () => Array.from(document.querySelectorAll(focusableSel)).filter((el) => {
+            const cs = getComputedStyle(el);
+            return el.tabIndex >= 0 && cs.visibility !== 'hidden' && cs.display !== 'none'
+              && el.getClientRects().length > 0 && nativeRadioTabStop(el);
+          });
+"""
 
 
 def keyboard_focus(page, selector):
     ok = page.evaluate(
-        """(sel) => {
-          const focusableSel = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-          const list = Array.from(document.querySelectorAll(focusableSel)).filter((el) => {
-            const cs = getComputedStyle(el);
-            return cs.visibility !== 'hidden' && cs.display !== 'none' && el.getClientRects().length > 0;
-          });
+        "(sel) => {" + TAB_STOP_FILTER_JS + """
+          const list = focusableList();
           const target = document.querySelector(sel);
           if (!target) return { ok: false, why: 'no target' };
           const idx = list.findIndex((el) => el === target || target.contains(el));
@@ -2090,12 +2663,8 @@ def keyboard_tab_after(page, selector):
     focusable just before the target, press Tab, and confirm focus moved past
     the target rather than landing on it (mirrors verify_final's convention)."""
     info = page.evaluate(
-        """(sel) => {
-          const focusableSel = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-          const list = Array.from(document.querySelectorAll(focusableSel)).filter((el) => {
-            const cs = getComputedStyle(el);
-            return cs.visibility !== 'hidden' && cs.display !== 'none' && el.getClientRects().length > 0;
-          });
+        "(sel) => {" + TAB_STOP_FILTER_JS + """
+          const list = focusableList();
           const target = document.querySelector(sel);
           if (!target) return { ok: false, why: 'no target' };
           const idx = list.findIndex((el) => el === target || target.contains(el));
@@ -2111,16 +2680,12 @@ def keyboard_tab_after(page, selector):
         return info
     page.keyboard.press("Tab")
     return page.evaluate(
-        """(sel) => {
+        "(sel) => {" + TAB_STOP_FILTER_JS + """
           const a = document.querySelector(sel);
           const act = document.activeElement;
           if (!a || !act) return { ok: false, why: 'missing active element' };
           if (act === a || a.contains(act)) return { ok: false, why: 'Tab landed on the link' };
-          const focusableSel = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-          const list = Array.from(document.querySelectorAll(focusableSel)).filter((el) => {
-            const cs = getComputedStyle(el);
-            return cs.visibility !== 'hidden' && cs.display !== 'none' && el.getClientRects().length > 0;
-          });
+          const list = focusableList();
           const idx = list.indexOf(act);
           const targetIdx = list.findIndex((el) => el === a || a.contains(el));
           return { ok: idx > targetIdx, why: idx > targetIdx ? null : 'focus did not move past the link',
@@ -2165,19 +2730,20 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
 
     target = FOCUS_TARGETS[kind]
     kf = keyboard_focus(page, target)
-    if kind == "card" and browser_name == "webkit" and not kf.get("ok"):
+    link_kinds = ("card", "breadcrumb", "pagination", "bottomtabs")
+    if kind in link_kinds and browser_name == "webkit" and not kf.get("ok"):
         # WebKit's engine default leaves links out of the sequential Tab order
         # (verify_final records the same convention: "WebKit skips links on
         # Tab"). Assert the documented skip, then prove the native anchor still
         # takes focus and paints the same focus-visible ring.
         skip = keyboard_tab_after(page, target)
-        rec.check(g, pre + "WebKit skips links on Tab, so Tab moves past the card link to the next focusable",
+        rec.check(g, pre + f"WebKit skips links on Tab, so Tab moves past the {kind} link to the next focusable",
                   skip.get("ok"), skip.get("why") or skip.get("active"), "next focusable after the link")
         took = page.evaluate(
             "(sel) => { const a = document.querySelector(sel); if (!a) return false; a.focus(); return document.activeElement === a; }",
             target,
         )
-        rec.check(g, pre + "the card's native link takes focus directly", took, took, True)
+        rec.check(g, pre + f"the {kind}'s native link takes focus directly", took, took, True)
         if not took:
             return
     else:
@@ -2353,6 +2919,181 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
         rec.check(g, pre + ("the card's native link holds focus after direct focus (WebKit)" if browser_name == "webkit"
                             else "the link inside the card holds focus after Tab"),
                   active_tag == "A", active_tag, "A")
+    elif kind == "rating":
+        page.keyboard.press("ArrowLeft")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.value === 3; }", timeout=2500)
+        rec.eq(g, pre + "ArrowLeft moves native radio selection to 3", page.evaluate("() => __drift.ctrl().value"), 3)
+        expected = 0.16 + 0.78 * 3 / 5
+        rec.check(g, pre + "fill follows the arrow-selected value", wait_fill(page, kind, expected, 0.03),
+                  page.evaluate("() => __drift.fill()"), round(expected, 3))
+        labels = page.locator('#page .wf-pool[data-water-kind="rating"] label')
+        labels.nth(4).click()
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.value === 5; }", timeout=2500)
+        rec.check(g, pre + "clicking the 5th drop selects 5 and fill is .94", wait_fill(page, kind, 0.94, 0.03),
+                  page.evaluate("() => __drift.fill()"), 0.94)
+        rec.eq(g, pre + "all five labels carry data-water-on",
+               page.evaluate("() => __drift.el().querySelectorAll('label[data-water-on]').length"), 5)
+        labels.nth(4).click()
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'empty'; }", timeout=2500)
+        rec.check(g, pre + "clicking the selected drop again clears the rating", wait_fill(page, kind, 0.16, 0.03),
+                  page.evaluate("() => __drift.fill()"), 0.16)
+        rec.eq(g, pre + "cleared rating unchecks every radio",
+               page.evaluate("() => __drift.el().querySelectorAll('input:checked').length"), 0)
+        page.evaluate("() => __drift.callResult('setState', 4)")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.value === 4; }", timeout=2500)
+    elif kind == "tag":
+        page.keyboard.type("kelp", delay=20)
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.count === 3; }", timeout=2500)
+        expected = 0.18 + 0.74 * 3 / 5
+        rec.check(g, pre + "typing + Enter adds a chip and raises the fill", wait_fill(page, kind, expected, 0.03),
+                  page.evaluate("() => __drift.fill()"), round(expected, 3))
+        rec.eq(g, pre + "chips follow the committed entry",
+               page.evaluate("() => Array.from(__drift.el().querySelectorAll('.wf-tags__text')).map((n) => n.textContent)"),
+               ["reef", "lagoon", "kelp"])
+        rec.eq(g, pre + "entry clears after Enter",
+               page.evaluate("() => __drift.el().querySelector('.wf-tags__entry').value"), "")
+        page.keyboard.press("Backspace")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.count === 2; }", timeout=2500)
+        rec.check(g, pre + "Backspace in the empty entry removes the last chip", wait_fill(page, kind, 0.476, 0.03),
+                  page.evaluate("() => __drift.fill()"), 0.476)
+        rec.eq(g, pre + "tags after Backspace", page.evaluate("() => window.waterflow.getState(__drift.el())"), ["reef", "lagoon"])
+        page.evaluate("() => __drift.callResult('setState', 'reef, lagoon')")
+        page.wait_for_timeout(120)
+    elif kind == "password":
+        page.keyboard.type("tide", delay=20)
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.drops === 4; }", timeout=2500)
+        rec.eq(g, pre + "typing 4 characters draws 4 drops",
+               page.evaluate("() => __drift.pool().querySelectorAll('.wf-password__drop').length"), 4)
+        rec.check(g, pre + "weak fill is .36", wait_fill(page, kind, 0.36, 0.03), page.evaluate("() => __drift.fill()"), 0.36)
+        rec.eq(g, pre + "strength word is weak", (page.evaluate("() => __drift.ctrl()") or {}).get("strength"), "weak")
+        rec.eq(g, pre + "native value length follows typing (type stays password)",
+               page.evaluate("() => [__drift.el().type, __drift.el().value.length]"), ["password", 4])
+        rec.check(g, pre + "overlay text carries no dot/asterisk mask",
+                  page.evaluate("() => { const o = __drift.pool().querySelector('.wf-password__drops'); return !!o && !/[•●◦*]/.test(o.textContent); }"),
+                  True, True)
+        page.keyboard.press("Backspace")
+        page.keyboard.press("Backspace")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.drops === 2; }", timeout=2500)
+        rec.eq(g, pre + "two Backspaces remove two drops", [page.evaluate("() => __drift.ctrl().drops"), page.evaluate("() => __drift.el().value.length")], [2, 2])
+        page.evaluate("() => __drift.callResult('setState', '')")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'empty'; }", timeout=2500)
+        rec.check(g, pre + "clearing removes every drop and returns the fill to .16",
+                  page.evaluate("() => __drift.pool().querySelectorAll('.wf-password__drop').length") == 0
+                  and wait_fill(page, kind, 0.16, 0.03),
+                  {"drops": page.evaluate("() => __drift.pool().querySelectorAll('.wf-password__drop').length"), "fill": page.evaluate("() => __drift.fill()")},
+                  {"drops": 0, "fill": 0.16})
+    elif kind == "calendar":
+        page.keyboard.press("ArrowRight")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.active === '2026-12-19'; }", timeout=2500)
+        rec.eq(g, pre + "ArrowRight moves the active day without selecting it",
+               page.evaluate("() => { const c = __drift.ctrl(); return [c.active, c.value]; }"), ["2026-12-19", "2026-12-18"])
+        rec.eq(g, pre + "focus follows the active day",
+               page.evaluate("() => document.activeElement && document.activeElement.getAttribute('data-iso')"), "2026-12-19")
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.value === '2026-12-19'; }", timeout=2500)
+        rec.eq(g, pre + "Enter selects the focused day",
+               page.evaluate("() => [__drift.ctrl().value, __drift.pool().querySelector('[data-iso=\"2026-12-19\"]').getAttribute('aria-selected')]"),
+               ["2026-12-19", "true"])
+        page.keyboard.press("PageDown")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.month === 1 && c.year === 2027; }", timeout=2500)
+        rec.eq(g, pre + "PageDown jumps the view to January 2027",
+               page.evaluate("() => [__drift.ctrl().title, __drift.ctrl().active]"), ["January 2027", "2027-01-19"])
+        page.evaluate("() => __drift.callResult('setState', '2026-12-18')")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.value === '2026-12-18' && c.month === 12 && c.year === 2026; }", timeout=2500)
+    elif kind == "breadcrumb":
+        active = page.evaluate("() => { const a = document.activeElement; return a ? { tag: a.tagName, href: a.getAttribute('href') } : null; }")
+        rec.check(g, pre + "the trail link holds focus after Tab", bool(active and active["tag"] == "A" and active["href"] == "/docs/"),
+                  active, {"tag": "A", "href": "/docs/"})
+        lens = page.evaluate("() => { const l = __drift.pool().querySelector('.wf-breadcrumb__lens'); return l ? { hidden: l.getAttribute('aria-hidden'), pe: getComputedStyle(l).pointerEvents } : null; }")
+        rec.check(g, pre + "lens is decorative and click-through", bool(lens and lens["hidden"] == "true" and lens["pe"] == "none"),
+                  lens, {"hidden": "true", "pe": "none"})
+    elif kind == "pagination":
+        url_before = page.url
+        page.keyboard.press("ArrowRight")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.current === 4; }", timeout=2500)
+        expected = 0.18 + 0.74 * 3 / 11
+        rec.check(g, pre + "ArrowRight selects page 4 and raises the fill", wait_fill(page, kind, expected, 0.03),
+                  page.evaluate("() => __drift.fill()"), round(expected, 3))
+        rec.check(g, pre + "focus moves to the new current link",
+                  page.evaluate("() => { const a = document.activeElement; const li = a && a.closest('li'); return !!(li && li.getAttribute('data-water-page') === '4' && a.getAttribute('aria-current') === 'page'); }"),
+                  True, True)
+        rec.eq(g, pre + "keyboard selection does not navigate", page.url, url_before)
+        page.keyboard.press("Home")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.current === 1; }", timeout=2500)
+        rec.check(g, pre + "Home selects page 1 and fill is .18", wait_fill(page, kind, 0.18, 0.03),
+                  page.evaluate("() => __drift.fill()"), 0.18)
+        rec.check(g, pre + "prev arrow is disabled on page 1",
+                  page.evaluate("() => { const a = __drift.el().querySelector('[data-water-page=\"prev\"]'); return a.getAttribute('aria-disabled') === 'true' && a.getAttribute('tabindex') === '-1'; }"),
+                  True, True)
+        rec.eq(g, pre + "keyboard Home does not navigate", page.url, url_before)
+        page.evaluate("() => __drift.callResult('setState', 3)")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.current === 3; }", timeout=2500)
+    elif kind == "stepper":
+        page.keyboard.press("ArrowLeft")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.current === 1; }", timeout=2500)
+        rec.check(g, pre + "ArrowLeft moves back to step 1 and fill is .20", wait_fill(page, kind, 0.20, 0.03),
+                  page.evaluate("() => __drift.fill()"), 0.20)
+        rec.check(g, pre + "focus follows the new current step",
+                  page.evaluate("() => { const a = document.activeElement; return !!(a && a.getAttribute('data-water-step') === 'choose' && a.getAttribute('aria-current') === 'step'); }"),
+                  True, True)
+        rec.eq(g, pre + "future steps stay disabled",
+               page.evaluate("() => Array.from(__drift.el().querySelectorAll('[data-water-step]')).map((s) => s.disabled)"), [False, True, True])
+        rec.check(g, pre + "the active panel switches to step 1",
+                  page.evaluate("() => !document.getElementById('stepper-panel-choose').hasAttribute('hidden') && document.getElementById('stepper-panel-rinse').hasAttribute('hidden') && document.getElementById('stepper-panel-dry').hasAttribute('hidden')"),
+                  True, True)
+        page.keyboard.press("ArrowRight")
+        page.wait_for_timeout(150)
+        rec.eq(g, pre + "ArrowRight is ignored so future steps stay locked", page.evaluate("() => __drift.ctrl().current"), 1)
+        page.evaluate("() => __drift.callResult('setState', 2)")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.current === 2; }", timeout=2500)
+    elif kind == "tree":
+        page.keyboard.press("ArrowDown")
+        page.wait_for_function("() => { const t = document.activeElement; return !!(t && t.id === 'tree-kelp'); }", timeout=2500)
+        rec.eq(g, pre + "ArrowDown moves focus to the next visible item without selecting",
+               page.evaluate("() => { const c = __drift.ctrl(); const a = document.activeElement; return { active: a && a.id, selected: c.selected, selectedId: c.selectedId }; }"),
+               {"active": "tree-kelp", "selected": "tide-pool", "selectedId": "tree-tide"})
+        rec.eq(g, pre + "roving tabindex follows the active item",
+               page.evaluate("() => [document.getElementById('tree-tide').getAttribute('tabindex'), document.getElementById('tree-kelp').getAttribute('tabindex')]"),
+               ["-1", "0"])
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.selected === 'kelp-bed'; }", timeout=2500)
+        rec.eq(g, pre + "Enter selects the focused item",
+               page.evaluate("() => { const c = __drift.ctrl(); return [c.selected, c.selectedId, c.selectedLabel, document.getElementById('tree-kelp').getAttribute('aria-selected')]; }"),
+               ["kelp-bed", "tree-kelp", "Kelp bed", "true"])
+        page.evaluate("() => __drift.callResult('setState', 'tide-pool')")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.selected === 'tide-pool'; }", timeout=2500)
+    elif kind == "bottomtabs":
+        url_before = page.url
+        page.keyboard.press("ArrowRight")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.selectedIndex === 1; }", timeout=2500)
+        rec.eq(g, pre + "ArrowRight selects the API tab",
+               page.evaluate("() => { const c = __drift.ctrl(); const a = document.activeElement; return [c.selectedId, c.href, a && a.getAttribute('data-water-tab'), a && a.getAttribute('aria-selected')]; }"),
+               ["api", "/docs/api/", "api", "true"])
+        rec.eq(g, pre + "ArrowRight does not navigate", page.url, url_before)
+        page.keyboard.press("End")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.selectedIndex === 3; }", timeout=2500)
+        rec.eq(g, pre + "End selects the last tab and moves focus",
+               page.evaluate("() => { const c = __drift.ctrl(); const a = document.activeElement; return [c.selectedId, c.href, a && a.getAttribute('data-water-tab')]; }"),
+               ["demo", "/", "demo"])
+        page.keyboard.press("ArrowRight")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.selectedIndex === 0; }", timeout=2500)
+        rec.eq(g, pre + "ArrowRight wraps to the first tab",
+               page.evaluate("() => { const c = __drift.ctrl(); const a = document.activeElement; return [c.selectedId, c.href, a && a.getAttribute('data-water-tab')]; }"),
+               ["guide", "/docs/", "guide"])
+        page.keyboard.press("ArrowLeft")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.selectedIndex === 3; }", timeout=2500)
+        rec.eq(g, pre + "ArrowLeft wraps back to the last tab",
+               page.evaluate("() => { const c = __drift.ctrl(); const a = document.activeElement; return [c.selectedId, c.href, a && a.getAttribute('data-water-tab')]; }"),
+               ["demo", "/", "demo"])
+        page.keyboard.press("Home")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.selectedIndex === 0; }", timeout=2500)
+        rec.eq(g, pre + "Home returns to the first tab and focus",
+               page.evaluate("() => { const c = __drift.ctrl(); const a = document.activeElement; return [c.selectedId, c.href, a && a.getAttribute('data-water-tab')]; }"),
+               ["guide", "/docs/", "guide"])
+        rec.eq(g, pre + "keyboard navigation never navigates", page.url, url_before)
+        page.evaluate("() => __drift.callResult('setState', 0)")
+        page.wait_for_timeout(100)
 
 
 def run_component_pages(rec: Recorder, browser, browser_name: str, base: str, manifest):
@@ -3347,6 +4088,14 @@ CONTRAST_DEMO_PROBES = [
     ("table-cell", "#tide-table tbody td", None),
     ("combobox-input", "#spot-combobox", "combobox-prep"),
     ("combobox-panel", "body > .wf-pool--selectmenu.wf-combobox[data-water-open] .wf-selectmenu__option[data-active]", "combobox-panel"),
+    ("rating", "#tide-rating .wf-rating__item[data-water-on] .wf-rating__glyph", None),
+    ("tag", "#tide-tags .wf-tags__chip .wf-tags__text", None),
+    ("calendar", "#tide-calendar .wf-calendar__day[aria-selected='true']", None),
+    ("breadcrumb", "#tide-breadcrumb a[href]", None),
+    ("pagination", "#tide-pagination a[aria-current='page']", None),
+    ("stepper", "#tide-stepper [data-water-step][aria-current='step'] .wf-stepper__label", None),
+    ("tree", "#tide-tree #tree-tide .wf-tree__label", None),
+    ("bottomtabs", "#tide-bottomtabs [role='tab'][aria-selected='true'] .wf-bottomtabs__label", None),
 ]
 CONTRAST_DOCS_PROBES = ["#doc-title", ".doc-lede", "#what-it-does + p"]
 
@@ -3457,9 +4206,25 @@ def sample_contrast(page, selector, tag_prefix):
               const range = document.createRange();
               range.selectNodeContents(node);
               const rects = range.getClientRects();
+              const frags = pe.getClientRects();
               for (let i = 0; i < rects.length; i += 1) {
                 const rr = rects[i];
-                if (rr.width >= 1 && rr.height >= 1) push(rr.left, rr.top, rr.width, rr.height);
+                if (rr.width < 1 || rr.height < 1) continue;
+                // Keep the run's sample box inside the vertical extent of its
+                // parent's line-box fragments. When line-height is tighter than
+                // the font's natural box (e.g. a 13.2px line holding a 16px run),
+                // WebKit reports the full font box, which pokes 1.4px past the
+                // parent and can catch a decoration parked below the line (the
+                // bottom tab bar lens sits 1px under the label). The line box is
+                // the parent's box, so clamp to it; fall back to the raw rect
+                // when no fragment overlaps.
+                let kept = false;
+                for (let k = 0; k < frags.length; k += 1) {
+                  const fr = frags[k];
+                  const top = Math.max(rr.top, fr.top), bottom = Math.min(rr.bottom, fr.bottom);
+                  if (bottom - top >= 1) { push(rr.left, top, rr.width, bottom - top); kept = true; }
+                }
+                if (!kept) push(rr.left, rr.top, rr.width, rr.height);
               }
             }
             if (!boxes.length) push(contentL, contentT, contentW, contentH);
@@ -3841,60 +4606,144 @@ def run_two_roots(rec: Recorder, browser, browser_name: str, base: str):
 # --- password sentinel guard (activates only when a password kind exists) ---
 
 
+_PASSWORD_SNAP_JS = """(sentinel) => {
+  const input = document.querySelector('#page input[type="password"]');
+  const pool = input ? input.closest('.wf-pool') : null;
+  const attrs = [];
+  for (const node of document.querySelectorAll('*')) {
+    for (const a of Array.from(node.attributes || [])) attrs.push(a.name + '=' + a.value);
+  }
+  let dbg = '';
+  try { dbg = JSON.stringify(window.waterflow.debug()); } catch (e) {}
+  const live = Array.from(document.querySelectorAll('[aria-live], [role="status"], [role="alert"]')).map((n) => n.textContent).join(' ');
+  const overlays = Array.from(document.querySelectorAll('.wf-password__drops, [data-water-drops-mask], .wf-drop-mask, .wf-password-drops'));
+  const overlayText = overlays.map((n) => n.textContent).join(' ');
+  const dropCount = overlays.reduce((n, o) => n + o.querySelectorAll('.wf-drop, .wf-password__drop, [data-water-drop]').length, 0);
+  const overlay = overlays[0] || null;
+  const status = pool ? pool.querySelector('.wf-password__status') : null;
+  const ids = input ? (input.getAttribute('aria-describedby') || '').split(/\\s+/).filter(Boolean) : [];
+  const inputStyle = input ? getComputedStyle(input) : null;
+  const ev = window.__pwEv || { state: [], input: [] };
+  const s = ev.state.slice(-1)[0] || null;
+  const i = ev.input.slice(-1)[0] || null;
+  const dropEl = overlay ? overlay.querySelector('.wf-password__drop') : null;
+  return {
+    valueLength: input ? input.value.length : 0,
+    inputType: input ? input.type : null,
+    mode: pool ? pool.getAttribute('data-water-mode') : null,
+    state: input ? input.getAttribute('data-water-state') : null,
+    hasSentinelInText: (document.body.innerText || '').includes(sentinel),
+    hasSentinelInAttrs: attrs.some((x) => x.includes(sentinel)),
+    hasSentinelInLive: live.includes(sentinel),
+    hasSentinelInDebug: dbg.includes(sentinel),
+    hasSentinelInHtml: document.documentElement.innerHTML.includes(sentinel),
+    hasSentinelInEvents: JSON.stringify(ev).includes(sentinel),
+    overlayText,
+    hasDotMask: /[•●◦*]/.test(overlayText),
+    dropCount,
+    overlayHidden: overlay ? overlay.getAttribute('aria-hidden') : null,
+    overlayPe: overlay ? getComputedStyle(overlay).pointerEvents : null,
+    dropTransition: dropEl ? getComputedStyle(dropEl).transitionDuration : null,
+    statusText: status ? status.textContent : null,
+    statusDescribed: !!(status && status.id && ids.includes(status.id)),
+    inputTextColor: inputStyle ? inputStyle.color : null,
+    evState: s ? { keys: Object.keys(s).sort(), state: s.state, strength: s.strength, score: s.score, percent: s.percent, source: s.source } : null,
+    evInput: i ? { keys: Object.keys(i).sort(), length: i.length, strength: i.strength, score: i.score, percent: i.percent } : null,
+  };
+}"""
+
+_PASSWORD_EV_LISTEN_JS = """() => {
+  window.__pwEv = { state: [], input: [] };
+  const input = document.querySelector('#page input[type="password"]');
+  if (!input) return false;
+  input.addEventListener('waterflow:state', (e) => window.__pwEv.state.push(e.detail));
+  input.addEventListener('waterflow:input', (e) => window.__pwEv.input.push(e.detail));
+  return true;
+}"""
+
+
+def _assert_password_snapshot(rec, g, snap, sentinel, label, *, reduced=False):
+    rec.eq(g, label + "real input[type=password] owns the value", (snap["valueLength"], snap["inputType"]), (len(sentinel), "password"))
+    rec.check(g, label + "sentinel never appears in DOM text", snap["hasSentinelInText"] is False, snap["hasSentinelInText"], False)
+    rec.check(g, label + "sentinel never appears in any attribute/HTML", snap["hasSentinelInAttrs"] is False and snap["hasSentinelInHtml"] is False,
+              {"attrs": snap["hasSentinelInAttrs"], "html": snap["hasSentinelInHtml"]}, False)
+    rec.check(g, label + "sentinel never appears in live regions", snap["hasSentinelInLive"] is False, snap["hasSentinelInLive"], False)
+    rec.check(g, label + "sentinel never appears in debug()", snap["hasSentinelInDebug"] is False, snap["hasSentinelInDebug"], False)
+    rec.check(g, label + "sentinel never appears in event details", snap["hasSentinelInEvents"] is False, snap["hasSentinelInEvents"], False)
+    rec.check(g, label + "overlay text carries no dot/bullet/asterisk mask", snap["hasDotMask"] is False and snap["overlayText"].strip() == "",
+              {"dot": snap["hasDotMask"], "text": snap["overlayText"][:80]}, {"dot": False, "text": ""})
+    rec.check(g, label + "overlay draws exactly one drop per character", snap["dropCount"] == len(sentinel), snap["dropCount"], len(sentinel))
+    rec.check(g, label + "overlay is aria-hidden and pointer-transparent",
+              snap["overlayHidden"] == "true" and snap["overlayPe"] == "none",
+              {"ariaHidden": snap["overlayHidden"], "pointerEvents": snap["overlayPe"]}, {"ariaHidden": "true", "pointerEvents": "none"})
+    rec.check(g, label + "strength status speaks words and is wired by aria-describedby",
+              snap["statusText"] == "Password strength: strong." and snap["statusDescribed"] is True,
+              {"status": snap["statusText"], "described": snap["statusDescribed"]},
+              {"status": "Password strength: strong.", "described": True})
+    rec.check(g, label + "native input text colour is transparent (drops are the only mask)",
+              snap["inputTextColor"] in ("rgba(0, 0, 0, 0)", "transparent"), snap["inputTextColor"], "rgba(0, 0, 0, 0)")
+    if not reduced:
+        rec.check(g, label + "waterflow:input exposes only length/strength/score/percent",
+                  bool(snap["evInput"] and snap["evInput"]["keys"] == ["length", "percent", "score", "strength"]
+                       and snap["evInput"]["length"] == len(sentinel) and snap["evInput"]["strength"] == "strong"
+                       and snap["evInput"]["score"] == 5), snap["evInput"],
+                  {"keys": ["length", "percent", "score", "strength"], "length": len(sentinel), "strength": "strong", "score": 5})
+        rec.check(g, label + "waterflow:state exposes only state/strength/score/percent/source",
+                  bool(snap["evState"] and snap["evState"]["keys"] == ["percent", "score", "source", "state", "strength"]
+                       and snap["evState"]["state"] == "strong" and snap["evState"]["source"] == "user"
+                       and snap["evState"]["strength"] == "strong" and snap["evState"]["score"] == 5), snap["evState"],
+                  {"keys": ["percent", "score", "source", "state", "strength"], "state": "strong", "source": "user"})
+    else:
+        rec.check(g, label + "reduced motion keeps static drops (never falls back to dots)",
+                  snap["dropCount"] == len(sentinel) and snap["hasDotMask"] is False and snap["state"] == "strong"
+                  and snap["dropTransition"] in ("0s", None),
+                  {"drops": snap["dropCount"], "dot": snap["hasDotMask"], "state": snap["state"], "transition": snap["dropTransition"]},
+                  {"drops": len(sentinel), "dot": False, "state": "strong", "transition": "0s"})
+
+
 def run_password_browser(rec: Recorder, browser, browser_name: str, base: str):
     g = f"{browser_name}.password"
     if not PASSWORD_KIND:
         return
+    slug = next((s for s, _, _ in EXPECTED_COMPONENTS if kind_of(s) == PASSWORD_KIND), PASSWORD_KIND)
     logs = []
+    logs_rm = []
     scenario = "password"
+    scenario_rm = "password-reduced"
     sentinel = "Qz7DriftSentinel!42"
     try:
         with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
-            page.goto(f"{base}/docs/{PASSWORD_KIND}/", wait_until="load")
-            wait_instance(page, mode="webgl", reason="ready")
-            el = page.locator("input[type='password']").first
+            goto_docs(page, base, slug, mode="webgl", logs=logs, scenario=scenario)
+            wired = page.evaluate(_PASSWORD_EV_LISTEN_JS)
+            rec.check(g, "password live sample ships a real input[type=password]", wired is True, wired, True)
+            el = page.locator("#page input[type='password']").first
             el.click()
             page.keyboard.type(sentinel, delay=15)
             page.wait_for_timeout(400)
-            snap = page.evaluate(
-                """(sentinel) => {
-                  const input = document.querySelector('input[type="password"]');
-                  const attrs = [];
-                  for (const node of document.querySelectorAll('*')) {
-                    for (const a of Array.from(node.attributes || [])) attrs.push(a.name + '=' + a.value);
-                  }
-                  let dbg = '';
-                  try { dbg = JSON.stringify(window.waterflow.debug()); } catch (e) {}
-                  const live = Array.from(document.querySelectorAll('[aria-live], [role="status"], [role="alert"]')).map((n) => n.textContent).join(' ');
-                  const overlays = Array.from(document.querySelectorAll('.wf-password__drops, [data-water-drops-mask], .wf-drop-mask, .wf-password-drops'));
-                  const overlayText = overlays.map((n) => n.textContent).join(' ');
-                  const dropCount = overlays.reduce((n, o) => n + o.querySelectorAll('.wf-drop, .wf-password__drop, [data-water-drop]').length, 0);
-                  return {
-                    valueLength: input ? input.value.length : 0,
-                    hasSentinelInText: (document.body.innerText || '').includes(sentinel),
-                    hasSentinelInAttrs: attrs.some((x) => x.includes(sentinel)),
-                    hasSentinelInLive: live.includes(sentinel),
-                    hasSentinelInDebug: dbg.includes(sentinel),
-                    hasSentinelInHtml: document.documentElement.innerHTML.includes(sentinel),
-                    overlayText,
-                    hasDotMask: /[•●◦*]/.test(overlayText),
-                    dropCount,
-                    inputType: input ? input.type : null,
-                  };
-                }""",
-                sentinel,
-            )
-            rec.eq(g, "real input[type=password] owns the value", (snap["valueLength"], snap["inputType"]), (len(sentinel), "password"))
-            rec.check(g, "sentinel never appears in DOM text", snap["hasSentinelInText"] is False, snap["hasSentinelInText"], False)
-            rec.check(g, "sentinel never appears in any attribute/HTML", snap["hasSentinelInAttrs"] is False and snap["hasSentinelInHtml"] is False,
-                      {"attrs": snap["hasSentinelInAttrs"], "html": snap["hasSentinelInHtml"]}, False)
-            rec.check(g, "sentinel never appears in live regions", snap["hasSentinelInLive"] is False, snap["hasSentinelInLive"], False)
-            rec.check(g, "sentinel never appears in debug()", snap["hasSentinelInDebug"] is False, snap["hasSentinelInDebug"], False)
-            rec.check(g, "no dot/asterisk mask text in the overlay", snap["hasDotMask"] is False, snap["overlayText"][:80], "no dot characters")
-            rec.check(g, "drop count equals the character count", snap["dropCount"] >= len(sentinel), snap["dropCount"], len(sentinel))
+            snap = page.evaluate(_PASSWORD_SNAP_JS, sentinel)
+            _assert_password_snapshot(rec, g, snap, sentinel, "")
+            page.keyboard.press("Backspace")
+            page.wait_for_function("(n) => { const d = document.querySelector('#page .wf-pool .wf-password__drops'); return !!d && d.querySelectorAll('.wf-password__drop').length === n; }",
+                                   arg=len(sentinel) - 1, timeout=2500)
+            after = page.evaluate("() => { const input = document.querySelector('#page input[type=password]'); const d = input.closest('.wf-pool').querySelector('.wf-password__drops'); return { drops: d.querySelectorAll('.wf-password__drop').length, length: input.value.length }; }")
+            rec.eq(g, "Backspace removes one drop and one native character", after, {"drops": len(sentinel) - 1, "length": len(sentinel) - 1})
             sentinel_logs = [l for l in logs if sentinel in l.get("text", "")]
             rec.eq(g, "sentinel never reaches console/page errors", sentinel_logs, [])
             check_console_clean(rec, browser_name, scenario, logs)
+        with open_page(browser, browser_name, base, reduced_motion="reduce", logs=logs_rm, scenario=scenario_rm) as (ctx, page):
+            goto_docs(page, base, slug, mode="css", logs=logs_rm, scenario=scenario_rm)
+            wired = page.evaluate(_PASSWORD_EV_LISTEN_JS)
+            rec.check(g, "reduced motion: password sample still mounts", wired is True, wired, True)
+            el = page.locator("#page input[type='password']").first
+            el.click()
+            page.keyboard.type(sentinel, delay=15)
+            page.wait_for_timeout(300)
+            snap = page.evaluate(_PASSWORD_SNAP_JS, sentinel)
+            rec.eq(g, "reduced motion: pool is in CSS still-water mode", snap["mode"], "css")
+            _assert_password_snapshot(rec, g, snap, sentinel, "reduced motion: ", reduced=True)
+            sentinel_logs = [l for l in logs_rm if sentinel in l.get("text", "")]
+            rec.eq(g, "reduced motion: sentinel never reaches console/page errors", sentinel_logs, [])
+            check_console_clean(rec, browser_name, scenario_rm, logs_rm)
     except Exception:
         rec.check(f"{browser_name}.runner", "password guard completed", False, traceback.format_exc()[-1500:], "no exception")
 

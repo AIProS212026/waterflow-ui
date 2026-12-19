@@ -15,7 +15,7 @@ export const SITE = {
   license: 'MIT',
 };
 
-/** The twenty-nine controls, in documentation order (numbers 01–29). */
+/** The thirty-eight controls, in documentation order (numbers 01–38). */
 export const COMPONENTS = [
   {
     slug: 'button',
@@ -191,17 +191,71 @@ export const COMPONENTS = [
     name: 'Dual-thumb range',
     summary: 'Two native range inputs stacked in one channel — a water band between the thumbs, an active-handle lens and a minimum gap.',
   },
+  {
+    slug: 'rating',
+    num: '30',
+    name: 'Rating',
+    summary: 'A radiogroup of native radios drawn as water drops — picking a drop fills the ones up to it, with hover preview and keyboard arrows.',
+  },
+  {
+    slug: 'tag-input',
+    num: '31',
+    name: 'Tag input',
+    summary: 'Chips rebuilt from a real text input — Enter, comma or semicolon adds a tag, backspace or the chip button removes one, with a max and a polite count.',
+  },
+  {
+    slug: 'password-field',
+    num: '32',
+    name: 'Password field',
+    summary: 'A real password input whose characters are masked as water drops — never dots — with a word-based strength meter and no value ever written to the page.',
+  },
+  {
+    slug: 'calendar',
+    num: '33',
+    name: 'Calendar',
+    summary: 'A month grid of real buttons built over a static fallback — full arrow-key grid navigation, min/max bounds and an ISO value.',
+  },
+  {
+    slug: 'breadcrumb',
+    num: '34',
+    name: 'Breadcrumb',
+    summary: 'A real nav and ordered list trail where a water lens tracks the current page item.',
+  },
+  {
+    slug: 'pagination',
+    num: '35',
+    name: 'Pagination',
+    summary: 'A real nav of page links with a sliding water lens — ellipsis gaps, prev/next arrows and roving focus.',
+  },
+  {
+    slug: 'stepper',
+    num: '36',
+    name: 'Stepper',
+    summary: 'A wizard step trail of buttons over laid-out panels — completed, current and upcoming states with back-only navigation.',
+  },
+  {
+    slug: 'tree-view',
+    num: '37',
+    name: 'Tree view',
+    summary: 'A real ARIA tree with generated toggles, roving tabindex and a water lens on the selected row.',
+  },
+  {
+    slug: 'bottom-tab-bar',
+    num: '38',
+    name: 'Bottom tab bar',
+    summary: 'A fixed thumb-reach tab bar with a sliding water lens and an active indicator under the selected destination.',
+  },
 ];
 
-/** The launch screen — page 30, documented beside the components. */
+/** The launch screen — page 39, documented beside the components. */
 export const LAUNCH = {
   slug: 'launch',
-  num: '30',
+  num: '39',
   name: 'Launch',
   summary: 'A full-viewport water launch screen — the Button spills for 500 ms before melting — that drains in uneven fingers to reveal the page.',
 };
 
-/** Components 01–30 in pager order. */
+/** Components 01–39 in pager order. */
 export const COMPONENT_PAGES = [...COMPONENTS, LAUNCH];
 
 /** The four guide pages (Getting started is /docs/). */
@@ -244,12 +298,16 @@ const KIND_SLUGS = {
   color: 'colour-picker',
   filedrop: 'file-drop',
   range: 'dual-range',
+  tag: 'tag-input',
+  password: 'password-field',
+  tree: 'tree-view',
+  bottomtabs: 'bottom-tab-bar',
 };
 export const slugOfKind = (kind) => KIND_SLUGS[kind] || kind;
 export const componentHref = (slug) => `/docs/${slug}/`;
 export const pageUrl = (slug) => (slug === 'getting-started' ? '/docs/' : `/docs/${slug}/`);
 
-/** Sidebar: 35 links in three groups. */
+/** Sidebar: 44 links in three groups. */
 export const SIDEBAR = [
   {
     title: 'Demo',

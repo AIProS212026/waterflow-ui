@@ -31,7 +31,16 @@ export type WaterControlKind =
   | 'time'
   | 'color'
   | 'filedrop'
-  | 'range';
+  | 'range'
+  | 'rating'
+  | 'tag'
+  | 'password'
+  | 'calendar'
+  | 'breadcrumb'
+  | 'pagination'
+  | 'stepper'
+  | 'tree'
+  | 'bottomtabs';
 export type WaterButtonState = 'idle' | 'loading' | 'success';
 export type WaterToastState = 'shown' | 'hidden';
 export type WaterDisclosureState = 'open' | 'closed';
@@ -51,6 +60,15 @@ export type WaterTimeState = 'empty' | 'filled' | 'invalid';
 export type WaterColorState = 'filled' | 'invalid';
 export type WaterFileDropState = 'empty' | 'filled' | 'over' | 'invalid';
 export type WaterRangeState = 'ready';
+export type WaterRatingState = 'empty' | 'selected' | 'invalid';
+export type WaterTagState = 'empty' | 'filled' | 'invalid';
+export type WaterPasswordStrength = 'empty' | 'weak' | 'fair' | 'strong';
+export type WaterPasswordState = WaterPasswordStrength | 'invalid';
+export type WaterCalendarState = 'empty' | 'selected';
+export type WaterPaginationState = 'ready';
+export type WaterStepperState = 'ready';
+export type WaterTreeState = 'ready';
+export type WaterBottomTabsState = 'selected';
 export type WaterMode = 'webgl' | 'css';
 export type WaterThemePreset = 'water' | 'orange' | 'grape' | 'apple' | 'berry' | 'matcha' | 'rose' | 'midnight';
 /** A preset name, a hex colour ("#ff7a00"), or a token object. */
@@ -225,6 +243,14 @@ export interface WaterflowControlDebug {
     | WaterColorState
     | WaterFileDropState
     | WaterRangeState
+    | WaterRatingState
+    | WaterTagState
+    | WaterPasswordState
+    | WaterCalendarState
+    | WaterPaginationState
+    | WaterStepperState
+    | WaterTreeState
+    | WaterBottomTabsState
     | 'searched'
     | 'cleared'
     | null;
@@ -253,8 +279,8 @@ export interface WaterflowControlDebug {
   /** field, number, code, search, date, time, textarea, combobox, range */
   length?: number;
   focused?: boolean;
-  /** disclosure */
-  expanded?: boolean;
+  /** disclosure (boolean); tree (count of expanded parents) */
+  expanded?: boolean | number;
   panelId?: string | null;
   panels?: number;
   /** meter */
@@ -295,8 +321,8 @@ export interface WaterflowControlDebug {
   sortDirection?: WaterSortDirection | null;
   /** combobox: options currently shown, total options available */
   total?: number;
-  /** number stepper */
-  step?: number | null;
+  /** number stepper (number); stepper (step value string) */
+  step?: number | string | null;
   /** one-time code */
   filled?: number;
   complete?: boolean;
@@ -324,6 +350,37 @@ export interface WaterflowControlDebug {
   values?: [number, number];
   gap?: number;
   span?: number;
+  /** rating: hover-preview value */
+  hover?: number;
+  /** tag input: current tags and caret fraction */
+  tags?: string[];
+  caret?: number;
+  /** password: strength band, score and drop count — never the value */
+  strength?: WaterPasswordStrength;
+  score?: number;
+  drops?: number;
+  /** calendar: viewed year/month, live title, active day and today ISO */
+  year?: number;
+  month?: number;
+  title?: string;
+  today?: string;
+  /** breadcrumb, pagination, tree, bottomtabs */
+  focus?: number;
+  focusY?: number;
+  /** breadcrumb */
+  currentIndex?: number;
+  /** pagination */
+  current?: number;
+  pages?: number[];
+  ellipsis?: number;
+  /** stepper */
+  completed?: number;
+  /** tree */
+  selected?: string | null;
+  selectedLabel?: string | null;
+  visible?: number;
+  /** bottom tab bar */
+  href?: string | null;
 }
 
 export interface WaterflowDebug {
@@ -399,10 +456,38 @@ export interface WaterflowStateEventDetail {
     | WaterColorState
     | WaterFileDropState
     | WaterRangeState
+    | WaterPasswordState
+    | 'added'
+    | 'removed'
+    | 'updated'
+    | 'expanded'
+    | 'collapsed'
     | 'searched'
     | 'cleared';
   progress?: number;
   index?: number;
+  /** rating, calendar, pagination, stepper, tree, bottomtabs, tag input */
+  max?: number;
+  current?: number;
+  page?: number;
+  /** tag input */
+  tags?: string[];
+  tag?: string | null;
+  /** password: strength band and score only */
+  strength?: WaterPasswordStrength;
+  score?: number;
+  /** calendar: viewed month (1–12) and year */
+  month?: number;
+  year?: number;
+  /** pagination, stepper, tree: visible count */
+  visible?: number;
+  /** stepper */
+  step?: string;
+  completed?: number;
+  /** tree */
+  id?: string | null;
+  /** bottom tab bar */
+  href?: string | null;
   /** menu, dialog, tooltip */
   open?: boolean;
   /** menu, dialog, tooltip: trigger | api | escape | backdrop | close-button | native | resize | outside | blur | pointer */
@@ -459,9 +544,9 @@ export interface WaterflowSortEventDetail {
 }
 
 export interface WaterflowInputEventDetail {
-  value: number | string;
+  value?: number | string | null;
   /** fill fraction 0..1; dual-thumb range reports [minFraction, maxFraction] */
-  percent: number | number[];
+  percent?: number | number[];
   /** field, one-time code, search, date, time */
   length?: number;
   /** number stepper */
@@ -490,9 +575,20 @@ export interface WaterflowInputEventDetail {
   /** dual-thumb range */
   values?: [number, number];
   which?: 'min' | 'max';
-  /** dual-thumb range: pointer | keyboard | native | api */
+  /** dual-thumb range, rating, tag, password, calendar, tree: pointer | keyboard | user | api */
   source?: string;
   span?: number;
+  /** rating */
+  index?: number;
+  /** tag input */
+  tags?: string[];
+  tag?: string | null;
+  /** password: strength band and score only — never the value */
+  strength?: WaterPasswordStrength;
+  score?: number;
+  /** tree view */
+  id?: string | null;
+  label?: string | null;
 }
 
 export interface WaterflowCompleteEventDetail {
@@ -550,11 +646,15 @@ export interface WaterflowInstance {
    * `'shown' | 'hidden'`; badge `'low' | 'mid' | 'high'`; combobox string;
    * number finite number (or null / "" to clear); one-time code string; search string;
    * date ISO date string or ""; time HH:MM / HH:MM:SS string or ""; colour hex string;
-   * dual-thumb range `[lo, hi]` or `{ min, max }`. Card, table and file drop have no
-   * settable state and throw.
+   * dual-thumb range `[lo, hi]` or `{ min, max }`; rating value/index/id/element or null;
+   * tag input string or string[] or null; password string (writes the native value);
+   * calendar ISO date string or ""; pagination page number or digit string; stepper
+   * 1-based number/string, value, id, panel id, label or element; tree value/id/label/
+   * index/element or null; bottom tab bar zero-based index, id, label, href or element.
+   * Card, table, file drop and breadcrumb have no settable state and throw.
    */
   setState(target: Element | string, state: WaterStateValue): WaterflowInstance;
-  /** Read a control's state: button/string, switch boolean, tabs index, progress value/null, toast string, field string, radios value/null, disclosure boolean, meter number, checkbox boolean or 'mixed', select value/null, toggle group array of pressed values, textarea string, menu boolean, dialog boolean, tooltip 'shown' | 'hidden', badge level, combobox string, number number/null, one-time code string, search string, date string, time string, colour lowercase hex string, file drop array of file names, dual-thumb range `[lo, hi]`. Card and table throw. */
+  /** Read a control's state: button/string, switch boolean, tabs index, progress value/null, toast string, field string, radios value/null, disclosure boolean, meter number, checkbox boolean or 'mixed', select value/null, toggle group array of pressed values, textarea string, menu boolean, dialog boolean, tooltip 'shown' | 'hidden', badge level, combobox string, number number/null, one-time code string, search string, date string, time string, colour lowercase hex string, file drop array of file names, dual-thumb range `[lo, hi]`, rating value/null, tag input string[], password native value string, calendar ISO date string or "", pagination page number, stepper 1-based step number, tree selected value/null, bottom tab bar zero-based index. Card, table and breadcrumb throw. */
   getState(target: Element | string): WaterButtonState | WaterToastState | boolean | number | string | string[] | number[] | null;
   /**
    * Show a toast with a message (announced by its live region). Optional

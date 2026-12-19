@@ -1137,8 +1137,8 @@ body {
   color: #d6e8e4;
 }
 
-/* Batch 2 components (22–29): dark documentation sample plate, matching the
-   Select/Toggle cards above. On the demo page the stage rules override this. */
+/* Batch 2 and 3 components (22–38): dark documentation sample plate, matching
+   the Select/Toggle cards above. On the demo page the stage rules override this. */
 .kit-card--number .kit-live,
 .kit-card--code .kit-live,
 .kit-card--search .kit-live,
@@ -1146,7 +1146,16 @@ body {
 .kit-card--time .kit-live,
 .kit-card--color .kit-live,
 .kit-card--filedrop .kit-live,
-.kit-card--range .kit-live {
+.kit-card--range .kit-live,
+.kit-card--rating .kit-live,
+.kit-card--tag .kit-live,
+.kit-card--password .kit-live,
+.kit-card--calendar .kit-live,
+.kit-card--breadcrumb .kit-live,
+.kit-card--pagination .kit-live,
+.kit-card--stepper .kit-live,
+.kit-card--tree .kit-live,
+.kit-card--bottomtabs .kit-live {
   background:
     radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
     linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
@@ -1160,7 +1169,16 @@ body {
 .kit-card--time .kit-card__label,
 .kit-card--color .kit-card__label,
 .kit-card--filedrop .kit-card__label,
-.kit-card--range .kit-card__label {
+.kit-card--range .kit-card__label,
+.kit-card--rating .kit-card__label,
+.kit-card--tag .kit-card__label,
+.kit-card--password .kit-card__label,
+.kit-card--calendar .kit-card__label,
+.kit-card--breadcrumb .kit-card__label,
+.kit-card--pagination .kit-card__label,
+.kit-card--stepper .kit-card__label,
+.kit-card--tree .kit-card__label,
+.kit-card--bottomtabs .kit-card__label {
   margin-bottom: 8px;
 }
 
@@ -1179,7 +1197,25 @@ body {
 .kit-card--filedrop .kit-card__title,
 .kit-card--filedrop .kit-card__readout,
 .kit-card--range .kit-card__title,
-.kit-card--range .kit-card__readout {
+.kit-card--range .kit-card__readout,
+.kit-card--rating .kit-card__title,
+.kit-card--rating .kit-card__readout,
+.kit-card--tag .kit-card__title,
+.kit-card--tag .kit-card__readout,
+.kit-card--password .kit-card__title,
+.kit-card--password .kit-card__readout,
+.kit-card--calendar .kit-card__title,
+.kit-card--calendar .kit-card__readout,
+.kit-card--breadcrumb .kit-card__title,
+.kit-card--breadcrumb .kit-card__readout,
+.kit-card--pagination .kit-card__title,
+.kit-card--pagination .kit-card__readout,
+.kit-card--stepper .kit-card__title,
+.kit-card--stepper .kit-card__readout,
+.kit-card--tree .kit-card__title,
+.kit-card--tree .kit-card__readout,
+.kit-card--bottomtabs .kit-card__title,
+.kit-card--bottomtabs .kit-card__readout {
   color: var(--wf-w-accent, var(--aqua));
 }
 
@@ -1190,7 +1226,16 @@ body {
 .kit-card--time .kit-card__readout,
 .kit-card--color .kit-card__readout,
 .kit-card--filedrop .kit-card__readout,
-.kit-card--range .kit-card__readout {
+.kit-card--range .kit-card__readout,
+.kit-card--rating .kit-card__readout,
+.kit-card--tag .kit-card__readout,
+.kit-card--password .kit-card__readout,
+.kit-card--calendar .kit-card__readout,
+.kit-card--breadcrumb .kit-card__readout,
+.kit-card--pagination .kit-card__readout,
+.kit-card--stepper .kit-card__readout,
+.kit-card--tree .kit-card__readout,
+.kit-card--bottomtabs .kit-card__readout {
   margin-top: 10px;
 }
 
@@ -1201,7 +1246,16 @@ body {
 .kit-card--time .kit-card__hint,
 .kit-card--color .kit-card__hint,
 .kit-card--filedrop .kit-card__hint,
-.kit-card--range .kit-card__hint {
+.kit-card--range .kit-card__hint,
+.kit-card--rating .kit-card__hint,
+.kit-card--tag .kit-card__hint,
+.kit-card--password .kit-card__hint,
+.kit-card--calendar .kit-card__hint,
+.kit-card--breadcrumb .kit-card__hint,
+.kit-card--pagination .kit-card__hint,
+.kit-card--stepper .kit-card__hint,
+.kit-card--tree .kit-card__hint,
+.kit-card--bottomtabs .kit-card__hint {
   color: #d6e8e4;
 }
 
@@ -3526,4 +3580,29 @@ body {
 
 .doc-404 .doc-lede {
   margin-bottom: 24px;
+}
+
+/* --------------------------------------------------------------------------
+   Bottom tab bar clearance (Batch 3). The bar itself is fixed by the library
+   in the thumb zone above the theme dock; these page rules keep the toast
+   dock and the last lines of the page clear of it whenever a mounted bottom
+   tab bar is present (the demo and the Bottom tab bar docs page).
+   -------------------------------------------------------------------------- */
+
+body:has(.wf-pool--bottomtabs) .toast-dock {
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + var(--demo-toast-lift, 112px) + 84px);
+}
+
+body:has(.wf-pool--bottomtabs) .colophon {
+  padding-bottom: calc(var(--u) * 5.8 + max(68px, var(--demo-toast-lift, 112px)) + 84px);
+}
+
+body:has(.wf-pool--bottomtabs) .doc-footer {
+  padding-bottom: calc(40px + var(--demo-toast-lift, 84px) + 88px);
+}
+
+@media (min-width: 1280px) {
+  body:has(.wf-pool--bottomtabs) .colophon {
+    padding-bottom: calc(var(--u) * 5.8 + max(96px, var(--demo-toast-lift, 112px)) + 84px);
+  }
 }
