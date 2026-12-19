@@ -506,8 +506,10 @@
 }
 
 /* CSS fallback hover: the still-water surface brightens under the pointer.
-   WebGL mode uses the shader lens instead (the CSS surface is hidden). */
-.wf-pool--button:hover .wf-css-surface--button {
+   WebGL mode uses the shader lens instead (the CSS surface is hidden).
+   Every hoverable pool responds; display-only pools (progress, meter, toast,
+   badge, skeleton, spinner) have no hoverable part and stay still. */
+.wf-pool:not(.wf-pool--progress):not(.wf-pool--meter):not(.wf-pool--toast):not(.wf-pool--badge):not(.wf-pool--skeleton):not(.wf-pool--spinner):hover > .wf-css-surface {
   filter: brightness(1.1) saturate(1.12);
   transition: filter 0.18s ease;
 }
@@ -5936,7 +5938,7 @@ dialog[data-water-dialog] [data-drawer-close] {
     transition: none !important;
     transition-duration: 0s !important;
   }
-  .wf-pool--button:hover .wf-css-surface--button {
+  .wf-pool:not(.wf-pool--progress):not(.wf-pool--meter):not(.wf-pool--toast):not(.wf-pool--badge):not(.wf-pool--skeleton):not(.wf-pool--spinner):hover > .wf-css-surface {
     transition: none !important;
   }
   .wf-pool--toast[data-water-arrive],

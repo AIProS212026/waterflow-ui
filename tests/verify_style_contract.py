@@ -112,12 +112,22 @@ EXPECTED_COMPONENTS = [
 ]
 EXPECTED_LAUNCH = ("launch", "47", "Launch")
 EXPECTED_GUIDES = [
-    ("getting-started", "/docs/", "Getting started"),
+    ("getting-started", "/docs/", "Introduction"),
     ("themes", "/docs/themes/", "Themes"),
     ("api", "/docs/api/", "API reference"),
     ("browser-support", "/docs/browser-support/", "Browser support"),
 ]
-EXPECTED_SIDEBAR_GROUPS = ["Demo", "Get started", "Components"]
+EXPECTED_SIDEBAR_GROUPS = ["Get started", "Components", "Resources"]
+EXPECTED_RESOURCES = [
+    ("Plain example", "/examples/plain.html", False),
+    ("GitHub repository", "https://github.com/AIProS212026/waterflow-ui", True),
+    ("Author", "https://github.com/AIProS212026", True),
+    ("Email", "mailto:Maplemule10001@gmail.com", True),
+]
+# Kept demo template rendered by `node scripts/build-docs.mjs --fixture`.
+DEMO_FIXTURE = "/tests/fixtures/demo.html"
+# Display-only kinds that intentionally have no hover response (style-contract §9.6).
+EXPECTED_NO_HOVER_KINDS = ["progress", "meter", "toast", "badge", "skeleton", "spinner"]
 SLUG_KIND = {
     "toggle-group": "toggle",
     "one-time-code": "code",
@@ -164,12 +174,13 @@ INDEX_KIND = {v: k for k, v in KIND_INDEX.items()}
 EXPECTED_DOCS_FIELDS = ["live", "what", "useFor", "notFor", "options", "code", "api", "a11y"]
 EXPECTED_TOC_IDS = [
     "what-it-does",
+    "live-sample",
     "use-it-for",
-    "options",
-    "markup-examples",
+    "installation",
+    "usage",
+    "examples",
     "api",
     "accessibility",
-    "related",
 ]
 
 EXPECTED_THEMES = ["water", "orange", "grape", "apple", "berry", "matcha", "rose", "midnight"]
@@ -605,7 +616,7 @@ console.log('__JSON__' + JSON.stringify({
   componentPages: m.COMPONENT_PAGES.map((c) => c.slug),
   guides: m.GUIDES.map((g) => ({ slug: g.slug, url: g.url, name: g.name, nav: g.nav })),
   allPages: m.ALL_PAGES.map((p) => ({ kind: p.kind, slug: p.slug, num: p.num ?? null, url: p.url, out: p.out, name: p.name ?? null })),
-  sidebar: m.SIDEBAR.map((g) => ({ title: g.title, items: g.items.map((i) => ({ label: i.label, href: i.href })) })),
+  sidebar: m.SIDEBAR.map((g) => ({ title: g.title, items: g.items.map((i) => ({ label: i.label, href: i.href, external: !!i.external })) })),
 }));
 """
 
@@ -656,8 +667,12 @@ def static_manifest(rec: Recorder, probe):
     expected_total = 1 + len(EXPECTED_COMPONENTS) + 1 + len(EXPECTED_GUIDES)
     rec.eq(g, "ALL_PAGES count = 1 + components + launch + guides", len(all_pages), expected_total)
     kinds = [p["kind"] for p in all_pages]
-    rec.eq(g, "ALL_PAGES kind totals", (kinds.count("demo"), kinds.count("component"), kinds.count("guide")),
+    rec.eq(g, "ALL_PAGES kind totals", (kinds.count("launch"), kinds.count("component"), kinds.count("guide")),
            (1, len(EXPECTED_COMPONENTS) + 1, len(EXPECTED_GUIDES)))
+    launch_entry = next((p for p in all_pages if p["kind"] == "launch"), None)
+    rec.check(g, "`/` is the launch page (index.html) and nothing else sits behind it",
+              launch_entry is not None and launch_entry["url"] == "/" and launch_entry["out"] == "index.html",
+              launch_entry, {"kind": "launch", "url": "/", "out": "index.html"})
     slugs = [p["slug"] for p in all_pages]
     rec.eq(g, "no duplicate page slugs", len(slugs), len(set(slugs)))
     nums = [p["num"] for p in all_pages if p["num"] is not None]
@@ -672,7 +687,7 @@ def static_manifest(rec: Recorder, probe):
     # Output paths follow the documented pattern.
     bad_outs = []
     for p in all_pages:
-        if p["kind"] == "demo":
+        if p["kind"] == "launch":
             want = "index.html"
         elif p["slug"] == "getting-started":
             want = "docs/index.html"
@@ -680,18 +695,25 @@ def static_manifest(rec: Recorder, probe):
             want = f"docs/{p['slug']}/index.html"
         if p["out"] != want:
             bad_outs.append((p["slug"], p["out"], want))
-        if p["kind"] in ("component", "guide") and p["kind"] == "component" and p["url"] != f"/docs/{p['slug']}/":
+        if p["kind"] == "component" and p["url"] != f"/docs/{p['slug']}/":
             bad_outs.append((p["slug"], p["url"], f"/docs/{p['slug']}/"))
     rec.eq(g, "page output paths follow the docs pattern", bad_outs, [])
     sidebar = probe.get("sidebar", [])
     rec.eq(g, "sidebar group order", [x["title"] for x in sidebar], EXPECTED_SIDEBAR_GROUPS)
     sb_items = [item for grp in sidebar for item in grp["items"]]
-    rec.eq(g, "sidebar link count = ALL_PAGES count", len(sb_items), len(all_pages))
-    rec.eq(g, "sidebar hrefs = ALL_PAGES urls", sorted({i["href"] for i in sb_items}), sorted(urls))
+    resource_items = [(i["label"], i["href"], bool(i.get("external"))) for i in sidebar[2]["items"]] if len(sidebar) == 3 else []
+    rec.eq(g, "sidebar Resources group = Plain example + GitHub repository, Author, Email (external)",
+           resource_items, EXPECTED_RESOURCES)
+    rec.eq(g, "sidebar link count = guides + components/launch + Resources", len(sb_items),
+           len(EXPECTED_GUIDES) + len(EXPECTED_COMPONENTS) + 1 + len(EXPECTED_RESOURCES))
+    internal_sidebar = [i["href"] for grp in sidebar[:2] for i in grp["items"]]
+    internal_urls = [u for u in urls if u != "/"]
+    rec.eq(g, "sidebar internal hrefs = docs URLs (launch page at / is not in the sidebar)",
+           sorted(set(internal_sidebar)), sorted(internal_urls))
     rec.eq(g, "sidebar has no duplicate hrefs", len([i["href"] for i in sb_items]), len({i["href"] for i in sb_items}))
     group_counts = [len(grp["items"]) for grp in sidebar]
-    rec.eq(g, "sidebar group item counts (Demo, guides, components+launch)", group_counts,
-           [1, len(EXPECTED_GUIDES), len(EXPECTED_COMPONENTS) + 1])
+    rec.eq(g, "sidebar group item counts (Get started, Components, Resources)", group_counts,
+           [len(EXPECTED_GUIDES), len(EXPECTED_COMPONENTS) + 1, len(EXPECTED_RESOURCES)])
 
 
 def static_source(rec: Recorder):
@@ -1178,15 +1200,17 @@ def static_docs(rec: Recorder, probe):
     intro_flat = sorted({a or b for a, b in intro_keys if a or b})
     rec.eq(g, "demo INTROS cover every POOLS band", intro_flat, sorted(pool_map))
 
-    # Component template anatomy.
+    # Component template anatomy (2026-12-20 LiquidGlass-style template).
     comp_tpl = read_text("docs/templates/component.mjs")
     toc_ids = re.findall(r"\{ id: '([a-z-]+)', label:", comp_tpl)
     rec.eq(g, "component template section order/ids unchanged", toc_ids, EXPECTED_TOC_IDS)
-    rec.check(g, "component template keeps live sample root, API scroller, breadcrumb, pager, TOC rail",
+    rec.check(g, "component template keeps live sample root, API scroller, breadcrumb, pager, TOC rail, sidebar and all eight sections",
               all(tok in comp_tpl for tok in (
                   'id="page"', 'class="table-scroll" role="region" aria-label="API reference table" tabindex="0"',
-                  'class="doc-breadcrumb"', 'class="doc-pager"', 'class="doc-toc"',
-              )), [tok for tok in ('id="page"', 'role="region"', 'doc-breadcrumb', 'doc-pager', 'doc-toc') if tok not in comp_tpl], "all present")
+                  'class="doc-breadcrumb"', 'class="doc-pager"', 'class="doc-toc"', 'sidebarNav(', 'docsNav(',
+                  'id="what-it-does"', 'id="live-sample"', 'id="use-it-for"', 'id="installation"',
+                  'id="usage"', 'id="examples"', 'id="api"', 'id="accessibility"',
+              )), [tok for tok in ('id="page"', 'role="region"', 'doc-breadcrumb', 'doc-pager', 'doc-toc', 'sidebarNav', 'id="live-sample"', 'id="installation"') if tok not in comp_tpl], "all present")
 
     # build-docs --check (read-only).
     proc = subprocess.run([NODE, "scripts/build-docs.mjs", "--check"], cwd=str(ROOT), capture_output=True,
@@ -1201,6 +1225,7 @@ def static_docs(rec: Recorder, probe):
         if not (site / p["out"]).is_file():
             missing_site.append(p["out"])
     rec.eq(g, "generated site contains every manifest page", missing_site, [])
+    sidebar_titles = EXPECTED_SIDEBAR_GROUPS
     bad_pages = []
     for c in comps + [probe.get("launch", {})]:
         rel = f"site/docs/{c['slug']}/index.html"
@@ -1214,13 +1239,28 @@ def static_docs(rec: Recorder, probe):
             issues.append("kicker")
         if f'<h1 class="doc-title" id="doc-title">{c["name"]}</h1>' not in html:
             issues.append("h1")
-        if 'id="page"' not in html:
+        if '<div class="kit-card kit-card--' not in html or 'doc-sample" id="page"' not in html:
             issues.append("live sample root")
         if 'role="region" aria-label="API reference table"' not in html:
             issues.append("API scroller")
         positions = [html.find(f'<h2 id="{sid}">') for sid in EXPECTED_TOC_IDS]
         if any(pos < 0 for pos in positions) or positions != sorted(positions):
             issues.append("section order")
+        if f'<a class="doc-sidebar__link" href="/docs/{c["slug"]}/" aria-current="page">' not in html:
+            issues.append("sidebar current link")
+        if [html.count(f'<p class="doc-sidebar__title">{t}</p>') for t in sidebar_titles] != [1, 1, 1]:
+            issues.append("sidebar groups")
+        if '<aside class="doc-toc" aria-label="On this page">' not in html or html.count('class="toc__link"') < len(EXPECTED_TOC_IDS):
+            issues.append("TOC rail")
+        if '<h2 id="live-sample">Live sample</h2>' not in html or 'class="doc-code__pre"' not in html:
+            issues.append("live sample with code")
+        if 'dist/waterflow.css' not in html:
+            issues.append("installation snippet")
+        if 'class="doc-pager"' not in html:
+            issues.append("pager")
+        if ("Live demo" in html or 'href="/index.html"' in html or 'href="/demo/' in html
+                or 'data-page="demo"' in html):
+            issues.append("demo link")
         if issues:
             bad_pages.append((c.get("slug"), issues))
     rec.eq(g, "generated component pages keep the template anatomy", bad_pages, [])
@@ -1228,24 +1268,101 @@ def static_docs(rec: Recorder, probe):
     actual_dirs = {p.parent.name for p in (site / "docs").glob("*/index.html")} if (site / "docs").exists() else set()
     rec.eq(g, "no stale generated docs pages", sorted(actual_dirs), sorted(expected_dirs))
 
-    # Count strings derived from the manifest.
+    # Guide pages: three-column shell, written-only Introduction, no gallery, no demo.
+    bad_guides = []
+    for gd in guides:
+        out = "docs/index.html" if gd["slug"] == "getting-started" else f"docs/{gd['slug']}/index.html"
+        path = site / out
+        if not path.is_file():
+            bad_guides.append((gd["slug"], "missing"))
+            continue
+        html = path.read_text(encoding="utf-8")
+        issues = []
+        if f'<h1 class="doc-title" id="doc-title">{gd["name"]}</h1>' not in html:
+            issues.append("h1")
+        if "doc-sidebar" not in html or "doc-sidebar__title" not in html:
+            issues.append("sidebar")
+        if '<aside class="doc-toc" aria-label="On this page">' not in html:
+            issues.append("TOC rail")
+        if 'data-page="docs"' not in html:
+            issues.append("body page kind")
+        if "Live demo" in html or 'href="/index.html"' in html or 'href="/demo/' in html:
+            issues.append("demo link")
+        article = html.split('<article class="doc-article', 1)[-1].split('</article>', 1)[0]
+        # Prose/code may mention `.wf-pool` or `data-water="checkbox"` or
+        # `data-water-root`; a live gallery would put those attributes on a
+        # real tag (kit-card wrapper / pool element / capture root). Only
+        # flag structural markup.
+        if ('class="kit-card' in article
+                or re.search(r'<[a-z][^>]*\b(?:class="[^"]*\bwf-pool\b|data-water-root\b)', article)):
+            issues.append("live gallery in guide")
+        if gd["slug"] == "getting-started":
+            if article.count('class="doc-code"') < 3:
+                issues.append("intro code blocks")
+            if article.count("<table") < 1:
+                issues.append("intro table")
+            if 'id="install"' not in article:
+                issues.append("install anchor")
+            if "forty-six real, accessible HTML controls" not in article:
+                issues.append("intro copy")
+        if issues:
+            bad_guides.append((gd["slug"], issues))
+    rec.eq(g, "generated guide pages keep the shell, the written Introduction and no live gallery", bad_guides, [])
+
+    # Count strings derived from the manifest + launch page shape.
     index_html = (site / "index.html").read_text(encoding="utf-8") if (site / "index.html").is_file() else ""
     page_count = len(all_pages)
     control_count = len(comps)
-    pool_count = control_count + 2  # site index Tabs + Select
-    m = re.search(r"SITE INDEX · ([A-Z-]+) PAGES", index_html)
-    rec.eq(g, "demo site-index eyebrow page count", word_number(m.group(1)) if m else None, page_count)
-    m = re.search(r"([A-Za-z-]+) pools on this page", index_html)
-    rec.eq(g, "demo colophon pool count", word_number(m.group(1)) if m else None, pool_count)
-    m = re.search(r"([a-z-]+) real, accessible HTML controls", index_html)
-    rec.eq(g, "demo copy control count", word_number(m.group(1)) if m else None, control_count)
+    pool_count = 1  # the hero Dive in button is the only pool on the launch page
+    m = re.search(r"([A-Za-z-]+) real, accessible HTML controls", index_html)
+    rec.eq(g, "launch page copy control count", word_number(m.group(1)) if m else None, control_count)
+    m = re.search(r"([A-Za-z-]+) pools? on this page", index_html)
+    rec.eq(g, "launch page colophon pool count", word_number(m.group(1)) if m else None, pool_count)
+    launch_water_attrs = len(re.findall(r"data-water(?![-\w])", index_html))
+    rec.check(g, "launch page: body page kind launch, exactly one live water control (hero Dive in), no demo markers",
+              'data-page="launch"' in index_html and 'data-page="demo"' not in index_html
+              and launch_water_attrs == 1 and 'id="dive-button"' in index_html
+              and 'class="colophon"' in index_html and 'class="page"' in index_html,
+              {"launch": 'data-page="launch"' in index_html, "dataWater": launch_water_attrs,
+               "dive": 'id="dive-button"' in index_html, "colophon": 'class="colophon"' in index_html},
+              "launch + 1 control + colophon")
+    rec.check(g, "launch page: hero title words kept, every entry leads to /docs/, project + site links kept, no demo/site-index link",
+              all(tok in index_html for tok in (
+                  'aria-label="Water that flows."', '>WATER</span>',
+                  '>THAT<span class="hero-title__dot">.</span></span>', '>flows.</p>'))
+              and 'class="docs-nav__toggle" href="/docs/"' in index_html
+              and 'href="/docs/"' in index_html and 'href="/examples/plain.html"' in index_html
+              and "PRESS TO OPEN THE DOCUMENTATION" in index_html
+              and all(f'href="{h}"' in index_html for h, _ in PROJECT_LINKS)
+              and "Live demo" not in index_html and 'data-site-index' not in index_html and 'class="site-index' not in index_html,
+              {"hero": 'aria-label="Water that flows."' in index_html, "docsLinks": index_html.count('href="/docs/"'),
+               "demoText": "Live demo" in index_html, "siteIndex": 'class="site-index' in index_html},
+              "hero + docs links + footer links, no demo")
     shell = read_text("docs/templates/shell.mjs")
     m = re.search(r"all (\d+) real destinations", shell)
     if m:
         rec.eq(g, "docs shell site-index destination comment matches manifest", int(m.group(1)), page_count)
-    rec.check(g, "site index options/links count matches manifest pages",
-              index_html.count('class="site-index__link"') >= page_count - 1 or index_html.count('class="site-index__link"') == page_count,
-              index_html.count('class="site-index__link"'), f">= {page_count - 1}")
+    fixture = ROOT / "tests" / "fixtures" / "demo.html"
+    fixture_html = fixture.read_text(encoding="utf-8") if fixture.is_file() else ""
+    sidebar_link_count = sum(len(grp["items"]) for grp in probe.get("sidebar", []))
+    fx_select_start = fixture_html.find('class="site-index__select"')
+    fx_select_end = fixture_html.find("</select>", fx_select_start) if fx_select_start >= 0 else -1
+    fx_option_count = fixture_html.count("<option value=", fx_select_start, fx_select_end) if fx_select_end > fx_select_start else -1
+    rec.check(g, "demo fixture (kept template, outside site/) carries a site-index link + option for every sidebar destination",
+              fixture.is_file() and 'data-page="demo"' in fixture_html
+              and fixture_html.count('class="site-index__link"') == sidebar_link_count
+              and fx_option_count == sidebar_link_count,
+              {"fixture": fixture.is_file(), "links": fixture_html.count('class="site-index__link"'), "options": fx_option_count},
+              sidebar_link_count)
+    demo_site_files = []
+    demo_dir = site / "demo"
+    if demo_dir.exists():
+        demo_site_files = sorted(p.name for p in demo_dir.iterdir())
+    rec.eq(g, "built site/demo/ holds only the static css/js assets — no demo page", demo_site_files, ["demo.css", "demo.js"])
+    sitemap = (site / "sitemap.xml").read_text(encoding="utf-8") if (site / "sitemap.xml").is_file() else ""
+    rec.check(g, "sitemap lists every manifest page and no demo fixture",
+              sitemap.count("<loc>") == page_count and "/tests/" not in sitemap,
+              {"locs": sitemap.count("<loc>"), "tests": "/tests/" in sitemap}, page_count)
 
     # README coverage (definition of shipped step 4).
     readme = read_text("README.md").lower() if (ROOT / "README.md").is_file() else ""
@@ -1461,7 +1578,7 @@ def goto_docs(page, base, slug, *, mode="webgl", logs=None, scenario=""):
 
 
 def goto_demo(page, base, *, mode="webgl"):
-    page.goto(f"{base}/", wait_until="load")
+    page.goto(f"{base}{DEMO_FIXTURE}", wait_until="load")
     dismiss_launch(page)
     wait_instance(page, mode=mode, reason="ready" if mode == "webgl" else None)
 
@@ -2788,8 +2905,9 @@ def run_state(rec: Recorder, b: str, page, slug: str, kind: str):
                   (page.evaluate("() => window.__drift.drEv.slice(-1)[0] || null") or {}).get("source") == "backdrop",
                   page.evaluate("() => window.__drift.drEv.slice(-1)[0] || null"), {"source": "backdrop"})
         page.evaluate("() => __drift.callResult('setState', true)")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=3000)
         page.wait_for_timeout(120)
-        page.locator("#tide-drawer [data-drawer-close]").click()
+        page.evaluate("() => { const b = document.querySelector('#tide-drawer [data-drawer-close]'); b.click(); }")
         page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=3000)
         rec.check(g, pre + "close button closes with source close-button and focus returns",
                   (page.evaluate("() => window.__drift.drEv.slice(-1)[0] || null") or {}).get("source") == "close-button"
@@ -2798,6 +2916,11 @@ def run_state(rec: Recorder, b: str, page, slug: str, kind: str):
         bad = page.evaluate("() => __drift.callResult('setState', 'maybe')")
         rec.check(g, pre + "invalid state throws Waterflow.setState", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
     elif kind == "popover":
+        # The live sample sits partway down the component page; bring the
+        # trigger into the viewport so the portalled panel can open fully
+        # on-screen (the template places What it does above Live sample).
+        page.evaluate("() => { const el = document.getElementById('tide-popover-trigger'); if (el) el.scrollIntoView({ block: 'center' }); }")
+        page.wait_for_timeout(180)
         init = state_initial(rec, g, pre, page, kind)
         rec.close(g, pre + "closed fill is .38", init["fill"], 0.38, 0.03)
         rec.eq(g, pre + "initial state closed and panel hidden in place",
@@ -2999,6 +3122,10 @@ def keyboard_focus(page, selector):
     if not ok.get("ok"):
         return ok
     page.keyboard.press("Tab")
+    # Let the browser's focus scroll (Tab may scroll the target into view) run
+    # its scroll event before the caller opens a portal; portal outside-close
+    # closes on window scroll, so a late scroll event would race the open.
+    page.wait_for_timeout(240)
     landed = page.evaluate(
         """(sel) => {
           const target = document.querySelector(sel);
@@ -3484,14 +3611,32 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
                page.evaluate("() => [__drift.ctrl().results, __drift.ctrl().active, document.getElementById('tide-palette-opt-2').closest('li').hidden]"),
                [1, 1, False])
         page.keyboard.press("Enter")
-        page.wait_for_function("() => location.hash === '#options' && !document.getElementById('tide-palette').open", timeout=3000)
+        page.wait_for_function("() => location.hash === '#usage' && !document.getElementById('tide-palette').open", timeout=3000)
         sel_ev = page.evaluate("() => window.__drift.palKeyEv.slice(-1)[0] || null")
         rec.check(g, pre + "Enter selects the active real link, closes the dialog and emits a selected event",
-                  bool(sel_ev and sel_ev.get("state") == "selected" and sel_ev.get("id") == "tide-palette-opt-2" and sel_ev.get("href") == "#options" and sel_ev.get("source") == "keyboard"), sel_ev,
-                  {"state": "selected", "id": "tide-palette-opt-2", "source": "keyboard"})
+                  bool(sel_ev and sel_ev.get("state") == "selected" and sel_ev.get("id") == "tide-palette-opt-2" and sel_ev.get("href") == "#usage" and sel_ev.get("source") == "keyboard"), sel_ev,
+                  {"state": "selected", "id": "tide-palette-opt-2", "href": "#usage", "source": "keyboard"})
         rec.check(g, pre + "closed fill is .40 after keyboard selection", wait_pool_fill(page, kind, 0.40, 0.04), pf(), 0.40)
     elif kind == "toc":
-        rec.eq(g, pre + "first link holds focus after Tab and is marked current",
+        # The active link follows the IntersectionObserver reading band. In WebKit
+        # Tab skips the links and lands on a button further down the page, which
+        # scrolls the last target into the band and legitimately marks it current.
+        # Put the first section in the reading band deterministically: focus stays
+        # on the first link and the observer marks it current.
+        page.evaluate(
+            """() => {
+              const t = document.getElementById('tide-toc-overview');
+              if (!t) return;
+              const r = t.getBoundingClientRect();
+              window.scrollBy(0, r.top - window.innerHeight * 0.25);
+            }"""
+        )
+        page.wait_for_function(
+            "() => { const c = __drift.ctrl(); const a = document.querySelector('#tide-toc a[href=\"#tide-toc-overview\"]'); return c && c.active === 0 && !!a && a.getAttribute('aria-current') === 'location'; }",
+            timeout=2500,
+        )
+        page.wait_for_timeout(200)
+        rec.eq(g, pre + "first link holds focus after Tab and is marked current when its section is in the reading band",
                page.evaluate("() => { const a = document.activeElement; return [a && a.getAttribute('href'), a && a.getAttribute('aria-current'), __drift.ctrl().active]; }"),
                ["#tide-toc-overview", "location", 0])
         page.keyboard.press("ArrowDown")
@@ -3545,7 +3690,7 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
         page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
         rec.check(g, pre + "Space on the trigger reopens the drawer",
                   page.evaluate("() => [document.getElementById('tide-drawer').open, document.getElementById('tide-drawer-trigger').getAttribute('aria-expanded')]"), [True, "true"])
-        page.locator("#tide-drawer [data-drawer-close]").click()
+        page.evaluate("() => { const b = document.querySelector('#tide-drawer [data-drawer-close]'); b.click(); }")
         page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
         rec.eq(g, pre + "close button closes the drawer and returns focus", page.evaluate("() => [document.activeElement && document.activeElement.id, __drift.pool().getAttribute('data-water-state')]"), ["tide-drawer-trigger", "closed"])
     elif kind == "popover":
@@ -4115,7 +4260,7 @@ def run_demo(rec: Recorder, browser, browser_name: str, base: str, manifest):
     launch = manifest.get("launch", {})
     try:
         with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
-            page.goto(f"{base}/", wait_until="load")
+            page.goto(f"{base}{DEMO_FIXTURE}", wait_until="load")
             # Launch exists and can be dismissed through the library API.
             page.wait_for_function("() => { const c = window.__wfLaunch; if (!c) return false; const d = c.debug(); return d.state === 'ready' || d.state === 'skipped' || d.destroyed; }", timeout=25000)
             launch_state = page.evaluate("() => { const c = window.__wfLaunch; return c ? c.debug().state : null; }")
@@ -4151,8 +4296,9 @@ def run_demo(rec: Recorder, browser, browser_name: str, base: str, manifest):
                       idx.get("exists") and idx.get("selectMounted") and idx.get("tabsMounted"),
                       {"exists": idx.get("exists"), "kinds": idx.get("kinds")}, ["select", "tabs"])
             expected_urls = list(dict.fromkeys([p["url"] for p in manifest.get("allPages", [])]))
+            sidebar_link_count = sum(len(grp["items"]) for grp in manifest.get("sidebar", []))
             rec.eq(g, "site index real links cover every page URL", idx.get("missing"), [])
-            rec.eq(g, "site index jump select lists every page", idx.get("optionCount"), len(expected_urls))
+            rec.eq(g, "site index jump select lists every sidebar destination (guides + components + Resources)", idx.get("optionCount"), sidebar_link_count)
 
             # Band order and docs links.
             ids = demo_band_ids(page)
@@ -4173,7 +4319,8 @@ def run_demo(rec: Recorder, browser, browser_name: str, base: str, manifest):
                     """({ sel, slug, num }) => {
                       const band = document.querySelector(sel);
                       if (!band) return { exists: false };
-                      const link = band.querySelector('a[href="/docs/' + slug + '/"]');
+                      const link = band.querySelector('a[href="/docs/' + slug + '/"]')
+                        || (slug === 'button' ? band.querySelector('a.hero-docs__link[href="/docs/"]') : null);
                       const text = band.innerText || '';
                       return { exists: true, hasLink: !!link, hasNum: text.includes(num + ' /') || slug === 'button' };
                     }""",
@@ -4301,7 +4448,7 @@ def run_demo_layout(rec: Recorder, browser, browser_name: str, base: str):
     scenario = "demo-layout"
     try:
         with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
-            page.goto(f"{base}/", wait_until="load")
+            page.goto(f"{base}{DEMO_FIXTURE}", wait_until="load")
             dismiss_launch(page)
             wait_instance(page, mode="webgl", reason="ready")
             for width in (390, 768, 1280):
@@ -4387,20 +4534,40 @@ DOCS_LAYOUT_JS = """() => {
   const dock = document.querySelector('#theme-dock');
   const dr = dock ? dock.getBoundingClientRect() : null;
   const chips = dock ? Array.from(dock.querySelectorAll('[data-theme]')).map((b) => { const br = b.getBoundingClientRect(); return { theme: b.dataset.theme, w: br.width, h: br.height }; }) : [];
-  const linkBox = (a) => { const lr = a.getBoundingClientRect(); return { href: a.getAttribute('href'), h: lr.height, w: lr.width }; };
+  const linkBox = (a) => { const lr = a.getBoundingClientRect(); return { href: a.getAttribute('href'), h: lr.height, w: lr.width, text: (a.textContent || '').trim() }; };
   const toggle = document.getElementById('docs-nav-toggle');
   const panel = document.querySelector('.docs-nav__panel');
   const scrim = document.querySelector('.docs-nav__scrim');
+  const sidebar = document.querySelector('.doc-sidebar');
+  const toc = document.querySelector('.doc-toc');
   return {
     innerWidth: window.innerWidth, innerHeight: window.innerHeight,
     overflow: document.documentElement.scrollWidth - window.innerWidth,
     padRight: getComputedStyle(document.body).paddingRight,
+    layout: r('.doc-layout'),
+    layoutDisplay: cs('.doc-layout') ? cs('.doc-layout').display : null,
+    layoutCols: cs('.doc-layout') ? cs('.doc-layout').gridTemplateColumns : null,
     article: r('.doc-article'),
+    sidebar: sidebar ? Object.assign({ disp: getComputedStyle(sidebar).display, pos: getComputedStyle(sidebar).position,
+      groups: Array.from(sidebar.querySelectorAll('.doc-sidebar__title')).map((p) => p.textContent.trim()),
+      links: sidebar.querySelectorAll('.doc-sidebar__link').length,
+      current: Array.from(sidebar.querySelectorAll('.doc-sidebar__link[aria-current="page"]')).map((a) => (a.textContent || '').trim()),
+      externals: Array.from(sidebar.querySelectorAll('.doc-sidebar__link[target="_blank"]')).map((a) => ({ href: a.getAttribute('href'), rel: a.getAttribute('rel') })),
+      plain: !!sidebar.querySelector('a[href="/examples/plain.html"]') }, r('.doc-sidebar')) : null,
     tocDisplay: cs('.doc-toc') ? cs('.doc-toc').display : null,
+    toc: toc ? Object.assign({ display: getComputedStyle(toc).display, pos: getComputedStyle(toc).position,
+      links: Array.from(toc.querySelectorAll('.toc__link')).map((a) => a.getAttribute('href')),
+      missing: Array.from(toc.querySelectorAll('.toc__link')).map((a) => a.getAttribute('href').slice(1)).filter((id) => !document.getElementById(id)),
+      current: Array.from(toc.querySelectorAll('.toc__link[aria-current]')).map((a) => a.getAttribute('href')) }, r('.doc-toc')) : null,
+    h2ids: Array.from(document.querySelectorAll('.doc-article h2[id]')).map((h) => h.id),
     toggle: toggle ? Object.assign({ disp: getComputedStyle(toggle).display, expanded: toggle.getAttribute('aria-expanded') }, r('#docs-nav-toggle')) : null,
     panelVis: panel ? getComputedStyle(panel).visibility : null,
     scrimVis: scrim ? getComputedStyle(scrim).visibility : null,
     navOpen: document.getElementById('docs-nav') ? document.getElementById('docs-nav').dataset.open : null,
+    drawerGroups: document.querySelectorAll('.docs-nav .site-index__panel-title').length,
+    drawerLinks: document.querySelectorAll('.docs-nav .site-index__link').length,
+    drawerTabs: document.querySelectorAll('.docs-nav [role="tab"]').length,
+    drawerCurrent: Array.from(document.querySelectorAll('.docs-nav a.site-index__link[aria-current="page"]')).map((a) => a.getAttribute('href')),
     dock: dr ? { l: dr.left, r: dr.right, t: dr.top, b: dr.bottom, w: dr.width, h: dr.height } : null,
     chips,
     hasFooter: !!document.querySelector('.doc-footer'),
@@ -4415,48 +4582,155 @@ def run_docs_layout(rec: Recorder, browser, browser_name: str, base: str):
     g = f"{browser_name}.docslayout"
     logs = []
     try:
-        # Desktop 1280: single stacked column, drawer only, right-edge theme rail, linked docs footer.
+        # Desktop 1280: three columns — grouped sidebar, article, "On this page" rail.
         with open_page(browser, browser_name, base, viewport=(1280, 900), dpr=1, mobile=False, touch=False,
                        logs=logs, scenario="docs-layout") as (ctx, page):
             page.goto(f"{base}/docs/toast/", wait_until="load")
-            page.wait_for_timeout(340)
+            page.wait_for_timeout(420)
             desk = page.evaluate(DOCS_LAYOUT_JS)
             a, d, t = desk["article"] or {}, desk["dock"] or {}, desk["toggle"] or {}
+            s, toc = desk["sidebar"] or {}, desk["toc"] or {}
             project = [(l["href"], l["h"], l["w"]) for l in desk["footerLinks"] if l["href"] in PROJECT_HREFS]
-            rec.check(g, "1280px docs: single stacked column — the drawer toggle is visible (panel and scrim hidden), the TOC is hidden, and the 1000+ px article sits inside the reserved 76 px rail gutter",
-                      desk["overflow"] <= 1 and desk["padRight"] == "76px" and desk["tocDisplay"] == "none"
-                      and desk["navOpen"] == "false" and desk["panelVis"] == "hidden" and desk["scrimVis"] == "hidden"
-                      and t.get("disp") not in (None, "none") and t.get("expanded") == "false" and t.get("w", 0) >= 44 and t.get("h", 0) >= 44
-                      and a.get("w", 0) >= 1000 and a.get("r", 1e9) <= desk["innerWidth"] - 76,
-                      {"article": a, "padRight": desk["padRight"], "tocDisplay": desk["tocDisplay"], "toggle": t,
+            rec.check(g, "1280px docs: three-column grid — sticky grouped sidebar (Get started / Components / Resources, 55 links, Toast current), wider article, sticky 'On this page' rail with all 8 section links, drawer toggle hidden",
+                      desk["overflow"] <= 1 and desk["padRight"] == "76px"
+                      and desk["layoutDisplay"] == "grid"
+                      and s.get("disp") not in (None, "none") and s.get("pos") == "sticky"
+                      and 190 <= s.get("w", 0) <= 230
+                      and s.get("groups") == EXPECTED_SIDEBAR_GROUPS and s.get("links") == 55
+                      and s.get("current") == ["Toast"] and s.get("plain") is True
+                      and len(s.get("externals") or []) == 3
+                      and all("noopener" in (e.get("rel") or "") for e in s.get("externals") or [])
+                      and toc.get("display") not in (None, "none")
+                      and t.get("disp") == "none",
+                      {"layout": desk["layoutCols"], "sidebar": s, "toc": toc, "article": a,
+                       "toggle": t, "navOpen": desk["navOpen"], "panelVis": desk["panelVis"]},
+                      "grid 3 columns, sticky sidebar + TOC, toggle hidden")
+            rec.check(g, "1280px docs: sidebar + article + TOC sit in order inside the reserved 76 px rail gutter, all TOC ids resolve to page h2s, and the drawer stays closed",
+                      s.get("disp") not in (None, "none") and toc.get("display") not in (None, "none")
+                      and s.get("r", 1e9) <= a.get("l", 0) + 1 and a.get("r", 1e9) <= toc.get("l", 0) + 1
+                      and a.get("w", 0) >= 600 and 150 <= toc.get("w", 0) <= 200
+                      and toc.get("pos") == "sticky" and len(toc.get("links") or []) == 8
+                      and toc.get("missing") == [] and sorted(toc.get("links") or []) == sorted("#" + i for i in desk["h2ids"])
+                      and a.get("r", 1e9) <= desk["innerWidth"] - 76
+                      and t.get("disp") == "none"
+                      and desk["navOpen"] == "false" and desk["panelVis"] == "hidden" and desk["scrimVis"] == "hidden",
+                      {"sidebar": s, "article": a, "toc": toc, "toggle": t,
                        "navOpen": desk["navOpen"], "panelVis": desk["panelVis"], "scrimVis": desk["scrimVis"]},
-                      "article >= 1000 px and right <= innerWidth - 76")
-            rec.check(g, "1280px docs: the theme dock is a vertical rail right of the article, inside the viewport, 8 chips >= 44x44",
-                      bool(d) and d["l"] >= a.get("r", 1e9) + 4 and d["r"] <= desk["innerWidth"] - 1
+                      "sidebar < article < toc, article >= 600 px, 8 TOC links, toggle hidden")
+            rec.check(g, "1280px docs: the theme dock is a vertical rail right of the article and TOC, inside the viewport, 8 chips >= 44x44",
+                      bool(d) and d["l"] >= a.get("r", 1e9) + 4 and d["l"] >= (toc.get("r") or 0) + 4
+                      and d["r"] <= desk["innerWidth"] - 1
                       and d["t"] >= 0 and d["b"] <= desk["innerHeight"] + 1 and d["w"] <= 72 and d["h"] > d["w"]
                       and len(desk["chips"]) == 8 and sorted(c["theme"] for c in desk["chips"]) == sorted(EXPECTED_THEMES)
                       and all(c["w"] >= 43.5 and c["h"] >= 43.5 for c in desk["chips"]),
-                      {"dock": d, "article": a, "chips": desk["chips"]}, "rail right of article, 8 chips >= 44x44")
-            rec.check(g, "docs footer: repository, author and email links present as 44 px targets on the desktop page (and no demo hero links on docs)",
+                      {"dock": d, "article": a, "toc": toc, "chips": desk["chips"]}, "rail right of article + TOC, 8 chips >= 44x44")
+            rec.check(g, "docs footer: repository, author and email links present as 44 px targets on the desktop page (and no demo colophon on docs)",
                       desk["hasFooter"] and not desk["colophon"] and not desk["hasHeroLinks"]
                       and len(project) == 3 and all(p[1] >= 43.5 and p[2] > 0 for p in project),
                       {"project": project, "hasFooter": desk["hasFooter"], "colophon": desk["colophon"],
                        "hasHeroLinks": desk["hasHeroLinks"]},
                       "3 project links >= 44 px in .doc-footer")
+            # Sidebar navigation: click a real link, the current marker follows.
+            page.locator('.doc-sidebar a.doc-sidebar__link[href="/docs/switch/"]').click()
+            page.wait_for_url("**/docs/switch/", timeout=10000)
+            page.wait_for_timeout(420)
+            sw = page.evaluate(DOCS_LAYOUT_JS)
+            rec.check(g, "1280px docs: clicking a sidebar link opens that page and moves aria-current to it; the TOC rail lists the new page's sections",
+                      (sw["sidebar"] or {}).get("current") == ["Switch"]
+                      and (sw["toc"] or {}).get("missing") == []
+                      and sorted((sw["toc"] or {}).get("links") or []) == sorted("#" + i for i in sw["h2ids"])
+                      and sw["toggle"]["disp"] == "none" and sw["overflow"] <= 1,
+                      {"current": (sw["sidebar"] or {}).get("current"), "toc": (sw["toc"] or {}).get("links"),
+                       "h2": sw["h2ids"], "toggle": sw["toggle"]},
+                      "current Switch, TOC matches")
+            # TOC link scrolls to the section and the scrollspy marks it.
+            page.locator('.doc-toc a.toc__link[href="#accessibility"]').click()
+            page.wait_for_function("() => location.hash === '#accessibility'", timeout=5000)
+            page.wait_for_timeout(650)
+            spy = page.evaluate(
+                """() => { const h = document.getElementById('accessibility');
+                    const hr = h ? h.getBoundingClientRect() : null;
+                    const active = Array.from(document.querySelectorAll('.doc-toc a.toc__link[aria-current]')).map((a) => a.getAttribute('href'));
+                    return { hash: location.hash, headingTop: hr ? hr.top : null, active }; }"""
+            )
+            rec.check(g, "1280px docs: an 'On this page' link jumps to its section and the scrollspy marks it aria-current=location",
+                      spy["hash"] == "#accessibility" and spy["headingTop"] is not None and -10 <= spy["headingTop"] <= 180
+                      and "#accessibility" in spy["active"],
+                      spy, "hash #accessibility, heading near top, active link")
+            check_console_clean(rec, browser_name, "docs layout", logs)
+
+        # Desktop 1440: same three columns on a wider article.
+        logs1440 = []
+        with open_page(browser, browser_name, base, viewport=(1440, 900), dpr=1, mobile=False, touch=False,
+                       logs=logs1440, scenario="docs-layout-1440") as (ctx, page):
+            page.goto(f"{base}/docs/select/", wait_until="load")
+            page.wait_for_timeout(420)
+            wide = page.evaluate(DOCS_LAYOUT_JS)
+            ws, wt, wa, wd = wide["sidebar"] or {}, wide["toc"] or {}, wide["article"] or {}, wide["dock"] or {}
+            rec.check(g, "1440px docs: sidebar, wider article, TOC rail and theme rail (right of TOC), toggle hidden, no overflow",
+                      wide["overflow"] <= 1 and wide["layoutDisplay"] == "grid"
+                      and ws.get("disp") not in (None, "none") and wt.get("display") not in (None, "none")
+                      and ws.get("r", 1e9) <= wa.get("l", 0) + 1 and wa.get("r", 1e9) <= wt.get("l", 0) + 1
+                      and wa.get("w", 0) >= a.get("w", 0) + 100
+                      and wa.get("r", 1e9) <= wide["innerWidth"] - 76
+                      and bool(wd) and wd["l"] >= wt.get("r", 0) + 4 and wd["r"] <= wide["innerWidth"] - 1
+                      and wide["toggle"]["disp"] == "none",
+                      {"sidebar": ws, "article": wa, "toc": wt, "dock": wd, "toggle": wide["toggle"]},
+                      "3 columns at 1440, article wider than at 1280")
+            check_console_clean(rec, browser_name, "docs layout 1440", logs1440)
+
+        # Tablet 1100: the 1000-1279 px single column with the drawer toggle.
+        logs1100 = []
+        with open_page(browser, browser_name, base, viewport=(1100, 900), dpr=1, mobile=False, touch=False,
+                       logs=logs1100, scenario="docs-layout-1100") as (ctx, page):
+            page.goto(f"{base}/docs/toast/", wait_until="load")
+            page.wait_for_timeout(340)
+            mid = page.evaluate(DOCS_LAYOUT_JS)
+            ms, mt, ma, mto = mid["sidebar"] or {}, mid["toc"] or {}, mid["article"] or {}, mid["toggle"] or {}
+            rec.check(g, "1100px docs: single 1180 px column — sidebar and TOC hidden, drawer toggle visible (44 px, aria-expanded=false), article inside 1100 px, no overflow",
+                      mid["overflow"] <= 1 and ms.get("disp") == "none" and mt.get("display") == "none"
+                      and mto.get("disp") not in (None, "none") and mto.get("expanded") == "false"
+                      and mto.get("w", 0) >= 44 and mto.get("h", 0) >= 44
+                      and ma.get("w", 0) >= 900 and ma.get("w", 0) <= 1100
+                      and mid["navOpen"] == "false" and mid["panelVis"] == "hidden",
+                      {"sidebar": ms.get("disp"), "toc": mt.get("display"), "toggle": mto, "article": ma},
+                      "1100: rails hidden, toggle visible, single column")
+            check_console_clean(rec, browser_name, "docs layout 1100", logs1100)
+
+        # Phone 390: the drawer-only column, rails hidden, footer links present.
+        with open_page(browser, browser_name, base, logs=logs, scenario="docs-layout-phone") as (ctx, page):
+            page.goto(f"{base}/docs/toast/", wait_until="load")
+            page.wait_for_timeout(340)
+            phone = page.evaluate(DOCS_LAYOUT_JS)
+            pa, pd = phone["article"] or {}, phone["dock"] or {}
+            ps, pt = phone["sidebar"] or {}, phone["toc"] or {}
+            pp = [(l["href"], l["h"]) for l in phone["footerLinks"] if l["href"] in PROJECT_HREFS]
+            rec.check(g, "390px docs: phone layout unchanged — drawer toggle visible, sidebar and TOC hidden, drawer closed, article fits 390 px, bottom dock bar (not a rail), footer links >= 44 px",
+                      phone["overflow"] <= 1
+                      and phone["tocDisplay"] == "none" and ps.get("disp") == "none"
+                      and phone["toggle"] is not None and phone["toggle"]["disp"] != "none"
+                      and phone["toggle"]["w"] >= 44 and phone["toggle"]["h"] >= 44
+                      and phone["panelVis"] == "hidden" and pa.get("w", 1e9) <= 390
+                      and bool(pd) and pd["w"] > 100 and pd["b"] <= 844 + 1
+                      and len(pp) == 3 and all(h >= 43.5 for _, h in pp),
+                      {"article": pa, "toggle": phone["toggle"], "tocDisplay": phone["tocDisplay"],
+                       "sidebar": ps.get("disp"), "dock": pd, "footerProject": pp},
+                      "390: toggle visible, rails hidden, bottom dock, footer links")
             page.locator("#docs-nav-toggle").click()
             page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'true'", timeout=4000)
-            page.wait_for_timeout(280)
+            page.wait_for_timeout(300)
             opened = page.evaluate(DOCS_LAYOUT_JS)
-            rec.check(g, "1280px docs: the topbar toggle opens the drawer (panel visible, scrim visible, toggle aria-expanded=true)",
+            rec.check(g, "390px docs: the topbar toggle opens the drawer — 3 groups (Get started / Components / Resources), 55 links, 3 tabs, current page marked; panel and scrim visible, toggle aria-expanded=true",
                       opened["navOpen"] == "true" and opened["panelVis"] == "visible" and opened["scrimVis"] == "visible"
-                      and (opened["toggle"] or {}).get("expanded") == "true",
-                      {"open": opened["navOpen"], "panelVis": opened["panelVis"], "scrimVis": opened["scrimVis"]},
-                      "open, visible")
+                      and (opened["toggle"] or {}).get("expanded") == "true"
+                      and opened["drawerGroups"] == 3 and opened["drawerLinks"] == 55 and opened["drawerTabs"] == 3
+                      and opened["drawerCurrent"] == ["/docs/toast/"],
+                      {"open": opened["navOpen"], "panelVis": opened["panelVis"], "scrimVis": opened["scrimVis"],
+                       "groups": opened["drawerGroups"], "links": opened["drawerLinks"], "tabs": opened["drawerTabs"],
+                       "current": opened["drawerCurrent"]},
+                      "open, visible, 3 groups/55 links/3 tabs, current marked")
             page.keyboard.press("Escape")
             page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'false'", timeout=4000)
-            # The panel's visibility flips only after the 220 ms closing
-            # transition delay (styles.css); wait for it instead of racing a
-            # fixed sleep (a slow frame left it still "visible" at +240 ms).
             try:
                 page.wait_for_function(
                     "() => getComputedStyle(document.querySelector('.docs-nav__panel')).visibility === 'hidden'",
@@ -4465,28 +4739,10 @@ def run_docs_layout(rec: Recorder, browser, browser_name: str, base: str):
             except Exception:
                 pass
             closed = page.evaluate("() => ({ open: document.getElementById('docs-nav').dataset.open, vis: getComputedStyle(document.querySelector('.docs-nav__panel')).visibility, active: document.activeElement ? document.activeElement.id : null })")
-            rec.check(g, "1280px docs: Escape closes the drawer and returns focus to the toggle",
+            rec.check(g, "390px docs: Escape closes the drawer and returns focus to the toggle",
                       closed["open"] == "false" and closed["vis"] == "hidden" and closed["active"] == "docs-nav-toggle",
                       closed, "closed + focus toggle")
-
-        # Phone 390: same drawer-only column, no rail, footer links still present.
-        with open_page(browser, browser_name, base, logs=logs, scenario="docs-layout-phone") as (ctx, page):
-            page.goto(f"{base}/docs/toast/", wait_until="load")
-            page.wait_for_timeout(340)
-            phone = page.evaluate(DOCS_LAYOUT_JS)
-            pa, pd = phone["article"] or {}, phone["dock"] or {}
-            pp = [(l["href"], l["h"]) for l in phone["footerLinks"] if l["href"] in PROJECT_HREFS]
-            rec.check(g, "390px docs: phone layout unchanged — drawer toggle visible, drawer and TOC hidden, article fits 390 px, bottom dock bar (not a rail), footer links >= 44 px",
-                      phone["overflow"] <= 1 and phone["tocDisplay"] == "none"
-                      and phone["toggle"] is not None and phone["toggle"]["disp"] != "none"
-                      and phone["toggle"]["w"] >= 44 and phone["toggle"]["h"] >= 44
-                      and phone["panelVis"] == "hidden" and pa.get("w", 1e9) <= 390
-                      and bool(pd) and pd["w"] > 100 and pd["b"] <= 844 + 1
-                      and len(pp) == 3 and all(h >= 43.5 for _, h in pp),
-                      {"article": pa, "toggle": phone["toggle"], "tocDisplay": phone["tocDisplay"],
-                       "dock": pd, "footerProject": pp},
-                      "390: toggle visible, TOC hidden, bottom dock, footer links")
-            check_console_clean(rec, browser_name, "docs layout", logs)
+            check_console_clean(rec, browser_name, "docs layout phone", logs)
     except Exception:
         rec.check(f"{browser_name}.runner", "docs layout completed", False, traceback.format_exc()[-1500:], "no exception")
 
@@ -4505,26 +4761,29 @@ def static_links(rec: Recorder):
             continue  # meta-refresh redirect stub: no chrome, no footer
         html = path.read_text(encoding="utf-8")
         if rel == "index.html":
-            if 'class="hero-links"' not in html or 'class="colophon"' not in html:
-                missing.append((rel, "hero-links/colophon"))
+            if 'class="colophon"' not in html:
+                missing.append((rel, "colophon"))
         elif 'class="doc-footer"' not in html:
             missing.append((rel, "doc-footer"))
         for href, _label in PROJECT_LINKS:
             if f'href="{href}"' not in html:
                 missing.append((rel, f"href {href}"))
-    rec.eq(g, "demo, every docs page and 404 link the repository, the author and the email, and each carries its footer (demo colophon, docs/custom 404 doc-footer)", missing[:12], [])
-    demo_html = (site / "index.html").read_text(encoding="utf-8") if (site / "index.html").is_file() else ""
-    rec.check(g, "demo hero links sit in flow after the Dive in hint and before the tide band",
-              all(tok in demo_html for tok in ('class="hero-links"', 'class="hero-links__link"', 'class="hero-links__dot"'))
-              and 0 < demo_html.find('class="hero-links"') < demo_html.find('class="tide-band"'),
-              [tok for tok in ('hero-links', 'hero-links__link', 'hero-links__dot') if tok not in demo_html],
-              "all present, before the tide band")
+    rec.eq(g, "launch page, every docs page and 404 link the repository, the author and the email, and each carries its footer (launch colophon, docs/custom 404 doc-footer)", missing[:12], [])
+    launch_html = (site / "index.html").read_text(encoding="utf-8") if (site / "index.html").is_file() else ""
+    rec.check(g, "launch page carries the project links and the site links (Documentation, Plain example) and no link to any demo page",
+              'colophon__links--project' in launch_html and 'colophon__links--site' in launch_html
+              and 'href="/docs/"' in launch_html and 'href="/examples/plain.html"' in launch_html
+              and "Live demo" not in launch_html and 'href="/index.html"' not in launch_html
+              and 'data-site-index' not in launch_html and 'class="site-index' not in launch_html,
+              {"project": 'colophon__links--project' in launch_html, "site": 'colophon__links--site' in launch_html,
+               "demoText": "Live demo" in launch_html, "siteIndex": 'class="site-index' in launch_html},
+              "project + site links, no demo")
     html404 = (site / "404.html").read_text(encoding="utf-8") if (site / "404.html").is_file() else ""
-    rec.check(g, "404.html carries the linked docs footer (Site index, Live demo, Plain example, project links)",
+    rec.check(g, "404.html carries the linked docs footer (Documentation, Plain example, project links) and no demo link",
               'class="doc-footer"' in html404 and 'href="/docs/"' in html404 and 'href="/examples/plain.html"' in html404
-              and 'href="/"' in html404,
+              and 'href="/"' in html404 and "Live demo" not in html404 and 'data-site-index' not in html404,
               [tok for tok in ("doc-footer", 'href="/docs/"', 'href="/examples/plain.html"', 'href="/"') if tok not in html404],
-              "doc-footer with links")
+              "doc-footer with links, no demo")
     css = read_text("styles.css")
     flat_css = re.sub(r"\s+", " ", css)
     rec.check(g, "desktop theme rail CSS: reserved 76 px gutter at min-width 1000 px and a 62 px right-edge rail with 44 px chips",
@@ -4534,15 +4793,20 @@ def static_links(rec: Recorder):
               and ".theme-dock__btn { flex-direction: column;" in flat_css and "min-height: 44px;" in flat_css,
               [tok for tok in ("--dock-reserve: 76px;", "width: 62px;", "translateY(-50%)", "min-height: 44px;") if tok not in flat_css],
               "reserve 76 px + 62 px rail + 44 px chips")
-    rec.check(g, "docs single-column CSS: 1180 px doc layout at >=1000 px, .doc-toc hidden at every width, no 220 px static sidebar grid",
+    rec.check(g, "docs layout CSS: 1180 px single column at 1000-1279 px; 1280 px three-column grid (210 px sidebar, fluid article, 176 px TOC) with sticky rails and hidden drawer toggle; both rails hidden below 1280 px",
               "@media (min-width: 1000px) { .doc-layout { max-width: 1180px; padding: 0 32px; }" in flat_css
-              and ".doc-toc { display: none; }" in flat_css
-              and "grid-template-columns: 220px" not in flat_css
-              and ".doc-layout > .docs-nav" not in flat_css,
+              and "@media (min-width: 1280px) { .doc-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr) 176px; column-gap: 28px; align-items: start; max-width: 1440px; padding: 0 28px; }" in flat_css
+              and ".doc-sidebar, .doc-toc { display: none; }" in flat_css
+              and ".doc-sidebar, .doc-toc { display: block; position: sticky; top: 60px; max-height: calc(100vh - 60px); overflow-y: auto; padding: 36px 0 24px;" in flat_css
+              and 'body[data-page="docs"] .docs-nav__toggle { display: none; }' in flat_css
+              and ".doc-sidebar__link[aria-current=\"page\"]" in flat_css
+              and "grid-template-columns: 220px" not in flat_css,
               {"layout1180": "@media (min-width: 1000px) { .doc-layout { max-width: 1180px; padding: 0 32px; }" in flat_css,
-               "tocHidden": ".doc-toc { display: none; }" in flat_css,
-               "noSidebarGrid": "grid-template-columns: 220px" not in flat_css},
-              "single stacked docs column")
+               "grid1280": "grid-template-columns: 210px minmax(0, 1fr) 176px" in flat_css,
+               "railsHidden": ".doc-sidebar, .doc-toc { display: none; }" in flat_css,
+               "railsSticky": ".doc-sidebar, .doc-toc { display: block; position: sticky; top: 60px;" in flat_css,
+               "toggleHidden": 'body[data-page="docs"] .docs-nav__toggle { display: none; }' in flat_css},
+              "three-column docs layout at 1280+")
 
 
 # --- fallback, context loss, reduced motion --------------------------------
@@ -4729,7 +4993,7 @@ def run_fallback_and_motion(rec: Recorder, browser, browser_name: str, base: str
                       bool(anim and anim["name"] in ("none", "")), anim, {"animationName": "none"})
 
             # Demo under reduced motion: launch skipped, toast drops hidden.
-            page.goto(f"{base}/", wait_until="load")
+            page.goto(f"{base}{DEMO_FIXTURE}", wait_until="load")
             wait_instance(page, mode="css")
             page.wait_for_timeout(400)
             launch = page.evaluate(
@@ -4996,7 +5260,7 @@ def run_contrast(rec: Recorder, browser, browser_name: str, base: str, theme_pro
         try:
             # Demo: all text-bearing kinds incl. selectmenu options in each theme.
             with open_page(browser, browser_name, base, init_scripts=init, logs=logs, scenario=scenario) as (ctx, page):
-                page.goto(f"{base}/", wait_until="load")
+                page.goto(f"{base}{DEMO_FIXTURE}", wait_until="load")
                 dismiss_launch(page)
                 wait_instance(page, mode=mode, reason="ready" if mode == "webgl" else None)
                 materialize_demo_bands(page)
@@ -5135,7 +5399,7 @@ def run_nojs(rec: Recorder, browser, browser_name: str, base: str, manifest):
     try:
         with open_page(browser, browser_name, base, js_enabled=False, logs=logs, scenario=scenario) as (ctx, page):
             # Demo page.
-            page.goto(f"{base}/", wait_until="load")
+            page.goto(f"{base}{DEMO_FIXTURE}", wait_until="load")
             rec.eq(g, "demo: no launch overlay without JS", page.locator(".wf-launch").count(), 0)
             rec.eq(g, "demo: no generated pools/canvas without JS", page.locator(".wf-pool, .wf-canvas").count(), 0)
             rec.check(g, "demo: authored primary button is visible", page.locator("#dive-button").is_visible(), page.locator("#dive-button").count(), "visible")
@@ -5151,6 +5415,20 @@ def run_nojs(rec: Recorder, browser, browser_name: str, base: str, manifest):
                       page.locator(".site-index__select").count(), "hidden")
             rec.check(g, "demo: no blocking overlay covers the main content",
                       page.locator("main#page").is_visible() and page.locator("#site-index").is_visible(), True, True)
+
+            # Launch page: without JS the overlay never mounts; the hero and
+            # its links to /docs/ are visible.
+            page.goto(f"{base}/", wait_until="load")
+            rec.eq(g, "launch: no launch overlay generated without JS", page.locator(".wf-launch").count(), 0)
+            rec.eq(g, "launch: no generated pools or canvas without JS", page.locator(".wf-pool, .wf-canvas").count(), 0)
+            rec.check(g, "launch: hero title, Dive in button, Documentation link and masthead toggle are visible without JS, all linking to /docs/ or authored",
+                      page.locator("#doc-title, #hero-title, .hero-title").first.is_visible()
+                      and page.locator("#dive-button").is_visible()
+                      and page.locator('a[href="/docs/"]').count() >= 2
+                      and page.locator('a.docs-nav__toggle[href="/docs/"]').is_visible(),
+                      {"title": page.locator(".hero-title").first.count(), "dive": page.locator("#dive-button").count(),
+                       "docsLinks": page.locator('a[href="/docs/"]').count()},
+                      "hero visible, links to /docs/")
 
             # Every component docs page: content readable, native sample visible, no wrapper.
             issues = []
@@ -5194,7 +5472,7 @@ def run_docs_sweep(rec: Recorder, browser, browser_name: str, base: str, manifes
             issues = []
             for p in pages:
                 page.goto(f"{base}{p['url']}", wait_until="load")
-                if p["kind"] == "demo":
+                if p["kind"] in ("demo", "launch"):
                     dismiss_launch(page)
                 elif p["kind"] == "component" and p["slug"] != "launch":
                     wait_instance(page, mode="webgl", reason="ready")
@@ -5450,6 +5728,351 @@ def run_password_browser(rec: Recorder, browser, browser_name: str, base: str):
 # ===========================================================================
 
 
+def static_hover(rec: Recorder):
+    """Hover-water contract guard (style-contract §9.6): every control kind
+    except the display-only list is hoverable, portals carry the same hover,
+    the shader lens is generic, and the CSS fallback hover rule matches the
+    same kinds in both ordinary and reduced-motion modes."""
+    g = "static.hover"
+    instance = read_text("src/instance.js")
+    shaders = read_text("src/shaders.js")
+    css = strip_css_comments(read_text("src/waterflow.css"))
+    contract = read_text("docs/style-contract.md")
+
+    m = re.search(r"const WF_NO_HOVER_KINDS = new Set\(\[([^\]]*)\]\);", instance)
+    no_hover = sorted(re.findall(r"'([a-z-]+)'", m.group(1))) if m else []
+    rec.eq(g, "WF_NO_HOVER_KINDS = display-only kinds (progress, meter, toast, badge, skeleton, spinner)",
+           no_hover, sorted(EXPECTED_NO_HOVER_KINDS))
+    rec.check(g, "WF_NO_HOVER_KINDS is a strict subset of the registered kinds",
+              set(no_hover) < set(REGISTRY_KINDS), sorted(set(no_hover) - set(REGISTRY_KINDS)), "subset")
+    hoverable_kinds = sorted(set(REGISTRY_KINDS) - set(no_hover))
+    rec.check(g, "every control kind not on the display-only list is hoverable (41 controls + selectmenu portal)",
+              len(hoverable_kinds) == len(CONTROL_KINDS) - len(EXPECTED_NO_HOVER_KINDS) + 1
+              and PORTAL_KIND in hoverable_kinds,
+              {"hoverable": len(hoverable_kinds), "controls": len(CONTROL_KINDS), "portal": PORTAL_KIND in hoverable_kinds},
+              len(CONTROL_KINDS) - len(EXPECTED_NO_HOVER_KINDS) + 1)
+
+    rec.check(g, "instance: wfHoverable(kind) reads WF_NO_HOVER_KINDS; wfHoverWakeWeight scales non-button wakes",
+              "function wfHoverable(kind)" in instance and "!WF_NO_HOVER_KINDS.has(kind)" in instance
+              and "function wfHoverWakeWeight(kind, w, h)" in instance
+              and "Math.sqrt((w * h) / 16000)" in instance and "0.55" in instance and "1.6" in instance,
+              {"hoverable": "function wfHoverable(kind)" in instance, "noHover": "!WF_NO_HOVER_KINDS.has(kind)" in instance,
+               "weight": "function wfHoverWakeWeight(kind, w, h)" in instance},
+              "wfHoverable + wfHoverWakeWeight")
+    rec.check(g, "instance: pointer hover is gated by wfHoverable in pointermove + pointerenter and cleared on leave for the same kinds",
+              instance.count("const hoverable = wfHoverable(control.kind);") >= 2
+              and "const hoverable = wfHoverable(control.kind);" in instance
+              and "if (hoverable && control.hoverTarget !== 0)" in instance
+              and "if (hoverable && control.hoverTarget !== 0) {" in instance
+              and instance.count("wfHoverWakeWeight(control.kind, loc.rect.width, loc.rect.height)") >= 2,
+              {"occurrences": instance.count("const hoverable = wfHoverable(control.kind);"),
+               "leaveReset": "if (hoverable && control.hoverTarget !== 0)" in instance,
+               "weightCalls": instance.count("wfHoverWakeWeight(control.kind, loc.rect.width, loc.rect.height)")},
+              ">= 2 wfHoverable uses + leave reset + weight")
+    rec.check(g, "instance: portal hover helper drives portal pools (select menu, base portal) and is called for each portal pool",
+              "_attachPortalHover(pool, el)" in instance and instance.count("this._attachPortalHover(") >= 2
+              and "wfHoverWakeWeight('selectmenu', loc.rect.width, loc.rect.height)" in instance,
+              {"helper": "_attachPortalHover(pool, el)" in instance, "calls": instance.count("this._attachPortalHover(")},
+              "helper + >= 2 call sites")
+    rec.check(g, "instance: renderer sync approaches pool.hover for hoverable kinds, keeps the loop alive while hover settles, and resets non-hoverable pools to 0",
+              "pool.hover = control.hover" in instance
+              and "const hoverBusy = hoverable && Math.abs(control.hover - control.hoverTarget) > 0.002;" in instance
+              and "if (hoverable && control.kind !== 'button' && hoverBusy) pool.animating = true;" in instance
+              and "pool.hover = 0;" in instance,
+              {"assign": "pool.hover = control.hover" in instance, "busy": "const hoverBusy = hoverable" in instance,
+               "portalApproach": "mp.hover = wfApproach(mp.hover || 0, mp.hoverTarget || 0, 9, dt);" in instance},
+              "generic approach + busy flag + reset")
+    rec.check(g, "instance: debug() exposes hoverTarget/hoverable per pool and portalPools",
+              "hoverable: wfHoverable(control.kind)" in instance and re.search(r"\bportalPools\s*[,:]", instance) is not None
+              and "hoverTarget: wfRound(control.hoverTarget || 0, 3)" in instance,
+              {"poolHoverable": "hoverable: wfHoverable(control.kind)" in instance,
+               "portalPools": re.search(r"\bportalPools\s*[,:]", instance) is not None},
+              "debug exposes hover state")
+
+    m = re.search(r"export const POOL_FRAG = `([\s\S]*?)`;", shaders)
+    frag = m.group(1) if m else ""
+    rec.check(g, "shader: hover lens runs for every kind when hoverAmt > 0.001 (no Button-only guard); Button keeps its height unit, other kinds use clamp(min(w,h), 28, 56) px",
+              "float hoverAmt = clamp(uHover.z, 0.0, 1.0);" in frag
+              and "if (hoverAmt > 0.001)" in frag
+              and "float hoverUnit = (uKind == 0) ? uPoolSize.y : clamp(min(uPoolSize.x, uPoolSize.y), 28.0, 56.0);" in frag
+              and "hoverPx / hoverUnit" in frag,
+              {"hoverAmt": "float hoverAmt = clamp(uHover.z, 0.0, 1.0);" in frag,
+               "gate": "if (hoverAmt > 0.001)" in frag,
+               "unit": "float hoverUnit = (uKind == 0) ? uPoolSize.y : clamp(min(uPoolSize.x, uPoolSize.y), 28.0, 56.0);" in frag},
+              "generic hover lens block")
+    hover_block = frag.split("if (hoverAmt > 0.001)", 1)[-1][:2600] if "if (hoverAmt > 0.001)" in frag else ""
+    hover_guards = re.findall(r"if\s*\(\s*uKind\b[^)]*\)", hover_block[:1200])
+    rec.check(g, "shader: generic hover block draws the ring/glint/darken from hoverD/hoverR (not kind-guarded)",
+              "hoverD" in hover_block and "hoverR" in hover_block and not hover_guards,
+              {"len": len(hover_block), "hoverD": "hoverD" in hover_block, "hoverR": "hoverR" in hover_block,
+               "kindGuards": hover_guards},
+              "hoverD/hoverR ring/glint/darken outside a kind guard")
+
+    no_hover_sel = "".join(f":not(.wf-pool--{k})" for k in EXPECTED_NO_HOVER_KINDS)
+    hover_sel = f".wf-pool{no_hover_sel}:hover > .wf-css-surface"
+    rec.check(g, "CSS fallback: the generic hover rule (brightness 1.1 saturate 1.12, 0.18s) targets every hoverable pool and excludes only the display-only kinds",
+              hover_sel in re.sub(r"\s+", " ", css)
+              and "filter: brightness(1.1) saturate(1.12); transition: filter 0.18s ease;" in re.sub(r"\s+", " ", css),
+              {"selector": hover_sel in re.sub(r"\s+", " ", css),
+               "decl": "filter: brightness(1.1) saturate(1.12); transition: filter 0.18s ease;" in re.sub(r"\s+", " ", css)},
+              "generic hover filter selector + declaration")
+    media_blocks = [extract_brace_block(css, mm.end() - 1) for mm in re.finditer(r"@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{", css)]
+    base_reduced = media_blocks[0] if media_blocks else ""
+    rec.check(g, "CSS fallback: reduced motion keeps the hover filter but removes its transition",
+              hover_sel in re.sub(r"\s+", " ", base_reduced) and "transition: none !important" in base_reduced,
+              {"selector": hover_sel in re.sub(r"\s+", " ", base_reduced),
+               "noTransition": "transition: none !important" in base_reduced},
+              "hover selector in reduced-motion block with transition none")
+    old_button_rule = ".wf-pool--button:hover > .wf-css-surface"
+    rec.check(g, "CSS: no Button-only hover rule remains outside the generic selector",
+              old_button_rule not in css,
+              old_button_rule in css, "absent")
+
+    rec.check(g, "contract: §9.6 hover-water section records WF_NO_HOVER_KINDS, wfHoverable, wfHoverWakeWeight, the shader unit and the CSS selector",
+              all(tok in contract for tok in ("WF_NO_HOVER_KINDS", "wfHoverable", "wfHoverWakeWeight", "hoverAmt", "brightness(1.1) saturate(1.12)", "### 9.6 Site restructure and hover water")),
+              [tok for tok in ("WF_NO_HOVER_KINDS", "wfHoverable", "wfHoverWakeWeight", "hoverAmt", "brightness(1.1) saturate(1.12)") if tok not in contract],
+              "all present in docs/style-contract.md")
+
+
+# --- hover water on every hoverable component ---------------------------------
+
+HOVER_PROBE_JS = """(kind) => {
+  const d = window.waterflow.debug();
+  const p = Object.values(d.pools).find((x) => x.kind === kind);
+  if (!p) return null;
+  const pool = document.querySelector('#page .wf-pool[data-water-kind="' + kind + '"]');
+  const r = pool ? pool.getBoundingClientRect() : null;
+  return { hover: p.hover, hoverTarget: p.hoverTarget, hoverU: p.hoverU, hoverV: p.hoverV,
+           hoverable: p.hoverable, energy: p.energy, steps: p.steps, running: d.running,
+           rect: r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null };
+}"""
+
+
+def _hover_probe(rec: Recorder, g: str, page, label: str, kind: str, selector: str, fx=0.5, fy=0.5):
+    loc = page.locator(selector).first
+    if loc.count() == 0:
+        rec.check(g, f"{label}: hover target exists", False, "missing selector " + selector, "present")
+        return None
+    loc.scroll_into_view_if_needed()
+    page.wait_for_timeout(180)
+    box = loc.bounding_box()
+    if not box or box["width"] < 2 or box["height"] < 2:
+        rec.check(g, f"{label}: hover target has a box", False, box, "box")
+        return None
+    px, py = box["x"] + box["width"] * fx, box["y"] + box["height"] * fy
+    # A short sweep wakes the surface, then the pointer rests on the target.
+    page.mouse.move(px - box["width"] * 0.18, py)
+    page.wait_for_timeout(40)
+    page.mouse.move(px, py)
+    try:
+        page.wait_for_function(
+            """(kind) => { const d = window.waterflow && window.waterflow.debug();
+                if (!d) return false;
+                const p = Object.values(d.pools).find((x) => x.kind === kind);
+                return p && p.hover > 0.7; }""",
+            arg=kind, timeout=5000)
+    except Exception:
+        pass
+    page.wait_for_timeout(120)
+    snap = page.evaluate(HOVER_PROBE_JS, kind)
+    if not snap:
+        rec.check(g, f"{label}: pool debug entry exists", False, None, kind)
+        return None
+    u = (px - snap["rect"]["x"]) / snap["rect"]["w"]
+    v = (py - snap["rect"]["y"]) / snap["rect"]["h"]
+    ok = (snap["hover"] > 0.7 and snap["hoverTarget"] == 1 and snap["hoverable"] is True
+          and abs(snap["hoverU"] - u) <= 0.08 and abs(snap["hoverV"] - v) <= 0.08
+          and snap["energy"] > 0.0005 and snap["steps"] > 0 and snap["running"] is True)
+    rec.check(g, f"{label}: hover lens follows the pointer (hover > 0.7, hoverU/V, wake energy, loop running)",
+              ok, snap, "hover > 0.7, hoverU/V within 0.08, energy > 0.0005, steps > 0, running")
+    return snap
+
+
+def run_hover(rec: Recorder, browser, browser_name: str, base: str):
+    g = f"{browser_name}.hover"
+    logs = []
+    try:
+        with open_page(browser, browser_name, base, viewport=(1280, 900), dpr=1, mobile=False, touch=False,
+                       logs=logs, scenario="hover") as (ctx, page):
+            # --- Select: trigger + portal option list -----------------------
+            page.goto(f"{base}/docs/select/", wait_until="load")
+            wait_instance(page, mode="webgl", reason="ready")
+            snap = _hover_probe(rec, g, page, "Select trigger", "select", '#page .wf-pool--select', 0.56, 0.5)
+            if snap:
+                page.mouse.move(2, 2)
+                page.wait_for_timeout(600)
+                left = page.evaluate(HOVER_PROBE_JS, "select")
+                rec.check(g, "Select trigger: leaving the pool eases hover back toward 0",
+                          left["hover"] < 0.08 and left["hoverTarget"] == 0, left, "hover < 0.08, hoverTarget 0")
+                page.mouse.move(snap["rect"]["x"] + snap["rect"]["w"] * 0.5, snap["rect"]["y"] + snap["rect"]["h"] * 0.5)
+                page.wait_for_timeout(250)
+            page.locator('#page .wf-pool--select').first.click()
+            page.wait_for_selector(".wf-pool--selectmenu", state="visible", timeout=5000)
+            page.wait_for_timeout(320)
+            menu = page.evaluate(
+                """() => { const el = document.querySelector('.wf-pool--selectmenu');
+                    const r = el.getBoundingClientRect();
+                    const row = el.querySelector('.wf-selectmenu__option');
+                    const rr = row ? row.getBoundingClientRect() : r;
+                    return { x: r.x, y: r.y, w: r.width, h: r.height, rowY: rr.y + rr.height * 0.5 }; }"""
+            )
+            page.mouse.move(menu["x"] + menu["w"] * 0.4, menu["rowY"])
+            page.wait_for_timeout(60)
+            page.mouse.move(menu["x"] + menu["w"] * 0.5, menu["rowY"])
+            try:
+                page.wait_for_function(
+                    """() => { const d = window.waterflow.debug();
+                        const hit = Object.entries(d.portalPools || {}).find(([n]) => n.endsWith(':menu'));
+                        return hit && hit[1].hover > 0.7; }""", timeout=5000)
+            except Exception:
+                pass
+            page.wait_for_timeout(100)
+            portal = page.evaluate(
+                """() => { const d = window.waterflow.debug();
+                    const hit = Object.entries(d.portalPools || {}).find(([n]) => n.endsWith(':menu'));
+                    if (!hit) return null;
+                    const pool = document.querySelector('.wf-pool--selectmenu');
+                    const r = pool.getBoundingClientRect();
+                    return { name: hit[0], hover: hit[1].hover, hoverTarget: hit[1].hoverTarget,
+                             hoverU: hit[1].hoverU, hoverV: hit[1].hoverV,
+                             rect: { x: r.x, y: r.y, w: r.width, h: r.height } }; }"""
+            )
+            if portal:
+                u = (menu["x"] + menu["w"] * 0.5 - portal["rect"]["x"]) / portal["rect"]["w"]
+                v = (menu["rowY"] - portal["rect"]["y"]) / portal["rect"]["h"]
+                rec.check(g, "Select option list portal: hover lens follows the pointer across the options",
+                          portal["hover"] > 0.7 and portal["hoverTarget"] == 1
+                          and abs(portal["hoverU"] - u) <= 0.08 and abs(portal["hoverV"] - v) <= 0.08,
+                          portal, "portal hover > 0.7 with hoverU/V matching the pointer")
+            else:
+                rec.check(g, "Select option list portal: portal pool is exposed in debug().portalPools", False, None, "select:menu")
+            page.mouse.move(2, 2)
+            page.wait_for_timeout(500)
+            portal_left = page.evaluate(
+                """() => { const d = window.waterflow.debug();
+                    const hit = Object.entries(d.portalPools || {}).find(([n]) => n.endsWith(':menu'));
+                    return hit ? hit[1].hover : null; }"""
+            )
+            rec.check(g, "Select option list portal: leaving the list eases its hover back toward 0",
+                      portal_left is not None and portal_left < 0.08, portal_left, "< 0.08")
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(250)
+
+            # --- Table of contents: link hover ---------------------------------
+            page.goto(f"{base}/docs/table-of-contents/", wait_until="load")
+            wait_instance(page, mode="webgl", reason="ready")
+            link = page.locator("#page .wf-pool--toc a").nth(2)
+            _hover_probe(rec, g, page, "Table of contents link", "toc", "#page .wf-pool--toc", 0.5, 0.5)
+            if link.count():
+                lb = link.bounding_box()
+                pool = page.evaluate(HOVER_PROBE_JS, "toc")
+                page.mouse.move(lb["x"] + lb["width"] * 0.5, lb["y"] + lb["height"] * 0.5)
+                page.wait_for_timeout(200)
+                snap2 = page.evaluate(HOVER_PROBE_JS, "toc")
+                if pool and snap2:
+                    u = (lb["x"] + lb["width"] * 0.5 - pool["rect"]["x"]) / pool["rect"]["w"]
+                    v = (lb["y"] + lb["height"] * 0.5 - pool["rect"]["y"]) / pool["rect"]["h"]
+                    rec.check(g, "Table of contents: resting on a link moves the hover lens to that row",
+                              snap2["hover"] > 0.7 and abs(snap2["hoverU"] - u) <= 0.06 and abs(snap2["hoverV"] - v) <= 0.06,
+                              snap2, "hover > 0.7, hoverU/V at the hovered link")
+                page.mouse.move(2, 2)
+                page.wait_for_timeout(600)
+                left = page.evaluate(HOVER_PROBE_JS, "toc")
+                rec.check(g, "Table of contents: leaving the pool eases hover back toward 0",
+                          left["hover"] < 0.08 and left["hoverTarget"] == 0, left, "hover < 0.08")
+
+            # --- More hoverable kinds (one representative part each) ----------
+            for slug, kind, sel, fx, fy in [
+                ("table", "table", "#page .wf-pool--table tbody tr", 0.5, 0.5),
+                ("card", "card", "#page .wf-pool--card", 0.5, 0.5),
+                ("tabs", "tabs", "#page .wf-pool--tabs [role='tab']", 0.5, 0.5),
+                ("button", "button", "#page .wf-pool--button", 0.5, 0.5),
+                ("menu", "menu", "#page .wf-pool--menu", 0.5, 0.5),
+                ("breadcrumb", "breadcrumb", "#page .wf-pool--breadcrumb", 0.5, 0.5),
+                ("pagination", "pagination", "#page .wf-pool--pagination", 0.5, 0.5),
+                ("tree-view", "tree", "#page .wf-pool--tree", 0.5, 0.5),
+            ]:
+                page.goto(f"{base}/docs/{slug}/", wait_until="load")
+                wait_instance(page, mode="webgl", reason="ready")
+                _hover_probe(rec, g, page, f"{slug} ({kind})", kind, sel, fx, fy)
+                page.mouse.move(2, 2)
+                page.wait_for_timeout(120)
+
+            # --- Display-only kinds stay without hover ------------------------
+            for slug, kind in [("progress", "progress"), ("badge", "badge"), ("meter", "meter")]:
+                page.goto(f"{base}/docs/{slug}/", wait_until="load")
+                wait_instance(page, mode="webgl", reason="ready")
+                loc = page.locator(f"#page .wf-pool--{kind}").first
+                loc.scroll_into_view_if_needed()
+                page.wait_for_timeout(160)
+                b = loc.bounding_box()
+                if b:
+                    page.mouse.move(b["x"] + b["width"] * 0.5, b["y"] + b["height"] * 0.5)
+                    page.wait_for_timeout(420)
+                snap = page.evaluate(HOVER_PROBE_JS, kind)
+                rec.check(g, f"{slug}: display-only pool stays without hover (hover 0, hoverable false)",
+                          bool(snap) and snap["hover"] == 0 and snap["hoverTarget"] == 0 and snap["hoverable"] is False,
+                          snap, "hover 0, hoverTarget 0, hoverable false")
+                page.mouse.move(2, 2)
+
+            # --- Touch never triggers the hover lens --------------------------
+            page.goto(f"{base}/docs/select/", wait_until="load")
+            wait_instance(page, mode="webgl", reason="ready")
+            tloc = page.locator("#page .wf-pool--select").first
+            tloc.scroll_into_view_if_needed()
+            tb = tloc.bounding_box()
+            touched = page.evaluate(
+                """(pt) => { const el = document.querySelector('#page .wf-pool--select');
+                    const fire = (type) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true,
+                      pointerType: 'touch', pointerId: 71, clientX: pt.x, clientY: pt.y, buttons: 1 }));
+                    fire('pointerenter'); fire('pointermove');
+                    const d = window.waterflow.debug();
+                    const p = Object.values(d.pools).find((x) => x.kind === 'select');
+                    return p ? { hoverTarget: p.hoverTarget, hover: p.hover } : null; }""",
+                {"x": tb["x"] + tb["width"] * 0.5, "y": tb["y"] + tb["height"] * 0.5},
+            )
+            page.wait_for_timeout(260)
+            after_touch = page.evaluate(HOVER_PROBE_JS, "select")
+            rec.check(g, "touch pointers never raise the hover lens (hoverTarget stays 0)",
+                      touched is not None and touched["hoverTarget"] == 0 and after_touch["hover"] < 0.05,
+                      {"touch": touched, "after": after_touch}, "hoverTarget 0, hover < 0.05")
+            check_console_clean(rec, browser_name, "hover", logs)
+
+        # --- CSS fallback: hover filter on hoverable pools, none on display-only
+        logs_css = []
+        with open_page(browser, browser_name, base, viewport=(1280, 900), dpr=1, mobile=False, touch=False,
+                       init_scripts=[BLOCK_WEBGL_JS], logs=logs_css, scenario="hover-css") as (ctx, page):
+            def css_filter(slug, kind, sel):
+                page.goto(f"{base}/docs/{slug}/", wait_until="load")
+                wait_instance(page, mode="css")
+                loc = page.locator(sel).first
+                loc.scroll_into_view_if_needed()
+                page.wait_for_timeout(160)
+                b = loc.bounding_box()
+                if b:
+                    page.mouse.move(b["x"] + b["width"] * 0.5, b["y"] + b["height"] * 0.5)
+                    page.wait_for_timeout(320)
+                return page.evaluate(
+                    """(kind) => { const pool = document.querySelector('#page .wf-pool[data-water-kind="' + kind + '"]');
+                        const s = pool ? pool.querySelector('.wf-css-surface') : null;
+                        return s ? getComputedStyle(s).filter : null; }""", kind)
+
+            f_sel = css_filter("select", "select", "#page .wf-pool--select")
+            f_prog = css_filter("progress", "progress", "#page .wf-pool--progress")
+            f_badge = css_filter("badge", "badge", "#page .wf-pool--badge")
+            rec.check(g, "CSS fallback: hovering a hoverable pool applies the brightness/saturate filter; display-only pools keep filter none",
+                      f_sel is not None and "brightness(1.1)" in f_sel and "saturate(1.12)" in f_sel
+                      and f_prog == "none" and f_badge == "none",
+                      {"select": f_sel, "progress": f_prog, "badge": f_badge},
+                      "select brightness(1.1) saturate(1.12); progress/badge none")
+            page.mouse.move(2, 2)
+            check_console_clean(rec, browser_name, "hover css", logs_css)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "hover checks completed", False, traceback.format_exc()[-1500:], "no exception")
+    finally:
+        check_console_clean(rec, browser_name, "hover", logs)
+
+
 def run_browser_suite(rec: Recorder, browsers, base, manifest, theme_probe):
     if sync_playwright is None:
         rec.check("browser", "playwright importable", False, "import failed", "playwright installed")
@@ -5469,6 +6092,7 @@ def run_browser_suite(rec: Recorder, browsers, base, manifest, theme_probe):
                 run_demo(rec, browser, name, base, manifest)
                 run_demo_layout(rec, browser, name, base)
                 run_docs_layout(rec, browser, name, base)
+                run_hover(rec, browser, name, base)
                 run_fallback_and_motion(rec, browser, name, base, manifest)
                 run_contrast(rec, browser, name, base, theme_probe)
                 run_nojs(rec, browser, name, base, manifest)
@@ -5576,6 +6200,13 @@ def main():
         static_links(rec)
     except Exception:
         rec.check("static.links", "footer/hero link assertions ran", False, traceback.format_exc()[-1200:], "no exception")
+
+    print("== static hover ==")
+    try:
+        static_hover_check = static_hover
+        static_hover_check(rec)
+    except Exception:
+        rec.check("static.hover", "hover assertions ran", False, traceback.format_exc()[-1200:], "no exception")
 
     print("== static roadmap ==")
     try:

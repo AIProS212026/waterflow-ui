@@ -219,6 +219,23 @@ const WF_ALERT_FILL = { info: 0.46, success: 0.54, warning: 0.60, error: 0.68 };
 const WF_SKELETON_FILL = 0.40;
 const WF_SPINNER_FILL = 0.56;
 const WF_ALERT_ZONE = { info: 0, success: 1, warning: 2, error: 3 };
+// Pointer hover lens. Every pool with something a pointer can rest on gets
+// the same hover response Button has (a dome, meniscus ring, glint and wake
+// under the cursor — WebGL uHover + the CSS :hover surface). Display-only
+// pools have no hoverable part of their own and stay still: the progress bar
+// and meter gauge show a value, the toast is a polite live region, the badge
+// is a static label, and the skeleton/spinner are loading indicators.
+const WF_NO_HOVER_KINDS = new Set(['progress', 'meter', 'toast', 'badge', 'skeleton', 'spinner']);
+function wfHoverable(kind) {
+  return !WF_NO_HOVER_KINDS.has(kind);
+}
+// WaveSim averages energy over the whole grid, so the same pixel-sized stamp
+// reads weaker on a big pool. Scale hover stamps with sqrt(area) (energy scales
+// with amp²/area) so a wide select, table or list keeps the button's wake.
+function wfHoverWakeWeight(kind, w, h) {
+  if (kind === 'button') return 1;
+  return wfClamp(0.55 * Math.sqrt((w * h) / 16000), 0.55, 1.6);
+}
 const WF_RANGE_INSET_PX = 21;
 const WF_MONTHS = [
   'January',
@@ -1202,6 +1219,25 @@ export class WaterflowInstance {
     for (const control of this.controls) {
       pools[control.pool.name] = this._poolDebug(control);
     }
+    // Portal pools (select option list, menu, pickers, notification centre,
+    // popover, tooltip) are not part of `pools`; surface their hover state
+    // separately so tests can read it without changing the pool count.
+    const portalPools = {};
+    for (const control of this.controls) {
+      for (const popup of this._controlPopups(control)) {
+        const pp = popup.pool;
+        if (!pp) continue;
+        portalPools[pp.name] = {
+          kind: pp.kind,
+          hover: wfRound(pp.hover || 0, 3),
+          hoverTarget: wfRound(pp.hoverTarget || 0, 3),
+          hoverU: wfRound(pp.hoverU === undefined ? 0.5 : pp.hoverU, 3),
+          hoverV: wfRound(pp.hoverV === undefined ? 0.5 : pp.hoverV, 3),
+          alpha: wfRound(pp.alpha === undefined ? 1 : pp.alpha, 3),
+          animating: !!pp.animating,
+        };
+      }
+    }
     const renderer = this.state.renderer;
     const snapshot = this.state.snapshot;
     return {
@@ -1228,6 +1264,7 @@ export class WaterflowInstance {
       current: firstSlider ? wfRound(firstSlider.slider.current, 3) : 0,
       fps: Math.round(this.state.fps.ema || 0),
       pools,
+      portalPools,
       controls: this.controls.map((c) => {
         const entry = { id: c.id, name: c.pool.name, kind: c.kind, state: null };
         if (c.kind === 'button') {
@@ -3986,10 +4023,12 @@ export class WaterflowInstance {
       alpha: 0,
       zone: 0,
       hover: 0,
+      hoverTarget: 0,
       hoverU: 0.5,
       hoverV: 0.5,
       theme: control.pool.theme || null,
     };
+    this._attachPortalHover(menu.pool, menuEl);
     this._applySelectMenuTheme(control);
     if (this.state.renderer && !this.state.renderer.pools.has(menu.pool.name)) {
       this.state.renderer.addPool(menu.pool);
@@ -4764,10 +4803,12 @@ export class WaterflowInstance {
       alpha: 0,
       zone: 0,
       hover: 0,
+      hoverTarget: 0,
       hoverU: 0.5,
       hoverV: 0.5,
       theme: control.pool.theme || this.state.theme || null,
     };
+    this._attachPortalHover(pool, el);
     this._themePortal(el, pool, control.pool.theme || this.state.theme);
     if (this.state.renderer && !this.state.renderer.pools.has(pool.name)) {
       this.state.renderer.addPool(pool);
@@ -5763,6 +5804,9 @@ export class WaterflowInstance {
       this._on(dlg, 'close', () => {
         if (this.state.destroyed) return;
         if (!d.open) return;
+        // A close() from the previous open queues its native `close` event; if
+        // the dialog was reopened before that event ran, ignore the stale one.
+        if (dlg.open) return;
         const source = d.escapeRequested ? 'escape' : 'native';
         d.escapeRequested = false;
         this._syncDialogClosed(control, source);
@@ -13267,6 +13311,9 @@ export class WaterflowInstance {
     this._on(dlg, 'close', () => {
       if (this.state.destroyed) return;
       if (!pal.open) return;
+      // Ignore a queued native close event from a previous close() when the
+      // palette has already been reopened.
+      if (dlg.open) return;
       const source = pal.escapeRequested ? 'escape' : 'native';
       pal.escapeRequested = false;
       this._commandpaletteClosed(control, source);
@@ -14229,6 +14276,9 @@ export class WaterflowInstance {
     this._on(dlg, 'close', () => {
       if (this.state.destroyed) return;
       if (!dr.open) return;
+      // Ignore a queued native close event from a previous close() when the
+      // drawer has already been reopened.
+      if (dlg.open) return;
       const source = dr.escapeRequested ? 'escape' : 'native';
       dr.escapeRequested = false;
       this._syncDrawerClosed(control, source);
@@ -15987,6 +16037,7 @@ export class WaterflowInstance {
     const pool = control.pool;
     const pointer = control.pointer;
     const poolEl = control.poolEl;
+    const hoverable = wfHoverable(control.kind);
 
     this._on(poolEl, 'pointerdown', (event) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
@@ -16038,15 +16089,16 @@ export class WaterflowInstance {
           const loc = this._localUV(poolEl, event.clientX, event.clientY, false);
           if (!loc) {
             pointer.lastHover = null;
-            if (control.kind === 'button' && control.hoverTarget !== 0) {
+            if (hoverable && control.hoverTarget !== 0) {
               control.hoverTarget = 0;
               if (this.state.mode === 'webgl') this._ensureLoop();
             }
             return;
           }
           const isButton = control.kind === 'button';
-          if (isButton) {
-            // The button's water lens follows the pointer while it is inside.
+          if (hoverable) {
+            // Every hoverable pool carries the same water lens: it follows
+            // the pointer while the pointer rests on the component.
             control.hoverTarget = 1;
             control.hoverU = loc.u;
             control.hoverV = loc.v;
@@ -16067,6 +16119,7 @@ export class WaterflowInstance {
           if (Math.hypot(dx, dy) < 2.5) return;
 
           if (this.state.mode === 'webgl') {
+            const wakeWeight = wfHoverWakeWeight(control.kind, loc.rect.width, loc.rect.height);
             pool.sim.wakeSegment(
               last.u,
               last.v,
@@ -16084,9 +16137,9 @@ export class WaterflowInstance {
                 : {
                     poolW: loc.rect.width,
                     poolH: loc.rect.height,
-                    amp: -0.105,
+                    amp: -0.105 * wakeWeight,
                     sigmaPx: 9,
-                    ring: 0.06,
+                    ring: 0.06 * wakeWeight,
                     ringRadiusPx: 14,
                   }
             );
@@ -16113,7 +16166,7 @@ export class WaterflowInstance {
     };
     this._on(window, 'pointerup', endPointer, { passive: true });
     this._on(window, 'pointercancel', endPointer, { passive: true });
-    if (control.kind === 'button') {
+    if (hoverable) {
       this._on(poolEl, 'pointerenter', (event) => {
         if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
         const loc = this._localUV(poolEl, event.clientX, event.clientY, true);
@@ -16125,11 +16178,14 @@ export class WaterflowInstance {
           pool.hoverV = loc.v;
           if (this.state.mode === 'webgl') {
             // Landing meniscus: a domed ring under the pointer plus a softer
-            // trailing swell, so entering the button reads as water parting.
+            // trailing swell, so entering the pool reads as water parting.
+            // Buttons take the full stroke; other components a lighter one
+            // scaled so wide pools keep the same wave energy.
+            const weight = wfHoverWakeWeight(control.kind, loc.rect.width, loc.rect.height);
             pool.sim.stamp(loc.u, loc.v, {
-              amp: -0.5,
+              amp: -0.5 * weight,
               sigmaPx: 11,
-              ring: 0.24,
+              ring: 0.24 * weight,
               ringRadiusPx: 17,
               prevFactor: 0.6,
               poolW: loc.rect.width,
@@ -16139,9 +16195,9 @@ export class WaterflowInstance {
               wfClamp(loc.u * 0.86 + 0.07, 0.08, 0.92),
               wfClamp(loc.v + 0.12, 0.12, 0.88),
               {
-                amp: 0.18,
+                amp: 0.18 * weight,
                 sigmaPx: 8,
-                ring: 0.08,
+                ring: 0.08 * weight,
                 ringRadiusPx: 12,
                 prevFactor: 0.8,
                 poolW: loc.rect.width,
@@ -16158,8 +16214,91 @@ export class WaterflowInstance {
     }
     this._on(poolEl, 'pointerleave', () => {
       if (pointer.activeId === null) pointer.lastHover = null;
-      if (control.kind === 'button' && control.hoverTarget !== 0) {
+      if (hoverable && control.hoverTarget !== 0) {
         control.hoverTarget = 0;
+        if (this.state.mode === 'webgl') this._ensureLoop();
+      }
+    });
+  }
+
+  /**
+   * Pointer hover lens for portal pools (select option list, menu, combobox,
+   * date/time/colour pickers, notification centre, popover, tooltip). Same
+   * response as a pool's pointer: the lens sits under the pointer and a
+   * gentle wake follows it across the rows.
+   */
+  _attachPortalHover(pool, el) {
+    if (!pool || !el) return;
+    let last = null;
+    this._on(el, 'pointerenter', (event) => {
+      if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
+      const loc = this._localUV(el, event.clientX, event.clientY, true);
+      pool.hoverTarget = 1;
+      if (loc) {
+        pool.hoverU = loc.u;
+        pool.hoverV = loc.v;
+        last = { u: loc.u, v: loc.v };
+        if (this.state.mode === 'webgl') {
+          const weight = wfHoverWakeWeight('selectmenu', loc.rect.width, loc.rect.height);
+          pool.sim.stamp(loc.u, loc.v, {
+            amp: -0.28 * weight,
+            sigmaPx: 11,
+            ring: 0.14 * weight,
+            ringRadiusPx: 17,
+            prevFactor: 0.6,
+            poolW: loc.rect.width,
+            poolH: loc.rect.height,
+          });
+        }
+      }
+      if (this.state.mode === 'webgl') {
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+    });
+    this._on(
+      el,
+      'pointermove',
+      (event) => {
+        if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
+        const loc = this._localUV(el, event.clientX, event.clientY, false);
+        if (!loc) {
+          pool.hoverTarget = 0;
+          last = null;
+          return;
+        }
+        const wasTarget = pool.hoverTarget;
+        pool.hoverTarget = 1;
+        pool.hoverU = loc.u;
+        pool.hoverV = loc.v;
+        if (this.state.mode === 'webgl') {
+          this.state.needsRender = true;
+          this._ensureLoop();
+          if (!wasTarget) last = { u: loc.u, v: loc.v };
+          if (last) {
+            const dx = (loc.u - last.u) * loc.rect.width;
+            const dy = (loc.v - last.v) * loc.rect.height;
+            if (Math.hypot(dx, dy) >= 2.5) {
+              const weight = wfHoverWakeWeight('selectmenu', loc.rect.width, loc.rect.height);
+              pool.sim.wakeSegment(last.u, last.v, loc.u, loc.v, {
+                poolW: loc.rect.width,
+                poolH: loc.rect.height,
+                amp: -0.105 * weight,
+                sigmaPx: 9,
+                ring: 0.06 * weight,
+                ringRadiusPx: 14,
+              });
+              last = { u: loc.u, v: loc.v };
+            }
+          }
+        }
+      },
+      { passive: true }
+    );
+    this._on(el, 'pointerleave', () => {
+      last = null;
+      if (pool.hoverTarget !== 0) {
+        pool.hoverTarget = 0;
         if (this.state.mode === 'webgl') this._ensureLoop();
       }
     });
@@ -16174,15 +16313,20 @@ export class WaterflowInstance {
     const successMs = this.options.successMs;
     for (const control of this.controls) {
       const pool = control.pool;
-      if (control.kind === 'button') {
+      const hoverable = wfHoverable(control.kind);
+      if (hoverable) {
         if (advanceTime && dt > 0) {
           control.hover = wfApproach(control.hover, control.hoverTarget, 9, dt);
           if (Math.abs(control.hover - control.hoverTarget) < 0.004) control.hover = control.hoverTarget;
         }
-        const hoverBusy = Math.abs(control.hover - control.hoverTarget) > 0.002;
         pool.hover = control.hover;
         pool.hoverU = control.hoverU;
         pool.hoverV = control.hoverV;
+      } else {
+        pool.hover = 0;
+      }
+      const hoverBusy = hoverable && Math.abs(control.hover - control.hoverTarget) > 0.002;
+      if (control.kind === 'button') {
         pool.focus = 0;
         pool.indeterminate = false;
         pool.alpha = 1;
@@ -16371,6 +16515,8 @@ export class WaterflowInstance {
               menu.fillDisplay = wfApproach(menu.fillDisplay, menu.fillTarget, 9, dt);
               menu.current *= Math.exp(-dt * 2.3);
               if (menu.current < 0.012) menu.current = 0;
+              mp.hover = wfApproach(mp.hover || 0, mp.hoverTarget || 0, 9, dt);
+              if (Math.abs(mp.hover - (mp.hoverTarget || 0)) < 0.004) mp.hover = mp.hoverTarget || 0;
             }
             mp.focus = menu.focusDisplay;
             mp.fill = menu.fillDisplay;
@@ -16382,12 +16528,17 @@ export class WaterflowInstance {
               !mp.sim.still ||
               menu.current > 0.012 ||
               Math.abs(menu.focusDisplay - menu.focusTarget) > 0.002 ||
-              Math.abs(menu.fillDisplay - menu.fillTarget) > 0.002;
+              Math.abs(menu.fillDisplay - menu.fillTarget) > 0.002 ||
+              Math.abs((mp.hover || 0) - (mp.hoverTarget || 0)) > 0.002;
           } else {
             mp.focus = menu.focusDisplay;
             mp.fill = menu.fillDisplay;
             mp.current = 0;
             mp.alpha = 0;
+            mp.hover = 0;
+            mp.hoverTarget = 0;
+            mp.hoverU = 0.5;
+            mp.hoverV = 0.5;
             mp.animating = false;
             mp.energy = 0;
           }
@@ -16960,6 +17111,7 @@ export class WaterflowInstance {
         pool.zone = 0;
         pool.animating = true;
       }
+      if (hoverable && control.kind !== 'button' && hoverBusy) pool.animating = true;
       if (control.kind === 'menu' && control.menu.pool) {
         if (this._syncPortalPool(control, control.menu, 'menu', dt, advanceTime)) anyAnimating = true;
       } else if (control.kind === 'tooltip' && control.tooltip.pool) {
@@ -16995,6 +17147,8 @@ export class WaterflowInstance {
         popup.fillDisplay = wfApproach(popup.fillDisplay, popup.fillTarget, 9, dt);
         popup.current *= Math.exp(-dt * 2.3);
         if (popup.current < 0.012) popup.current = 0;
+        mp.hover = wfApproach(mp.hover || 0, mp.hoverTarget || 0, 9, dt);
+        if (Math.abs(mp.hover - (mp.hoverTarget || 0)) < 0.004) mp.hover = mp.hoverTarget || 0;
         if (type === 'tooltip') {
           popup.presenceDisplay = wfApproach(popup.presenceDisplay, 1, 12, dt);
         }
@@ -17011,6 +17165,7 @@ export class WaterflowInstance {
         popup.current > 0.012 ||
         Math.abs(popup.focusDisplay - popup.focusTarget) > 0.002 ||
         Math.abs(popup.fillDisplay - popup.fillTarget) > 0.002 ||
+        Math.abs((mp.hover || 0) - (mp.hoverTarget || 0)) > 0.002 ||
         (type === 'tooltip' && popup.presenceDisplay < 0.998);
     } else {
       mp.focus = popup.focusDisplay;
@@ -17019,6 +17174,10 @@ export class WaterflowInstance {
       mp.current = 0;
       mp.indeterminate = false;
       mp.zone = 0;
+      mp.hover = 0;
+      mp.hoverTarget = 0;
+      mp.hoverU = 0.5;
+      mp.hoverV = 0.5;
       if (type === 'tooltip') {
         if (advanceTime && dt > 0) {
           popup.presenceDisplay = wfApproach(popup.presenceDisplay, 0, 12, dt);
@@ -17466,6 +17625,17 @@ export class WaterflowInstance {
           }
         }
       }
+      if (
+        modeWebgl &&
+        visible &&
+        control.kind !== 'button' &&
+        wfHoverable(control.kind) &&
+        Math.abs(control.hover - control.hoverTarget) > 0.002
+      ) {
+        // Keep the loop alive while a hover lens is fading in or out.
+        active = true;
+        this.state.needsRender = true;
+      }
     }
 
     if (modeWebgl) {
@@ -17524,6 +17694,26 @@ export class WaterflowInstance {
           control.tooltip.pool.sim.tick(dt);
           this.state.needsRender = true;
         }
+        const portal =
+          control.kind === 'select' ? control.selectMenu
+          : control.kind === 'menu' ? control.menu
+          : control.kind === 'tooltip' ? control.tooltip
+          : control.kind === 'combobox' ? control.combobox
+          : control.kind === 'date' ? control.date
+          : control.kind === 'time' ? control.time
+          : control.kind === 'color' ? control.color
+          : control.kind === 'notifications' ? control.notifs
+          : control.kind === 'popover' ? control.popover
+          : null;
+        if (
+          visible &&
+          portal &&
+          portal.pool &&
+          Math.abs((portal.pool.hover || 0) - (portal.pool.hoverTarget || 0)) > 0.002
+        ) {
+          active = true;
+          this.state.needsRender = true;
+        }
       }
     }
 
@@ -17565,6 +17755,8 @@ export class WaterflowInstance {
       focus: wfRound(pool.focus || 0, 3),
       focusY: wfRound(pool.focusY === undefined ? 0.5 : pool.focusY, 3),
       hover: wfRound(control.hover || 0, 3),
+      hoverTarget: wfRound(control.hoverTarget || 0, 3),
+      hoverable: wfHoverable(control.kind),
       hoverU: wfRound(control.hoverU === undefined ? 0.5 : control.hoverU, 3),
       hoverV: wfRound(control.hoverV === undefined ? 0.5 : control.hoverV, 3),
       alpha: wfRound(pool.alpha === undefined ? 1 : pool.alpha, 3),

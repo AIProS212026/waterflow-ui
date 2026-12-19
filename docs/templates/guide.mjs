@@ -3,7 +3,7 @@
  * /docs/browser-support/. Renders a block list from docs/pages/<slug>.mjs.
  */
 
-import { docsNav, docFooter, codeBlock, esc } from './shell.mjs';
+import { sidebarNav, docsNav, docFooter, codeBlock, esc } from './shell.mjs';
 
 const slugToUrl = (slug) => (slug === 'getting-started' ? '/docs/' : `/docs/${slug}/`);
 
@@ -83,23 +83,21 @@ export function renderGuide({ page, mod }) {
     .join('\n');
   const body = mod.blocks.map(renderBlock).join('\n');
   const crumb = isStart
-    ? `<li><span aria-current="page">Getting started</span></li>`
-    : `<li><span aria-current="page">${esc(page.name)}</span></li>`;
+    ? `<li><span aria-current="page">Introduction</span></li>`
+    : `<li><a href="/docs/">Docs</a></li>\n          <li><span aria-current="page">${esc(page.name)}</span></li>`;
 
   return `<main class="doc-main" id="doc-main" tabindex="-1">
   <div class="doc-layout">
-    ${docsNav(slugToUrl(page.slug))}
+    ${sidebarNav(slugToUrl(page.slug))}
     <article class="doc-article doc-article--guide">
       <nav class="doc-breadcrumb" aria-label="Breadcrumb">
         <ol>
-          <li><a href="/">Demo</a></li>
-          <li>${isStart ? '<span aria-current="page">Docs</span>' : '<a href="/docs/">Docs</a>'}</li>
-          ${isStart ? '' : crumb}
+          ${crumb}
         </ol>
       </nav>
 
       <header class="doc-header">
-        <p class="doc-kicker">${isStart ? 'Documentation' : 'Guide'}</p>
+        <p class="doc-kicker">${isStart ? 'Get started' : 'Guide'}</p>
         <h1 class="doc-title" id="doc-title">${esc(page.name)}</h1>
         <p class="doc-lede">${esc(mod.lede)}</p>
       </header>
@@ -115,6 +113,7 @@ ${tocLinks}
       </ul>
     </aside>
   </div>
+  ${docsNav(slugToUrl(page.slug))}
   ${docFooter()}
 </main>`;
 }

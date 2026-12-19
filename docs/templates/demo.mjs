@@ -307,8 +307,8 @@ function indent(text, spaces) {
 const DEMO_LIVE_REWRITES = {
   'command-palette': [
     ['href="#what-it-does"', 'href="#pool-command-palette"'],
-    ['href="#options"', 'href="#pool-table-of-contents"'],
-    ['href="#markup-examples"', 'href="#pool-notification-centre"'],
+    ['href="#usage"', 'href="#pool-table-of-contents"'],
+    ['href="#examples"', 'href="#pool-notification-centre"'],
     ['href="#api"', 'href="#pool-drawer"'],
     ['href="#accessibility"', 'href="#pool-popover"'],
   ],

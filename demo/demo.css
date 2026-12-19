@@ -1,16 +1,18 @@
 /* ==========================================================================
-   Waterflow UI — live demo page, single-column redesign
-   Loaded ONLY on the demo page (body[data-page="demo"]), after /styles.css,
+   Waterflow UI — launch page (/), and the kept demo template
+   Loaded ONLY on the launch page and the demo fixture
+   (:is(body[data-page="demo"], body[data-page="launch"])), after /styles.css,
    so docs pages, the plain example and 404 stay untouched.
 
-   Structure: one vertical column of full-width bands. Each band carries one
-   idea: a heading, a short introduction, then the real control stacked
-   underneath it. No side rail, no two-column rows, no card grid.
-   All rules are scoped to body[data-page="demo"] and beat the older demo
+   The launch page shows the hero (masthead, title, copy, Dive in, project
+   links) and the colophon. Its overlay launch button and every link lead to
+   the docs Introduction at /docs/; there is no live demo behind it. The
+   remaining band rules stay for the demo template kept in tests/fixtures.
+   All rules are scoped to :is(body[data-page="demo"], body[data-page="launch"]) and beat the older demo
    rules in styles.css by specificity (later + higher specificity).
    ========================================================================== */
 
-body[data-page="demo"] {
+:is(body[data-page="demo"], body[data-page="launch"]) {
   --d-gutter: clamp(18px, 5.2vw, 72px);
   --d-section-y: clamp(52px, 8vw, 80px);
   --d-rule: rgba(7, 42, 49, 0.16);
@@ -21,7 +23,7 @@ body[data-page="demo"] {
 }
 
 /* Skip link (first focusable on the demo, like the docs pages) */
-body[data-page="demo"] .skip-link:focus {
+:is(body[data-page="demo"], body[data-page="launch"]) .skip-link:focus {
   outline: 3px solid var(--cobalt);
   outline-offset: 2px;
 }
@@ -31,7 +33,7 @@ body[data-page="demo"] .skip-link:focus {
    snapshot/canvas stay aligned with the layout tests.
    -------------------------------------------------------------------------- */
 
-body[data-page="demo"] .page {
+:is(body[data-page="demo"], body[data-page="launch"]) .page {
   display: block;
   width: min(100%, 460px);
   margin: 0 auto;
@@ -40,23 +42,23 @@ body[data-page="demo"] .page {
 }
 
 @media (min-width: 700px) and (max-width: 999.98px) {
-  body[data-page="demo"] .page {
+  :is(body[data-page="demo"], body[data-page="launch"]) .page {
     width: min(100%, 720px);
   }
 }
 
 @media (min-width: 1000px) {
-  body[data-page="demo"] .page {
+  :is(body[data-page="demo"], body[data-page="launch"]) .page {
     width: min(100%, 1180px);
   }
 }
 
-body[data-page="demo"] .stage {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage {
   width: 100%;
   padding: 0;
 }
 
-body[data-page="demo"] .stage__inner {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage__inner {
   position: relative;
   width: 100%;
   max-width: 1180px;
@@ -68,14 +70,14 @@ body[data-page="demo"] .stage__inner {
    STAGE 01 — HERO (full first screen, one idea: water as the material)
    -------------------------------------------------------------------------- */
 
-body[data-page="demo"] .stage--hero {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--hero {
   display: flex;
   flex-direction: column;
   background: var(--cream);
   color: var(--ink);
 }
 
-body[data-page="demo"] .hero-frame {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-frame {
   position: relative;
   display: flex;
   flex: 1 1 auto;
@@ -91,12 +93,12 @@ body[data-page="demo"] .hero-frame {
   overflow: hidden;
 }
 
-body[data-page="demo"] .hero-frame::before {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-frame::before {
   content: none;
   display: none;
 }
 
-body[data-page="demo"] .hero-paper {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-paper {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -106,7 +108,7 @@ body[data-page="demo"] .hero-paper {
 }
 
 /* Masthead sits in flow at the top of the hero (the live status + jump). */
-body[data-page="demo"] .masthead {
+:is(body[data-page="demo"], body[data-page="launch"]) .masthead {
   position: relative;
   top: auto;
   left: auto;
@@ -117,7 +119,7 @@ body[data-page="demo"] .masthead {
   padding: clamp(14px, 2vw, 20px) var(--d-gutter) 0;
 }
 
-body[data-page="demo"] .hero-eyebrow {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-eyebrow {
   position: relative;
   z-index: 2;
   left: auto;
@@ -129,11 +131,11 @@ body[data-page="demo"] .hero-eyebrow {
   color: var(--d-ink-mono);
 }
 
-body[data-page="demo"] .hero-eyebrow span {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-eyebrow span {
   color: var(--coral);
 }
 
-body[data-page="demo"] .hero-title {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-title {
   position: relative;
   z-index: 2;
   left: auto;
@@ -147,21 +149,21 @@ body[data-page="demo"] .hero-title {
   white-space: nowrap;
 }
 
-body[data-page="demo"] .hero-title__line--ink {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-title__line--ink {
   color: var(--ink);
 }
 
-body[data-page="demo"] .hero-title__line--blue {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-title__line--blue {
   padding-left: 0;
   color: var(--cobalt);
 }
 
-body[data-page="demo"] .hero-title__dot {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-title__dot {
   margin-left: 0.04em;
   color: var(--coral);
 }
 
-body[data-page="demo"] .hero-script {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-script {
   position: relative;
   z-index: 5;
   left: auto;
@@ -180,7 +182,7 @@ body[data-page="demo"] .hero-script {
   text-shadow: none;
 }
 
-body[data-page="demo"] .hero-copy {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-copy {
   position: relative;
   z-index: 2;
   left: auto;
@@ -194,7 +196,7 @@ body[data-page="demo"] .hero-copy {
   color: var(--d-ink-text);
 }
 
-body[data-page="demo"] .hero-fact {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-fact {
   position: relative;
   z-index: 2;
   margin: clamp(10px, 2vw, 16px) var(--d-gutter) 0;
@@ -207,7 +209,7 @@ body[data-page="demo"] .hero-fact {
   text-wrap: balance;
 }
 
-body[data-page="demo"] .hero-fact span {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-fact span {
   padding: 0 0.14em;
   color: var(--coral);
 }
@@ -215,7 +217,7 @@ body[data-page="demo"] .hero-fact span {
 /* Cross-link from the hero to the Button docs page. It must be positioned
    (z-index 2) so it paints above the absolutely positioned .hero-paper
    texture, matching the hero copy and fact lines. */
-body[data-page="demo"] .hero-docs {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-docs {
   position: relative;
   z-index: 2;
   margin: clamp(8px, 1.8vw, 14px) var(--d-gutter) 0;
@@ -228,7 +230,7 @@ body[data-page="demo"] .hero-docs {
   color: var(--d-ink-mono);
 }
 
-body[data-page="demo"] .hero-docs__link {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-docs__link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -241,11 +243,11 @@ body[data-page="demo"] .hero-docs__link {
   text-underline-offset: 3px;
 }
 
-body[data-page="demo"] .hero-docs__link:hover {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-docs__link:hover {
   color: var(--ink);
 }
 
-body[data-page="demo"] .hero-docs__link:focus-visible {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-docs__link:focus-visible {
   outline: 3px solid var(--cobalt);
   outline-offset: 4px;
   border-radius: 4px;
@@ -256,7 +258,7 @@ body[data-page="demo"] .hero-docs__link:focus-visible {
    under the button hint and above the tide band, so the focus order follows
    the visual order (heading anchor → Button page → Dive in → these links →
    the site index). */
-body[data-page="demo"] .hero-links {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-links {
   position: relative;
   z-index: 40;
   display: flex;
@@ -273,7 +275,7 @@ body[data-page="demo"] .hero-links {
   color: var(--d-ink-mono);
 }
 
-body[data-page="demo"] .hero-links__link {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-links__link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -285,18 +287,18 @@ body[data-page="demo"] .hero-links__link {
   text-underline-offset: 3px;
 }
 
-body[data-page="demo"] .hero-links__link:hover {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-links__link:hover {
   color: var(--ink);
 }
 
-body[data-page="demo"] .hero-links__link:focus-visible {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-links__link:focus-visible {
   outline: 3px solid var(--cobalt);
   outline-offset: 3px;
   border-radius: 4px;
   box-shadow: none;
 }
 
-body[data-page="demo"] .hero-links__dot {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-links__dot {
   color: var(--coral);
 }
 
@@ -305,12 +307,12 @@ body[data-page="demo"] .hero-links__dot {
    obvious on first sight instead of bending faint cream dots. It is a real
    in-flow element in the page, so the snapshot capture includes it; the pool
    wrapper is pulled up by exactly the band's height to sit on top. */
-body[data-page="demo"] .hero-frame {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-frame {
   --hero-btn-h: clamp(68px, 16vw, 88px);
   --hero-btn-mt: clamp(20px, 3vw, 28px);
 }
 
-body[data-page="demo"] .hero-band {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-band {
   position: relative;
   z-index: 1;
   flex: 0 0 auto;
@@ -329,7 +331,7 @@ body[data-page="demo"] .hero-band {
 }
 
 /* The hero water button: a real pool stacked over the striped band. */
-body[data-page="demo"] #page .wf-pool--button {
+:is(body[data-page="demo"], body[data-page="launch"]) #page .wf-pool--button {
   position: relative;
   left: auto;
   top: auto;
@@ -341,7 +343,7 @@ body[data-page="demo"] #page .wf-pool--button {
   transform: none;
 }
 
-body[data-page="demo"] #page .wf-button {
+:is(body[data-page="demo"], body[data-page="launch"]) #page .wf-button {
   position: absolute;
   inset: 0;
   display: flex;
@@ -356,7 +358,7 @@ body[data-page="demo"] #page .wf-button {
   font-size: clamp(15.5px, 4.05vw, 18.5px);
 }
 
-body[data-page="demo"] .hero-frame > .hint--button {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-frame > .hint--button {
   position: relative;
   z-index: 40;
   left: auto;
@@ -371,7 +373,7 @@ body[data-page="demo"] .hero-frame > .hint--button {
   color: var(--d-ink-mono);
 }
 
-body[data-page="demo"] .hero-frame > .tide-band {
+:is(body[data-page="demo"], body[data-page="launch"]) .hero-frame > .tide-band {
   position: relative;
   z-index: 4;
   left: auto;
@@ -394,12 +396,12 @@ body[data-page="demo"] .hero-frame > .tide-band {
 /* Phone: the hero is only as tall as its content, removing ~230px of empty
    cream between the button hint and the tide band on a 390x844 screen. */
 @media (max-width: 699.98px) {
-  body[data-page="demo"] .hero-frame {
+  :is(body[data-page="demo"], body[data-page="launch"]) .hero-frame {
     min-height: 0;
     padding-bottom: clamp(18px, 5vw, 30px);
   }
 
-  body[data-page="demo"] .hero-frame > .tide-band {
+  :is(body[data-page="demo"], body[data-page="launch"]) .hero-frame > .tide-band {
     margin-top: clamp(22px, 5vw, 34px);
   }
 }
@@ -408,7 +410,7 @@ body[data-page="demo"] .hero-frame > .tide-band {
    STAGE 02 — SITE INDEX (one full-width column: Select, Tabs, real links)
    -------------------------------------------------------------------------- */
 
-body[data-page="demo"] .stage--index {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--index {
   background:
     radial-gradient(70% 40% at 92% 0%, rgba(255, 209, 102, 0.1), transparent 70%),
     radial-gradient(80% 50% at 4% 100%, rgba(94, 230, 216, 0.12), transparent 70%),
@@ -416,7 +418,7 @@ body[data-page="demo"] .stage--index {
   color: var(--cream);
 }
 
-body[data-page="demo"] .kit-eyebrow {
+:is(body[data-page="demo"], body[data-page="launch"]) .kit-eyebrow {
   margin: 0 0 clamp(8px, 1.4vw, 12px);
   font-family: var(--font-mono);
   font-weight: 700;
@@ -426,14 +428,14 @@ body[data-page="demo"] .kit-eyebrow {
   color: var(--d-ink-accent);
 }
 
-body[data-page="demo"] .stage--index .kit-eyebrow,
-body[data-page="demo"] .stage--current .current-eyebrow,
-body[data-page="demo"] .stage--launch .kit-eyebrow,
-body[data-page="demo"] .stage--pool.stage--ink .kit-eyebrow {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--index .kit-eyebrow,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--current .current-eyebrow,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--launch .kit-eyebrow,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool.stage--ink .kit-eyebrow {
   color: var(--wf-w-accent, var(--aqua));
 }
 
-body[data-page="demo"] .kit-title {
+:is(body[data-page="demo"], body[data-page="launch"]) .kit-title {
   margin: 0 0 clamp(12px, 2vw, 18px);
   font-family: var(--font-display);
   font-weight: 900;
@@ -443,7 +445,7 @@ body[data-page="demo"] .kit-title {
   color: var(--sun);
 }
 
-body[data-page="demo"] .kit-intro {
+:is(body[data-page="demo"], body[data-page="launch"]) .kit-intro {
   margin: 0 0 clamp(22px, 3.6vw, 36px);
   max-width: 54ch;
   font-size: clamp(15.5px, 4vw, 18.5px);
@@ -451,7 +453,7 @@ body[data-page="demo"] .kit-intro {
   color: #e6efeb;
 }
 
-body[data-page="demo"] .site-index--demo {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo {
   display: flex;
   flex-direction: column;
   gap: clamp(16px, 2.6vw, 26px);
@@ -459,7 +461,7 @@ body[data-page="demo"] .site-index--demo {
   min-width: 0;
 }
 
-body[data-page="demo"] .site-index--demo .site-index__jump {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__jump {
   display: flex;
   flex-direction: column;
   gap: clamp(8px, 1.4vw, 12px);
@@ -467,11 +469,11 @@ body[data-page="demo"] .site-index--demo .site-index__jump {
   min-width: 0;
 }
 
-body[data-page="demo"] .site-index--demo .site-index__jump-head {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__jump-head {
   display: contents;
 }
 
-body[data-page="demo"] .site-index--demo .site-index__jump-label {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__jump-label {
   order: 1;
   min-height: 0;
   font-size: clamp(10px, 2.4vw, 12px);
@@ -479,17 +481,17 @@ body[data-page="demo"] .site-index--demo .site-index__jump-label {
   color: var(--wf-w-accent, var(--aqua));
 }
 
-body[data-page="demo"] .site-index--demo .site-index__select-wrap {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__select-wrap {
   order: 2;
   width: 100%;
   max-width: none;
 }
 
-body[data-page="demo"] .site-index--demo .site-index__select-wrap::after {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__select-wrap::after {
   pointer-events: none;
 }
 
-body[data-page="demo"] .site-index--demo .site-index__home {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__home {
   order: 3;
   align-self: flex-start;
   min-height: 44px;
@@ -498,31 +500,31 @@ body[data-page="demo"] .site-index--demo .site-index__home {
   color: var(--cream-hi);
 }
 
-body[data-page="demo"] .site-index--demo .site-index__home:hover {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__home:hover {
   color: var(--wf-w-accent, var(--aqua));
 }
 
-body[data-page="demo"] .site-index--demo > .wf-pool--tabs {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo > .wf-pool--tabs {
   width: 100%;
   max-width: none;
   margin: 0;
 }
 
-body[data-page="demo"] .site-index--demo .site-index__panels {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__panels {
   width: 100%;
   min-width: 0;
 }
 
-body[data-page="demo"] .site-index--demo .site-index__links,
-body[data-page="demo"] .site-index--demo .site-index__links--guides,
-body[data-page="demo"] .site-index--demo .site-index__links--components {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__links,
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__links--guides,
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__links--components {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0;
   border-top: 1px solid var(--d-rule-ink);
 }
 
-body[data-page="demo"] .site-index--demo .site-index__link {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__link {
   min-height: 52px;
   padding: 12px 4px 12px 0;
   border: 0;
@@ -538,18 +540,18 @@ body[data-page="demo"] .site-index--demo .site-index__link {
   transition: padding-left 0.18s ease, color 0.18s ease;
 }
 
-body[data-page="demo"] .site-index--demo .site-index__link:hover {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__link:hover {
   padding-left: 8px;
   border-color: var(--d-rule-ink);
   background: transparent;
   color: var(--wf-w-accent, var(--aqua));
 }
 
-body[data-page="demo"] .site-index--demo .site-index__link .site-index__arrow {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__link .site-index__arrow {
   font-size: 15px;
 }
 
-body[data-page="demo"] .site-index--demo .site-index__panel-title {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__panel-title {
   display: none;
 }
 
@@ -557,19 +559,19 @@ body[data-page="demo"] .site-index--demo .site-index__panel-title {
    STAGE 03 — A NOTE ON THE MATERIAL (cream, single column, 3 stacked points)
    -------------------------------------------------------------------------- */
 
-body[data-page="demo"] .stage--intro {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--intro {
   background: var(--cream);
   color: var(--ink);
 }
 
-body[data-page="demo"] .intro-eyebrow {
+:is(body[data-page="demo"], body[data-page="launch"]) .intro-eyebrow {
   margin: 0 0 clamp(10px, 1.8vw, 14px);
   font-size: clamp(10px, 2.4vw, 12.5px);
   letter-spacing: 0.14em;
   color: var(--d-ink-accent);
 }
 
-body[data-page="demo"] .intro-title {
+:is(body[data-page="demo"], body[data-page="launch"]) .intro-title {
   margin: 0 0 clamp(14px, 2.4vw, 22px);
   font-family: var(--font-display);
   font-weight: 900;
@@ -579,7 +581,7 @@ body[data-page="demo"] .intro-title {
   color: var(--ink);
 }
 
-body[data-page="demo"] .intro-lead {
+:is(body[data-page="demo"], body[data-page="launch"]) .intro-lead {
   max-width: 56ch;
   margin: 0 0 clamp(20px, 3.4vw, 30px);
   font-family: var(--font-serif);
@@ -588,14 +590,14 @@ body[data-page="demo"] .intro-lead {
   color: var(--d-ink-text);
 }
 
-body[data-page="demo"] .intro-points {
+:is(body[data-page="demo"], body[data-page="launch"]) .intro-points {
   grid-template-columns: minmax(0, 1fr);
   gap: 0;
   margin: 0 0 clamp(22px, 3.6vw, 32px);
   border-top: 1.5px solid rgba(7, 42, 49, 0.22);
 }
 
-body[data-page="demo"] .intro-points li {
+:is(body[data-page="demo"], body[data-page="launch"]) .intro-points li {
   position: relative;
   padding: clamp(12px, 2vw, 16px) 0 clamp(12px, 2vw, 16px) 26px;
   border-bottom: 1.5px solid rgba(7, 42, 49, 0.22);
@@ -604,7 +606,7 @@ body[data-page="demo"] .intro-points li {
   color: var(--d-ink-text);
 }
 
-body[data-page="demo"] .intro-points li::before {
+:is(body[data-page="demo"], body[data-page="launch"]) .intro-points li::before {
   left: 2px;
   top: calc(clamp(12px, 2vw, 16px) + 0.52em);
   width: 9px;
@@ -612,12 +614,12 @@ body[data-page="demo"] .intro-points li::before {
   background: var(--coral);
 }
 
-body[data-page="demo"] .intro-points strong {
+:is(body[data-page="demo"], body[data-page="launch"]) .intro-points strong {
   color: var(--ink);
   font-weight: 700;
 }
 
-body[data-page="demo"] .intro-credit {
+:is(body[data-page="demo"], body[data-page="launch"]) .intro-credit {
   max-width: 60ch;
   margin: 0;
   padding-top: clamp(16px, 2.6vw, 22px);
@@ -627,14 +629,14 @@ body[data-page="demo"] .intro-credit {
   color: var(--d-ink-text);
 }
 
-body[data-page="demo"] .intro-credit a {
+:is(body[data-page="demo"], body[data-page="launch"]) .intro-credit a {
   color: var(--cobalt);
   font-weight: 700;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
 }
 
-body[data-page="demo"] .intro-credit a:hover {
+:is(body[data-page="demo"], body[data-page="launch"]) .intro-credit a:hover {
   color: var(--teal-deep);
 }
 
@@ -642,7 +644,7 @@ body[data-page="demo"] .intro-credit a:hover {
    STAGE 04 — WATER SLIDER (dark channel, full-width pool under its copy)
    -------------------------------------------------------------------------- */
 
-body[data-page="demo"] .stage--current {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--current {
   background:
     radial-gradient(58% 36% at 92% 4%, rgba(94, 230, 216, 0.16), transparent 72%),
     radial-gradient(50% 34% at 0% 100%, rgba(255, 98, 56, 0.14), transparent 70%),
@@ -650,7 +652,7 @@ body[data-page="demo"] .stage--current {
   color: var(--cream);
 }
 
-body[data-page="demo"] .current-eyebrow {
+:is(body[data-page="demo"], body[data-page="launch"]) .current-eyebrow {
   position: relative;
   z-index: 2;
   left: auto;
@@ -662,7 +664,7 @@ body[data-page="demo"] .current-eyebrow {
   color: var(--wf-w-accent, var(--aqua));
 }
 
-body[data-page="demo"] .current-title {
+:is(body[data-page="demo"], body[data-page="launch"]) .current-title {
   position: relative;
   z-index: 2;
   left: auto;
@@ -670,13 +672,13 @@ body[data-page="demo"] .current-title {
   margin: 0;
 }
 
-body[data-page="demo"] .current-title__script {
+:is(body[data-page="demo"], body[data-page="launch"]) .current-title__script {
   font-size: clamp(38px, 8.8vw, 96px);
   line-height: 0.9;
   color: var(--cream);
 }
 
-body[data-page="demo"] .current-title__big {
+:is(body[data-page="demo"], body[data-page="launch"]) .current-title__big {
   margin-top: clamp(4px, 1vw, 10px);
   padding-left: 0;
   font-size: clamp(48px, 14vw, 140px);
@@ -685,7 +687,7 @@ body[data-page="demo"] .current-title__big {
   color: var(--sun);
 }
 
-body[data-page="demo"] .stage--current .stage__lead {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--current .stage__lead {
   position: relative;
   z-index: 2;
   max-width: 56ch;
@@ -695,7 +697,7 @@ body[data-page="demo"] .stage--current .stage__lead {
   color: #e6efeb;
 }
 
-body[data-page="demo"] .stage--current .stage__docs-link {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--current .stage__docs-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -710,29 +712,29 @@ body[data-page="demo"] .stage--current .stage__docs-link {
   white-space: nowrap;
 }
 
-body[data-page="demo"] .stage--current .stage__docs-link:hover {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--current .stage__docs-link:hover {
   color: #fffdf4;
 }
 
-body[data-page="demo"] .stage--current .stage__docs-link:focus-visible {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--current .stage__docs-link:focus-visible {
   outline: 3px solid #fffdf4;
   outline-offset: 3px;
   border-radius: 6px;
   box-shadow: 0 0 0 6px var(--ink);
 }
 
-body[data-page="demo"] .current-frame {
+:is(body[data-page="demo"], body[data-page="launch"]) .current-frame {
   position: relative;
   width: 100%;
   overflow: visible;
 }
 
-body[data-page="demo"] .current-frame::before {
+:is(body[data-page="demo"], body[data-page="launch"]) .current-frame::before {
   content: none;
   display: none;
 }
 
-body[data-page="demo"] #page .wf-pool--slider {
+:is(body[data-page="demo"], body[data-page="launch"]) #page .wf-pool--slider {
   position: relative;
   left: auto;
   top: auto;
@@ -743,7 +745,7 @@ body[data-page="demo"] #page .wf-pool--slider {
   transform: none;
 }
 
-body[data-page="demo"] .slider-readout {
+:is(body[data-page="demo"], body[data-page="launch"]) .slider-readout {
   position: relative;
   z-index: 40;
   left: auto;
@@ -760,24 +762,24 @@ body[data-page="demo"] .slider-readout {
   pointer-events: none;
 }
 
-body[data-page="demo"] .slider-readout .readout-label,
-body[data-page="demo"] .slider-readout .readout-mood {
+:is(body[data-page="demo"], body[data-page="launch"]) .slider-readout .readout-label,
+:is(body[data-page="demo"], body[data-page="launch"]) .slider-readout .readout-mood {
   font-size: clamp(10px, 2.4vw, 12.5px);
   letter-spacing: 0.14em;
   color: #e3efeb;
 }
 
-body[data-page="demo"] .slider-readout .readout-mood {
+:is(body[data-page="demo"], body[data-page="launch"]) .slider-readout .readout-mood {
   color: var(--wf-w-accent, var(--aqua));
 }
 
-body[data-page="demo"] .slider-readout .readout-value {
+:is(body[data-page="demo"], body[data-page="launch"]) .slider-readout .readout-value {
   min-width: 1.2em;
   font-size: clamp(32px, 6vw, 56px);
   color: var(--sun);
 }
 
-body[data-page="demo"] #page .hint--slider {
+:is(body[data-page="demo"], body[data-page="launch"]) #page .hint--slider {
   position: relative;
   z-index: 40;
   left: auto;
@@ -797,13 +799,13 @@ body[data-page="demo"] #page .hint--slider {
    heading and introduction that describe it.
    -------------------------------------------------------------------------- */
 
-body[data-page="demo"] .stage--pool {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool {
   background: var(--cream);
   color: var(--ink);
   border-top: 1px solid var(--d-rule);
 }
 
-body[data-page="demo"] .stage--pool.stage--ink {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool.stage--ink {
   background:
     radial-gradient(64% 40% at 92% 0%, rgba(94, 230, 216, 0.1), transparent 70%),
     linear-gradient(180deg, #06272f 0%, #072a31 55%, #05202a 100%);
@@ -811,8 +813,8 @@ body[data-page="demo"] .stage--pool.stage--ink {
   border-top-color: var(--d-rule-ink);
 }
 
-body[data-page="demo"] .stage--pool .kit-card,
-body[data-page="demo"] .stage--pool .kit-live {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-card,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-live {
   position: static;
   display: block;
   width: 100%;
@@ -827,7 +829,7 @@ body[data-page="demo"] .stage--pool .kit-live {
   color: inherit;
 }
 
-body[data-page="demo"] .stage--pool .kit-card__title {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-card__title {
   margin: 0 0 clamp(8px, 1.4vw, 12px);
   font-family: var(--font-display);
   font-weight: 900;
@@ -837,7 +839,7 @@ body[data-page="demo"] .stage--pool .kit-card__title {
   color: inherit;
 }
 
-body[data-page="demo"] .stage--pool .kit-card__link {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-card__link {
   color: inherit;
   text-decoration: none;
   border-radius: 6px;
@@ -846,7 +848,7 @@ body[data-page="demo"] .stage--pool .kit-card__link {
 
 /* Copy-link handles beside component headings: a 44 px target that copies a
    shareable #pool-<slug> link (and works as a plain anchor without JS). */
-body[data-page="demo"] .kit-anchor {
+:is(body[data-page="demo"], body[data-page="launch"]) .kit-anchor {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -863,33 +865,33 @@ body[data-page="demo"] .kit-anchor {
   touch-action: manipulation;
 }
 
-body[data-page="demo"] .kit-anchor__icon {
+:is(body[data-page="demo"], body[data-page="launch"]) .kit-anchor__icon {
   display: block;
   width: 16px;
   height: 16px;
 }
 
-body[data-page="demo"] .kit-anchor:hover,
-body[data-page="demo"] .kit-anchor:focus-visible {
+:is(body[data-page="demo"], body[data-page="launch"]) .kit-anchor:hover,
+:is(body[data-page="demo"], body[data-page="launch"]) .kit-anchor:focus-visible {
   opacity: 1;
 }
 
-body[data-page="demo"] .kit-anchor[data-copied="true"] {
+:is(body[data-page="demo"], body[data-page="launch"]) .kit-anchor[data-copied="true"] {
   color: var(--coral);
   opacity: 1;
 }
 
-body[data-page="demo"] .kit-anchor:focus-visible {
+:is(body[data-page="demo"], body[data-page="launch"]) .kit-anchor:focus-visible {
   outline: 3px solid var(--cobalt);
   outline-offset: 2px;
 }
 
-body[data-page="demo"] .stage--pool.stage--ink .kit-anchor:focus-visible,
-body[data-page="demo"] .stage--current .kit-anchor:focus-visible {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool.stage--ink .kit-anchor:focus-visible,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--current .kit-anchor:focus-visible {
   outline-color: #fffdf4;
 }
 
-body[data-page="demo"] .kit-anchor--headline {
+:is(body[data-page="demo"], body[data-page="launch"]) .kit-anchor--headline {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -898,12 +900,12 @@ body[data-page="demo"] .kit-anchor--headline {
 }
 
 /* The site index sits inside a real <nav aria-label="Site index"> landmark. */
-body[data-page="demo"] .site-index-nav {
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index-nav {
   display: block;
   width: 100%;
 }
 
-body[data-page="demo"] .stage--pool .kit-card__link::after {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-card__link::after {
   content: "\2197";
   display: inline-block;
   margin-left: 0.12em;
@@ -916,39 +918,39 @@ body[data-page="demo"] .stage--pool .kit-card__link::after {
   transition: transform 0.18s ease;
 }
 
-body[data-page="demo"] .stage--pool .kit-card__link:hover {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-card__link:hover {
   color: var(--cobalt);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
 
-body[data-page="demo"] .stage--pool .kit-card__link:hover::after {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-card__link:hover::after {
   transform: translate(2px, -2px);
 }
 
-body[data-page="demo"] .stage--pool.stage--ink .kit-card__link:hover {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool.stage--ink .kit-card__link:hover {
   color: var(--wf-w-accent, var(--aqua));
 }
 
-body[data-page="demo"] .stage--pool .kit-card__link:focus-visible,
-body[data-page="demo"] .launch-replay-link:focus-visible,
-body[data-page="demo"] .intro-credit a:focus-visible,
-body[data-page="demo"] .site-index--demo .site-index__home:focus-visible {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-card__link:focus-visible,
+:is(body[data-page="demo"], body[data-page="launch"]) .launch-replay-link:focus-visible,
+:is(body[data-page="demo"], body[data-page="launch"]) .intro-credit a:focus-visible,
+:is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__home:focus-visible {
   outline: 3px solid var(--cobalt);
   outline-offset: 4px;
   border-radius: 6px;
   box-shadow: none;
 }
 
-body[data-page="demo"] .stage--pool.stage--ink .kit-card__link:focus-visible,
-body[data-page="demo"] .stage--launch .launch-replay-link:focus-visible,
-body[data-page="demo"] .stage--index .site-index__home:focus-visible {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool.stage--ink .kit-card__link:focus-visible,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--launch .launch-replay-link:focus-visible,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--index .site-index__home:focus-visible {
   outline-color: #fffdf4;
   box-shadow: 0 0 0 6px var(--ink);
 }
 
-body[data-page="demo"] .stage--pool .kit-intro {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-intro {
   max-width: 58ch;
   margin: 0 0 clamp(10px, 1.8vw, 16px);
   font-size: clamp(15px, 3.9vw, 17.5px);
@@ -956,11 +958,11 @@ body[data-page="demo"] .stage--pool .kit-intro {
   color: var(--d-ink-text);
 }
 
-body[data-page="demo"] .stage--pool.stage--ink .kit-intro {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool.stage--ink .kit-intro {
   color: #e6efeb;
 }
 
-body[data-page="demo"] .stage--pool .kit-card__label {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-card__label {
   display: block;
   margin: 0 0 4px;
   font-family: var(--font-serif);
@@ -972,7 +974,7 @@ body[data-page="demo"] .stage--pool .kit-card__label {
   color: inherit;
 }
 
-body[data-page="demo"] .stage--pool .kit-card__readout {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-card__readout {
   display: block;
   margin-top: clamp(12px, 2vw, 16px);
   font-family: var(--font-mono);
@@ -983,11 +985,11 @@ body[data-page="demo"] .stage--pool .kit-card__readout {
   color: var(--d-ink-mono);
 }
 
-body[data-page="demo"] .stage--pool.stage--ink .kit-card__readout {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool.stage--ink .kit-card__readout {
   color: var(--wf-w-accent, var(--aqua));
 }
 
-body[data-page="demo"] .stage--pool .kit-progress-value {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-progress-value {
   margin-top: 4px;
   font-family: var(--font-display);
   font-weight: 900;
@@ -998,11 +1000,11 @@ body[data-page="demo"] .stage--pool .kit-progress-value {
   font-variant-numeric: tabular-nums;
 }
 
-body[data-page="demo"] .stage--pool.stage--ink .kit-progress-value {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool.stage--ink .kit-progress-value {
   color: var(--sun);
 }
 
-body[data-page="demo"] .stage--pool .kit-card__hint {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-card__hint {
   margin: 12px 0 0;
   font-family: var(--font-mono);
   font-weight: 700;
@@ -1012,11 +1014,11 @@ body[data-page="demo"] .stage--pool .kit-card__hint {
   color: var(--d-ink-mono);
 }
 
-body[data-page="demo"] .stage--pool.stage--ink .kit-card__hint {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool.stage--ink .kit-card__hint {
   color: #d9ebe7;
 }
 
-body[data-page="demo"] .stage--pool .kit-card__copy {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-card__copy {
   max-width: 56ch;
   margin: 0 0 4px;
   font-size: clamp(15px, 3.8vw, 18px);
@@ -1024,15 +1026,15 @@ body[data-page="demo"] .stage--pool .kit-card__copy {
   color: var(--d-ink-text);
 }
 
-body[data-page="demo"] .stage--pool.stage--ink .kit-card__copy {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool.stage--ink .kit-card__copy {
   color: #e6efeb;
 }
 
 /* Rows inside a band become stacked columns, never text beside a control. */
-body[data-page="demo"] .stage--pool .kit-switch-row,
-body[data-page="demo"] .stage--pool .kit-check-row,
-body[data-page="demo"] .stage--pool .kit-progress-head,
-body[data-page="demo"] .stage--pool .kit-progress-foot {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-switch-row,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-check-row,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-progress-head,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-progress-foot {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1042,57 +1044,57 @@ body[data-page="demo"] .stage--pool .kit-progress-foot {
   margin: 0;
 }
 
-body[data-page="demo"] .stage--pool .kit-switch-row > div,
-body[data-page="demo"] .stage--pool .kit-check-copy,
-body[data-page="demo"] .stage--pool .kit-progress-head > div {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-switch-row > div,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-check-copy,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-progress-head > div {
   min-width: 0;
   max-width: 100%;
 }
 
-body[data-page="demo"] .stage--pool .kit-progress-head .kit-card__label {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-progress-head .kit-card__label {
   margin-bottom: 0;
 }
 
-body[data-page="demo"] .stage--pool .kit-progress-foot {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-progress-foot {
   margin-top: clamp(14px, 2.2vw, 18px);
 }
 
-body[data-page="demo"] .stage--pool .kit-progress-foot .kit-card__hint {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-progress-foot .kit-card__hint {
   margin: 0;
 }
 
-body[data-page="demo"] .stage--pool .kit-live > .wf-pool {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-live > .wf-pool {
   margin-top: clamp(14px, 2.2vw, 18px);
 }
 
-body[data-page="demo"] .stage--pool .kit-progress-head + .wf-pool {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-progress-head + .wf-pool {
   margin-top: clamp(14px, 2.2vw, 18px);
 }
 
-body[data-page="demo"] .stage--pool .wf-pool--progress,
-body[data-page="demo"] .stage--pool .wf-pool--meter {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .wf-pool--progress,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .wf-pool--meter {
   height: clamp(34px, 4.6vw, 44px);
   min-height: 34px;
   margin-top: clamp(14px, 2.2vw, 18px);
 }
 
-body[data-page="demo"] .stage--pool .kit-disclosure-row {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-disclosure-row {
   margin-top: clamp(12px, 2vw, 16px);
 }
 
-body[data-page="demo"] .stage--pool .kit-panels {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-panels {
   margin-top: clamp(14px, 2.2vw, 18px);
 }
 
-body[data-page="demo"] .stage--pool .kit-panel {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-panel {
   width: 100%;
   max-width: 760px;
   padding: clamp(14px, 2.2vw, 20px) clamp(16px, 2.6vw, 24px);
   border-radius: 18px;
 }
 
-body[data-page="demo"] .stage--pool .wf-pool--radios > [data-water] > label,
-body[data-page="demo"] .stage--pool .wf-pool--toggle > [data-water] > button {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .wf-pool--radios > [data-water] > label,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .wf-pool--toggle > [data-water] > button {
   min-height: 48px;
 }
 
@@ -1100,12 +1102,12 @@ body[data-page="demo"] .stage--pool .wf-pool--toggle > [data-water] > button {
    dark plate behind the water), so the shared scrim runs deeper on the demo
    page: light button labels keep AA over the brightest crest in every theme
    and in both the WebGL surface and the CSS still-water fallback. */
-body[data-page="demo"] .stage--pool .wf-pool--toggle::before {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .wf-pool--toggle::before {
   --wf-scrim: 72%;
 }
 
 /* Buttons that trigger a state change: quiet lift on hover, press on tap. */
-body[data-page="demo"] .kit-btn {
+:is(body[data-page="demo"], body[data-page="launch"]) .kit-btn {
   min-height: 48px;
   padding: 0 22px;
   border: 2px solid var(--ink);
@@ -1120,44 +1122,44 @@ body[data-page="demo"] .kit-btn {
   transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 
-body[data-page="demo"] .kit-btn:hover {
+:is(body[data-page="demo"], body[data-page="launch"]) .kit-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 5px 0 rgba(7, 42, 49, 0.28);
 }
 
-body[data-page="demo"] .kit-btn:active {
+:is(body[data-page="demo"], body[data-page="launch"]) .kit-btn:active {
   transform: translateY(1px);
   box-shadow: 0 2px 0 rgba(7, 42, 49, 0.28);
 }
 
-body[data-page="demo"] .kit-btn:focus-visible {
+:is(body[data-page="demo"], body[data-page="launch"]) .kit-btn:focus-visible {
   outline: 3px solid var(--cobalt);
   outline-offset: 3px;
   box-shadow: 0 3px 0 rgba(7, 42, 49, 0.28);
 }
 
-body[data-page="demo"] .stage--ink .kit-btn,
-body[data-page="demo"] .stage--launch .kit-btn {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--ink .kit-btn,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--launch .kit-btn {
   border-color: var(--cream-hi);
   background: var(--cream-hi);
   color: var(--ink);
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.42);
 }
 
-body[data-page="demo"] .stage--ink .kit-btn:hover {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--ink .kit-btn:hover {
   background: var(--sun);
   border-color: var(--sun);
   color: var(--ink);
   box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42);
 }
 
-body[data-page="demo"] .stage--ink .kit-btn:active,
-body[data-page="demo"] .stage--launch .kit-btn:active {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--ink .kit-btn:active,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--launch .kit-btn:active {
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.42);
 }
 
-body[data-page="demo"] .stage--ink .kit-btn:focus-visible,
-body[data-page="demo"] .stage--launch .kit-btn:focus-visible {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--ink .kit-btn:focus-visible,
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--launch .kit-btn:focus-visible {
   outline-color: #fffdf4;
   box-shadow: 0 0 0 6px var(--ink);
 }
@@ -1166,18 +1168,18 @@ body[data-page="demo"] .stage--launch .kit-btn:focus-visible {
    STAGE 16 — THE LAUNCH SCREEN (dark, single stacked call to action)
    -------------------------------------------------------------------------- */
 
-body[data-page="demo"] .stage--launch {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--launch {
   background:
     radial-gradient(70% 42% at 88% 0%, rgba(94, 230, 216, 0.14), transparent 70%),
     linear-gradient(180deg, #082f39 0%, #04181f 100%);
   color: var(--cream);
 }
 
-body[data-page="demo"] .stage--launch .kit-intro {
+:is(body[data-page="demo"], body[data-page="launch"]) .stage--launch .kit-intro {
   color: #e6efeb;
 }
 
-body[data-page="demo"] .launch-replay-row {
+:is(body[data-page="demo"], body[data-page="launch"]) .launch-replay-row {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1186,7 +1188,7 @@ body[data-page="demo"] .launch-replay-row {
   margin: clamp(8px, 1.6vw, 14px) 0 0;
 }
 
-body[data-page="demo"] .launch-replay-row .kit-btn {
+:is(body[data-page="demo"], body[data-page="launch"]) .launch-replay-row .kit-btn {
   min-height: 48px;
   padding: 0 22px;
   border-color: var(--cream-hi);
@@ -1197,31 +1199,31 @@ body[data-page="demo"] .launch-replay-row .kit-btn {
   transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
-body[data-page="demo"] .launch-replay-row .kit-btn:hover {
+:is(body[data-page="demo"], body[data-page="launch"]) .launch-replay-row .kit-btn:hover {
   transform: translateY(-2px);
   background: var(--sun);
   border-color: var(--sun);
   box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42);
 }
 
-body[data-page="demo"] .launch-replay-row .kit-btn:active {
+:is(body[data-page="demo"], body[data-page="launch"]) .launch-replay-row .kit-btn:active {
   transform: translateY(1px);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.42);
 }
 
-body[data-page="demo"] .launch-replay-row .kit-btn:focus-visible {
+:is(body[data-page="demo"], body[data-page="launch"]) .launch-replay-row .kit-btn:focus-visible {
   outline: 3px solid #fffdf4;
   outline-offset: 3px;
   box-shadow: 0 0 0 6px var(--ink);
 }
 
-body[data-page="demo"] .launch-replay-note {
+:is(body[data-page="demo"], body[data-page="launch"]) .launch-replay-note {
   font-size: clamp(10px, 2.4vw, 12px);
   letter-spacing: 0.11em;
   color: #cfe6e2;
 }
 
-body[data-page="demo"] .launch-replay-link {
+:is(body[data-page="demo"], body[data-page="launch"]) .launch-replay-link {
   min-height: 44px;
   padding: 0;
   font-size: clamp(11px, 2.6vw, 13px);
@@ -1229,7 +1231,7 @@ body[data-page="demo"] .launch-replay-link {
   color: var(--cream-hi);
 }
 
-body[data-page="demo"] .launch-replay-link:hover {
+:is(body[data-page="demo"], body[data-page="launch"]) .launch-replay-link:hover {
   color: var(--wf-w-accent, var(--aqua));
 }
 
@@ -1237,7 +1239,7 @@ body[data-page="demo"] .launch-replay-link:hover {
    COLOPHON — single column bookend, clears the fixed theme dock
    -------------------------------------------------------------------------- */
 
-body[data-page="demo"] .colophon {
+:is(body[data-page="demo"], body[data-page="launch"]) .colophon {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1249,11 +1251,11 @@ body[data-page="demo"] .colophon {
   color: var(--ink);
 }
 
-body[data-page="demo"] .colophon__brand {
+:is(body[data-page="demo"], body[data-page="launch"]) .colophon__brand {
   font-size: clamp(32px, 7vw, 64px);
 }
 
-body[data-page="demo"] .colophon__copy {
+:is(body[data-page="demo"], body[data-page="launch"]) .colophon__copy {
   order: 2;
   max-width: 58ch;
   margin: 0;
@@ -1262,7 +1264,7 @@ body[data-page="demo"] .colophon__copy {
   color: var(--d-ink-text);
 }
 
-body[data-page="demo"] .colophon__meta {
+:is(body[data-page="demo"], body[data-page="launch"]) .colophon__meta {
   order: 3;
   font-size: clamp(10px, 2.4vw, 12px);
   line-height: 1.75;
@@ -1273,7 +1275,7 @@ body[data-page="demo"] .colophon__meta {
 
 /* Linked footer: project links (repository, author, email) and site links
    (documentation, plain example, back to the site index). */
-body[data-page="demo"] .colophon__links {
+:is(body[data-page="demo"], body[data-page="launch"]) .colophon__links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1287,17 +1289,17 @@ body[data-page="demo"] .colophon__links {
   color: var(--d-ink-mono);
 }
 
-body[data-page="demo"] .colophon__links--project {
+:is(body[data-page="demo"], body[data-page="launch"]) .colophon__links--project {
   order: 1;
 }
 
-body[data-page="demo"] .colophon__links--site {
+:is(body[data-page="demo"], body[data-page="launch"]) .colophon__links--site {
   order: 4;
   padding-top: clamp(10px, 2vw, 16px);
   border-top: 1.5px solid rgba(7, 42, 49, 0.22);
 }
 
-body[data-page="demo"] .colophon__link {
+:is(body[data-page="demo"], body[data-page="launch"]) .colophon__link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -1309,17 +1311,17 @@ body[data-page="demo"] .colophon__link {
   text-underline-offset: 3px;
 }
 
-body[data-page="demo"] .colophon__link:hover {
+:is(body[data-page="demo"], body[data-page="launch"]) .colophon__link:hover {
   color: var(--ink);
 }
 
-body[data-page="demo"] .colophon__link:focus-visible {
+:is(body[data-page="demo"], body[data-page="launch"]) .colophon__link:focus-visible {
   outline: 3px solid var(--cobalt);
   outline-offset: 3px;
   border-radius: 4px;
 }
 
-body[data-page="demo"] .colophon__links__dot {
+:is(body[data-page="demo"], body[data-page="launch"]) .colophon__links__dot {
   color: var(--coral);
 }
 
@@ -1328,74 +1330,74 @@ body[data-page="demo"] .colophon__links__dot {
    -------------------------------------------------------------------------- */
 
 @media (min-width: 700px) {
-  body[data-page="demo"] .hero-script {
+  :is(body[data-page="demo"], body[data-page="launch"]) .hero-script {
     margin-left: calc(var(--d-gutter) + 2vw);
   }
 }
 
 @media (min-width: 1000px) {
-  body[data-page="demo"] {
+  :is(body[data-page="demo"], body[data-page="launch"]) {
     --d-section-y: clamp(52px, 5vw, 64px);
   }
 
-  body[data-page="demo"] .hero-title {
+  :is(body[data-page="demo"], body[data-page="launch"]) .hero-title {
     font-size: clamp(104px, 12.6vw, 200px);
   }
 
-  body[data-page="demo"] .hero-script {
+  :is(body[data-page="demo"], body[data-page="launch"]) .hero-script {
     font-size: clamp(56px, 6.6vw, 84px);
   }
 
-  body[data-page="demo"] .hero-copy {
+  :is(body[data-page="demo"], body[data-page="launch"]) .hero-copy {
     font-size: clamp(18px, 1.7vw, 23px);
   }
 
-  body[data-page="demo"] .hero-frame > .hint--button,
-  body[data-page="demo"] #page .hint--slider {
+  :is(body[data-page="demo"], body[data-page="launch"]) .hero-frame > .hint--button,
+  :is(body[data-page="demo"], body[data-page="launch"]) #page .hint--slider {
     font-size: 12.5px;
   }
 
-  body[data-page="demo"] .stage--pool .kit-card__title {
+  :is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-card__title {
     font-size: clamp(30px, 2.9vw, 38px);
   }
 
-  body[data-page="demo"] .kit-title {
+  :is(body[data-page="demo"], body[data-page="launch"]) .kit-title {
     font-size: clamp(40px, 4.4vw, 56px);
   }
 
-  body[data-page="demo"] .intro-title {
+  :is(body[data-page="demo"], body[data-page="launch"]) .intro-title {
     font-size: clamp(44px, 4.8vw, 64px);
   }
 
-  body[data-page="demo"] .current-title__script {
+  :is(body[data-page="demo"], body[data-page="launch"]) .current-title__script {
     font-size: clamp(34px, 3.8vw, 54px);
   }
 
-  body[data-page="demo"] .current-title__big {
+  :is(body[data-page="demo"], body[data-page="launch"]) .current-title__big {
     font-size: clamp(56px, 7.6vw, 104px);
   }
 
-  body[data-page="demo"] .stage--pool .kit-intro {
+  :is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-intro {
     font-size: 17.5px;
   }
 
-  body[data-page="demo"] .stage--pool .kit-card__label {
+  :is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-card__label {
     font-size: 28px;
   }
 
-  body[data-page="demo"] .stage--pool .kit-card__hint {
+  :is(body[data-page="demo"], body[data-page="launch"]) .stage--pool .kit-card__hint {
     font-size: 12px;
   }
 
-  body[data-page="demo"] .site-index--demo .site-index__link {
+  :is(body[data-page="demo"], body[data-page="launch"]) .site-index--demo .site-index__link {
     font-size: 18px;
   }
 
-  body[data-page="demo"] .colophon__brand {
+  :is(body[data-page="demo"], body[data-page="launch"]) .colophon__brand {
     font-size: clamp(44px, 4.6vw, 64px);
   }
 
-  body[data-page="demo"] .colophon__copy {
+  :is(body[data-page="demo"], body[data-page="launch"]) .colophon__copy {
     font-size: 17px;
   }
 }

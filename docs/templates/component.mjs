@@ -1,13 +1,16 @@
 /**
  * Component page template: /docs/<slug>/ for the forty-six controls and the
- * launch screen (page 47). Order: breadcrumb → kicker + h1 + lede → live
- * sample (also the page's Waterflow capture root, #page) → what it does →
- * use it for / not for → options → markup & examples → API → accessibility →
- * related → previous/next pager, with an "On this page" rail on desktop.
+ * launch screen (page 47). LiquidGlass-style anatomy:
+ *
+ *   breadcrumb → kicker + h1 + lede → description (What it does) → live
+ *   sample with its markup → Use it for / Not for → Installation → Usage →
+ *   Examples → API reference table → Accessibility → previous/next pager,
+ *   with a grouped sidebar on the left and an "On this page" rail on the
+ *   right from 1280 px (phone drawer below that).
  */
 
 import { COMPONENT_PAGES, componentHref } from '../manifest.mjs';
-import { docsNav, docFooter, codeBlock, esc, stripTags } from './shell.mjs';
+import { sidebarNav, docsNav, docFooter, codeBlock, esc } from './shell.mjs';
 
 const CSS_KINDS = {
   'toggle-group': 'toggle',
@@ -28,6 +31,9 @@ const CSS_KINDS = {
 };
 const cssKind = (slug) => CSS_KINDS[slug] || slug;
 
+const INSTALL_SNIPPET = `<link rel="stylesheet" href="dist/waterflow.css" />
+<script type="module" src="dist/waterflow.js"></script>`;
+
 /** Remove the kit-card title heading from a component's live markup. */
 function stripTitle(live, slug) {
   const re = /<h3 class="kit-card__title" id="[^"]+">[^<]+<\/h3>\n?/;
@@ -46,12 +52,13 @@ function indent(text, spaces) {
 export function componentToc(mod) {
   return [
     { id: 'what-it-does', label: 'What it does' },
+    { id: 'live-sample', label: 'Live sample' },
     { id: 'use-it-for', label: 'Use it for / Not for' },
-    { id: 'options', label: 'Options' },
-    { id: 'markup-examples', label: 'Markup & examples' },
-    { id: 'api', label: 'API' },
+    { id: 'installation', label: 'Installation' },
+    { id: 'usage', label: 'Usage' },
+    { id: 'examples', label: 'Examples' },
+    { id: 'api', label: 'API reference' },
     { id: 'accessibility', label: 'Accessibility' },
-    { id: 'related', label: 'Related' },
   ];
 }
 
@@ -76,9 +83,9 @@ export function renderComponent({ page, mod }) {
   const sampleBody = stripTitle(mod.live, slug);
   const toastDock =
     slug === 'toast'
-      ? `\n        <div class="toast-dock toast-dock--inline" data-water-ui>
-          <output id="demo-toast" data-water aria-live="polite" aria-atomic="true"></output>
-        </div>`
+      ? `\n          <div class="toast-dock toast-dock--inline" data-water-ui>
+            <output id="demo-toast" data-water aria-live="polite" aria-atomic="true"></output>
+          </div>`
       : '';
 
   const useItems = (mod.useFor || []).map((item) => `          <li>${item}</li>`).join('\n');
@@ -89,22 +96,13 @@ export function renderComponent({ page, mod }) {
         `          <div class="doc-dl__row">\n            <dt>${row.term}</dt>\n            <dd>${row.html}</dd>\n          </div>`
     )
     .join('\n');
-  const codeBlocks = (mod.code || []).map((block, i) => codeBlock(block, i)).join('\n');
+  const codeAll = mod.code || [];
+  const liveCode = codeAll.length ? codeBlock(codeAll[0], 0) : '';
+  const exampleBlocks = codeAll.slice(1).map((block, i) => codeBlock(block, i + 1)).join('\n');
   const apiRows = (mod.api || [])
     .map(([member, desc]) => `            <tr><th scope="row"><code>${esc(member)}</code></th><td>${desc}</td></tr>`)
     .join('\n');
   const a11yItems = (mod.a11y || []).map((item) => `          <li>${item}</li>`).join('\n');
-
-  const related = [];
-  if (prev) related.push({ href: componentHref(prev.slug), num: prev.num, name: prev.name, note: 'Previous component' });
-  if (next) related.push({ href: componentHref(next.slug), num: next.num, name: next.name, note: 'Next component' });
-  related.push({ href: '/docs/api/', num: 'API', name: 'API reference', note: 'Every option, member, event and styling hook' });
-  const relatedCards = related
-    .map(
-      (r) =>
-        `        <a class="doc-card" href="${r.href}"><span class="doc-card__kicker">${esc(r.note)}</span><span class="doc-card__title">${r.num && r.num !== 'API' ? `<span class="doc-card__num">${esc(r.num)}</span> ` : ''}${esc(r.name)}</span></a>`
-    )
-    .join('\n');
 
   const pagerPrev = prev
     ? `<a class="doc-pager__link doc-pager__link--prev" href="${componentHref(prev.slug)}" rel="prev"><span class="doc-pager__dir">← Previous</span><span class="doc-pager__name"><span class="doc-pager__num">${esc(prev.num)}</span> ${esc(prev.name)}</span></a>`
@@ -117,11 +115,10 @@ export function renderComponent({ page, mod }) {
 
   return `<main class="doc-main" id="doc-main" tabindex="-1">
   <div class="doc-layout">
-    ${docsNav(componentHref(slug))}
+    ${sidebarNav(componentHref(slug))}
     <article class="doc-article">
       <nav class="doc-breadcrumb" aria-label="Breadcrumb">
         <ol>
-          <li><a href="/">Demo</a></li>
           <li><a href="/docs/">Docs</a></li>
           <li><span aria-current="page">${esc(name)}</span></li>
         </ol>
@@ -133,15 +130,19 @@ export function renderComponent({ page, mod }) {
         <p class="doc-lede">${esc(page.summary)}</p>
       </header>
 
-      <section class="kit-card kit-card--${cssKind(slug)} doc-sample" id="page" aria-label="Live sample: ${esc(name)}">
-        <div class="kit-live">
-${indent(sampleBody, 10)}
-        </div>${toastDock}
-      </section>
-
       <section class="doc-section" aria-labelledby="what-it-does">
         <h2 id="what-it-does">What it does</h2>
         ${mod.what}
+      </section>
+
+      <section class="doc-section doc-section--live" aria-labelledby="live-sample">
+        <h2 id="live-sample">Live sample</h2>
+        <div class="kit-card kit-card--${cssKind(slug)} doc-sample" id="page" aria-label="Live sample: ${esc(name)}">
+          <div class="kit-live">
+${indent(sampleBody, 12)}
+          </div>${toastDock}
+        </div>
+${liveCode}
       </section>
 
       <section class="doc-section" aria-labelledby="use-it-for">
@@ -162,20 +163,26 @@ ${notItems}
         </div>
       </section>
 
-      <section class="doc-section" aria-labelledby="options">
-        <h2 id="options">Options</h2>
+      <section class="doc-section" aria-labelledby="installation">
+        <h2 id="installation">Installation</h2>
+        <p>Load the stylesheet and the module script in your page — no build step is needed. The plain script tag, the UMD global and bundler setup are covered in the <a href="/docs/#install">Introduction</a>.</p>
+        ${codeBlock({ label: 'index.html', code: INSTALL_SNIPPET })}
+      </section>
+
+      <section class="doc-section" aria-labelledby="usage">
+        <h2 id="usage">Usage</h2>
         <dl class="doc-dl">
 ${optionRows}
         </dl>
       </section>
 
-      <section class="doc-section" aria-labelledby="markup-examples">
-        <h2 id="markup-examples">Markup &amp; examples</h2>
-${codeBlocks}
+      <section class="doc-section" aria-labelledby="examples">
+        <h2 id="examples">Examples</h2>
+${exampleBlocks}
       </section>
 
       <section class="doc-section" aria-labelledby="api">
-        <h2 id="api">API</h2>
+        <h2 id="api">API reference</h2>
         <div class="table-scroll" role="region" aria-label="API reference table" tabindex="0">
           <table class="doc-table">
             <thead>
@@ -195,13 +202,6 @@ ${a11yItems}
         </ul>
       </section>
 
-      <section class="doc-section" aria-labelledby="related">
-        <h2 id="related">Related</h2>
-        <div class="doc-cards">
-${relatedCards}
-        </div>
-      </section>
-
       <nav class="doc-pager" aria-label="Component pages">
         ${pagerPrev}
         ${pagerNext}
@@ -209,6 +209,7 @@ ${relatedCards}
     </article>
     ${toc}
   </div>
+  ${docsNav(componentHref(slug))}
   ${docFooter()}
 </main>`;
 }

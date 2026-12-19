@@ -114,7 +114,7 @@ uniform vec3 uDeep;         // deep-water mix colour
 uniform vec3 uBase;         // theme base colour (progress fill gradient)
 uniform vec3 uMid;          // theme mid colour (progress fill gradient front)
 uniform vec3 uHi;           // caustic / ribbon / waterline / rim highlight colour
-uniform vec3 uHover;        // xy: pointer in pool uv (0..1), z: hover 0..1 (Button only)
+uniform vec3 uHover;        // xy: pointer in pool uv (0..1), z: hover 0..1 (every hoverable pool)
 
 ${COMMON}
 
@@ -197,9 +197,15 @@ void main() {
   float aspect = uPoolSize.x / uPoolSize.y;
   vec2 luv = vRel / uPoolSize + 0.5;
 
-  // Pointer hover lens (Button only): the surface domes up under the cursor.
-  float hoverAmt = (uKind == 0) ? clamp(uHover.z, 0.0, 1.0) : 0.0;
-  vec2 hoverD = (luv - uHover.xy) * vec2(aspect, 1.0);
+  // Pointer hover lens: the surface domes up under the cursor. Every hoverable
+  // pool sets uHover.z; display-only pools never do, so their lens is zero.
+  // Button keeps its exact height-relative geometry; other pools use their
+  // short side clamped to 28-56 px so a 56 px control gets a button-sized lens
+  // and tall lists/tables keep the same scale instead of ballooning.
+  float hoverAmt = clamp(uHover.z, 0.0, 1.0);
+  vec2 hoverPx = vRel - (uHover.xy - 0.5) * uPoolSize;
+  float hoverUnit = (uKind == 0) ? uPoolSize.y : clamp(min(uPoolSize.x, uPoolSize.y), 28.0, 56.0);
+  vec2 hoverD = hoverPx / hoverUnit;
   float hoverR = length(hoverD);
 
   // --- wave field + shallow resting lens --------------------------------
@@ -798,9 +804,9 @@ void main() {
     col += hiSoft() * exp(-dot(dv, dv) * 5.0) * 0.06;
   }
 
-  // --- button hover: a meniscus ring, a soft centre and a small glint ------
-  if (uKind == 0) {
-    // Deepen the water slightly under the lens so the label keeps its contrast.
+  // --- hover lens: a meniscus ring, a soft centre and a small glint --------
+  if (hoverAmt > 0.001) {
+    // Deepen the water slightly under the lens so any label keeps its contrast.
     col *= mix(1.0, 0.88, hoverAmt);
     float ringD = (hoverR - 0.3) * 5.2;
     col += hiMix(0.35) * exp(-ringD * ringD) * 0.12 * hoverAmt;

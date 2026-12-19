@@ -1,0 +1,1547 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#072a31" />
+  <title>Waterflow UI — live water components demo (test fixture)</title>
+  <meta name="description" content="Waterflow UI opens with a water launch screen and a single way in: press Dive in and the documentation opens. Forty-six real, accessible HTML controls whose pools bend a live snapshot of the page, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass." />
+  <link rel="canonical" href="https://waterflowui.loc.cc/tests/fixtures/demo.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Waterflow UI" />
+  <meta property="og:title" content="Waterflow UI — live water components demo (test fixture)" />
+  <meta property="og:description" content="Waterflow UI opens with a water launch screen and a single way in: press Dive in and the documentation opens. Forty-six real, accessible HTML controls whose pools bend a live snapshot of the page, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass." />
+  <meta property="og:url" content="https://waterflowui.loc.cc/tests/fixtures/demo.html" />
+  <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+  <link rel="stylesheet" href="/dist/waterflow.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/demo/demo.css" />
+  <noscript><style>
+.site-index [role="tablist"],
+.site-index__jump-label,
+.site-index__select { display: none !important; }
+.site-index__select-wrap::after { content: none !important; display: none !important; }
+.site-index [role="tabpanel"][hidden] { display: block !important; }
+.site-index__panel-title { display: block !important; }
+.site-index [role="tabpanel"] + [role="tabpanel"] { margin-top: 18px; }
+body[data-page="docs"] .docs-nav {
+  position: static !important;
+  inset: auto !important;
+  z-index: auto !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 0 24px !important;
+  transform: none !important;
+  pointer-events: auto !important;
+  overflow: visible !important;
+}
+body[data-page="docs"] .docs-nav__scrim,
+body[data-page="docs"] .docs-nav__close,
+body[data-page="docs"] .docs-nav__toggle { display: none !important; }
+body[data-page="docs"] .docs-nav__panel {
+  position: static !important;
+  width: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 0 !important;
+  transform: none !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+body[data-page="docs"] .docs-nav__head { display: none !important; }
+body[data-page="docs"] .doc-layout > .docs-nav { top: 0 !important; }
+/* Without JavaScript the grouped sidebar is a plain in-flow list at every
+   width, so every page stays reachable. */
+body[data-page="docs"] .doc-sidebar {
+  display: block !important;
+  position: static !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 16px 0 0 !important;
+}
+</style></noscript>
+</head>
+<body data-page="demo" data-doc="demo">
+<a class="skip-link" href="#page">Skip to content</a>
+<main class="page" id="page" tabindex="-1" data-water-root>
+  <!-- ============================================================
+       STAGE 01 — WATER BUTTON (first screen: headline, copy, one pool)
+       ============================================================ -->
+  <section class="stage stage--hero" id="pool-button" aria-labelledby="hero-title" data-water-band="lazy" data-lazy>
+    <div class="hero-frame">
+    <header class="masthead" data-water-ui>
+      <span class="brand-lockup">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" class="brand-mark" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="wf-c1-hm-tile">
+              <rect x="2" y="2" width="60" height="60" rx="16"/>
+            </clipPath>
+            <clipPath id="wf-c1-hm-wave">
+              <path d="M 0 32 C 12 24, 22 24, 32 31 C 42 38, 52 38, 64 30 L 64 64 L 0 64 Z"/>
+            </clipPath>
+            <clipPath id="wf-c1-hm-above">
+              <path d="M 0 0 L 64 0 L 64 30 C 52 38, 42 38, 32 31 C 22 24, 12 24, 0 32 Z"/>
+            </clipPath>
+            <linearGradient id="wf-c1-hm-bg" x1="0" y1="2" x2="0" y2="62" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0a353e"/>
+              <stop offset="100%" stop-color="#041c22"/>
+            </linearGradient>
+            <linearGradient id="wf-c1-hm-water" x1="0" y1="24" x2="0" y2="62" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" style="stop-color:var(--wf-w-accent,#5ee6d8)" stop-color="#5ee6d8" stop-opacity="0.92"/>
+              <stop offset="36%" style="stop-color:var(--wf-w-mid,#27b0b3)" stop-color="#27b0b3" stop-opacity="0.92"/>
+              <stop offset="72%" style="stop-color:var(--wf-w-base,#0c8b96)" stop-color="#0c8b96" stop-opacity="0.95"/>
+              <stop offset="100%" style="stop-color:var(--wf-w-deep,#04505f)" stop-color="#04505f" stop-opacity="0.98"/>
+            </linearGradient>
+            <linearGradient id="wf-c1-hm-caustic" x1="0" y1="24" x2="0" y2="62" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" style="stop-color:var(--wf-w-hi,#b8fff4)" stop-color="#b8fff4" stop-opacity="0.58"/>
+              <stop offset="100%" style="stop-color:var(--wf-w-light,#9ef2e8)" stop-color="#9ef2e8" stop-opacity="0.18"/>
+            </linearGradient>
+          </defs>
+          <g clip-path="url(#wf-c1-hm-tile)">
+            <rect x="2" y="2" width="60" height="60" fill="url(#wf-c1-hm-bg)"/>
+            <!-- Unbent cream stripes above water, clipped at the waterline -->
+            <g fill="#f4ead7" clip-path="url(#wf-c1-hm-above)">
+              <path d="M 15.8 2 L 23.8 2 L 12.4 40 L 4.4 40 Z"/>
+              <path d="M 32.8 2 L 40.8 2 L 29.4 40 L 21.4 40 Z"/>
+              <path d="M 49.8 2 L 57.8 2 L 46.4 40 L 38.4 40 Z"/>
+            </g>
+            <!-- Water pool & refracted submerged stripes -->
+            <g clip-path="url(#wf-c1-hm-wave)">
+              <rect x="2" y="24" width="60" height="38" fill="url(#wf-c1-hm-water)"/>
+              <g fill="url(#wf-c1-hm-caustic)">
+                <path d="M 7.69 20 L 15.69 20 L 20.49 68 L 12.49 68 Z"/>
+                <path d="M 23.72 20 L 31.72 20 L 36.52 68 L 28.52 68 Z"/>
+                <path d="M 38.17 20 L 46.17 20 L 50.97 68 L 42.97 68 Z"/>
+              </g>
+            </g>
+            <!-- Meniscus shadow and luminous crest -->
+            <path d="M 0 32 C 12 24, 22 24, 32 31 C 42 38, 52 38, 64 30" transform="translate(0, 2)" fill="none" stroke="#041c22" stroke-opacity="0.32" stroke-width="3"/>
+            <path d="M 0 32 C 12 24, 22 24, 32 31 C 42 38, 52 38, 64 30" fill="none" stroke="#b8fff4" style="stroke:var(--wf-w-hi,#b8fff4)" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+          <!-- Subtle inner rim -->
+          <rect x="2.625" y="2.625" width="58.75" height="58.75" rx="15.375" fill="none" stroke="#b8fff4" style="stroke:var(--wf-w-hi,#b8fff4)" stroke-opacity="0.22" stroke-width="1.25"/>
+        </svg>
+        <span class="brand">WATERFLOW<sup>°</sup></span>
+      </span>
+      <span class="status-pill" id="wf-status" data-mode="booting" title="Renderer status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="wf-status-text">WAKING WATER</span>
+      </span>
+      <a class="docs-nav__toggle" href="/docs/" aria-label="Open the documentation">
+        <span class="docs-nav__toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+      </a>
+    </header>
+
+    <div class="hero-paper" aria-hidden="true"></div>
+
+    <p class="hero-eyebrow" aria-hidden="true">A WATER-SURFACE STUDY <span>·</span> Nº 001</p>
+
+    <h1 class="hero-title" id="hero-title" aria-label="Water that flows.">
+      <span class="hero-title__line hero-title__line--ink" aria-hidden="true">WATER</span>
+      <span class="hero-title__line hero-title__line--blue" aria-hidden="true">THAT<span class="hero-title__dot">.</span></span>
+    </h1>
+
+    <p class="hero-script" aria-hidden="true">flows.</p>
+
+    <p class="hero-copy">Water is the material. Each control is a shallow pool, and the page behind bends wherever the surface moves.</p>
+    <p class="hero-fact">FORTY-SIX LIVE CONTROLS <span>·</span> EIGHT THEMES <span>·</span> ONE WEBGL2 CANVAS</p>
+    <p class="hero-docs"><a class="hero-docs__link" href="/docs/">Documentation →</a></p>
+
+    <div class="hero-band" aria-hidden="true"></div>
+    <button type="button" class="wf-button" id="dive-button" data-water aria-describedby="button-hint">
+      <span class="wf-button__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M12 2.6C8.5 8.1 5.4 12.2 5.4 15.7a6.6 6.6 0 0 0 13.2 0C18.6 12.2 15.5 8.1 12 2.6Z" fill="currentColor" />
+          <path class="wf-button__icon-shine" d="M8.6 15.8c.2 1.6 1.3 2.7 2.9 2.9" fill="none" stroke="rgba(4,54,67,.55)" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+      </span>
+      <span class="wf-button__label" id="dive-label" data-water-label>Dive in</span>
+    </button>
+    <p class="hint hint--button" id="button-hint" data-water-ui>PRESS TO OPEN THE DOCUMENTATION</p>
+
+    <p class="hero-links"><a class="hero-links__link" href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a><span class="hero-links__dot" aria-hidden="true">·</span><a class="hero-links__link" href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer">Author <span aria-hidden="true">↗</span></a><span class="hero-links__dot" aria-hidden="true">·</span><a class="hero-links__link" href="mailto:Maplemule10001@gmail.com">Email</a></p>
+
+    <div class="tide-band" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 02 — THE SITE INDEX
+       The shared navigation, built from Waterflow Tabs + Select.
+       The tablist and jump select are live [data-water] controls inside
+       the #page capture root, so Waterflow mounts them like any other
+       control; every destination is a real link inside the tab panels.
+       ============================================================ -->
+  <section class="stage stage--index" id="site-index" aria-labelledby="site-index-title">
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">SITE INDEX · FIFTY-TWO PAGES</p>
+      <h2 class="kit-title" id="site-index-title">Find your way</h2>
+      <p class="kit-intro">Switch the tabs to browse every page as real links, or use the jump list to go straight there. The same index sits in the docs sidebar and phone drawer.</p>
+      <nav class="site-index-nav" aria-label="Site index">
+        <div class="site-index site-index--demo" data-site-index="water">
+                <div class="site-index__jump">
+                  <div class="site-index__jump-head">
+                    <label class="site-index__jump-label" for="site-jump">Jump to a page</label>
+                    <a class="site-index__home" href="/" aria-current="page"><span class="site-index__name">Home</span><span class="site-index__arrow" aria-hidden="true">→</span></a>
+                  </div>
+                  <div class="site-index__select-wrap">
+                    <select class="site-index__select" id="site-jump" data-site-jump data-water>
+                  <optgroup label="Get started">
+        <option value="/docs/">Introduction</option>
+                    <option value="/docs/themes/">Themes</option>
+                    <option value="/docs/api/">API</option>
+                    <option value="/docs/browser-support/">Browser support</option>
+                  </optgroup>
+                  <optgroup label="Components">
+        <option value="/docs/button/">Button</option>
+                    <option value="/docs/slider/">Slider</option>
+                    <option value="/docs/switch/">Switch</option>
+                    <option value="/docs/tabs/">Tabs</option>
+                    <option value="/docs/progress/">Progress</option>
+                    <option value="/docs/toast/">Toast</option>
+                    <option value="/docs/field/">Field</option>
+                    <option value="/docs/radios/">Radios</option>
+                    <option value="/docs/disclosure/">Disclosure</option>
+                    <option value="/docs/meter/">Meter</option>
+                    <option value="/docs/checkbox/">Checkbox</option>
+                    <option value="/docs/select/">Select</option>
+                    <option value="/docs/toggle-group/">Toggle group</option>
+                    <option value="/docs/textarea/">Textarea</option>
+                    <option value="/docs/menu/">Menu</option>
+                    <option value="/docs/dialog/">Dialog</option>
+                    <option value="/docs/tooltip/">Tooltip</option>
+                    <option value="/docs/badge/">Badge</option>
+                    <option value="/docs/card/">Card</option>
+                    <option value="/docs/table/">Table</option>
+                    <option value="/docs/combobox/">Combobox</option>
+                    <option value="/docs/number/">Number stepper</option>
+                    <option value="/docs/one-time-code/">One-time code</option>
+                    <option value="/docs/search/">Search</option>
+                    <option value="/docs/date-picker/">Date picker</option>
+                    <option value="/docs/time-picker/">Time picker</option>
+                    <option value="/docs/colour-picker/">Colour picker</option>
+                    <option value="/docs/file-drop/">File drop</option>
+                    <option value="/docs/dual-range/">Dual-thumb range</option>
+                    <option value="/docs/rating/">Rating</option>
+                    <option value="/docs/tag-input/">Tag input</option>
+                    <option value="/docs/password-field/">Password field</option>
+                    <option value="/docs/calendar/">Calendar</option>
+                    <option value="/docs/breadcrumb/">Breadcrumb</option>
+                    <option value="/docs/pagination/">Pagination</option>
+                    <option value="/docs/stepper/">Stepper</option>
+                    <option value="/docs/tree-view/">Tree view</option>
+                    <option value="/docs/bottom-tab-bar/">Bottom tab bar</option>
+                    <option value="/docs/command-palette/">Command palette</option>
+                    <option value="/docs/table-of-contents/">Table of contents</option>
+                    <option value="/docs/notification-centre/">Notification centre</option>
+                    <option value="/docs/drawer/">Drawer</option>
+                    <option value="/docs/popover/">Popover</option>
+                    <option value="/docs/alert-banner/">Alert banner</option>
+                    <option value="/docs/skeleton/">Skeleton loader</option>
+                    <option value="/docs/spinner/">Spinner</option>
+                    <option value="/docs/launch/">Launch</option>
+                  </optgroup>
+                  <optgroup label="Resources">
+        <option value="/examples/plain.html">Plain example</option>
+                    <option value="https://github.com/AIProS212026/waterflow-ui">GitHub repository</option>
+                    <option value="https://github.com/AIProS212026">Author</option>
+                    <option value="mailto:Maplemule10001@gmail.com">Email</option>
+                  </optgroup>
+                    </select>
+                  </div>
+                </div>
+                <div class="site-index__tabs" role="tablist" aria-label="Page groups" id="site-tabs" data-water>
+                  <button type="button" role="tab" id="site-tab-guides" aria-controls="site-panel-guides" aria-selected="false" tabindex="-1">Get started</button>
+                  <button type="button" role="tab" id="site-tab-components" aria-controls="site-panel-components" aria-selected="true" tabindex="0">Components</button>
+                  <button type="button" role="tab" id="site-tab-resources" aria-controls="site-panel-resources" aria-selected="false" tabindex="-1">Resources</button>
+                </div>
+                <div class="site-index__panels">
+                <div class="site-index__panel" role="tabpanel" id="site-panel-guides" aria-labelledby="site-tab-guides" hidden>
+                  <p class="site-index__panel-title">Get started</p>
+                  <ul class="site-index__links site-index__links--guides">
+        <li><a class="site-index__link" href="/docs/"><span class="site-index__name">Introduction</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/themes/"><span class="site-index__name">Themes</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/api/"><span class="site-index__name">API</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/browser-support/"><span class="site-index__name">Browser support</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                  </ul>
+                </div>
+                <div class="site-index__panel" role="tabpanel" id="site-panel-components" aria-labelledby="site-tab-components">
+                  <p class="site-index__panel-title">Components</p>
+                  <ul class="site-index__links site-index__links--components">
+        <li><a class="site-index__link" href="/docs/button/"><span class="site-index__name">Button</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/slider/"><span class="site-index__name">Slider</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/switch/"><span class="site-index__name">Switch</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/tabs/"><span class="site-index__name">Tabs</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/progress/"><span class="site-index__name">Progress</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/toast/"><span class="site-index__name">Toast</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/field/"><span class="site-index__name">Field</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/radios/"><span class="site-index__name">Radios</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/disclosure/"><span class="site-index__name">Disclosure</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/meter/"><span class="site-index__name">Meter</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/checkbox/"><span class="site-index__name">Checkbox</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/select/"><span class="site-index__name">Select</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/toggle-group/"><span class="site-index__name">Toggle group</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/textarea/"><span class="site-index__name">Textarea</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/menu/"><span class="site-index__name">Menu</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/dialog/"><span class="site-index__name">Dialog</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/tooltip/"><span class="site-index__name">Tooltip</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/badge/"><span class="site-index__name">Badge</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/card/"><span class="site-index__name">Card</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/table/"><span class="site-index__name">Table</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/combobox/"><span class="site-index__name">Combobox</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/number/"><span class="site-index__name">Number stepper</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/one-time-code/"><span class="site-index__name">One-time code</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/search/"><span class="site-index__name">Search</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/date-picker/"><span class="site-index__name">Date picker</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/time-picker/"><span class="site-index__name">Time picker</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/colour-picker/"><span class="site-index__name">Colour picker</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/file-drop/"><span class="site-index__name">File drop</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/dual-range/"><span class="site-index__name">Dual-thumb range</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/rating/"><span class="site-index__name">Rating</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/tag-input/"><span class="site-index__name">Tag input</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/password-field/"><span class="site-index__name">Password field</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/calendar/"><span class="site-index__name">Calendar</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/breadcrumb/"><span class="site-index__name">Breadcrumb</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/pagination/"><span class="site-index__name">Pagination</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/stepper/"><span class="site-index__name">Stepper</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/tree-view/"><span class="site-index__name">Tree view</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/bottom-tab-bar/"><span class="site-index__name">Bottom tab bar</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/command-palette/"><span class="site-index__name">Command palette</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/table-of-contents/"><span class="site-index__name">Table of contents</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/notification-centre/"><span class="site-index__name">Notification centre</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/drawer/"><span class="site-index__name">Drawer</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/popover/"><span class="site-index__name">Popover</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/alert-banner/"><span class="site-index__name">Alert banner</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/skeleton/"><span class="site-index__name">Skeleton loader</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/spinner/"><span class="site-index__name">Spinner</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/launch/"><span class="site-index__name">Launch</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                  </ul>
+                </div>
+                <div class="site-index__panel" role="tabpanel" id="site-panel-resources" aria-labelledby="site-tab-resources" hidden>
+                  <p class="site-index__panel-title">Resources</p>
+                  <ul class="site-index__links site-index__links--resources">
+        <li><a class="site-index__link" href="/examples/plain.html"><span class="site-index__name">Plain example</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer"><span class="site-index__name">GitHub repository</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer"><span class="site-index__name">Author</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="mailto:Maplemule10001@gmail.com" target="_blank" rel="noopener noreferrer"><span class="site-index__name">Email</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                  </ul>
+                </div>
+                </div>
+              </div>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 03 — A NOTE ON THE MATERIAL
+       ============================================================ -->
+  <section class="stage stage--intro" id="intro" aria-labelledby="intro-title">
+    <div class="stage__inner">
+      <p class="intro-eyebrow" aria-hidden="true">DOCUMENTATION · A NOTE ON THE MATERIAL</p>
+      <h2 class="intro-title" id="intro-title">The material is water.</h2>
+      <p class="intro-lead">A small component library where water is the interface material: forty-six real, accessible HTML controls sit in shallow pools that bend a live snapshot of the page, and a launch screen drains to reveal it. The site index above is built from the library's own Tabs and Select — with real links inside.</p>
+      <ul class="intro-points">
+        <li><strong>Real controls.</strong> Native HTML, keys, screen readers.</li>
+        <li><strong>Never stuck.</strong> CSS still water without WebGL2.</li>
+        <li><strong>Eight themes.</strong> One token set, every surface.</li>
+      </ul>
+      <p class="intro-credit">With thanks to <a href="https://liquidglass.onemorethink.dev/" target="_blank" rel="noopener noreferrer">LiquidGlass</a> — an early reference for material-led interface components. Here the material is water: it moves, sloshes, spills and settles.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 04 — WATER SLIDER
+       ============================================================ -->
+  <section class="stage stage--current" id="current" aria-labelledby="current-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="current-eyebrow" aria-hidden="true">02 / SLIDER — A CHANNEL WITH A CURRENT</p>
+      <h2 class="current-title" id="current-title" aria-label="Ride the current">
+        <span class="current-title__script" aria-hidden="true">ride the</span>
+        <span class="current-title__big" aria-hidden="true">CURRENT</span>
+        <a class="kit-anchor kit-anchor--headline" href="#current" data-copy-link aria-label="Copy link to Slider demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
+      </h2>
+      <p class="stage__lead">A native range input lying in a shallow channel. Drag the thumb, tap the track or swipe across the water — the readout below follows the tide from slack to rip. <a class="stage__docs-link" href="/docs/slider/">Slider page →</a></p>
+      <div class="current-frame">
+    <!-- Live UI (excluded from the page snapshot) -->
+    <input class="wf-range" id="current-range" type="range" min="0" max="100" step="1" value="36" data-water aria-label="Tide current strength" aria-describedby="slider-hint" />
+
+    <div class="slider-readout" data-water-ui aria-hidden="true">
+      <span class="readout-label">TIDAL PULL</span>
+      <output class="readout-value" id="current-value" for="current-range">36</output>
+      <span class="readout-mood" id="current-mood">DRIFT</span>
+    </div>
+    <p class="hint hint--slider" id="slider-hint" data-water-ui>DRAG THE THUMB <span>·</span> TAP THE CHANNEL <span>·</span> SWIPE FOR WAKE</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 03 — SWITCH (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--kit" id="pool-switch" aria-labelledby="kit-switch-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">03 / SWITCH</p>
+      <div class="kit-card kit-card--switch" aria-labelledby="switch-label">
+        <div class="kit-live">
+          <div class="kit-switch-row">
+            <div>
+              <h2 class="kit-card__title" id="kit-switch-title"><a class="kit-card__link" href="/docs/switch/" id="card-link-switch">Switch</a><a class="kit-anchor" href="#pool-switch" data-copy-link aria-label="Copy link to Switch demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A real checkbox, role-switched into a pill. Turn Night tide on to open the channel; turn it off and the water drains back out.</p>
+              <label class="kit-card__label" id="switch-label" for="mode-switch">Night tide</label>
+              <output class="kit-card__readout" id="mode-status" data-water-ui for="mode-switch">OFF · channel closed</output>
+            </div>
+            <input type="checkbox" role="switch" id="mode-switch" data-water aria-labelledby="switch-label" aria-describedby="switch-hint" />
+          </div>
+          <p class="kit-card__hint" id="switch-hint" data-water-ui>TAP THE CHANNEL · SPACE TOGGLES</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 04 — TABS (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-tabs" aria-labelledby="kit-tabs-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">04 / TABS</p>
+      <div class="kit-card kit-card--tabs" aria-labelledby="kit-tabs-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="kit-tabs-title"><a class="kit-card__link" href="/docs/tabs/" id="card-link-tabs">Tabs</a><a class="kit-anchor" href="#pool-tabs" data-copy-link aria-label="Copy link to Tabs demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">An ARIA tablist over its own pool. The lens slides under the selected tab, the water follows it, and the matching panel opens below.</p>
+          <div role="tablist" aria-label="Tide notes" id="tide-tabs" data-water>
+            <button type="button" role="tab" id="tab-lagoon" aria-controls="panel-lagoon" aria-selected="true">Lagoon</button>
+            <button type="button" role="tab" id="tab-reef" aria-controls="panel-reef" aria-selected="false">Reef</button>
+            <button type="button" role="tab" id="tab-deep" aria-controls="panel-deep" aria-selected="false">Deep</button>
+          </div>
+          <div class="kit-panels">
+            <div role="tabpanel" id="panel-lagoon" aria-labelledby="tab-lagoon" class="kit-panel kit-panel--lagoon">
+              <strong>Lagoon</strong>
+              <span>Warm, shallow, striped by the sun.</span>
+            </div>
+            <div role="tabpanel" id="panel-reef" aria-labelledby="tab-reef" class="kit-panel kit-panel--reef" hidden>
+              <strong>Reef</strong>
+              <span>Bright coral under moving light.</span>
+            </div>
+            <div role="tabpanel" id="panel-deep" aria-labelledby="tab-deep" class="kit-panel kit-panel--deep" hidden>
+              <strong>Deep</strong>
+              <span>Cold blue, slow swell, distant glow.</span>
+            </div>
+          </div>
+          <output class="kit-card__readout" id="tabs-readout" data-water-ui>SELECTED · LAGOON</output>
+          <p class="kit-card__hint" data-water-ui>ARROW KEYS MOVE THE WATER LENS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 05 — PROGRESS (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool" id="pool-progress" aria-labelledby="kit-progress-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">05 / PROGRESS</p>
+      <div class="kit-card kit-card--progress" aria-labelledby="kit-progress-title">
+        <div class="kit-live">
+          <div class="kit-progress-head">
+            <div>
+              <h2 class="kit-card__title" id="kit-progress-title"><a class="kit-card__link" href="/docs/progress/" id="card-link-progress">Progress</a><a class="kit-anchor" href="#pool-progress" data-copy-link aria-label="Copy link to Progress demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A native progress element drawn as a vessel. Pour +25% and the water climbs from left to right beneath a moving crest.</p>
+              <label class="kit-card__label" id="fill-label" for="fill-progress">Vessel fill</label>
+            </div>
+            <output class="kit-progress-value" id="fill-value" data-water-ui for="fill-progress">25%</output>
+          </div>
+          <progress id="fill-progress" max="100" value="25" data-water aria-labelledby="fill-label"></progress>
+          <div class="kit-progress-foot">
+            <button type="button" class="kit-btn" id="fill-button">Pour +25%</button>
+            <span class="kit-card__hint" data-water-ui>FILLS FROM LEFT TO RIGHT</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 06 — TOAST (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-toast" aria-labelledby="kit-toast-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">06 / TOAST</p>
+      <div class="kit-card kit-card--toast" aria-labelledby="kit-toast-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="kit-toast-title"><a class="kit-card__link" href="/docs/toast/" id="card-link-toast">Toast</a><a class="kit-anchor" href="#pool-toast" data-copy-link aria-label="Copy link to Toast demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A polite live region that settles at the bottom edge of the screen. Drop a message and separate drops fall from the top (five by default; count and speed are configurable), run together into one pool, and the pool opens into the text.</p>
+          <p class="kit-card__copy">A message arrives as water drops that fall from the top of the screen, run together and merge into one pool, and the pool then opens into the message. Five drops is the default; the count (1–12) and arrival speed can be set per page, per toast or per call. It lives in a polite live region, so screen readers hear it on arrival.</p>
+          <div class="kit-progress-foot">
+            <button type="button" class="kit-btn" id="toast-button">Drop a message</button>
+            <span class="kit-card__hint" id="toast-status" data-water-ui>READY · TAP TO DROP</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 07 — FIELD (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool" id="pool-field" aria-labelledby="field-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">07 / FIELD</p>
+      <div class="kit-card kit-card--field" aria-labelledby="field-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="field-card-title"><a class="kit-card__link" href="/docs/field/" id="card-link-field">Field</a><a class="kit-anchor" href="#pool-field" data-copy-link aria-label="Copy link to Field demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A real text input. Type and the pool rises with the length of the text while a lens of light tracks the caret.</p>
+          <label class="kit-card__label" id="field-label" for="log-field">Log title</label>
+          <input type="text" id="log-field" data-water placeholder="Name this tide…" aria-labelledby="field-label" aria-describedby="field-hint" />
+          <output class="kit-card__readout" id="field-readout" data-water-ui for="log-field">EMPTY · 0 CHARS</output>
+          <p class="kit-card__hint" id="field-hint" data-water-ui>TYPE TO RAISE THE LEVEL · CARET RIPPLE</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 08 — RADIOS (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-radios" aria-labelledby="radio-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">08 / RADIOS</p>
+      <div class="kit-card kit-card--radios" aria-labelledby="radio-card-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="radio-card-title"><a class="kit-card__link" href="/docs/radios/" id="card-link-radios">Radios</a><a class="kit-anchor" href="#pool-radios" data-copy-link aria-label="Copy link to Radios demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">Native radios in a group. The water lens sits under the chosen anchorage, and a wake follows the arrow keys.</p>
+          <span class="kit-card__label" id="anchorage-label">Anchorage</span>
+          <div role="radiogroup" aria-labelledby="anchorage-label" id="anchorage-radios" data-water>
+            <label><input type="radio" name="anchorage" value="harbor" id="radio-harbor" checked /><span class="wf-radio__dot" aria-hidden="true"></span><span>Harbor</span></label>
+            <label><input type="radio" name="anchorage" value="reef" id="radio-reef" /><span class="wf-radio__dot" aria-hidden="true"></span><span>Reef</span></label>
+            <label><input type="radio" name="anchorage" value="deep" id="radio-deep" /><span class="wf-radio__dot" aria-hidden="true"></span><span>Deep</span></label>
+          </div>
+          <output class="kit-card__readout" id="radios-readout" data-water-ui>ANCHORED · HARBOR</output>
+          <p class="kit-card__hint" data-water-ui>ARROW KEYS MOVE THE WATER LENS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 09 — DISCLOSURE (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool" id="pool-disclosure" aria-labelledby="disclosure-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">09 / DISCLOSURE</p>
+      <div class="kit-card kit-card--disclosure" aria-labelledby="disclosure-card-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="disclosure-card-title"><a class="kit-card__link" href="/docs/disclosure/" id="card-link-disclosure">Disclosure</a><a class="kit-anchor" href="#pool-disclosure" data-copy-link aria-label="Copy link to Disclosure demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A button with aria-expanded and aria-controls. Opening it pours water up the column and reveals the forecast panel.</p>
+          <span class="kit-card__label" id="disclosure-label">Harbour forecast</span>
+          <div class="kit-disclosure-row">
+            <button type="button" id="detail-toggle" data-water aria-expanded="false" aria-controls="detail-panel">
+              <span>Tide forecast</span>
+              <span class="kit-disclosure__chevron" aria-hidden="true">▾</span>
+            </button>
+          </div>
+          <div id="detail-panel" class="kit-panel kit-panel--detail" hidden>
+            <strong>High tide · 18:42</strong>
+            <span>Calm water at the reef passage until the turn, then a steady push toward the harbour.</span>
+          </div>
+          <output class="kit-card__readout" id="disclosure-readout" data-water-ui>CLOSED · PANEL HIDDEN</output>
+          <p class="kit-card__hint" data-water-ui>SPACE / ENTER TOGGLES THE PANEL</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 10 — METER (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-meter" aria-labelledby="meter-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">10 / METER</p>
+      <div class="kit-card kit-card--meter" aria-labelledby="meter-card-title">
+        <div class="kit-live">
+          <div class="kit-progress-head">
+            <div>
+              <h2 class="kit-card__title" id="meter-card-title"><a class="kit-card__link" href="/docs/meter/" id="card-link-meter">Meter</a><a class="kit-anchor" href="#pool-meter" data-copy-link aria-label="Copy link to Meter demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A native meter turned into a gauge. The fill, the threshold tint and the zone word all follow the real value.</p>
+              <label class="kit-card__label" id="salt-label" for="salt-meter">Salt level</label>
+            </div>
+            <output class="kit-progress-value" id="meter-value" data-water-ui for="salt-meter">68</output>
+          </div>
+          <meter id="salt-meter" min="0" max="100" low="35" high="70" optimum="85" value="68" data-water aria-labelledby="salt-label"></meter>
+          <div class="kit-progress-foot">
+            <button type="button" class="kit-btn" id="meter-button">Raise +10</button>
+            <span class="kit-card__hint" id="meter-zone" data-water-ui>ZONE · SUBOPTIMUM</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 11 — CHECKBOX (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool" id="pool-checkbox" aria-labelledby="checkbox-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">11 / CHECKBOX</p>
+      <div class="kit-card kit-card--checkbox" aria-labelledby="checkbox-card-title">
+        <div class="kit-live">
+          <div class="kit-check-row">
+            <div class="kit-check-copy">
+              <h2 class="kit-card__title" id="checkbox-card-title"><a class="kit-card__link" href="/docs/checkbox/" id="card-link-checkbox">Checkbox</a><a class="kit-anchor" href="#pool-checkbox" data-copy-link aria-label="Copy link to Checkbox demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A real checkbox beside a square pool. Off sits shallow, checked raises the water, and mixed holds it halfway.</p>
+              <label class="kit-card__label" id="checkbox-label" for="checkbox-sample">Log the tide</label>
+              <output class="kit-card__readout" id="checkbox-readout" data-water-ui for="checkbox-sample">UNCHECKED · 20%</output>
+            </div>
+            <input type="checkbox" id="checkbox-sample" data-water="checkbox" aria-labelledby="checkbox-label" aria-describedby="checkbox-hint" />
+          </div>
+          <div class="kit-progress-foot">
+            <button type="button" class="kit-btn" id="checkbox-mixed">Mark mixed</button>
+            <span class="kit-card__hint" id="checkbox-hint" data-water-ui>TAP THE SQUARE · SPACE TOGGLES</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 12 — SELECT (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-select" aria-labelledby="select-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">12 / SELECT</p>
+      <div class="kit-card kit-card--select" aria-labelledby="select-card-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="select-card-title"><a class="kit-card__link" href="/docs/select/" id="card-link-select">Select</a><a class="kit-anchor" href="#pool-select" data-copy-link aria-label="Copy link to Select demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A native single-select. The pool level follows the chosen depth band, with a ripple across the water when the choice changes — and its options open in a water listbox below the trigger.</p>
+          <label class="kit-card__label" id="select-label" for="depth-select">Depth band</label>
+          <select id="depth-select" data-water aria-labelledby="select-label" aria-describedby="select-hint">
+            <option value="neap" id="depth-neap">Neap</option>
+            <option value="mean" id="depth-mean" selected>Mean</option>
+            <option value="spring" id="depth-spring">Spring</option>
+            <option value="king" id="depth-king">King</option>
+          </select>
+          <output class="kit-card__readout" id="select-readout" data-water-ui for="depth-select">DEPTH · MEAN</output>
+          <p class="kit-card__hint" id="select-hint" data-water-ui>UP / DOWN CHANGES THE TIDE LINE</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 13 — TOGGLE GROUP (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool" id="pool-toggle-group" aria-labelledby="toggle-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">13 / TOGGLE GROUP</p>
+      <div class="kit-card kit-card--toggle" aria-labelledby="toggle-card-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="toggle-card-title"><a class="kit-card__link" href="/docs/toggle-group/" id="card-link-toggle-group">Toggle group</a><a class="kit-anchor" href="#pool-toggle-group" data-copy-link aria-label="Copy link to Toggle group demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">Pressed-state buttons in a group. Any number can be on, and each press raises the pool a step and settles a lens under the button.</p>
+          <span class="kit-card__label" id="toggle-label">Sea warnings</span>
+          <div role="group" aria-labelledby="toggle-label" id="alert-toggles" data-water>
+            <button type="button" aria-pressed="false" data-value="swell" id="toggle-swell">Swell</button>
+            <button type="button" aria-pressed="true" data-value="wind" id="toggle-wind">Wind</button>
+            <button type="button" aria-pressed="false" data-value="rain" id="toggle-rain">Rain</button>
+          </div>
+          <output class="kit-card__readout" id="toggle-readout" data-water-ui>ACTIVE · WIND (1 OF 3)</output>
+          <p class="kit-card__hint" data-water-ui>TAP TO TOGGLE · MULTIPLE CAN BE ON</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 14 — TEXTAREA (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-textarea" aria-labelledby="textarea-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">14 / TEXTAREA</p>
+      <div class="kit-card kit-card--textarea" aria-labelledby="textarea-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="textarea-card-title"><a class="kit-card__link" href="/docs/textarea/" id="card-link-textarea">Textarea</a><a class="kit-anchor" href="#pool-textarea" data-copy-link aria-label="Copy link to Textarea demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A real textarea that counts its wrapped lines. Type a paragraph, press Enter or let it soft-wrap — the pool rises toward the visible rows while the caret lens follows every line.</p>
+          <label class="kit-card__label" id="textarea-label" for="log-body">Log entry</label>
+          <textarea id="log-body" data-water="textarea" rows="4" placeholder="Write the tide log…" aria-labelledby="textarea-label" aria-describedby="textarea-hint"></textarea>
+          <output class="kit-card__readout" id="textarea-readout" data-water-ui for="log-body">EMPTY · 0 LINES · 20%</output>
+          <p class="kit-card__hint" id="textarea-hint" data-water-ui>TYPE TO RAISE THE LEVEL · THE LENS FOLLOWS THE CARET</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 15 — MENU (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool" id="pool-menu" aria-labelledby="menu-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">15 / MENU</p>
+      <div class="kit-card kit-card--menu" aria-labelledby="menu-card-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="menu-card-title"><a class="kit-card__link" href="/docs/menu/" id="card-link-menu">Menu</a><a class="kit-anchor" href="#pool-menu" data-copy-link aria-label="Copy link to Menu demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A real trigger button and a real role="menu" list. Open it to pour the water menu below the trigger; arrows, type-ahead and Escape drive real menuitem rows.</p>
+          <button type="button" id="tide-menu-trigger" data-water="menu" aria-controls="tide-menu-list" aria-describedby="menu-hint">Tide actions</button>
+          <ul class="kit-menu-list" id="tide-menu-list" role="menu" aria-labelledby="tide-menu-trigger">
+            <li role="none"><a role="menuitem" href="/docs/">Lagoon chart</a></li>
+            <li role="none"><a role="menuitem" href="/docs/table/">Tide table</a></li>
+            <li role="none"><button type="button" role="menuitem" disabled>Export log</button></li>
+          </ul>
+          <output class="kit-card__readout" id="menu-readout" data-water-ui>CLOSED · 34% · NO ACTIVE ROW</output>
+          <p class="kit-card__hint" id="menu-hint" data-water-ui>CLICK OR PRESS DOWN · ARROWS MOVE · ESC CLOSES</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 16 — DIALOG (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-dialog" aria-labelledby="dialog-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">16 / DIALOG</p>
+      <div class="kit-card kit-card--dialog" aria-labelledby="dialog-card-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="dialog-card-title"><a class="kit-card__link" href="/docs/dialog/" id="card-link-dialog">Dialog</a><a class="kit-anchor" href="#pool-dialog" data-copy-link aria-label="Copy link to Dialog demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A trigger that opens a native modal dialog as a themed water panel. The trigger pool fills while the top-layer dialog holds the page inert.</p>
+          <button type="button" id="tide-dialog-trigger" data-water="dialog" aria-controls="tide-dialog" aria-describedby="dialog-hint">Open tide notes</button>
+          <dialog class="kit-dialog" id="tide-dialog" aria-labelledby="tide-dialog-title" aria-describedby="tide-dialog-body">
+            <h4 class="kit-dialog__title" id="tide-dialog-title">Tide notes</h4>
+            <p class="kit-dialog__copy" id="tide-dialog-body">The spring tide clears the lower reef at dawn — the best window is 06:10 to 08:40.</p>
+            <div class="kit-dialog__actions">
+              <button type="button" class="kit-btn" data-dialog-close>Close</button>
+            </div>
+          </dialog>
+          <output class="kit-card__readout" id="dialog-readout" data-water-ui>CLOSED · 42%</output>
+          <p class="kit-card__hint" id="dialog-hint" data-water-ui>NATIVE MODAL · ESC OR BACKDROP CLOSES</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 17 — TOOLTIP (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool" id="pool-tooltip" aria-labelledby="tooltip-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">17 / TOOLTIP</p>
+      <div class="kit-card kit-card--tooltip" aria-labelledby="tooltip-card-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="tooltip-card-title"><a class="kit-card__link" href="/docs/tooltip/" id="card-link-tooltip">Tooltip</a><a class="kit-anchor" href="#pool-tooltip" data-copy-link aria-label="Copy link to Tooltip demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A focusable trigger with a short description. Hover, focus or tap to raise the water bubble; Escape, blur or scroll lets it settle away.</p>
+          <button type="button" id="tide-tooltip-trigger" data-water="tooltip" aria-describedby="tide-tip-source">Spring depth</button>
+          <span class="kit-tooltip-source" id="tide-tip-source" role="tooltip">Depth is measured at low tide.</span>
+          <output class="kit-card__readout" id="tooltip-readout" data-water-ui>HIDDEN · 48%</output>
+          <p class="kit-card__hint" data-water-ui>HOVER OR FOCUS · ESC HIDES</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 18 — BADGE (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-badge" aria-labelledby="badge-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">18 / BADGE</p>
+      <div class="kit-card kit-card--badge" aria-labelledby="badge-card-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="badge-card-title"><a class="kit-card__link" href="/docs/badge/" id="card-link-badge">Badge</a><a class="kit-anchor" href="#pool-badge" data-copy-link aria-label="Copy link to Badge demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A level-settled label in a small water pill. Cycle the level through low, mid and high and watch the water find its mark.</p>
+          <div class="kit-badge-row">
+            <span class="kit-badge" id="tide-badge" data-water="badge" data-water-level="high">Spring tide</span>
+            <button type="button" class="kit-btn" id="badge-button">Cycle level</button>
+          </div>
+          <output class="kit-card__readout" id="badge-readout" data-water-ui>HIGH · 84% · LEVEL SETTABLE</output>
+          <p class="kit-card__hint" data-water-ui>DISPLAY-ONLY · LOW / MID / HIGH SETS THE POOL</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 19 — CARD (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool" id="pool-card" aria-labelledby="card-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">19 / CARD</p>
+      <div class="kit-card kit-card--card" aria-labelledby="card-card-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="card-card-title"><a class="kit-card__link" href="/docs/card/" id="card-link-card">Card</a><a class="kit-anchor" href="#pool-card" data-copy-link aria-label="Copy link to Card demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A display-only reading panel floating in a 44% pool. Headings, paragraphs and a link keep their real semantics.</p>
+          <article class="kit-card-sample" id="tide-card" data-water="card" aria-labelledby="tide-card-heading">
+            <h4 class="kit-card-sample__title" id="tide-card-heading">Spring tide window</h4>
+            <p class="kit-card-sample__copy">The lower reef clears at dawn. Best window: 06:10 to 08:40, swell under one metre.</p>
+            <a class="kit-card-sample__link" href="/docs/table/">See the tide table</a>
+          </article>
+          <output class="kit-card__readout" id="card-readout" data-water-ui>DISPLAY ONLY · FILL 44%</output>
+          <p class="kit-card__hint" data-water-ui>READ-ONLY SURFACE · NO STATE, NO CONTROLS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 20 — TABLE (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-table" aria-labelledby="table-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">20 / TABLE</p>
+      <div class="kit-card kit-card--table" aria-labelledby="table-card-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="table-card-title"><a class="kit-card__link" href="/docs/table/" id="card-link-table">Table</a><a class="kit-anchor" href="#pool-table" data-copy-link aria-label="Copy link to Table demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A real table in a focusable scroller. Press a header button to sort the rows ascending or descending — aria-sort, the arrow glyph and the readout follow.</p>
+          <table class="kit-table" id="tide-table" data-water="table">
+            <caption class="kit-table__caption">Tide heights by day</caption>
+            <thead>
+              <tr>
+                <th scope="col" aria-sort="none"><button type="button" class="kit-table__sort" data-water-sort="text">Day</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="kit-table__sort" data-water-sort="date">Date</button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="kit-table__sort" data-water-sort="number">Height (m)</button></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Mon</td><td>2026-12-21</td><td>2.8</td></tr>
+              <tr><td>Thu</td><td>2026-12-24</td><td>1.9</td></tr>
+              <tr><td>Tue</td><td>2026-12-22</td><td>2.4</td></tr>
+              <tr><td>Fri</td><td>2026-12-25</td><td>1.6</td></tr>
+              <tr><td>Wed</td><td>2026-12-23</td><td>2.1</td></tr>
+            </tbody>
+          </table>
+          <output class="kit-card__readout" id="table-readout" data-water-ui>5 ROWS · NOT SORTED</output>
+          <p class="kit-card__hint" data-water-ui>TAP A HEADER TO SORT · HOVER A ROW TO BEND THE LENS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 21 — COMBOBOX (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool" id="pool-combobox" aria-labelledby="combobox-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">21 / COMBOBOX</p>
+      <div class="kit-card kit-card--combobox" aria-labelledby="combobox-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="combobox-card-title"><a class="kit-card__link" href="/docs/combobox/" id="card-link-combobox">Combobox</a><a class="kit-anchor" href="#pool-combobox" data-copy-link aria-label="Copy link to Combobox demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A text input backed by a datalist. Type to filter the water listbox, arrow through options, Enter to commit — or leave your own free text in the field.</p>
+          <label class="kit-card__label" id="combobox-label" for="spot-combobox">Anchorage</label>
+          <input type="text" id="spot-combobox" data-water="combobox" list="tide-spots" placeholder="Start typing a bay…" autocomplete="off" aria-labelledby="combobox-label" aria-describedby="combobox-hint" />
+          <datalist id="tide-spots">
+            <option value="Lagoon Bay"></option>
+            <option value="Reef Point"></option>
+            <option value="Coral Cove"></option>
+            <option value="Anchor Shoal"></option>
+            <option value="Driftwood Inlet"></option>
+          </datalist>
+          <output class="kit-card__readout" id="combobox-readout" data-water-ui for="spot-combobox">EMPTY · 5 OPTIONS · 24%</output>
+          <p class="kit-card__hint" id="combobox-hint" data-water-ui>TYPE TO FILTER · ARROWS MOVE · ENTER SELECTS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 22 — NUMBER STEPPER (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-number" aria-labelledby="number-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">22 / NUMBER STEPPER</p>
+      <div class="kit-card kit-card--number" aria-labelledby="number-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="number-card-title"><a class="kit-card__link" href="/docs/number/" id="card-link-number">Number stepper</a><a class="kit-anchor" href="#pool-number" data-copy-link aria-label="Copy link to Number stepper demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A real number input between two water step buttons. Tap to step, hold to repeat, type freely — the pool rises with the value and both buttons disable at the bounds.</p>
+          <label class="kit-card__label" id="number-label" for="tide-number">Tide depth (metres)</label>
+          <input type="number" id="tide-number" data-water="number" min="0" max="12" step="0.5" value="3.5" inputmode="decimal" aria-describedby="number-hint" />
+          <output class="kit-card__readout" id="number-readout" data-water-ui for="tide-number">3.5 M · 38%</output>
+          <p class="kit-card__hint" id="number-hint" data-water-ui>STEP · HOLD TO REPEAT · CLAMPED 0–12</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 23 — ONE-TIME CODE (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-one-time-code" aria-labelledby="code-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">23 / ONE-TIME CODE</p>
+      <div class="kit-card kit-card--code" aria-labelledby="code-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="code-card-title"><a class="kit-card__link" href="/docs/one-time-code/" id="card-link-one-time-code">One-time code</a><a class="kit-anchor" href="#pool-one-time-code" data-copy-link aria-label="Copy link to One-time code demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">Six real single-character inputs in one segmented channel. Type to advance, Backspace to step back, paste a full code and watch the cells fill.</p>
+          <p class="kit-card__label" id="code-label">Six-digit tide pass</p>
+          <div class="kit-code" id="tide-code" data-water="code" data-water-pattern="numeric" role="group" aria-labelledby="code-label" aria-describedby="code-hint">
+            <input type="text" aria-label="Digit 1" maxlength="1" inputmode="numeric" autocomplete="off" />
+            <input type="text" aria-label="Digit 2" maxlength="1" inputmode="numeric" autocomplete="off" />
+            <input type="text" aria-label="Digit 3" maxlength="1" inputmode="numeric" autocomplete="off" />
+            <input type="text" aria-label="Digit 4" maxlength="1" inputmode="numeric" autocomplete="off" />
+            <input type="text" aria-label="Digit 5" maxlength="1" inputmode="numeric" autocomplete="off" />
+            <input type="text" aria-label="Digit 6" maxlength="1" inputmode="numeric" autocomplete="off" />
+          </div>
+          <output class="kit-card__readout" id="code-readout" data-water-ui>0 OF 6 · 22%</output>
+          <p class="kit-card__hint" id="code-hint" data-water-ui>TYPE OR PASTE THE CODE · BACKSPACE STEPS BACK</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 24 — SEARCH (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-search" aria-labelledby="search-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">24 / SEARCH</p>
+      <div class="kit-card kit-card--search" aria-labelledby="search-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="search-card-title"><a class="kit-card__link" href="/docs/search/" id="card-link-search">Search</a><a class="kit-anchor" href="#pool-search" data-copy-link aria-label="Copy link to Search demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A search input that filters a real list as you type. The water pill carries a clear button and a live result count; Escape clears the query.</p>
+          <label class="kit-card__label" id="search-label" for="tide-search">Search anchorages</label>
+          <input type="search" id="tide-search" data-water="search" data-water-results="#tide-search-results" placeholder="Type to filter six bays…" autocomplete="off" aria-describedby="search-hint" />
+          <output class="kit-card__readout" id="search-readout" data-water-ui for="tide-search">EMPTY · 6 RESULTS</output>
+          <ul class="kit-search-results" id="tide-search-results" role="list" data-water-ui aria-label="Filtered anchorages">
+            <li data-water-result>Lagoon Bay</li>
+            <li data-water-result>Reef Point</li>
+            <li data-water-result>Coral Cove</li>
+            <li data-water-result>Anchor Shoal</li>
+            <li data-water-result>Driftwood Inlet</li>
+            <li data-water-result>Turtle Bank</li>
+          </ul>
+          <p class="kit-card__hint" id="search-hint" data-water-ui>ESCAPE CLEARS · LIVE RESULT COUNT · NO MATCHES HINT</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 25 — DATE PICKER (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-date-picker" aria-labelledby="date-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">25 / DATE PICKER</p>
+      <div class="kit-card kit-card--date" aria-labelledby="date-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="date-card-title"><a class="kit-card__link" href="/docs/date-picker/" id="card-link-date-picker">Date picker</a><a class="kit-anchor" href="#pool-date-picker" data-copy-link aria-label="Copy link to Date picker demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A real date input with a portalled water calendar. Open the grid, move by day or month, and Enter commits the highlighted day to the native value.</p>
+          <label class="kit-card__label" id="date-label" for="tide-date">Survey date</label>
+          <input type="date" id="tide-date" data-water="date" min="2026-01-01" max="2027-12-31" value="2026-12-18" aria-describedby="date-hint" />
+          <output class="kit-card__readout" id="date-readout" data-water-ui for="tide-date">2026-12-18 · 86%</output>
+          <p class="kit-card__hint" id="date-hint" data-water-ui>DOWN OPENS THE CALENDAR · ARROWS MOVE · ENTER PICKS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 26 — TIME PICKER (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-time-picker" aria-labelledby="time-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">26 / TIME PICKER</p>
+      <div class="kit-card kit-card--time" aria-labelledby="time-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="time-card-title"><a class="kit-card__link" href="/docs/time-picker/" id="card-link-time-picker">Time picker</a><a class="kit-anchor" href="#pool-time-picker" data-copy-link aria-label="Copy link to Time picker demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A real time input with portalled water columns. Arrow keys adjust hours and minutes, Left/Right switches column, Enter or Done commits.</p>
+          <label class="kit-card__label" id="time-label" for="tide-time">Slack water at</label>
+          <input type="time" id="tide-time" data-water="time" value="18:30" step="300" aria-describedby="time-hint" />
+          <output class="kit-card__readout" id="time-readout" data-water-ui for="tide-time">18:30 · 86%</output>
+          <p class="kit-card__hint" id="time-hint" data-water-ui>DOWN OPENS · ↑↓ ADJUST · ←→ COLUMN · ENTER COMMITS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 27 — COLOUR PICKER (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-colour-picker" aria-labelledby="color-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">27 / COLOUR PICKER</p>
+      <div class="kit-card kit-card--color" aria-labelledby="color-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="color-card-title"><a class="kit-card__link" href="/docs/colour-picker/" id="card-link-colour-picker">Colour picker</a><a class="kit-anchor" href="#pool-colour-picker" data-copy-link aria-label="Copy link to Colour picker demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A native colour swatch, a hex field that applies live and a portalled grid of twelve water swatches. Arrows move across the grid, Enter picks.</p>
+          <label class="kit-card__label" id="color-label" for="tide-color">Marker colour</label>
+          <input type="color" id="tide-color" data-water="color" value="#0c8b96" aria-describedby="color-hint" />
+          <output class="kit-card__readout" id="color-readout" data-water-ui for="tide-color">LAGOON · #0C8B96 · 56%</output>
+          <p class="kit-card__hint" id="color-hint" data-water-ui>DOWN OPENS TWELVE SWATCHES · HEX FIELD APPLIES LIVE</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 28 — FILE DROP (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-file-drop" aria-labelledby="filedrop-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">28 / FILE DROP</p>
+      <div class="kit-card kit-card--filedrop" aria-labelledby="filedrop-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="filedrop-card-title"><a class="kit-card__link" href="/docs/file-drop/" id="card-link-file-drop">File drop</a><a class="kit-anchor" href="#pool-file-drop" data-copy-link aria-label="Copy link to File drop demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A file input slid under a water pool. Drag files over it to ripple and release, or tap to browse — the list, meta and level follow the count and size.</p>
+          <label class="kit-card__label" id="filedrop-label" for="tide-files">Tide logs</label>
+          <input type="file" id="tide-files" data-water="filedrop" multiple data-water-prompt="Drop tide logs here or tap to browse" data-water-max-files="4" data-water-max-size="5242880" aria-describedby="filedrop-hint" />
+          <output class="kit-card__readout" id="filedrop-readout" data-water-ui for="tide-files">NO FILES · 0 B · 18%</output>
+          <p class="kit-card__hint" id="filedrop-hint" data-water-ui>UP TO 4 FILES · 5.0 MB TOTAL · DRAG OR BROWSE</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 29 — DUAL-THUMB RANGE (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-dual-range" aria-labelledby="range-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">29 / DUAL-THUMB RANGE</p>
+      <div class="kit-card kit-card--range" aria-labelledby="range-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="range-card-title"><a class="kit-card__link" href="/docs/dual-range/" id="card-link-dual-range">Dual-thumb range</a><a class="kit-anchor" href="#pool-dual-range" data-copy-link aria-label="Copy link to Dual-thumb range demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">Two real range inputs in one channel. Drag either lens-shaped handle, or Tab to a thumb and use the arrow keys — the water fills the span between them.</p>
+          <p class="kit-card__label" id="range-label">Tide window (metres)</p>
+          <div class="kit-range" id="tide-range" data-water="range" role="group" aria-labelledby="range-label" data-water-min-gap="1" aria-describedby="range-hint">
+            <input type="range" min="0" max="10" step="0.5" value="2" aria-label="Tide window minimum" />
+            <input type="range" min="0" max="10" step="0.5" value="7" aria-label="Tide window maximum" />
+          </div>
+          <output class="kit-card__readout" id="range-readout" data-water-ui>2–7 M · SPAN 50%</output>
+          <p class="kit-card__hint" id="range-hint" data-water-ui>DRAG EITHER THUMB · ARROWS MOVE · MIN GAP 1 M</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 30 — RATING (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-rating" aria-labelledby="rating-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">30 / RATING</p>
+      <div class="kit-card kit-card--rating" aria-labelledby="rating-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="rating-card-title"><a class="kit-card__link" href="/docs/rating/" id="card-link-rating">Rating</a><a class="kit-anchor" href="#pool-rating" data-copy-link aria-label="Copy link to Rating demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">Native radios drawn as five water drops. Pick a drop to fill the ones up to it, hover to preview, or click the same drop again to clear.</p>
+          <p class="kit-card__label" id="rating-label">Tide report rating</p>
+          <div class="wf-rating" id="tide-rating" data-water="rating" role="radiogroup" aria-labelledby="rating-label" aria-describedby="rating-hint">
+            <label class="wf-rating__item"><input type="radio" name="tide-rating" value="1" /><span class="wf-rating__glyph" aria-hidden="true">1</span><span class="wf-sr-only">1 out of 5</span></label>
+            <label class="wf-rating__item"><input type="radio" name="tide-rating" value="2" /><span class="wf-rating__glyph" aria-hidden="true">2</span><span class="wf-sr-only">2 out of 5</span></label>
+            <label class="wf-rating__item"><input type="radio" name="tide-rating" value="3" /><span class="wf-rating__glyph" aria-hidden="true">3</span><span class="wf-sr-only">3 out of 5</span></label>
+            <label class="wf-rating__item"><input type="radio" name="tide-rating" value="4" checked /><span class="wf-rating__glyph" aria-hidden="true">4</span><span class="wf-sr-only">4 out of 5</span></label>
+            <label class="wf-rating__item"><input type="radio" name="tide-rating" value="5" /><span class="wf-rating__glyph" aria-hidden="true">5</span><span class="wf-sr-only">5 out of 5</span></label>
+          </div>
+          <output class="kit-card__readout" id="rating-readout" data-water-ui>4 OF 5 · 78%</output>
+          <p class="kit-card__hint" id="rating-hint" data-water-ui>PICK A DROP · CLICK IT AGAIN TO CLEAR · HOME / END</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 31 — TAG INPUT (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-tag-input" aria-labelledby="tag-input-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">31 / TAG INPUT</p>
+      <div class="kit-card kit-card--tag" aria-labelledby="tag-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="tag-input-card-title"><a class="kit-card__link" href="/docs/tag-input/" id="card-link-tag-input">Tag input</a><a class="kit-anchor" href="#pool-tag-input" data-copy-link aria-label="Copy link to Tag input demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A real text entry that mints removable chips. Type and press Enter or comma to add, Backspace in an empty field to remove the last one — capped at six.</p>
+          <p class="kit-card__label" id="tag-label">Reef tags</p>
+          <div class="wf-tags" id="tide-tags" data-water="tag" role="group" aria-labelledby="tag-label" data-water-name="reef-tags" data-water-max-tags="6" data-water-initial="reef, lagoon" aria-describedby="tag-hint">
+            <ul class="wf-tags__list" aria-label="Selected tags"></ul>
+            <input class="wf-tags__entry" id="tag-entry" type="text" aria-label="Add a tag" autocomplete="off" placeholder="Add a tag…" />
+          </div>
+          <output class="kit-card__readout" id="tag-readout" data-water-ui>2 TAGS · 48%</output>
+          <p class="kit-card__hint" id="tag-hint" data-water-ui>ENTER OR COMMA ADDS · BACKSPACE REMOVES · MAX 6</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 32 — PASSWORD FIELD (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-password-field" aria-labelledby="password-field-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">32 / PASSWORD FIELD</p>
+      <div class="kit-card kit-card--password" aria-labelledby="password-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="password-field-card-title"><a class="kit-card__link" href="/docs/password-field/" id="card-link-password-field">Password field</a><a class="kit-anchor" href="#pool-password-field" data-copy-link aria-label="Copy link to Password field demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A real password input that masks each character with a water drop — never dots — and reports strength in words. The value never leaves the input. This sample starts empty, so type into it to see the drops and the meter fill.</p>
+          <label class="kit-card__label" id="password-label" for="tide-password">Vault passphrase</label>
+          <input class="wf-password" type="password" id="tide-password" data-water="password" autocomplete="new-password" aria-describedby="password-hint" spellcheck="false" autocapitalize="off" />
+          <output class="kit-card__readout" id="password-readout" data-water-ui>STRENGTH · EMPTY · 16%</output>
+          <p class="kit-card__hint" id="password-hint" data-water-ui>EACH CHARACTER IS A WATER DROP · NEVER DOTS · STRENGTH IN WORDS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 33 — CALENDAR (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-calendar" aria-labelledby="calendar-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">33 / CALENDAR</p>
+      <div class="kit-card kit-card--calendar" aria-labelledby="calendar-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="calendar-card-title"><a class="kit-card__link" href="/docs/calendar/" id="card-link-calendar">Calendar</a><a class="kit-anchor" href="#pool-calendar" data-copy-link aria-label="Copy link to Calendar demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A month grid of real buttons built over a static fallback. Arrows move by day, Page Up and Page Down change month, Enter selects — bounded to the low-water window.</p>
+          <p class="kit-card__label" id="calendar-label">Low-water window</p>
+          <div class="wf-calendar" id="tide-calendar" data-water="calendar" role="group" aria-labelledby="calendar-label" data-water-selected="2026-12-18" data-water-today="2026-12-19" data-water-min="2026-12-01" data-water-max="2027-02-28" aria-describedby="calendar-hint">
+            <p class="wf-calendar__fallback">Calendar — enable JavaScript to pick a date.</p>
+          </div>
+          <output class="kit-card__readout" id="calendar-readout" data-water-ui>2026-12-18 · 78%</output>
+          <p class="kit-card__hint" id="calendar-hint" data-water-ui>ARROWS BY DAY · PAGE UP / DOWN BY MONTH · ENTER SELECTS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 34 — BREADCRUMB (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-breadcrumb" aria-labelledby="breadcrumb-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">34 / BREADCRUMB</p>
+      <div class="kit-card kit-card--breadcrumb" aria-labelledby="breadcrumb-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="breadcrumb-card-title"><a class="kit-card__link" href="/docs/breadcrumb/" id="card-link-breadcrumb">Breadcrumb</a><a class="kit-anchor" href="#pool-breadcrumb" data-copy-link aria-label="Copy link to Breadcrumb demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A real nav and list with a water lens behind the current page. The trail wraps on narrow screens and its links navigate normally.</p>
+          <p class="kit-card__label" id="breadcrumb-label">You are here</p>
+          <nav class="wf-breadcrumb" id="tide-breadcrumb" data-water="breadcrumb" aria-label="Breadcrumb trail" aria-describedby="breadcrumb-hint">
+            <ol class="wf-breadcrumb__list">
+              <li><a href="/docs/">Docs</a></li>
+              <li><a href="/docs/api/">API</a></li>
+              <li><span aria-current="page">Breadcrumb sample</span></li>
+            </ol>
+          </nav>
+          <output class="kit-card__readout" id="breadcrumb-readout" data-water-ui>3 TRAIL ITEMS · 44%</output>
+          <p class="kit-card__hint" id="breadcrumb-hint" data-water-ui>REAL NAV &amp; LIST · LENS TRACKS THE CURRENT ITEM</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 35 — PAGINATION (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-pagination" aria-labelledby="pagination-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">35 / PAGINATION</p>
+      <div class="kit-card kit-card--pagination" aria-labelledby="pagination-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="pagination-card-title"><a class="kit-card__link" href="/docs/pagination/" id="card-link-pagination">Pagination</a><a class="kit-anchor" href="#pool-pagination" data-copy-link aria-label="Copy link to Pagination demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A real nav of page links with ellipsis gaps and a sliding lens. Arrows walk the visible pages, Enter follows the link.</p>
+          <p class="kit-card__label" id="pagination-label">Tide log pages</p>
+          <nav class="wf-pagination" id="tide-pagination" data-water="pagination" aria-label="Tide log pages" data-water-total="12" data-water-current="3" data-water-href="?page={page}" aria-describedby="pagination-hint">
+            <a class="wf-pagination__arrow" data-water-page="prev" aria-label="Previous page" href="?page=2">‹</a>
+            <ol class="wf-pagination__list">
+              <li data-water-page="1"><a href="?page=1">1</a></li>
+              <li data-water-page="2"><a href="?page=2">2</a></li>
+              <li data-water-page="3"><a href="?page=3">3</a></li>
+              <li data-water-page="4"><a href="?page=4">4</a></li>
+              <li data-water-page="5"><a href="?page=5">5</a></li>
+              <li data-water-page="6"><a href="?page=6">6</a></li>
+              <li data-water-page="7"><a href="?page=7">7</a></li>
+              <li data-water-page="8"><a href="?page=8">8</a></li>
+              <li data-water-page="9"><a href="?page=9">9</a></li>
+              <li data-water-page="10"><a href="?page=10">10</a></li>
+              <li data-water-page="11"><a href="?page=11">11</a></li>
+              <li data-water-page="12"><a href="?page=12">12</a></li>
+            </ol>
+            <a class="wf-pagination__arrow" data-water-page="next" aria-label="Next page" href="?page=4">›</a>
+          </nav>
+          <output class="kit-card__readout" id="pagination-readout" data-water-ui>PAGE 3 OF 12 · 31%</output>
+          <p class="kit-card__hint" id="pagination-hint" data-water-ui>ARROWS MOVE · ENTER FOLLOWS THE LINK · ELLIPSES FOR LONG RUNS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 36 — STEPPER (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-stepper" aria-labelledby="stepper-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">36 / STEPPER</p>
+      <div class="kit-card kit-card--stepper" aria-labelledby="stepper-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="stepper-card-title"><a class="kit-card__link" href="/docs/stepper/" id="card-link-stepper">Stepper</a><a class="kit-anchor" href="#pool-stepper" data-copy-link aria-label="Copy link to Stepper demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A wizard trail over three panels. Completed and current steps stay reachable, upcoming steps stay locked, and the lens slides to the current step.</p>
+          <p class="kit-card__label" id="stepper-label">Tide ritual</p>
+          <div class="wf-stepper" id="tide-stepper" data-water="stepper" role="group" aria-labelledby="stepper-label" data-water-current="2" aria-describedby="stepper-hint">
+            <button type="button" class="wf-stepper__step" data-water-step="choose" aria-controls="stepper-panel-choose"><span class="wf-stepper__index" aria-hidden="true">1</span><span class="wf-stepper__label">Choose</span></button>
+            <button type="button" class="wf-stepper__step" data-water-step="rinse" aria-controls="stepper-panel-rinse"><span class="wf-stepper__index" aria-hidden="true">2</span><span class="wf-stepper__label">Rinse</span></button>
+            <button type="button" class="wf-stepper__step" data-water-step="dry" aria-controls="stepper-panel-dry"><span class="wf-stepper__index" aria-hidden="true">3</span><span class="wf-stepper__label">Dry</span></button>
+          </div>
+          <div class="wf-stepper__panels">
+            <p class="wf-stepper__panel" id="stepper-panel-choose">Step 1 — Choose a slate and a basin for the ritual.</p>
+            <p class="wf-stepper__panel" id="stepper-panel-rinse">Step 2 — Rinse the slate in low-tide water for a minute.</p>
+            <p class="wf-stepper__panel" id="stepper-panel-dry">Step 3 — Let it dry in the salt air before the next mark.</p>
+          </div>
+          <output class="kit-card__readout" id="stepper-readout" data-water-ui>STEP 2 OF 3 · RINSE · 55%</output>
+          <p class="kit-card__hint" id="stepper-hint" data-water-ui>CLICK A STEP · ARROWS GO BACK · FUTURE STEPS LOCKED</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 37 — TREE VIEW (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-tree-view" aria-labelledby="tree-view-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">37 / TREE VIEW</p>
+      <div class="kit-card kit-card--tree" aria-labelledby="tree-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="tree-view-card-title"><a class="kit-card__link" href="/docs/tree-view/" id="card-link-tree-view">Tree view</a><a class="kit-anchor" href="#pool-tree-view" data-copy-link aria-label="Copy link to Tree view demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">An ARIA tree of reef habitats. Arrows move between visible rows, Left and Right collapse or expand, Enter selects — the lens sits behind the selected row.</p>
+          <p class="kit-card__label" id="tree-label">Reef habitat</p>
+          <ul class="wf-tree__root" id="tide-tree" data-water="tree" role="tree" aria-labelledby="tree-label" aria-describedby="tree-hint">
+            <li class="wf-tree__item" role="treeitem" id="tree-reef" data-water-value="reef-shelf" aria-expanded="true" aria-selected="false">
+              <div class="wf-tree__row">
+                <button type="button" class="wf-tree__toggle" aria-label="Collapse Reef shelf"><span aria-hidden="true">▾</span></button>
+                <span class="wf-tree__label">Reef shelf</span>
+              </div>
+              <ul class="wf-tree__group" role="group">
+                <li class="wf-tree__item" role="treeitem" id="tree-tide" data-water-value="tide-pool" aria-selected="true">
+                  <div class="wf-tree__row">
+                    <span class="wf-tree__spacer" aria-hidden="true"></span>
+                    <span class="wf-tree__label">Tide pool</span>
+                  </div>
+                </li>
+                <li class="wf-tree__item" role="treeitem" id="tree-kelp" data-water-value="kelp-bed" aria-selected="false">
+                  <div class="wf-tree__row">
+                    <span class="wf-tree__spacer" aria-hidden="true"></span>
+                    <span class="wf-tree__label">Kelp bed</span>
+                  </div>
+                </li>
+              </ul>
+            </li>
+            <li class="wf-tree__item" role="treeitem" id="tree-lagoon" data-water-value="lagoon" aria-expanded="true" aria-selected="false">
+              <div class="wf-tree__row">
+                <button type="button" class="wf-tree__toggle" aria-label="Collapse Lagoon"><span aria-hidden="true">▾</span></button>
+                <span class="wf-tree__label">Lagoon</span>
+              </div>
+              <ul class="wf-tree__group" role="group">
+                <li class="wf-tree__item" role="treeitem" id="tree-sandbar" data-water-value="sandbar" aria-selected="false">
+                  <div class="wf-tree__row">
+                    <span class="wf-tree__spacer" aria-hidden="true"></span>
+                    <span class="wf-tree__label">Sandbar</span>
+                  </div>
+                </li>
+                <li class="wf-tree__item" role="treeitem" id="tree-mangrove" data-water-value="mangrove" aria-selected="false">
+                  <div class="wf-tree__row">
+                    <span class="wf-tree__spacer" aria-hidden="true"></span>
+                    <span class="wf-tree__label">Mangrove</span>
+                  </div>
+                </li>
+              </ul>
+            </li>
+            <li class="wf-tree__item" role="treeitem" id="tree-deep" data-water-value="deep-channel" aria-expanded="false" aria-selected="false">
+              <div class="wf-tree__row">
+                <button type="button" class="wf-tree__toggle" aria-label="Expand Deep channel"><span aria-hidden="true">▾</span></button>
+                <span class="wf-tree__label">Deep channel</span>
+              </div>
+              <ul class="wf-tree__group" role="group">
+                <li class="wf-tree__item" role="treeitem" id="tree-trench" data-water-value="trench" aria-selected="false">
+                  <div class="wf-tree__row">
+                    <span class="wf-tree__spacer" aria-hidden="true"></span>
+                    <span class="wf-tree__label">Trench</span>
+                  </div>
+                </li>
+              </ul>
+            </li>
+          </ul>
+          <output class="kit-card__readout" id="tree-readout" data-water-ui>SELECTED · TIDE POOL · 42%</output>
+          <p class="kit-card__hint" id="tree-hint" data-water-ui>ARROWS MOVE · RIGHT / LEFT EXPANDS · ENTER SELECTS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 38 — BOTTOM TAB BAR (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-bottom-tab-bar" aria-labelledby="bottom-tab-bar-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">38 / BOTTOM TAB BAR</p>
+      <div class="kit-card kit-card--bottomtabs" aria-labelledby="bottomtabs-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="bottom-tab-bar-card-title"><a class="kit-card__link" href="/docs/bottom-tab-bar/" id="card-link-bottom-tab-bar">Bottom tab bar</a><a class="kit-anchor" href="#pool-bottom-tab-bar" data-copy-link aria-label="Copy link to Bottom tab bar demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A bottom tab bar fixed in the thumb zone. Arrow keys cycle the destinations, Enter follows the link, and the lens slides under the active tab.</p>
+          <p class="kit-card__label" id="bottomtabs-label">Primary destinations</p>
+          <nav class="wf-bottomtabs" id="tide-bottomtabs" data-water="bottomtabs" role="tablist" aria-label="Primary destinations" aria-orientation="horizontal" aria-describedby="bottomtabs-hint">
+            <a class="wf-bottomtabs__tab" role="tab" data-water-tab="guide" href="/docs/" aria-selected="true" tabindex="0"><span class="wf-bottomtabs__icon" aria-hidden="true">◈</span><span class="wf-bottomtabs__label">Guide</span></a>
+            <a class="wf-bottomtabs__tab" role="tab" data-water-tab="api" href="/docs/api/" aria-selected="false" tabindex="-1"><span class="wf-bottomtabs__icon" aria-hidden="true">⌘</span><span class="wf-bottomtabs__label">API</span></a>
+            <a class="wf-bottomtabs__tab" role="tab" data-water-tab="themes" href="/docs/themes/" aria-selected="false" tabindex="-1"><span class="wf-bottomtabs__icon" aria-hidden="true">◐</span><span class="wf-bottomtabs__label">Themes</span></a>
+            <a class="wf-bottomtabs__tab" role="tab" data-water-tab="demo" href="/" aria-selected="false" tabindex="-1"><span class="wf-bottomtabs__icon" aria-hidden="true">◎</span><span class="wf-bottomtabs__label">Demo</span></a>
+          </nav>
+          <output class="kit-card__readout" id="bottomtabs-readout" data-water-ui>ACTIVE · GUIDE · 0%</output>
+          <p class="kit-card__hint" id="bottomtabs-hint" data-water-ui>ARROWS SWITCH TABS · ENTER FOLLOWS THE LINK · FIXED TO THE THUMB ZONE</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 39 — COMMAND PALETTE (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-command-palette" aria-labelledby="command-palette-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">39 / COMMAND PALETTE</p>
+      <div class="kit-card kit-card--commandpalette" aria-labelledby="commandpalette-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="command-palette-card-title"><a class="kit-card__link" href="/docs/command-palette/" id="card-link-command-palette">Command palette</a><a class="kit-anchor" href="#pool-command-palette" data-copy-link aria-label="Copy link to Command palette demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A native modal command palette. Press Ctrl or Cmd + K, type to filter real links, move with the arrow keys and press Enter to follow the active option.</p>
+          <p class="kit-card__label" id="commandpalette-label">Jump anywhere</p>
+          <button type="button" class="wf-palette__trigger" id="tide-palette-trigger" data-water="commandpalette" aria-controls="tide-palette" aria-haspopup="dialog" aria-expanded="false">Open command palette</button>
+          <dialog class="wf-palette" id="tide-palette" aria-labelledby="tide-palette-heading">
+            <div class="wf-palette__bar">
+              <h4 class="wf-palette__title" id="tide-palette-heading">Jump to</h4>
+              <button type="button" class="wf-palette__close" data-dialog-close>Esc</button>
+            </div>
+            <input class="wf-palette__input" id="tide-palette-input" type="search" placeholder="Search pages and controls" aria-label="Search commands" autocomplete="off">
+            <ul class="wf-palette__list" id="tide-palette-list" role="listbox" aria-label="Matching destinations">
+              <li><a class="wf-palette__option" id="tide-palette-opt-1" role="option" href="#pool-command-palette" data-water-keywords="overview intro">What it does</a></li>
+              <li><a class="wf-palette__option" id="tide-palette-opt-2" role="option" href="#pool-table-of-contents" data-water-keywords="settings attributes">Options</a></li>
+              <li><a class="wf-palette__option" id="tide-palette-opt-3" role="option" href="#pool-notification-centre" data-water-keywords="code snippet">Markup and examples</a></li>
+              <li><a class="wf-palette__option" id="tide-palette-opt-4" role="option" href="#pool-drawer" data-water-keywords="methods events">API</a></li>
+              <li><a class="wf-palette__option" id="tide-palette-opt-5" role="option" href="#pool-popover" data-water-keywords="keyboard screen reader">Accessibility</a></li>
+            </ul>
+            <p class="wf-palette__empty" hidden>No command matches that search.</p>
+            <p class="wf-palette__foot">Up and Down move · Enter opens · Esc closes</p>
+          </dialog>
+          <output class="kit-card__readout" id="commandpalette-readout" data-water-ui>CLOSED · 5 COMMANDS</output>
+          <p class="kit-card__hint" id="commandpalette-hint" data-water-ui>CTRL / CMD + K OPENS · TYPE TO FILTER · ARROWS MOVE · ENTER SELECTS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 40 — TABLE OF CONTENTS (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-table-of-contents" aria-labelledby="table-of-contents-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">40 / TABLE OF CONTENTS</p>
+      <div class="kit-card kit-card--toc" aria-labelledby="toc-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="table-of-contents-card-title"><a class="kit-card__link" href="/docs/table-of-contents/" id="card-link-table-of-contents">Table of contents</a><a class="kit-anchor" href="#pool-table-of-contents" data-copy-link aria-label="Copy link to Table of contents demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">An in-page table of contents over one water pool. Click a link or scroll the sample sections and the lens follows the active anchor.</p>
+          <p class="kit-card__label" id="toc-label">On this page</p>
+          <nav class="wf-toc" id="tide-toc" data-water="toc" aria-label="Sample sections">
+            <a href="#tide-toc-overview" aria-current="location">Overview</a>
+            <a href="#tide-toc-currents">Currents</a>
+            <a href="#tide-toc-shelter">Shelter</a>
+            <a href="#tide-toc-marks">Marks</a>
+          </nav>
+          <div class="kit-toc-targets">
+            <h4 id="tide-toc-overview">Overview</h4>
+            <p>Four real anchor links sit in one water pool, with a lens that follows the active section.</p>
+            <h4 id="tide-toc-currents">Currents</h4>
+            <p>Scrolling through these headings lets the IntersectionObserver move the active link automatically.</p>
+            <h4 id="tide-toc-shelter">Shelter</h4>
+            <p>Arrow keys move between links and focus follows; Enter follows the real anchor normally.</p>
+            <h4 id="tide-toc-marks">Marks</h4>
+            <p>The active link carries aria-current="location", and the pool fill steps from 24% to 84% across the list.</p>
+          </div>
+          <output class="kit-card__readout" id="toc-readout" data-water-ui>ACTIVE · OVERVIEW · 1 / 4</output>
+          <p class="kit-card__hint" id="toc-hint" data-water-ui>ARROWS MOVE · HOME / END JUMP · SCROLL TRACKS THE ACTIVE SECTION</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 41 — NOTIFICATION CENTRE (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-notification-centre" aria-labelledby="notification-centre-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">41 / NOTIFICATION CENTRE</p>
+      <div class="kit-card kit-card--notifications" aria-labelledby="notifications-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="notification-centre-card-title"><a class="kit-card__link" href="/docs/notification-centre/" id="card-link-notification-centre">Notification centre</a><a class="kit-anchor" href="#pool-notification-centre" data-copy-link aria-label="Copy link to Notification centre demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A bell button with an unread badge and a portalled inbox. Open it to mark alerts read or dismiss them; the source list stays authored in the page.</p>
+          <p class="kit-card__label" id="notifications-label">Tide desk alerts</p>
+          <div class="wf-notif" id="tide-notifications" data-water="notifications" data-water-empty="You are all caught up.">
+            <button type="button" class="wf-notif__bell" id="tide-notif-bell" aria-label="Notifications">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9a6 6 0 0 1 12 0c0 4 1.5 5.5 2.5 6.5H3.5C4.5 14.5 6 13 6 9Z"></path><path d="M10 19a2 2 0 0 0 4 0"></path></svg>
+            </button>
+            <ul class="wf-notif__source" id="tide-notif-source">
+              <li data-water-notification data-water-id="note-tide" data-water-title="Tide table refreshed" data-water-time="09:40" data-water-level="info" data-water-unread>Tide table refreshed</li>
+              <li data-water-notification data-water-id="note-wind" data-water-title="Wind advisory for the strait" data-water-time="08:15" data-water-level="warning" data-water-unread>Wind advisory for the strait</li>
+              <li data-water-notification data-water-id="note-moon" data-water-title="Moon phase updated" data-water-time="Yesterday" data-water-level="info">Moon phase updated</li>
+            </ul>
+          </div>
+          <output class="kit-card__readout" id="notifications-readout" data-water-ui>2 UNREAD · 3 NOTIFICATIONS</output>
+          <p class="kit-card__hint" id="notifications-hint" data-water-ui>OPEN THE BELL · MARK READ OR DISMISS · ESC CLOSES · SOURCE LIST RESTORED ON DESTROY</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 42 — DRAWER (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-drawer" aria-labelledby="drawer-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">42 / DRAWER</p>
+      <div class="kit-card kit-card--drawer" aria-labelledby="drawer-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="drawer-card-title"><a class="kit-card__link" href="/docs/drawer/" id="card-link-drawer">Drawer</a><a class="kit-anchor" href="#pool-drawer" data-copy-link aria-label="Copy link to Drawer demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">An edge sheet on a native modal dialog. Open the field notes, then close with Escape, the backdrop or the close button — focus returns to the trigger.</p>
+          <p class="kit-card__label" id="drawer-label">Edge sheet over the page</p>
+          <button type="button" class="wf-drawer__trigger" id="tide-drawer-trigger" data-water="drawer" aria-controls="tide-drawer" aria-haspopup="dialog" aria-expanded="false">Open field notes</button>
+          <dialog class="wf-drawer" id="tide-drawer" data-water-side="right" aria-labelledby="tide-drawer-title">
+            <h3 id="tide-drawer-title">Field notes</h3>
+            <p>An edge sheet on a native modal dialog. The page behind is inert while it is open.</p>
+            <ul class="wf-drawer__list">
+              <li>Slack water at 14:20 — the channel turns for twenty minutes.</li>
+              <li>Wind backs north-west after the front clears the headland.</li>
+              <li>Take the eastern passage; the western reef stays shallow.</li>
+            </ul>
+            <button type="button" class="wf-drawer__close" data-drawer-close>Close notes</button>
+          </dialog>
+          <output class="kit-card__readout" id="drawer-readout" data-water-ui>CLOSED · RIGHT EDGE</output>
+          <p class="kit-card__hint" id="drawer-hint" data-water-ui>OPENS FROM THE RIGHT · ESC · BACKDROP CLICK · RETURN FOCUS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 43 — POPOVER (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-popover" aria-labelledby="popover-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">43 / POPOVER</p>
+      <div class="kit-card kit-card--popover" aria-labelledby="popover-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="popover-card-title"><a class="kit-card__link" href="/docs/popover/" id="card-link-popover">Popover</a><a class="kit-anchor" href="#pool-popover" data-copy-link aria-label="Copy link to Popover demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A trigger button with an authored panel. Opening moves the panel into a fixed water portal and flips it above the trigger when space is tight.</p>
+          <p class="kit-card__label" id="popover-label">Anchored water panel</p>
+          <button type="button" class="wf-popover__trigger" id="tide-popover-trigger" data-water="popover" aria-controls="tide-popover-panel" data-water-align="start" aria-haspopup="dialog" aria-expanded="false">Next slack water</button>
+          <div class="wf-popover__panel" id="tide-popover-panel" role="dialog" aria-labelledby="tide-popover-title">
+            <h3 id="tide-popover-title">Next slack water</h3>
+            <p>The channel turns at 14:20 and stays quiet for about twenty minutes. Best window for the eastern passage.</p>
+            <a href="#pool-popover">Read what it does</a>
+          </div>
+          <output class="kit-card__readout" id="popover-readout" data-water-ui>CLOSED · ALIGN START</output>
+          <p class="kit-card__hint" id="popover-hint" data-water-ui>CLICK THE TRIGGER · ESC OR OUTSIDE CLOSES · FLIPS ABOVE WHEN NEEDED</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 44 — ALERT BANNER (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-alert-banner" aria-labelledby="alert-banner-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">44 / ALERT BANNER</p>
+      <div class="kit-card kit-card--alert" aria-labelledby="alert-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="alert-banner-card-title"><a class="kit-card__link" href="/docs/alert-banner/" id="card-link-alert-banner">Alert banner</a><a class="kit-anchor" href="#pool-alert-banner" data-copy-link aria-label="Copy link to Alert banner demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A live-region advisory over a level-tinted pool. Dismiss it to hide the banner; setState brings it back at any of four levels.</p>
+          <p class="kit-card__label" id="alert-label">Advisory notice</p>
+          <div class="wf-alert" id="tide-alert" data-water="alert" data-water-level="warning" role="status" aria-live="polite">
+            <span class="wf-alert__icon" aria-hidden="true">!</span>
+            <p class="wf-alert__body" id="tide-alert-body">Small craft advisory: gusts to 28 kn off the point until dusk.</p>
+            <button type="button" class="wf-alert__dismiss" data-water-dismiss aria-label="Dismiss advisory">Dismiss</button>
+          </div>
+          <output class="kit-card__readout" id="alert-readout" data-water-ui>WARNING · 60%</output>
+          <p class="kit-card__hint" id="alert-hint" data-water-ui>FOUR LEVELS TINT THE POOL · DISMISS HIDES IT · SETSTATE RESTORES IT</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 45 — SKELETON LOADER (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-skeleton" aria-labelledby="skeleton-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">45 / SKELETON LOADER</p>
+      <div class="kit-card kit-card--skeleton" aria-labelledby="skeleton-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="skeleton-card-title"><a class="kit-card__link" href="/docs/skeleton/" id="card-link-skeleton">Skeleton loader</a><a class="kit-anchor" href="#pool-skeleton" data-copy-link aria-label="Copy link to Skeleton loader demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A 40% pool carrying four shimmering placeholder bars while the list loads. Ready clears the bars and aria-busy; reduced motion keeps them still.</p>
+          <p class="kit-card__label" id="skeleton-label">Loading the species list</p>
+          <div class="wf-skeleton" id="tide-skeleton" data-water="skeleton" data-water-lines="4" aria-busy="true" aria-label="Loading the species list"></div>
+          <output class="kit-card__readout" id="skeleton-readout" data-water-ui>LOADING · 4 LINES · 40%</output>
+          <p class="kit-card__hint" id="skeleton-hint" data-water-ui>SHIMMER STOPS UNDER REDUCED MOTION · READY HIDES THE LINES</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 46 — SPINNER (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-spinner" aria-labelledby="spinner-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">46 / SPINNER</p>
+      <div class="kit-card kit-card--spinner" aria-labelledby="spinner-label">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="spinner-card-title"><a class="kit-card__link" href="/docs/spinner/" id="card-link-spinner">Spinner</a><a class="kit-anchor" href="#pool-spinner" data-copy-link aria-label="Copy link to Spinner demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A 56 px circular pool that keeps turning. WebGL draws the arc, CSS fallback rotates the ring, and reduced motion holds it still.</p>
+          <p class="kit-card__label" id="spinner-label">Loading the tide table</p>
+          <div class="wf-spinner" id="tide-spinner" data-water="spinner" role="progressbar" aria-label="Loading the tide table">
+            <span class="wf-spinner__ring" aria-hidden="true"></span>
+          </div>
+          <output class="kit-card__readout" id="spinner-readout" data-water-ui>SPINNING · 56% FILL</output>
+          <p class="kit-card__hint" id="spinner-hint" data-water-ui>WEBGL DRAWS THE ARC · CSS FALLBACK ROTATES THE RING · REDUCED MOTION STOPS IT</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STAGE 47 — THE LAUNCH SCREEN
+       The welcome screen is part of the library: Waterflow.launch()
+       runs it on load (demo.js) with the library's own Button component
+       as its start control, and the button below runs it again.
+       ============================================================ -->
+  <section class="stage stage--launch" id="launch" aria-labelledby="launch-stage-title">
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">47 / THE LAUNCH SCREEN</p>
+      <h2 class="kit-title" id="launch-stage-title">Drain to reveal<a class="kit-anchor" href="#launch" data-copy-link aria-label="Copy link to Launch demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+      <p class="kit-intro">The welcome screen you just passed through is part of the library: one call, the library's own Button component over a sheet of water that tears into uneven fingers and falls off the bottom edge.</p>
+      <div class="launch-replay-row">
+        <button type="button" class="kit-btn" id="replay-launch">Replay launch</button>
+        <span class="launch-replay-note" data-water-ui>RUNS THE LIBRARY LAUNCH AGAIN</span>
+        <a class="launch-replay-link" href="/docs/launch/">Launch page →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="colophon">
+    <div class="colophon__brand">Waterflow<sup>°</sup></div>
+    <p class="colophon__links colophon__links--project"><a class="colophon__link" href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer">Author <span aria-hidden="true">↗</span></a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="mailto:Maplemule10001@gmail.com">Email</a></p>
+    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. FORTY-EIGHT pools on this page — the forty-six controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
+    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Textarea<br />Menu · Dialog · Tooltip<br />Badge · Card · Table<br />Combobox · Number stepper<br />One-time code · Search<br />Date picker · Time picker<br />Colour picker · File drop<br />Dual-thumb range · Rating<br />Tag input · Password field<br />Calendar · Breadcrumb<br />Pagination · Stepper<br />Tree view · Bottom tab bar<br />Command palette · Table of contents<br />Notification centre · Drawer<br />Popover · Alert banner<br />Skeleton loader · Spinner<br />Launch</div>
+    <p class="colophon__links colophon__links--site"><a class="colophon__link" href="/docs/">Documentation</a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="/examples/plain.html">Plain example</a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="#site-index">Site index</a></p>
+  </footer>
+
+  <div class="toast-dock" data-water-ui>
+    <output id="demo-toast" data-water aria-live="polite" aria-atomic="true"></output>
+  </div>
+
+  <div class="theme-dock" id="theme-dock" role="group" aria-label="Water colour theme" data-water-ui>
+    <button type="button" class="theme-dock__btn" data-theme="water" aria-pressed="true"><span class="theme-dock__swatch theme-dock__swatch--water" aria-hidden="true"></span><span class="theme-dock__label">Water</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="orange" aria-pressed="false"><span class="theme-dock__swatch theme-dock__swatch--orange" aria-hidden="true"></span><span class="theme-dock__label">Orange</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="grape" aria-pressed="false"><span class="theme-dock__swatch theme-dock__swatch--grape" aria-hidden="true"></span><span class="theme-dock__label">Grape</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="apple" aria-pressed="false"><span class="theme-dock__swatch theme-dock__swatch--apple" aria-hidden="true"></span><span class="theme-dock__label">Apple</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="berry" aria-pressed="false"><span class="theme-dock__swatch theme-dock__swatch--berry" aria-hidden="true"></span><span class="theme-dock__label">Berry</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="matcha" aria-pressed="false"><span class="theme-dock__swatch theme-dock__swatch--matcha" aria-hidden="true"></span><span class="theme-dock__label">Matcha</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="rose" aria-pressed="false"><span class="theme-dock__swatch theme-dock__swatch--rose" aria-hidden="true"></span><span class="theme-dock__label">Rose</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="midnight" aria-pressed="false"><span class="theme-dock__swatch theme-dock__swatch--midnight" aria-hidden="true"></span><span class="theme-dock__label">Midnight</span></button>
+  </div>
+</main>
+<script type="module" src="/demo/demo.js"></script>
+</body>
+</html>

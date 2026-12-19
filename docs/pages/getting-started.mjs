@@ -1,5 +1,5 @@
 export default {
-  lede: 'Waterflow UI is a small, zero-dependency component library where water is the interface material: twenty-one real, accessible HTML controls sitting in shallow pools that bend a live snapshot of the page, plus a full-viewport launch screen that drains away to reveal it.',
+  lede: 'Waterflow UI is a small, zero-dependency component library where water is the interface material: forty-six real, accessible HTML controls sitting in shallow pools that bend a live snapshot of the page, plus a full-viewport launch screen that drains away to reveal it.',
 
   blocks: [
     { h2: 'What you get', id: 'what-you-get' },
@@ -12,6 +12,7 @@ export default {
         '<strong>Never stuck.</strong> When WebGL2 is unavailable, reduced motion is on, the snapshot fails or the context is lost, a CSS still-water fallback takes over and every control keeps working.',
         '<strong>Eight themes</strong> — water, orange, grape, apple, berry, matcha, rose, midnight — or any hex colour.',
         '<strong>A launch screen included.</strong> <code>Waterflow.launch()</code> needs no <code>init()</code> and is a real component too.',
+        '<strong>Hover water everywhere.</strong> Every hoverable part — a button, a select trigger and its option rows, each table of contents link, a menu row, a tab, a table row, a chip or a card — shows the same water lens under the pointer.',
       ],
     },
 
@@ -64,12 +65,12 @@ Waterflow.init({ root: '#page' });`,
       },
     },
     {
-      p: 'The package ships both readable and minified builds — the demo and these docs load <code>waterflow.min.js</code> and <code>waterflow.min.css</code>. The packed tarball was bundled with esbuild, Rollup, Vite and webpack and each bundle loaded in Chromium: the pool, canvas, stylesheet rules, version and live Button fill all arrive intact. See <a href="/docs/browser-support/#umd">Browser support</a> for versions and the smoke report.',
+      p: 'The package ships both readable and minified builds — these docs load <code>waterflow.min.js</code> and <code>waterflow.min.css</code>. The packed tarball was bundled with esbuild, Rollup, Vite and webpack and each bundle loaded in Chromium: the pool, canvas, stylesheet rules, version and live Button fill all arrive intact. See <a href="/docs/browser-support/#umd">Browser support</a> for versions and the smoke report.',
     },
 
     { h2: 'Mount your first control', id: 'first-control' },
     {
-      p: 'Add <code>data-water</code> to a real control and load the library. This page is a live example — the button below fills like a vessel, spills over its rim and settles.',
+      p: 'Add <code>data-water</code> to a real control and load the library. Every <a href="/docs/button/">component page</a> carries a live sample of the control in its own pool, with the markup beside it.',
     },
     {
       code: {
@@ -91,15 +92,18 @@ Waterflow.init({ root: '#page' });`,
 
     { h2: 'How these docs are organised', id: 'docs-map' },
     {
+      p: 'The sidebar groups every page in three sections. On a wide screen it stays on the left with an <strong>On this page</strong> list on the right; on a phone the menu button in the top bar opens the same index in a drawer.',
+    },
+    {
       table: {
         label: 'Documentation map',
         head: ['Section', 'What is there'],
         rows: [
-          ['<a href="/">Live demo</a>', 'Every control live on one page, the component-built site index, the eight-theme dock and the launch screen. No code — it is the showroom.'],
+          ['<a href="/docs/button/">Components 01–47</a>', 'One page per control and the launch screen: a description, a live sample with its markup, use it for / not for, installation, usage, examples, an API reference table, accessibility notes and previous / next links.'],
           ['<a href="/docs/themes/">Themes</a>', 'The eight presets, custom colours, tokens and contrast notes.'],
           ['<a href="/docs/api/">API reference</a>', 'Every <code>init()</code> option, instance member, state helper, event and styling hook.'],
           ['<a href="/docs/browser-support/">Browser support</a>', 'Engines tested, the CSS fallback modes, reduced motion and snapshot limits.'],
-          ['Components 01–22', 'One page per control and the launch screen — a live sample, what it does, options, code, API and accessibility notes.'],
+          ['Resources', 'The <a href="/examples/plain.html">plain example</a> — every control on one page with no docs shell — and links to the repository, author and email.'],
         ],
       },
     },

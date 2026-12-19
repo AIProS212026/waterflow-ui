@@ -5,19 +5,23 @@
  * Zero dependencies, Node >= 18. Reads the content model in docs/ and writes
  * the complete static site to site/:
  *
- *   /                      live demo (all components, no code blocks)
- *   /docs/                 Getting started
- *   /docs/<slug>/          38 component pages + /docs/launch/
+ *   /                      launch page — the launch screen, hero and colophon;
+ *                          every way forward leads to /docs/
+ *   /docs/                 Introduction (written guide, no live demo)
+ *   /docs/<slug>/          46 component pages + /docs/launch/
  *   /docs/getting-started/ 301 redirect to /docs/ (page + meta refresh fallback)
  *   /docs/themes/ /docs/api/ /docs/browser-support/
  *   404.html  sitemap.xml  robots.txt  _headers  _redirects
  *
- * Static assets are copied verbatim: dist/, brand/, styles.css, demo/demo.js
- * and examples/plain.html.
+ * Static assets are copied verbatim: dist/, brand/, styles.css, demo/demo.css,
+ * demo/demo.js and examples/plain.html. The live demo template
+ * (docs/templates/demo.mjs) is no longer built into site/; it stays in the
+ * repository as the source of the test fixture tests/fixtures/demo.html.
  *
  * Usage:
  *   node scripts/build-docs.mjs           build into site/
  *   node scripts/build-docs.mjs --check   verify site/ matches the sources (no writes)
+ *   node scripts/build-docs.mjs --fixture write tests/fixtures/demo.html (kept demo template)
  */
 
 import fs from 'node:fs';
@@ -26,6 +30,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { SITE, ALL_PAGES, COMPONENT_PAGES } from '../docs/manifest.mjs';
 import { renderShell, themeDock, docFooter, esc, stripTags } from '../docs/templates/shell.mjs';
+import { renderLaunchPage } from '../docs/templates/launch-page.mjs';
 import { renderDemo } from '../docs/templates/demo.mjs';
 import { renderComponent, componentMeta } from '../docs/templates/component.mjs';
 import { renderGuide, guideMeta } from '../docs/templates/guide.mjs';
@@ -36,9 +41,10 @@ const ROOT = path.resolve(HERE, '..');
 const SITE_DIR = path.join(ROOT, 'site');
 const PAGES_DIR = path.join(ROOT, 'docs', 'pages');
 const CHECK = process.argv.includes('--check');
+const FIXTURE = process.argv.includes('--fixture');
 
-const DEMO_DESCRIPTION =
-  'Waterflow UI live demo: forty-six real, accessible HTML controls whose pools bend a live snapshot of the page behind them, plus a full-viewport water launch screen, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass. Each component title links to its page for options, code and API.';
+const LAUNCH_DESCRIPTION =
+  'Waterflow UI opens with a water launch screen and a single way in: press Dive in and the documentation opens. Forty-six real, accessible HTML controls whose pools bend a live snapshot of the page, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass.';
 
 /** Copy a directory tree into the output file map (posix relative paths). */
 function addTree(files, absDir, relDir) {
@@ -93,11 +99,11 @@ function render404() {
   <div class="doc-404">
     <p class="doc-kicker">404</p>
     <h1 class="doc-title">This page slipped under the tide.</h1>
-    <p class="doc-lede">The address you opened is not part of the Waterflow UI documentation. Try the live demo, the guide, or one of the component pages.</p>
+    <p class="doc-lede">The address you opened is not part of the Waterflow UI documentation. Try the Introduction, one of the component pages, or the plain example.</p>
     <div class="doc-cards">
-      <a class="doc-card" href="/"><span class="doc-card__kicker">Start here</span><span class="doc-card__title">Live demo</span></a>
-      <a class="doc-card" href="/docs/"><span class="doc-card__kicker">Documentation</span><span class="doc-card__title">Getting started</span></a>
+      <a class="doc-card" href="/docs/"><span class="doc-card__kicker">Start here</span><span class="doc-card__title">Introduction</span></a>
       <a class="doc-card" href="/docs/button/"><span class="doc-card__kicker">Component 01</span><span class="doc-card__title">Button</span></a>
+      <a class="doc-card" href="/examples/plain.html"><span class="doc-card__kicker">Resources</span><span class="doc-card__title">Plain example</span></a>
     </div>
   </div>
 </main>
@@ -165,15 +171,15 @@ async function buildFiles() {
   addStatic(files);
 
   for (const entry of ALL_PAGES) {
-    if (entry.kind === 'demo') {
+    if (entry.kind === 'launch') {
       const page = {
-        kind: 'demo',
-        slug: 'demo',
-        url: '/',
-        title: 'Waterflow UI — live water components demo',
-        description: DEMO_DESCRIPTION,
+        kind: 'launch',
+        slug: entry.slug,
+        url: entry.url,
+        title: entry.title,
+        description: LAUNCH_DESCRIPTION,
       };
-      files.set(entry.out, Buffer.from(renderShell({ page, body: renderDemo() }), 'utf8'));
+      files.set(entry.out, Buffer.from(renderShell({ page, body: renderLaunchPage() }), 'utf8'));
       continue;
     }
     const mod = await loadPageModule(entry.slug);
@@ -214,7 +220,28 @@ function walkDiskFiles(dir, rel = '') {
   return out;
 }
 
+async function writeFixture() {
+  // The live demo template is no longer built into site/. Its showroom is
+  // kept as a test fixture served from /tests/fixtures/demo.html by server.py.
+  const page = {
+    kind: 'demo',
+    slug: 'demo',
+    url: '/tests/fixtures/demo.html',
+    title: 'Waterflow UI — live water components demo (test fixture)',
+    description: LAUNCH_DESCRIPTION,
+  };
+  const html = renderShell({ page, body: renderDemo() });
+  const abs = path.join(ROOT, 'tests', 'fixtures', 'demo.html');
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, html, 'utf8');
+  console.log(`wrote tests/fixtures/demo.html (${html.length} bytes)`);
+}
+
 async function main() {
+  if (FIXTURE) {
+    await writeFixture();
+    return;
+  }
   const files = await buildFiles();
   const sorted = [...files.keys()].sort();
 

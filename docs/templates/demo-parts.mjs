@@ -1,16 +1,15 @@
 /**
- * Demo art and brand mark for the single-column live demo.
+ * Hero and brand mark shared by the launch page (/), the docs shell and the
+ * kept demo template.
  *
  * BRAND_MARK is shared verbatim with the docs topbar and the 404 page.
- * HERO_FRAME_INNER and CURRENT_FRAME_INNER now carry only the live UI and
- * copy for their bands: the old poster art and fixed aspect-ratio frames are
- * gone, so the hero button and the slider sit in normal flow, stacked under
- * the text that introduces them. The button's parent stays .hero-frame and
- * the slider's parent stays .current-frame (the library restores controls to
- * these parents on destroy).
+ * HERO_FRAME_INNER carries the launch page's masthead, title, copy, Dive in
+ * button, project links and artwork. Every way forward points at /docs/; the
+ * masthead toggle is a plain link to the documentation. CURRENT_FRAME_INNER is
+ * only used by the kept demo template (tests/fixtures). The button's parent
+ * stays .hero-frame and the slider's parent stays .current-frame (the library
+ * restores controls to these parents on destroy).
  */
-
-import { anchorHandle } from './anchor.mjs';
 
 export const BRAND_MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" class="brand-mark" aria-hidden="true" focusable="false">
           <defs>
@@ -72,7 +71,7 @@ export const HERO_FRAME_INNER = `    <header class="masthead" data-water-ui>
         <span class="status-dot" aria-hidden="true"></span>
         <span id="wf-status-text">WAKING WATER</span>
       </span>
-      <a class="docs-nav__toggle" id="docs-nav-toggle" href="#site-index" aria-label="Jump to the site index">
+      <a class="docs-nav__toggle" href="/docs/" aria-label="Open the documentation">
         <span class="docs-nav__toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
       </a>
     </header>
@@ -84,14 +83,13 @@ export const HERO_FRAME_INNER = `    <header class="masthead" data-water-ui>
     <h1 class="hero-title" id="hero-title" aria-label="Water that flows.">
       <span class="hero-title__line hero-title__line--ink" aria-hidden="true">WATER</span>
       <span class="hero-title__line hero-title__line--blue" aria-hidden="true">THAT<span class="hero-title__dot">.</span></span>
-      ${anchorHandle('pool-button', 'Button', 'kit-anchor--headline')}
     </h1>
 
     <p class="hero-script" aria-hidden="true">flows.</p>
 
     <p class="hero-copy">Water is the material. Each control is a shallow pool, and the page behind bends wherever the surface moves.</p>
     <p class="hero-fact">FORTY-SIX LIVE CONTROLS <span>·</span> EIGHT THEMES <span>·</span> ONE WEBGL2 CANVAS</p>
-    <p class="hero-docs"><a class="hero-docs__link" href="/docs/button/">Button page →</a></p>
+    <p class="hero-docs"><a class="hero-docs__link" href="/docs/">Documentation →</a></p>
 
     <div class="hero-band" aria-hidden="true"></div>
     <button type="button" class="wf-button" id="dive-button" data-water aria-describedby="button-hint">
@@ -103,7 +101,7 @@ export const HERO_FRAME_INNER = `    <header class="masthead" data-water-ui>
       </span>
       <span class="wf-button__label" id="dive-label" data-water-label>Dive in</span>
     </button>
-    <p class="hint hint--button" id="button-hint" data-water-ui>PRESS TO FILL <span>·</span> SWIPE FOR A WAKE</p>
+    <p class="hint hint--button" id="button-hint" data-water-ui>PRESS TO OPEN THE DOCUMENTATION</p>
 
     <p class="hero-links"><a class="hero-links__link" href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a><span class="hero-links__dot" aria-hidden="true">·</span><a class="hero-links__link" href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer">Author <span aria-hidden="true">↗</span></a><span class="hero-links__dot" aria-hidden="true">·</span><a class="hero-links__link" href="mailto:Maplemule10001@gmail.com">Email</a></p>
 

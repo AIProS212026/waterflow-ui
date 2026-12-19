@@ -10,8 +10,8 @@ export default {
   <input class="wf-palette__input" id="tide-palette-input" type="search" placeholder="Search pages and controls" aria-label="Search commands" autocomplete="off">
   <ul class="wf-palette__list" id="tide-palette-list" role="listbox" aria-label="Matching destinations">
     <li><a class="wf-palette__option" id="tide-palette-opt-1" role="option" href="#what-it-does" data-water-keywords="overview intro">What it does</a></li>
-    <li><a class="wf-palette__option" id="tide-palette-opt-2" role="option" href="#options" data-water-keywords="settings attributes">Options</a></li>
-    <li><a class="wf-palette__option" id="tide-palette-opt-3" role="option" href="#markup-examples" data-water-keywords="code snippet">Markup and examples</a></li>
+    <li><a class="wf-palette__option" id="tide-palette-opt-2" role="option" href="#usage" data-water-keywords="settings attributes">Options</a></li>
+    <li><a class="wf-palette__option" id="tide-palette-opt-3" role="option" href="#examples" data-water-keywords="code snippet">Markup and examples</a></li>
     <li><a class="wf-palette__option" id="tide-palette-opt-4" role="option" href="#api" data-water-keywords="methods events">API</a></li>
     <li><a class="wf-palette__option" id="tide-palette-opt-5" role="option" href="#accessibility" data-water-keywords="keyboard screen reader">Accessibility</a></li>
   </ul>

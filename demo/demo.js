@@ -1,12 +1,13 @@
 /**
- * Shared page wiring for the Waterflow UI site (demo + docs pages).
+ * Shared page wiring for the Waterflow UI site (launch page, docs pages and
+ * the kept demo test fixture).
  *
  * The library (../dist/waterflow.min.js) mounts the canvas, wraps the real
  * controls and drives the water.  This file only handles what is specific to
  * the pages: the renderer status pill, the theme dock, the docs contents
  * drawer and its focus trap, the "On this page" scrollspy, the copy buttons, the
- * readouts beside each live control, and — on the demo page only — the
- * welcome launch screen.
+ * readouts beside each live control, the launch page's way in to /docs/ and —
+ * on the demo fixture only — the welcome launch screen.
  */
 
 import * as Waterflow from '../dist/waterflow.min.js';
@@ -21,7 +22,8 @@ const MOODS = [
 const PRESETS = ['water', 'orange', 'grape', 'apple', 'berry', 'matcha', 'rose', 'midnight'];
 
 const pageEl = document.getElementById('page');
-const pageKind = document.body.dataset.page === 'docs' ? 'docs' : 'demo';
+const rawPage = document.body.dataset.page;
+const pageKind = rawPage === 'docs' ? 'docs' : rawPage === 'launch' ? 'launch' : 'demo';
 
 const statusPillEl = document.getElementById('wf-status');
 const statusTextEl = document.getElementById('wf-status-text');
@@ -799,7 +801,8 @@ function wireSiteIndexes() {
       select.dataset.siteJumpWired = 'true';
       select.addEventListener('change', () => {
         const href = select.value;
-        if (!href || href.charAt(0) !== '/' || href === location.pathname) return;
+        if (!href || href === location.pathname) return;
+        if (!href.startsWith('/') && !href.startsWith('https://') && !href.startsWith('mailto:')) return;
         location.href = href;
       });
     }
@@ -930,9 +933,11 @@ if (themeDockEl) {
 }
 
 /* --------------------------------------------------------------------------
-   Welcome launch screen — a library feature, played automatically on the
-   demo page only.  Every other page plays it only when its own Replay /
-   Play button (#replay-launch) is pressed.
+   Welcome launch screen — a library feature. It plays automatically on the
+   launch page and on the demo fixture. On the launch page finishing the
+   drain is the way in: it opens the docs Introduction at /docs/, so no live
+   demo sits behind the launch. Docs pages never auto-launch; only a page's
+   own Replay / Play button (#replay-launch) starts it there.
    -------------------------------------------------------------------------- */
 
 const LAUNCH_OPTIONS = {
@@ -950,10 +955,23 @@ const LAUNCH_OPTIONS = {
 };
 
 function launchOptions() {
-  return { ...LAUNCH_OPTIONS, focusTarget: pageKind === 'demo' ? '#page' : '#replay-launch' };
+  const opts = {
+    ...LAUNCH_OPTIONS,
+    text:
+      pageKind === 'launch'
+        ? 'Press the launch button to fill the pool. The water spills over the rim, runs down the screen, and the documentation opens.'
+        : LAUNCH_OPTIONS.text,
+    focusTarget: pageKind === 'docs' ? '#replay-launch' : '#page',
+  };
+  if (pageKind === 'launch') {
+    opts.onFinish = (detail) => {
+      if (detail && detail.reason === 'done') window.location.assign('/docs/');
+    };
+  }
+  return opts;
 }
 
-if (pageKind === 'demo') {
+if (pageKind === 'launch' || pageKind === 'demo') {
   window.__wfLaunch = Waterflow.launch(launchOptions());
 }
 
@@ -961,6 +979,17 @@ const replayLaunchEl = document.getElementById('replay-launch');
 if (replayLaunchEl) {
   replayLaunchEl.addEventListener('click', () => {
     window.__wfLaunch = Waterflow.launch(launchOptions());
+  });
+}
+
+/* On the launch page every other way in — the hero's "Dive in" button — also
+   goes straight to the docs Introduction. The Documentation link and the
+   masthead toggle are plain links to /docs/. */
+const diveButtonEl = document.getElementById('dive-button');
+if (diveButtonEl && pageKind === 'launch') {
+  diveButtonEl.addEventListener('click', (event) => {
+    event.preventDefault();
+    window.location.assign('/docs/');
   });
 }
 
@@ -1039,8 +1068,8 @@ if (navEl && navToggleEl) {
 
 /* --------------------------------------------------------------------------
    Scrollspy for the "On this page" list (docs pages). The list stays in the
-   DOM but is hidden in the single-column layout, so the spy only runs when a
-   stylesheet shows it.
+   DOM but is hidden below 1280 px where the layout is one column, so the spy
+   only runs when a stylesheet shows it.
    -------------------------------------------------------------------------- */
 
 if (pageKind === 'docs') {

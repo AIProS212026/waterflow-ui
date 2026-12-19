@@ -306,14 +306,14 @@ export const LAUNCH = {
 /** Components 01–47 in pager order. */
 export const COMPONENT_PAGES = [...COMPONENTS, LAUNCH];
 
-/** The four guide pages (Getting started is /docs/). */
+/** The four guide pages (the Introduction is /docs/). */
 export const GUIDES = [
   {
     slug: 'getting-started',
     url: '/docs/',
-    name: 'Getting started',
-    nav: 'Getting started',
-    summary: 'Add Waterflow UI to a page, mount your first control and find your way around the docs.',
+    name: 'Introduction',
+    nav: 'Introduction',
+    summary: 'What Waterflow UI is, how to add it to a page and how these docs are organised.',
   },
   {
     slug: 'themes',
@@ -359,12 +359,16 @@ export const slugOfKind = (kind) => KIND_SLUGS[kind] || kind;
 export const componentHref = (slug) => `/docs/${slug}/`;
 export const pageUrl = (slug) => (slug === 'getting-started' ? '/docs/' : `/docs/${slug}/`);
 
-/** Sidebar: 52 links in three groups. */
+/** Resources group: the plain example plus the project's external links. */
+export const RESOURCES = [
+  { label: 'Plain example', href: '/examples/plain.html' },
+  { label: 'GitHub repository', href: 'https://github.com/AIProS212026/waterflow-ui', external: true },
+  { label: 'Author', href: 'https://github.com/AIProS212026', external: true },
+  { label: 'Email', href: 'mailto:Maplemule10001@gmail.com', external: true },
+];
+
+/** Sidebar: three groups — Get started, Components (47 pages), Resources. */
 export const SIDEBAR = [
-  {
-    title: 'Demo',
-    items: [{ label: 'Live demo', href: '/', match: '/' }],
-  },
   {
     title: 'Get started',
     items: GUIDES.map((g) => ({ label: g.nav, href: g.url })),
@@ -373,10 +377,18 @@ export const SIDEBAR = [
     title: 'Components',
     items: COMPONENT_PAGES.map((c) => ({ label: c.name, num: c.num, href: componentHref(c.slug) })),
   },
+  {
+    title: 'Resources',
+    items: RESOURCES,
+  },
 ];
 
+/**
+ * Every generated HTML page. `/` is the launch page only — it has no live
+ * demo behind it and its single destination is the Introduction at /docs/.
+ */
 export const ALL_PAGES = [
-  { kind: 'demo', slug: 'demo', url: '/', out: 'index.html', title: 'Waterflow UI — live water components demo', nav: '/' },
+  { kind: 'launch', slug: 'home', url: '/', out: 'index.html', title: 'Waterflow UI — water as interface material', nav: '/' },
   ...COMPONENT_PAGES.map((c) => ({ kind: 'component', ...c, url: componentHref(c.slug), out: `docs/${c.slug}/index.html`, nav: componentHref(c.slug) })),
   ...GUIDES.map((g) => ({ kind: 'guide', ...g, out: g.slug === 'getting-started' ? 'docs/index.html' : `docs/${g.slug}/index.html` })),
 ];

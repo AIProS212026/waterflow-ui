@@ -50,27 +50,31 @@ export function themeDock() {
 }
 
 /**
- * The site index — the one navigation used on the demo and in the docs
- * drawer/sidebar. It is built from the library's own patterns:
+ * The site index — the navigation used in the docs phone drawer (and on the
+ * kept demo template). It is built from the library's own patterns:
  *
- *   - a Waterflow Select ("Jump to a page") with all 52 real destinations
- *     grouped by section; on the demo it is live ([data-water]) and mounted by
- *     the instance, in the docs shell it carries the same look and is wired to
- *     location.href by demo.js;
- *   - a Waterflow Tabs tablist ("Get started" / "Components") whose panels
- *     hold real <a href> links. On the demo the tablist is [data-water] and
- *     Waterflow handles selection and the water lens; in the docs shell
- *     demo.js gives the same tablist the same click/arrow-key behaviour.
+ *   - a Waterflow Select ("Jump to a page") with every destination grouped by
+ *     section (Get started, Components, Resources); on a live page it is
+ *     [data-water] and mounted by the instance, in the docs drawer it carries
+ *     the same look and is wired to location.href by demo.js;
+ *   - a Waterflow Tabs tablist ("Get started" / "Components" / "Resources")
+ *     whose panels hold real <a href> links. The docs drawer gets click and
+ *     arrow-key behaviour from demo.js.
  *
  * Every destination is a real anchor, so the links work without JavaScript
  * (a <noscript> style in the shell reveals all panels and hides the dead tab
  * and select controls) and search engines can follow them.
  */
 export function siteIndex({ prefix, currentHref, live = false, context = 'nav' }) {
-  const groups = SIDEBAR.slice(1); // Get started, Components
-  const isGuide = groups[0].items.some((item) => item.href === currentHref);
-  const activeGroup = isGuide ? 0 : 1;
-  const slugs = ['guides', 'components'];
+  const groups = SIDEBAR; // Get started, Components, Resources
+  const slugs = ['guides', 'components', 'resources'];
+  let activeGroup = 1;
+  for (let i = 0; i < groups.length; i += 1) {
+    if (groups[i].items.some((item) => item.href === currentHref)) {
+      activeGroup = i;
+      break;
+    }
+  }
   const water = live ? ' data-water' : '';
 
   const options = SIDEBAR.map((group) => {
@@ -98,7 +102,8 @@ ${items}
       const links = group.items
         .map((item) => {
           const current = item.href === currentHref ? ' aria-current="page"' : '';
-          return `<li><a class="site-index__link" href="${item.href}"${current}><span class="site-index__name">${esc(item.label)}</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>`;
+          const ext = item.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+          return `<li><a class="site-index__link" href="${item.href}"${current}${ext}><span class="site-index__name">${esc(item.label)}</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>`;
         })
         .join('\n            ');
       return `        <div class="site-index__panel" role="tabpanel" id="${prefix}-panel-${slugs[i]}" aria-labelledby="${prefix}-tab-${slugs[i]}"${active ? '' : ' hidden'}>
@@ -117,7 +122,7 @@ ${links}
         <div class="site-index__jump">
           <div class="site-index__jump-head">
             <label class="site-index__jump-label" for="${prefix}-jump">Jump to a page</label>
-            <a class="site-index__home" href="/"${homeCurrent}><span class="site-index__name">Live demo</span><span class="site-index__arrow" aria-hidden="true">→</span></a>
+            <a class="site-index__home" href="/"${homeCurrent}><span class="site-index__name">Home</span><span class="site-index__arrow" aria-hidden="true">→</span></a>
           </div>
           <div class="site-index__select-wrap">
             <select class="site-index__select" id="${prefix}-jump" data-site-jump${water}>
@@ -132,6 +137,33 @@ ${options}
 ${panels}
         </div>
       </div>`;
+}
+
+/**
+ * Persistent grouped sidebar for docs pages at >= 1280 px: Get started,
+ * Components and Resources, with the current page marked aria-current.
+ * Below 1280 px it is hidden and the topbar toggle opens the drawer instead.
+ */
+export function sidebarNav(currentHref) {
+  const groups = SIDEBAR.map((group) => {
+    const items = group.items
+      .map((item) => {
+        const current = item.href === currentHref ? ' aria-current="page"' : '';
+        const ext = item.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+        const arrow = item.external ? '<span class="doc-sidebar__arrow" aria-hidden="true">↗</span>' : '';
+        return `          <li><a class="doc-sidebar__link" href="${item.href}"${current}${ext}>${esc(item.label)}${arrow}</a></li>`;
+      })
+      .join('\n');
+    return `    <div class="doc-sidebar__group">
+      <p class="doc-sidebar__title">${esc(group.title)}</p>
+      <ul class="doc-sidebar__list">
+${items}
+      </ul>
+    </div>`;
+  }).join('\n');
+  return `<nav class="doc-sidebar" aria-label="Documentation">
+${groups}
+  </nav>`;
 }
 
 /** The contents drawer opened by the topbar toggle at every width. */
@@ -176,10 +208,10 @@ export function docTopbar({ showStatus }) {
 
 /** Footer sitemap for docs pages. */
 export function docFooter() {
-  const guides = SIDEBAR[1].items
+  const guides = SIDEBAR[0].items
     .map((item) => `<li><a href="${item.href}">${esc(item.label)}</a></li>`)
     .join('\n          ');
-  const components = SIDEBAR[2].items
+  const components = SIDEBAR[1].items
     .map((item) => `<li><a href="${item.href}">${esc(item.label)}</a></li>`)
     .join('\n          ');
   return `<footer class="doc-footer">
@@ -188,7 +220,7 @@ export function docFooter() {
         <p class="doc-footer__brand">Waterflow<sup>°</sup></p>
         <p class="doc-footer__meta">Version ${esc(SITE.version)} · ${esc(SITE.license)} license</p>
         <p class="doc-footer__credit">With thanks to <a href="${SITE.credit.href}" target="_blank" rel="noopener noreferrer">${esc(SITE.credit.label)}</a> — an early reference for material-led interface components. Here the material is water.</p>
-        <p class="doc-footer__links"><a href="/">Live demo</a> <span aria-hidden="true">·</span> <a href="/examples/plain.html">Plain example</a></p>
+        <p class="doc-footer__links"><a href="/docs/">Documentation</a> <span aria-hidden="true">·</span> <a href="/examples/plain.html">Plain example</a></p>
         <p class="doc-footer__links doc-footer__links--project"><a href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a> <span aria-hidden="true">·</span> <a href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer">Author <span aria-hidden="true">↗</span></a> <span aria-hidden="true">·</span> <a href="mailto:Maplemule10001@gmail.com">Email</a></p>
       </div>
       <nav class="doc-footer__nav" aria-label="Site map">
@@ -253,6 +285,15 @@ body[data-page="docs"] .docs-nav__panel {
 }
 body[data-page="docs"] .docs-nav__head { display: none !important; }
 body[data-page="docs"] .doc-layout > .docs-nav { top: 0 !important; }
+/* Without JavaScript the grouped sidebar is a plain in-flow list at every
+   width, so every page stays reachable. */
+body[data-page="docs"] .doc-sidebar {
+  display: block !important;
+  position: static !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 16px 0 0 !important;
+}
 `;
 
 /**
@@ -261,7 +302,8 @@ body[data-page="docs"] .doc-layout > .docs-nav { top: 0 !important; }
  */
 export function renderShell({ page, body, showStatus = false }) {
   const canonical = `${SITE.url}${page.url}`;
-  const demo = page.kind === 'demo';
+  const launch = page.kind === 'launch';
+  const demo = launch || page.kind === 'demo';
   const demoCss = demo ? '  <link rel="stylesheet" href="/demo/demo.css" />\n' : '';
   const head = `<!doctype html>
 <html lang="en">
@@ -282,6 +324,17 @@ export function renderShell({ page, body, showStatus = false }) {
   <link rel="stylesheet" href="/styles.css" />
 ${demoCss}  <noscript><style>${NO_SCRIPT_NAV_CSS}</style></noscript>
 </head>`;
+
+  if (launch) {
+    return `${head}
+<body data-page="launch" data-doc="home">
+<a class="skip-link" href="#page">Skip to content</a>
+${body}
+<script type="module" src="/demo/demo.js"></script>
+</body>
+</html>
+`;
+  }
 
   if (demo) {
     return `${head}
