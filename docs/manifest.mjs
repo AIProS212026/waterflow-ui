@@ -15,7 +15,7 @@ export const SITE = {
   license: 'MIT',
 };
 
-/** The twenty-one controls, in documentation order (numbers 01–21). */
+/** The twenty-nine controls, in documentation order (numbers 01–29). */
 export const COMPONENTS = [
   {
     slug: 'button',
@@ -143,17 +143,65 @@ export const COMPONENTS = [
     name: 'Combobox',
     summary: 'A real text input backed by a datalist whose suggestions open in a filterable portalled water listbox, with free text allowed.',
   },
+  {
+    slug: 'number',
+    num: '22',
+    name: 'Number stepper',
+    summary: 'A real number input flanked by water step buttons — hold to repeat, clamped to min/max/step, with a fill that tracks the value.',
+  },
+  {
+    slug: 'one-time-code',
+    num: '23',
+    name: 'One-time code',
+    summary: 'A row of single-character inputs in one segmented pool — auto-advance, backspace, paste-to-fill and a complete event.',
+  },
+  {
+    slug: 'search',
+    num: '24',
+    name: 'Search',
+    summary: 'A native search field with a water clear button, a live results count and an empty-state hint — Escape clears.',
+  },
+  {
+    slug: 'date-picker',
+    num: '25',
+    name: 'Date picker',
+    summary: 'A real date input enhanced with a portalled water calendar — month navigation, min/max bounds and full grid keyboard support.',
+  },
+  {
+    slug: 'time-picker',
+    num: '26',
+    name: 'Time picker',
+    summary: 'A real time input enhanced with portalled water hour, minute and optional second columns — arrow keys adjust, Done commits.',
+  },
+  {
+    slug: 'colour-picker',
+    num: '27',
+    name: 'Colour picker',
+    summary: 'A native colour input beside a synchronised hex field, with a portalled grid of twelve water swatches.',
+  },
+  {
+    slug: 'file-drop',
+    num: '28',
+    name: 'File drop',
+    summary: 'A real file input inside a rippling drop zone — drag files in, see every name and size, and flag over-limit drops.',
+  },
+  {
+    slug: 'dual-range',
+    num: '29',
+    name: 'Dual-thumb range',
+    summary: 'Two native range inputs stacked in one channel — a water band between the thumbs, an active-handle lens and a minimum gap.',
+  },
 ];
 
-/** The launch screen — page 22, documented beside the components. */
+/** The launch screen — page 30, documented beside the components. */
 export const LAUNCH = {
   slug: 'launch',
-  num: '22',
+  num: '30',
   name: 'Launch',
   summary: 'A full-viewport water launch screen — the Button spills for 500 ms before melting — that drains in uneven fingers to reveal the page.',
 };
 
-/** Components 01–22 in pager order. */
+/** Components 01–30 in pager order. */
 export const COMPONENT_PAGES = [...COMPONENTS, LAUNCH];
 
 /** The four guide pages (Getting started is /docs/). */
@@ -188,11 +236,20 @@ export const GUIDES = [
   },
 ];
 
-export const slugOfKind = (kind) => (kind === 'toggle' ? 'toggle-group' : kind);
+const KIND_SLUGS = {
+  toggle: 'toggle-group',
+  code: 'one-time-code',
+  date: 'date-picker',
+  time: 'time-picker',
+  color: 'colour-picker',
+  filedrop: 'file-drop',
+  range: 'dual-range',
+};
+export const slugOfKind = (kind) => KIND_SLUGS[kind] || kind;
 export const componentHref = (slug) => `/docs/${slug}/`;
 export const pageUrl = (slug) => (slug === 'getting-started' ? '/docs/' : `/docs/${slug}/`);
 
-/** Sidebar: 27 links in three groups. */
+/** Sidebar: 35 links in three groups. */
 export const SIDEBAR = [
   {
     title: 'Demo',

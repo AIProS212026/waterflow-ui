@@ -54,6 +54,14 @@ const WF_BADGE_SIM = { cols: 80, rows: 22, damping: 0.991, waveSpeed: 0.112, thr
 const WF_CARD_SIM = { cols: 128, rows: 40, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_TABLE_SIM = { cols: 128, rows: 40, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_COMBOBOX_SIM = { cols: 112, rows: 26, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_NUMBER_SIM = { cols: 104, rows: 26, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_CODE_SIM = { cols: 128, rows: 24, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_SEARCH_SIM = { cols: 112, rows: 26, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_DATE_SIM = { cols: 112, rows: 26, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_TIME_SIM = { cols: 112, rows: 26, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_COLOR_SIM = { cols: 112, rows: 26, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_FILEDROP_SIM = { cols: 120, rows: 34, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_RANGE_SIM = { cols: 128, rows: 26, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_POOL_SIMS = {
   button: WF_BUTTON_SIM,
   slider: WF_SLIDER_SIM,
@@ -77,6 +85,14 @@ const WF_POOL_SIMS = {
   card: WF_CARD_SIM,
   table: WF_TABLE_SIM,
   combobox: WF_COMBOBOX_SIM,
+  number: WF_NUMBER_SIM,
+  code: WF_CODE_SIM,
+  search: WF_SEARCH_SIM,
+  date: WF_DATE_SIM,
+  time: WF_TIME_SIM,
+  color: WF_COLOR_SIM,
+  filedrop: WF_FILEDROP_SIM,
+  range: WF_RANGE_SIM,
 };
 const WF_KIND_INDEX = {
   button: 0,
@@ -101,6 +117,14 @@ const WF_KIND_INDEX = {
   card: 19,
   table: 20,
   combobox: 21,
+  number: 22,
+  code: 23,
+  search: 24,
+  date: 25,
+  time: 26,
+  color: 27,
+  filedrop: 28,
+  range: 29,
 };
 const WF_SWITCH_FILL = { off: 0.2, on: 0.94 };
 const WF_DISCLOSURE_FILL = { closed: 0.3, open: 0.96 };
@@ -118,6 +142,43 @@ const WF_MENU_FILL = { closed: 0.34, open: 0.88 };
 const WF_DIALOG_FILL = { closed: 0.42, open: 0.90 };
 const WF_TOOLTIP_FILL = { trigger: 0.48, bubble: 0.62 };
 const WF_COMBOBOX_FILL = { empty: 0.24, minLen: 0, fullLen: 24, span: 0.72 };
+const WF_NUMBER_FILL = { base: 0.16, span: 0.76 };
+const WF_CODE_FILL = { base: 0.22, span: 0.70 };
+const WF_SEARCH_FILL = { empty: 0.24, minLen: 0, fullLen: 24, span: 0.72 };
+const WF_DATE_FILL = { empty: 0.24, span: 0.62 };
+const WF_TIME_FILL = { empty: 0.24, span: 0.62 };
+const WF_COLOR_FILL = 0.56;
+const WF_FILEDROP_FILL = { base: 0.18, span: 0.74 };
+const WF_RANGE_FILL = { min: 0.0, max: 1.0 };
+const WF_RANGE_INSET_PX = 21;
+const WF_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const WF_COLOR_SWATCHES = [
+  ['Lagoon', '#0c8b96'],
+  ['Orange', '#f08a24'],
+  ['Grape', '#8d46d8'],
+  ['Apple', '#4fae2f'],
+  ['Berry', '#2f6fd0'],
+  ['Matcha', '#7d9a2e'],
+  ['Rose', '#e0568a'],
+  ['Midnight', '#233f9e'],
+  ['Coral', '#ff6238'],
+  ['Sun', '#ffd166'],
+  ['Ink', '#072a31'],
+  ['Paper', '#fffdf4'],
+];
 const WF_FIELD_TYPES = new Set(['text', 'search', 'email', 'password', 'tel', 'url', 'number']);
 const WF_METER_ZONE_INDEX = { optimum: 0, suboptimum: 1, poor: 2 };
 const WF_TOAST_MS_DEFAULT = 3200;
@@ -151,6 +212,76 @@ function wfClamp(v, lo, hi) {
 function wfRound(n, digits) {
   const f = 10 ** digits;
   return Math.round(n * f) / f;
+}
+
+/** Normalize "#abc", "abc", "#aabbcc" or "AABBCC" to "#aabbcc"; else null. */
+function wfParseHexColor(raw) {
+  if (typeof raw !== 'string') return null;
+  let s = raw.trim().toLowerCase();
+  if (!s) return null;
+  if (s.charAt(0) !== '#') {
+    if (/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/.test(s)) s = `#${s}`;
+    else return null;
+  }
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(s);
+  if (!m) return null;
+  let h = m[1];
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  return `#${h}`;
+}
+
+function wfFormatBytes(bytes) {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${Math.max(0, Math.round(n))} B`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let value = n / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  const text = value >= 10 ? value.toFixed(0) : value.toFixed(1);
+  return `${text} ${units[unit]}`;
+}
+
+function wfPad2(n) {
+  return String(Math.max(0, Math.trunc(n))).padStart(2, '0');
+}
+
+/** Parse a valid ISO calendar date (YYYY-MM-DD) into UTC parts, else null. */
+function wfParseIsoDate(raw) {
+  if (typeof raw !== 'string') return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw.trim());
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]) - 1;
+  const d = Number(m[3]);
+  const ms = Date.UTC(y, mo, d);
+  const dt = new Date(ms);
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo || dt.getUTCDate() !== d) return null;
+  return { y, m: mo, d, ms };
+}
+
+function wfIsoFromUtcMs(ms) {
+  const dt = new Date(ms);
+  return `${String(dt.getUTCFullYear()).padStart(4, '0')}-${wfPad2(dt.getUTCMonth() + 1)}-${wfPad2(dt.getUTCDate())}`;
+}
+
+function wfTodayIso() {
+  const now = new Date();
+  return `${String(now.getFullYear()).padStart(4, '0')}-${wfPad2(now.getMonth() + 1)}-${wfPad2(now.getDate())}`;
+}
+
+/** Parse "HH:MM" or "HH:MM:SS" into integer parts, else null. */
+function wfParseTimeValue(raw) {
+  if (typeof raw !== 'string') return null;
+  const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(raw.trim());
+  if (!m) return null;
+  const hour = Number(m[1]);
+  const minute = Number(m[2]);
+  const second = m[3] === undefined ? 0 : Number(m[3]);
+  if (hour > 23 || minute > 59 || second > 59) return null;
+  return { hour, minute, second, hasSeconds: m[3] !== undefined };
 }
 
 /** Parse a number or numeric string and clamp it to [lo, hi]; anything
@@ -243,6 +374,14 @@ const WF_CONTROL_ATTRS = {
     'aria-haspopup',
     'aria-autocomplete',
   ],
+  number: ['data-water-state'],
+  code: ['data-water-state', 'data-water-complete'],
+  search: ['data-water-state'],
+  date: ['data-water-state', 'aria-haspopup', 'aria-expanded', 'aria-controls', 'aria-activedescendant'],
+  time: ['data-water-state', 'aria-haspopup', 'aria-expanded', 'aria-controls', 'aria-activedescendant'],
+  color: ['data-water-state', 'aria-haspopup', 'aria-expanded', 'aria-controls', 'aria-activedescendant'],
+  filedrop: ['data-water-state'],
+  range: ['data-water-state'],
 };
 
 function wfApplyAttrs(el, attrs) {
@@ -274,6 +413,14 @@ function isWaterControl(el) {
   if (explicit === 'card') return 'card';
   if (explicit === 'table' && tag === 'TABLE') return 'table';
   if (explicit === 'combobox' && tag === 'INPUT') return 'combobox';
+  if (explicit === 'number' && tag === 'INPUT') return 'number';
+  if (explicit === 'code' && tag !== 'INPUT') return 'code';
+  if (explicit === 'search' && tag === 'INPUT') return 'search';
+  if (explicit === 'date' && tag === 'INPUT') return 'date';
+  if (explicit === 'time' && tag === 'INPUT') return 'time';
+  if (explicit === 'color' && tag === 'INPUT') return 'color';
+  if (explicit === 'filedrop' && tag === 'INPUT') return 'filedrop';
+  if (explicit === 'range' && tag !== 'INPUT') return 'range';
   if (tag === 'BUTTON') return el.hasAttribute('aria-expanded') ? 'disclosure' : 'button';
   if (tag === 'INPUT') {
     const type = String(el.type || '').toLowerCase();
@@ -607,6 +754,54 @@ export class WaterflowInstance {
       this._setComboboxValue(control, state);
       return this;
     }
+    if (control.kind === 'number') {
+      if (state === null || state === '') {
+        this._setNumberValue(control, null);
+        return this;
+      }
+      const n =
+        typeof state === 'number'
+          ? state
+          : typeof state === 'string' && state.trim() !== ''
+            ? Number(state.trim())
+            : NaN;
+      if (!Number.isFinite(n)) throw new Error('Waterflow.setState: number state must be a finite number');
+      this._setNumberValue(control, n);
+      return this;
+    }
+    if (control.kind === 'code') {
+      if (typeof state !== 'string') throw new Error('Waterflow.setState: code state must be a string');
+      this._setCodeValue(control, state);
+      return this;
+    }
+    if (control.kind === 'search') {
+      if (typeof state !== 'string') throw new Error('Waterflow.setState: search state must be a string');
+      this._setSearchValue(control, state);
+      return this;
+    }
+    if (control.kind === 'date') {
+      if (typeof state !== 'string') throw new Error('Waterflow.setState: date state must be an ISO date string or ""');
+      this._setDateValue(control, state);
+      return this;
+    }
+    if (control.kind === 'time') {
+      if (typeof state !== 'string') throw new Error('Waterflow.setState: time state must be an HH:MM string or ""');
+      this._setTimeValue(control, state);
+      return this;
+    }
+    if (control.kind === 'color') {
+      const hex = wfParseHexColor(state);
+      if (!hex) throw new Error('Waterflow.setState: color state must be a hex colour like "#0c8b96"');
+      this._setColorValue(control, hex);
+      return this;
+    }
+    if (control.kind === 'filedrop') {
+      throw new Error('Waterflow.setState: filedrop has no state — files are owned by the native input');
+    }
+    if (control.kind === 'range') {
+      this._setRangeValue(control, state);
+      return this;
+    }
     throw new Error('Waterflow.setState: slider has no state — read or write its value natively');
   }
 
@@ -658,6 +853,23 @@ export class WaterflowInstance {
       throw new Error('Waterflow.getState: table has no state — read its aria-sort and rows');
     }
     if (control.kind === 'combobox') return String(control.el.value == null ? '' : control.el.value);
+    if (control.kind === 'number') {
+      const raw = String(control.el.value == null ? '' : control.el.value).trim();
+      if (raw === '') return null;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : null;
+    }
+    if (control.kind === 'code') {
+      return control.code ? control.code.cells.map((item) => String(item.el.value || '')).join('') : '';
+    }
+    if (control.kind === 'search') return String(control.el.value == null ? '' : control.el.value);
+    if (control.kind === 'date') return String(control.el.value == null ? '' : control.el.value);
+    if (control.kind === 'time') return String(control.el.value == null ? '' : control.el.value);
+    if (control.kind === 'color') return String(control.el.value || '').toLowerCase();
+    if (control.kind === 'filedrop') {
+      return control.filedrop ? control.filedrop.files.map((file) => file.name) : [];
+    }
+    if (control.kind === 'range') return [control.rangeState.lo, control.rangeState.hi];
     throw new Error('Waterflow.getState: slider has no state — read its value natively');
   }
 
@@ -713,6 +925,7 @@ export class WaterflowInstance {
         window.clearTimeout(control.selectMenu.blurTimer);
         control.selectMenu.blurTimer = 0;
       }
+      if (control.kind === 'number' && control.number) this._stopNumberHold(control);
     }
 
     if (this._themeObserver) {
@@ -941,6 +1154,99 @@ export class WaterflowInstance {
           entry.activeIndex = cb.activeIndex;
           entry.options = cb.open ? cb.optionEls.length : cb.options.length;
           entry.total = cb.options.length;
+        } else if (c.kind === 'number') {
+          const ns = c.numberState;
+          entry.state = ns.invalid ? 'invalid' : ns.value === null ? 'empty' : 'filled';
+          entry.value = ns.value;
+          entry.min = c.number ? c.number.min : null;
+          entry.max = c.number ? c.number.max : null;
+          entry.step = c.number ? c.number.step : null;
+          entry.percent = wfRound(ns.percent, 3);
+          entry.focused = !!ns.focused;
+          entry.invalid = !!ns.invalid;
+        } else if (c.kind === 'code') {
+          const cs = c.codeState;
+          const full = cs.total > 0 && cs.filled === cs.total;
+          entry.state = cs.invalid ? 'invalid' : full ? 'complete' : cs.filled > 0 ? 'filled' : 'empty';
+          entry.length = cs.length;
+          entry.filled = cs.filled;
+          entry.total = cs.total;
+          entry.complete = full;
+          entry.percent = wfRound(cs.percent, 3);
+          entry.focused = !!cs.focused;
+          entry.activeIndex = cs.activeIndex;
+        } else if (c.kind === 'search') {
+          const ss = c.searchState;
+          entry.state = ss.invalid ? 'invalid' : ss.length > 0 ? 'filled' : 'empty';
+          entry.value = ss.value;
+          entry.length = ss.length;
+          entry.percent = wfRound(ss.percent, 3);
+          entry.focused = !!ss.focused;
+          entry.invalid = !!ss.invalid;
+          entry.results = ss.results;
+          entry.total = ss.total;
+        } else if (c.kind === 'date') {
+          const ds = c.dateState;
+          entry.state = ds.invalid ? 'invalid' : ds.value ? 'filled' : 'empty';
+          entry.value = ds.value;
+          entry.percent = wfRound(ds.percent, 3);
+          entry.focused = !!ds.focused;
+          entry.invalid = !!ds.invalid;
+          entry.open = !!(c.date && c.date.open);
+          entry.active = c.date ? c.date.active : null;
+        } else if (c.kind === 'time') {
+          const ts = c.timeState;
+          entry.state = ts.invalid ? 'invalid' : ts.value ? 'filled' : 'empty';
+          entry.value = ts.value;
+          const parsedTime = wfParseTimeValue(ts.value);
+          entry.hour = parsedTime ? parsedTime.hour : null;
+          entry.minute = parsedTime ? parsedTime.minute : null;
+          entry.second = parsedTime ? parsedTime.second : null;
+          entry.percent = wfRound(ts.percent, 3);
+          entry.focused = !!ts.focused;
+          entry.invalid = !!ts.invalid;
+          entry.open = !!(c.time && c.time.open);
+          entry.activeSegment = c.time ? c.time.activeSegment : 0;
+          entry.hasSeconds = !!(c.time && c.time.hasSeconds);
+          entry.stepSeconds = c.time ? c.time.stepSeconds : 60;
+        } else if (c.kind === 'color') {
+          const col = c.colorState;
+          entry.state = col.invalid || col.hexInvalid ? 'invalid' : 'selected';
+          entry.value = String(c.el.value || '').toLowerCase();
+          entry.hex = c.color && c.color.hexEl ? c.color.hexEl.value : entry.value;
+          entry.hexInvalid = !!col.hexInvalid;
+          entry.percent = wfRound(col.percent, 3);
+          entry.focused = !!col.focused;
+          entry.open = !!(c.color && c.color.open);
+          entry.activeIndex = c.color ? c.color.activeIndex : 0;
+        } else if (c.kind === 'filedrop') {
+          const fs = c.filedropState;
+          entry.state = fs.invalid ? 'invalid' : fs.over ? 'over' : fs.count > 0 ? 'filled' : 'empty';
+          entry.count = fs.count;
+          entry.size = fs.size;
+          entry.percent = wfRound(fs.percent, 3);
+          entry.names = c.filedrop ? c.filedrop.files.map((file) => file.name) : [];
+          entry.maxFiles = c.filedrop ? c.filedrop.maxFiles : 0;
+          entry.maxSize = c.filedrop ? c.filedrop.maxSize : 0;
+          entry.over = !!fs.over;
+          entry.dragging = !!fs.dragging;
+          entry.focused = !!fs.focused;
+        } else if (c.kind === 'range') {
+          const rs = c.rangeState;
+          entry.state = 'ready';
+          entry.values = [rs.lo, rs.hi];
+          entry.min = rs.min;
+          entry.max = rs.max;
+          entry.gap = rs.gap;
+          const rangeSpan = rs.max - rs.min || 1;
+          entry.percent = [
+            wfRound((rs.lo - rs.min) / rangeSpan, 3),
+            wfRound((rs.hi - rs.min) / rangeSpan, 3),
+          ];
+          entry.span = wfRound((rs.hi - rs.lo) / rangeSpan, 3);
+          entry.active = rs.active;
+          entry.dragging = !!rs.dragging;
+          entry.focused = !!(c.range && c.range.focused);
         }
         return entry;
       }),
@@ -1288,7 +1594,15 @@ export class WaterflowInstance {
       kind === 'badge' ||
       kind === 'card' ||
       kind === 'table' ||
-      kind === 'combobox'
+      kind === 'combobox' ||
+      kind === 'number' ||
+      kind === 'code' ||
+      kind === 'search' ||
+      kind === 'date' ||
+      kind === 'time' ||
+      kind === 'color' ||
+      kind === 'filedrop' ||
+      kind === 'range'
     ) {
       fillEl = document.createElement('span');
       fillEl.className = 'wf-css-fill';
@@ -1511,6 +1825,22 @@ export class WaterflowInstance {
         invalid: false,
         percent: WF_COMBOBOX_FILL.empty,
       },
+      number: null,
+      numberState: { value: null, percent: WF_NUMBER_FILL.base, focused: false, invalid: false },
+      code: null,
+      codeState: { length: 0, filled: 0, total: 0, complete: false, percent: WF_CODE_FILL.base, focused: false, activeIndex: 0, invalid: false },
+      search: null,
+      searchState: { value: '', length: 0, focused: false, caret: 0.5, invalid: false, percent: WF_SEARCH_FILL.empty, results: null, total: 0 },
+      date: null,
+      dateState: { value: '', focused: false, invalid: false, percent: WF_DATE_FILL.empty },
+      time: null,
+      timeState: { value: '', focused: false, invalid: false, percent: WF_TIME_FILL.empty },
+      color: null,
+      colorState: { value: '#000000', percent: WF_COLOR_FILL, focused: false, invalid: false, hexInvalid: false },
+      filedrop: null,
+      filedropState: { count: 0, size: 0, percent: WF_FILEDROP_FILL.base, over: false, dragging: false, focused: false },
+      range: null,
+      rangeState: { min: 0, max: 100, gap: 0, lo: 0, hi: 100, active: 'max', dragging: false },
       pool: {
         name: this._nextPoolName(kind),
         el: poolEl,
@@ -1531,6 +1861,8 @@ export class WaterflowInstance {
         hover: 0,
         hoverU: 0.5,
         hoverV: 0.5,
+        rangeStart: 0,
+        rangeEnd: 1,
         theme: null,
       },
     };
@@ -1558,6 +1890,14 @@ export class WaterflowInstance {
     else if (kind === 'card') this._setupCard(control);
     else if (kind === 'table') this._setupTable(control);
     else if (kind === 'combobox') this._setupCombobox(control);
+    else if (kind === 'number') this._setupNumber(control);
+    else if (kind === 'code') this._setupCode(control);
+    else if (kind === 'search') this._setupSearch(control);
+    else if (kind === 'date') this._setupDate(control);
+    else if (kind === 'time') this._setupTime(control);
+    else if (kind === 'color') this._setupColor(control);
+    else if (kind === 'filedrop') this._setupFiledrop(control);
+    else if (kind === 'range') this._setupRange(control);
     if (kind !== 'badge') this._attachPointer(control);
     return control;
   }
@@ -1791,6 +2131,7 @@ export class WaterflowInstance {
       if (control.kind === 'tabs') this._syncTabsGeometry(control);
       else if (control.kind === 'radios') this._syncRadiosGeometry(control);
       else if (control.kind === 'toggle') this._syncToggleGeometry(control, control.toggleIndex);
+      else if (control.kind === 'code') this._syncCodeGeometry(control);
     }
   }
 
@@ -2288,9 +2629,9 @@ export class WaterflowInstance {
      Field — a real text input / textarea whose water rises with its content
      ------------------------------------------------------------------------ */
 
-  _fieldFillForLength(length) {
-    const span = wfClamp(length / WF_FIELD_FILL.fullLen, 0, 1);
-    return WF_FIELD_FILL.empty + WF_FIELD_FILL.span * span;
+  _fieldFillForLength(length, conf = WF_FIELD_FILL) {
+    const span = wfClamp(length / conf.fullLen, 0, 1);
+    return conf.empty + conf.span * span;
   }
 
   /** Canvas 2D context with the field's font applied, or null when unavailable. */
@@ -2322,8 +2663,8 @@ export class WaterflowInstance {
    * against the content box width. Falls back to the length heuristic when
    * the engine has no canvas 2D or the field has no measurable width.
    */
-  _fieldFillForValue(el, value) {
-    if (!value) return WF_FIELD_FILL.empty;
+  _fieldFillForValue(el, value, conf = WF_FIELD_FILL) {
+    if (!value) return conf.empty;
     const measured = this._fieldMeasureContext(el);
     if (measured) {
       const { ctx, cs } = measured;
@@ -2341,11 +2682,11 @@ export class WaterflowInstance {
         }
         if (widest > 0) {
           const ratio = wfClamp(widest / contentWidth, 0, 1);
-          return WF_FIELD_FILL.empty + WF_FIELD_FILL.span * ratio;
+          return conf.empty + conf.span * ratio;
         }
       }
     }
-    return this._fieldFillForLength(value.length);
+    return this._fieldFillForLength(value.length, conf);
   }
 
   _fieldInvalid(el) {
@@ -4035,6 +4376,9 @@ export class WaterflowInstance {
     if (control.menu && control.menu.el) list.push(control.menu);
     if (control.tooltip && control.tooltip.el) list.push(control.tooltip);
     if (control.combobox && control.combobox.el) list.push(control.combobox);
+    if (control.date && control.date.el) list.push(control.date);
+    if (control.time && control.time.el) list.push(control.time);
+    if (control.color && control.color.el) list.push(control.color);
     return list;
   }
 
@@ -4043,6 +4387,9 @@ export class WaterflowInstance {
       if (control.kind === 'menu' && control.menu.open) this._closeMenu(control, { source: 'resize' });
       else if (control.kind === 'combobox' && control.combobox.open) this._closeCombobox(control);
       else if (control.kind === 'tooltip' && control.tooltip.shown) this._setTooltipShown(control, false, { source: 'resize' });
+      else if (control.kind === 'date' && control.date && control.date.open) this._closeDate(control);
+      else if (control.kind === 'time' && control.time && control.time.open) this._closeTime(control);
+      else if (control.kind === 'color' && control.color && control.color.open) this._closeColor(control);
     }
   }
 
@@ -4062,7 +4409,7 @@ export class WaterflowInstance {
     else if (rowRect.bottom > listRect.bottom - pad) listEl.scrollTop += rowRect.bottom - (listRect.bottom - pad);
   }
 
-  _positionListPanel(control, popup, minWidth = 140) {
+  _positionListPanel(control, popup, minWidth = 140, maxWidth = 0) {
     const el = popup.el;
     const listEl = popup.listEl;
     if (!el || !listEl) return;
@@ -4072,7 +4419,9 @@ export class WaterflowInstance {
     const margin = 8;
     const gap = 8;
     const pad = 12;
-    const width = Math.max(minWidth, Math.min(poolRect.width || 220, vw - margin * 2));
+    let width = Math.max(minWidth, Math.min(poolRect.width || 220, vw - margin * 2));
+    if (maxWidth > 0) width = Math.min(width, maxWidth);
+    width = Math.min(width, Math.max(minWidth, vw - margin * 2));
     const left = wfClamp(poolRect.left, margin, Math.max(margin, vw - margin - width));
     el.style.left = `${Math.round(left)}px`;
     el.style.top = '0px';
@@ -6149,6 +6498,3741 @@ export class WaterflowInstance {
     void mod;
   }
 
+  /* ---- Number stepper — real <input type="number"> between two water buttons ---- */
+
+  _setupNumber(control) {
+    const el = control.el;
+    const min = Number.isFinite(parseFloat(el.min)) ? parseFloat(el.min) : 0;
+    let max = Number.isFinite(parseFloat(el.max)) ? parseFloat(el.max) : 100;
+    if (!(max > min)) max = min + 100;
+    let step = parseFloat(el.step);
+    if (!Number.isFinite(step) || step <= 0) step = 1;
+    const label = this._triggerLabel(el, 'Number');
+    const mkBtn = (dir) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `wf-number__btn wf-number__btn--${dir > 0 ? 'inc' : 'dec'}`;
+      btn.setAttribute('data-water-ui', '');
+      btn.setAttribute('data-water-step', String(dir));
+      btn.setAttribute('aria-label', `${label} ${dir > 0 ? 'increase' : 'decrease'}`);
+      btn.textContent = dir > 0 ? '+' : '\u2212';
+      return btn;
+    };
+    const dec = mkBtn(-1);
+    const inc = mkBtn(1);
+    control.poolEl.insertBefore(dec, el);
+    control.poolEl.insertBefore(inc, el.nextSibling);
+    control.number = {
+      min,
+      max,
+      step,
+      decBtn: dec,
+      incBtn: inc,
+      holdTimer: 0,
+      holdInterval: 0,
+      holdAt: -1e9,
+      internal: false,
+    };
+    const startHold = (dir, btn) => {
+      if (btn.disabled) return;
+      control.number.holdAt = Date.now();
+      this._numberStep(control, dir, 'button');
+      this._stopNumberHold(control);
+      control.number.holdTimer = window.setTimeout(() => {
+        control.number.holdTimer = 0;
+        control.number.holdInterval = window.setInterval(() => {
+          if (btn.disabled) {
+            this._stopNumberHold(control);
+            return;
+          }
+          this._numberStep(control, dir, 'hold');
+        }, 110);
+      }, 420);
+    };
+    for (const pair of [[dec, -1], [inc, 1]]) {
+      const btn = pair[0];
+      const dir = pair[1];
+      this._on(btn, 'pointerdown', (event) => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        event.preventDefault();
+        startHold(dir, btn);
+      });
+      this._on(btn, 'pointerup', () => this._stopNumberHold(control));
+      this._on(btn, 'pointercancel', () => this._stopNumberHold(control));
+      this._on(btn, 'pointerleave', () => this._stopNumberHold(control));
+      this._on(btn, 'click', (event) => {
+        if (this.state.destroyed) return;
+        if (Date.now() - control.number.holdAt < 900) return;
+        event.preventDefault();
+        this._numberStep(control, dir, 'click');
+      });
+    }
+    this._on(window, 'pointerup', () => this._stopNumberHold(control));
+    this._on(window, 'pointercancel', () => this._stopNumberHold(control));
+    this._on(window, 'blur', () => this._stopNumberHold(control));
+    this._syncNumberFromValue(control, { initial: true });
+    this._on(el, 'input', () => {
+      if (!control.number.internal) this._onNumberInput(control);
+    });
+    this._on(el, 'change', () => {
+      if (!control.number.internal) this._onNumberChange(control);
+    });
+    this._on(el, 'focus', () => this._onNumberFocus(control));
+    this._on(el, 'blur', () => {
+      control.numberState.focused = false;
+    });
+    if (typeof MutationObserver === 'function') {
+      const observer = new MutationObserver(() => {
+        if (!this.state.destroyed) this._syncNumberFromValue(control);
+      });
+      observer.observe(el, { attributes: true, attributeFilter: ['aria-invalid', 'data-water-invalid'] });
+      this._extraObservers.push(observer);
+      this.state.observers += 1;
+    }
+  }
+
+  _stopNumberHold(control) {
+    const num = control.number;
+    if (!num) return;
+    if (num.holdTimer) {
+      window.clearTimeout(num.holdTimer);
+      num.holdTimer = 0;
+    }
+    if (num.holdInterval) {
+      window.clearInterval(num.holdInterval);
+      num.holdInterval = 0;
+    }
+  }
+
+  _numberRead(control) {
+    const el = control.el;
+    const num = control.number;
+    const min = num ? num.min : 0;
+    const max = num ? num.max : 100;
+    const raw = String(el.value == null ? '' : el.value).trim();
+    let badInput = false;
+    try {
+      badInput = !!(el.validity && el.validity.badInput);
+    } catch {
+      badInput = false;
+    }
+    if (raw === '' && !badInput) return { value: null, empty: true, invalid: false };
+    if (badInput || raw === '') return { value: null, empty: false, invalid: true };
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return { value: null, empty: false, invalid: true };
+    let rangeBad = false;
+    try {
+      rangeBad = !!(el.validity && (el.validity.rangeOverflow || el.validity.rangeUnderflow));
+    } catch {
+      rangeBad = false;
+    }
+    if (n < min || n > max) rangeBad = true;
+    return { value: n, empty: false, invalid: rangeBad };
+  }
+
+  _numberSnap(min, max, step, value) {
+    const decimals = (String(step).split('.')[1] || '').length;
+    const clamped = wfClamp(value, min, max);
+    const snapped = min + Math.round((clamped - min) / step) * step;
+    return wfRound(wfClamp(snapped, min, max), Math.min(6, Math.max(0, decimals)));
+  }
+
+  _syncNumberFromValue(control, opts = {}) {
+    const el = control.el;
+    const num = control.number;
+    const read = this._numberRead(control);
+    const invalid = read.invalid || this._fieldInvalid(el);
+    const prev = control.numberState || { value: null, percent: WF_NUMBER_FILL.base, focused: false, invalid: false };
+    const min = num ? num.min : 0;
+    const max = num ? num.max : 100;
+    const t = read.value === null ? 0 : wfClamp((read.value - min) / (max - min || 1), 0, 1);
+    const percent = WF_NUMBER_FILL.base + WF_NUMBER_FILL.span * t;
+    control.numberState = {
+      value: read.value,
+      percent,
+      focused: opts.focused !== undefined ? opts.focused : !!prev.focused,
+      invalid,
+    };
+    const state = invalid ? 'invalid' : read.value === null ? (read.empty ? 'empty' : 'invalid') : 'filled';
+    el.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    control.fillTarget = percent;
+    control.poolEl.style.setProperty('--wf-fill', percent.toFixed(4));
+    if (opts.initial || this.state.mode !== 'webgl') {
+      control.fillDisplay = percent;
+      control.pool.fill = percent;
+    }
+    if (num) {
+      const v = read.value;
+      num.decBtn.disabled = v !== null && v <= min;
+      num.incBtn.disabled = v !== null && v >= max;
+    }
+    return state;
+  }
+
+  _numberBurst(control, growing) {
+    control.surgeDir = growing ? 1 : -1;
+    control.current = 1;
+    control.pool.flowPhase += control.surgeDir * 1.1;
+    if (this.state.mode === 'webgl') {
+      const rect = control.poolEl.getBoundingClientRect();
+      if (rect.width > 10) {
+        control.pool.sim.stamp(0.5, 0.54, {
+          amp: growing ? -0.58 : 0.46,
+          sigmaPx: 9,
+          ring: 0.24,
+          ringRadiusPx: 14,
+          prevFactor: 0.62,
+          poolW: rect.width,
+          poolH: rect.height,
+        });
+        this.state.needsRender = true;
+      }
+      this._ensureLoop();
+    } else {
+      control.fillDisplay = control.fillTarget;
+      control.pool.fill = control.fillTarget;
+      control.current = 0;
+    }
+  }
+
+  _onNumberInput(control) {
+    const el = control.el;
+    const prev = control.numberState ? { ...control.numberState } : { value: null, invalid: false };
+    this._syncNumberFromValue(control);
+    const ns = control.numberState;
+    const changed = ns.value !== prev.value || ns.invalid !== prev.invalid;
+    if (!changed) return;
+    const prevN = prev.value === null ? -Infinity : prev.value;
+    const nextN = ns.value === null ? -Infinity : ns.value;
+    this._numberBurst(control, nextN >= prevN);
+    const num = control.number;
+    dispatchWaterEvent(el, 'waterflow:input', {
+      value: ns.value,
+      number: ns.value,
+      min: num.min,
+      max: num.max,
+      step: num.step,
+      percent: ns.percent,
+    });
+  }
+
+  _onNumberChange(control) {
+    const state = this._syncNumberFromValue(control);
+    const ns = control.numberState;
+    dispatchWaterEvent(control.el, 'waterflow:state', { state, value: ns.value, percent: ns.percent });
+  }
+
+  _onNumberFocus(control) {
+    control.numberState.focused = true;
+    control.current = Math.max(control.current, 0.72);
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, -0.62, 9);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _numberStep(control, dir, source) {
+    const el = control.el;
+    const num = control.number;
+    if (!num) return;
+    const read = this._numberRead(control);
+    const current = read.invalid && !read.empty ? null : read.value;
+    let next;
+    if (current === null) {
+      next = this._numberSnap(num.min, num.max, num.step, dir > 0 ? num.min : num.max);
+    } else {
+      const base = this._numberSnap(num.min, num.max, num.step, current);
+      next = this._numberSnap(num.min, num.max, num.step, base + dir * num.step);
+    }
+    const prev = control.numberState.value;
+    const str = String(next);
+    if (el.value !== str) el.value = str;
+    const state = this._syncNumberFromValue(control);
+    const ns = control.numberState;
+    if (ns.value === prev && state !== 'invalid' && !read.invalid) return;
+    this._numberBurst(control, prev === null || next >= prev);
+    num.internal = true;
+    try {
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    } catch {
+      /* events are best effort */
+    } finally {
+      num.internal = false;
+    }
+    dispatchWaterEvent(el, 'waterflow:input', {
+      value: ns.value,
+      number: ns.value,
+      min: num.min,
+      max: num.max,
+      step: num.step,
+      percent: ns.percent,
+    });
+    dispatchWaterEvent(el, 'waterflow:state', { state, value: ns.value, percent: ns.percent });
+    void source;
+  }
+
+  _setNumberValue(control, value) {
+    const num = control.number;
+    if (!num) return;
+    const next = value === null ? null : this._numberSnap(num.min, num.max, num.step, value);
+    const prev = control.numberState.value;
+    const str = next === null ? '' : String(next);
+    if (control.el.value !== str) control.el.value = str;
+    const state = this._syncNumberFromValue(control);
+    const ns = control.numberState;
+    if (ns.value !== prev || state === 'invalid') {
+      this._numberBurst(control, next !== null && (prev === null || next >= prev));
+    }
+    dispatchWaterEvent(control.el, 'waterflow:input', {
+      value: ns.value,
+      number: ns.value,
+      min: num.min,
+      max: num.max,
+      step: num.step,
+      percent: ns.percent,
+    });
+    dispatchWaterEvent(control.el, 'waterflow:state', { state, value: ns.value, percent: ns.percent });
+  }
+
+  /* ---- One-time code — real single-character inputs in one water channel ---- */
+
+  _setupCode(control) {
+    const group = control.el;
+    const cellEls = Array.from(group.querySelectorAll('input'));
+    const cells = cellEls.map((cell) => ({ el: cell, originalAttrs: captureAttrs(cell, ['inputmode', 'autocomplete', 'maxlength', 'aria-label', 'data-water-state', 'tabindex']) }));
+    const numeric =
+      String(group.getAttribute('data-water-pattern') || '').toLowerCase() === 'numeric' ||
+      cells.some((item) => String(item.el.getAttribute('inputmode') || '').toLowerCase() === 'numeric');
+    const total = cells.length;
+    control.code = {
+      cells,
+      numeric,
+      activeIndex: 0,
+      focused: false,
+      wasComplete: false,
+      internal: false,
+    };
+    for (let i = 0; i < cells.length; i += 1) {
+      const cell = cells[i].el;
+      cell.setAttribute('inputmode', numeric ? 'numeric' : 'text');
+      cell.setAttribute('autocomplete', i === 0 ? 'one-time-code' : 'off');
+      cell.setAttribute('maxlength', '1');
+      if (!cell.hasAttribute('aria-label')) cell.setAttribute('aria-label', `Code character ${i + 1} of ${total}`);
+      const idx = i;
+      this._on(cell, 'input', () => this._onCodeCellInput(control, idx));
+      this._on(cell, 'keydown', (event) => this._onCodeCellKeyDown(control, idx, event));
+      this._on(cell, 'paste', (event) => this._onCodePaste(control, idx, event));
+      this._on(cell, 'focus', () => this._onCodeFocus(control, idx));
+      this._on(cell, 'blur', () => {
+        if (this.state.destroyed) return;
+        if (!group.contains(document.activeElement)) {
+          control.code.focused = false;
+          control.codeState.focused = false;
+        }
+      });
+    }
+    this._syncCodeFromValue(control, { initial: true });
+  }
+
+  _codeSanitize(control, raw) {
+    const text = String(raw == null ? '' : raw);
+    const pattern = control.code && control.code.numeric ? /[^0-9]/g : /[^0-9A-Za-z]/g;
+    return text.replace(pattern, '');
+  }
+
+  _syncCodeGeometry(control) {
+    const code = control.code;
+    if (!code || !code.cells.length) return;
+    const total = code.cells.length;
+    const active = code.cells[wfClamp(code.activeIndex, 0, total - 1)];
+    let frac = (wfClamp(code.activeIndex, 0, total - 1) + 0.5) / total;
+    const poolRect = control.poolEl.getBoundingClientRect();
+    if (poolRect.width >= 2 && active) {
+      const rect = active.el.getBoundingClientRect();
+      if (rect.width >= 1) {
+        const x = rect.left - poolRect.left + rect.width / 2;
+        frac = wfClamp(x / poolRect.width, 0.04, 0.96);
+      }
+    }
+    control.codeState.focus = frac;
+    control.pool.focus = frac;
+    return frac;
+  }
+
+  _syncCodeFromValue(control, opts = {}) {
+    const group = control.el;
+    const code = control.code;
+    if (!code) return 'empty';
+    const total = code.cells.length;
+    let value = '';
+    let filled = 0;
+    for (const item of code.cells) {
+      const clean = this._codeSanitize(control, item.el.value).slice(0, 1);
+      if (item.el.value !== clean) item.el.value = clean;
+      value += clean;
+      if (clean) filled += 1;
+    }
+    const length = value.length;
+    const complete = total > 0 && filled === total;
+    const invalid =
+      this._fieldInvalid(group) || code.cells.some((item) => item.el.getAttribute('aria-invalid') === 'true');
+    const percent = WF_CODE_FILL.base + WF_CODE_FILL.span * (total > 0 ? filled / total : 0);
+    const prev = control.codeState || { focused: false, activeIndex: 0 };
+    control.codeState = {
+      length,
+      filled,
+      total,
+      complete,
+      percent,
+      focused: opts.focused !== undefined ? opts.focused : !!prev.focused,
+      activeIndex: code.activeIndex,
+      invalid,
+      focus: prev.focus === undefined ? 0.5 : prev.focus,
+    };
+    const state = invalid ? 'invalid' : complete ? 'complete' : filled > 0 ? 'filled' : 'empty';
+    group.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    if (complete) {
+      group.setAttribute('data-water-complete', 'true');
+      control.poolEl.setAttribute('data-water-complete', 'true');
+    } else {
+      group.removeAttribute('data-water-complete');
+      control.poolEl.removeAttribute('data-water-complete');
+    }
+    control.fillTarget = percent;
+    control.poolEl.style.setProperty('--wf-fill', percent.toFixed(4));
+    this._syncCodeGeometry(control);
+    if (opts.initial || this.state.mode !== 'webgl') {
+      control.fillDisplay = percent;
+      control.pool.fill = percent;
+    }
+    if (!opts.silent) {
+      const wasComplete = code.wasComplete;
+      if (complete && !wasComplete) {
+        dispatchWaterEvent(group, 'waterflow:complete', { value, length });
+      }
+      code.wasComplete = complete;
+    } else {
+      code.wasComplete = complete;
+    }
+    return state;
+  }
+
+  _codeBurst(control, cellIndex, growing) {
+    const code = control.code;
+    if (!code) return;
+    control.surgeDir = growing ? 1 : -1;
+    control.current = 1;
+    control.pool.flowPhase += control.surgeDir * 1.1;
+    const frac = code.cells.length ? (wfClamp(cellIndex, 0, code.cells.length - 1) + 0.5) / code.cells.length : 0.5;
+    if (this.state.mode === 'webgl') {
+      const rect = control.poolEl.getBoundingClientRect();
+      if (rect.width > 10) {
+        control.pool.sim.stamp(frac, 0.5, {
+          amp: growing ? -0.58 : 0.46,
+          sigmaPx: 9,
+          ring: 0.24,
+          ringRadiusPx: 14,
+          prevFactor: 0.62,
+          poolW: rect.width,
+          poolH: rect.height,
+        });
+        this.state.needsRender = true;
+      }
+      this._ensureLoop();
+    } else {
+      control.fillDisplay = control.fillTarget;
+      control.pool.fill = control.fillTarget;
+      control.current = 0;
+    }
+  }
+
+  _codeEmit(control, prevValue, prevFilled, cellIndex, state) {
+    const code = control.code;
+    const cs = control.codeState;
+    const value = code.cells.map((item) => item.el.value || '').join('');
+    if (value !== prevValue || cs.filled !== prevFilled) {
+      this._codeBurst(control, cellIndex, cs.filled >= prevFilled);
+    }
+    dispatchWaterEvent(control.el, 'waterflow:input', {
+      value,
+      length: cs.length,
+      filled: cs.filled,
+      total: cs.total,
+      percent: cs.percent,
+      activeIndex: cs.activeIndex,
+    });
+    void state;
+  }
+
+  _onCodeFocus(control, idx) {
+    const code = control.code;
+    if (!code) return;
+    code.activeIndex = idx;
+    code.focused = true;
+    control.codeState.focused = true;
+    control.codeState.activeIndex = idx;
+    this._syncCodeGeometry(control);
+    control.current = Math.max(control.current, 0.7);
+    if (this.state.mode === 'webgl') {
+      this._codeBurst(control, idx, true);
+    }
+  }
+
+  _codeFocusCell(control, idx) {
+    const code = control.code;
+    if (!code || !code.cells.length) return;
+    const next = wfClamp(idx, 0, code.cells.length - 1);
+    const cell = code.cells[next].el;
+    try {
+      cell.focus({ preventScroll: true });
+    } catch {
+      cell.focus();
+    }
+    try {
+      cell.select();
+    } catch {
+      /* ignore */
+    }
+    code.activeIndex = next;
+    control.codeState.activeIndex = next;
+    this._syncCodeGeometry(control);
+  }
+
+  _onCodeCellInput(control, idx) {
+    const code = control.code;
+    if (!code || code.internal) return;
+    const cell = code.cells[idx].el;
+    const prevValue = code.cells.map((item) => item.el.value || '').join('');
+    const prevFilled = control.codeState ? control.codeState.filled : 0;
+    let clean = this._codeSanitize(control, cell.value);
+    if (clean.length > 1) {
+      this._codeDistribute(control, clean, idx);
+      return;
+    }
+    if (cell.value !== clean) cell.value = clean;
+    const state = this._syncCodeFromValue(control);
+    if (clean && idx < code.cells.length - 1) this._codeFocusCell(control, idx + 1);
+    else this._syncCodeGeometry(control);
+    void state;
+    this._codeEmit(control, prevValue, prevFilled, idx, state);
+  }
+
+  _codeDistribute(control, text, startIdx) {
+    const code = control.code;
+    if (!code) return;
+    const chars = this._codeSanitize(control, text).slice(0, code.cells.length - startIdx).split('');
+    if (!chars.length) return;
+    code.internal = true;
+    try {
+      let pos = startIdx;
+      for (const ch of chars) {
+        if (pos >= code.cells.length) break;
+        code.cells[pos].el.value = ch;
+        pos += 1;
+      }
+      for (let i = pos; i < code.cells.length; i += 1) {
+        if (i >= startIdx + chars.length) code.cells[i].el.value = '';
+      }
+      const state = this._syncCodeFromValue(control);
+      const cs = control.codeState;
+      const value = code.cells.map((item) => item.el.value || '').join('');
+      this._codeBurst(control, Math.min(pos, code.cells.length - 1), true);
+      dispatchWaterEvent(control.el, 'waterflow:input', {
+        value,
+        length: cs.length,
+        filled: cs.filled,
+        total: cs.total,
+        percent: cs.percent,
+        activeIndex: cs.activeIndex,
+      });
+      void state;
+    } finally {
+      code.internal = false;
+    }
+    const nextIdx = Math.min(startIdx + chars.length, code.cells.length - 1);
+    this._codeFocusCell(control, nextIdx);
+  }
+
+  _onCodeCellKeyDown(control, idx, event) {
+    if (this.state.destroyed) return;
+    const code = control.code;
+    if (!code) return;
+    const cell = code.cells[idx].el;
+    const key = event.key;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (key === 'Backspace') {
+      if (cell.value) {
+        return; // native Backspace clears the character; input event syncs
+      }
+      if (idx > 0) {
+        event.preventDefault();
+        code.cells[idx - 1].el.value = '';
+        const state = this._syncCodeFromValue(control);
+        this._codeEmit(control, '', 1, idx - 1, state);
+        this._codeFocusCell(control, idx - 1);
+      }
+      return;
+    }
+    if (key === 'Delete') {
+      if (!cell.value && idx < code.cells.length - 1) {
+        event.preventDefault();
+        code.cells[idx + 1].el.value = '';
+        const state = this._syncCodeFromValue(control);
+        this._codeEmit(control, '', 1, idx + 1, state);
+      }
+      return;
+    }
+    if (key === 'ArrowLeft') {
+      event.preventDefault();
+      this._codeFocusCell(control, idx - 1);
+      return;
+    }
+    if (key === 'ArrowRight') {
+      event.preventDefault();
+      this._codeFocusCell(control, idx + 1);
+      return;
+    }
+    if (key === 'Home') {
+      event.preventDefault();
+      this._codeFocusCell(control, 0);
+      return;
+    }
+    if (key === 'End') {
+      event.preventDefault();
+      this._codeFocusCell(control, code.cells.length - 1);
+      return;
+    }
+    if (key.length === 1) {
+      const clean = this._codeSanitize(control, key);
+      if (!clean) {
+        event.preventDefault();
+        return;
+      }
+      event.preventDefault();
+      const before = control.codeState ? control.codeState.filled : 0;
+      code.internal = true;
+      try {
+        cell.value = clean;
+        const state = this._syncCodeFromValue(control);
+        this._codeEmit(control, '', before, idx, state);
+      } finally {
+        code.internal = false;
+      }
+      if (idx < code.cells.length - 1) this._codeFocusCell(control, idx + 1);
+      return;
+    }
+    if (key === ' ' || key === 'Spacebar') {
+      event.preventDefault();
+    }
+  }
+
+  _onCodePaste(control, idx, event) {
+    const code = control.code;
+    if (!code) return;
+    event.preventDefault();
+    let text = '';
+    try {
+      const data = event.clipboardData || window.clipboardData;
+      text = data ? data.getData('text') || data.getData('text/plain') || '' : '';
+    } catch {
+      text = '';
+    }
+    if (!text) return;
+    this._codeDistribute(control, text, idx);
+  }
+
+  _setCodeValue(control, value) {
+    const code = control.code;
+    if (!code) return;
+    const chars = this._codeSanitize(control, value).slice(0, code.cells.length);
+    code.internal = true;
+    try {
+      for (let i = 0; i < code.cells.length; i += 1) {
+        code.cells[i].el.value = chars.charAt(i) || '';
+      }
+      const before = control.codeState ? control.codeState.filled : 0;
+      const state = this._syncCodeFromValue(control);
+      const cs = control.codeState;
+      const joined = code.cells.map((item) => item.el.value || '').join('');
+      this._codeBurst(control, Math.max(0, chars.length - 1), cs.filled >= before);
+      dispatchWaterEvent(control.el, 'waterflow:input', {
+        value: joined,
+        length: cs.length,
+        filled: cs.filled,
+        total: cs.total,
+        percent: cs.percent,
+        activeIndex: cs.activeIndex,
+      });
+      void state;
+    } finally {
+      code.internal = false;
+    }
+  }
+
+  /* ---- Search — real <input type="search"> with a clear pill and results count ---- */
+
+  _setupSearch(control) {
+    const el = control.el;
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'wf-search__clear';
+    clearBtn.setAttribute('data-water-ui', '');
+    clearBtn.setAttribute('aria-label', 'Clear search');
+    clearBtn.innerHTML = '<span aria-hidden="true">\u00d7</span>';
+    clearBtn.hidden = true;
+    const metaEl = document.createElement('span');
+    metaEl.className = 'wf-search__meta';
+    metaEl.setAttribute('data-water-ui', '');
+    metaEl.setAttribute('role', 'status');
+    metaEl.setAttribute('aria-live', 'polite');
+    control.poolEl.appendChild(clearBtn);
+    control.poolEl.appendChild(metaEl);
+    const resultsSel = (el.getAttribute('data-water-results') || '').trim();
+    let resultsEl = null;
+    if (resultsSel) {
+      try {
+        resultsEl = document.querySelector(resultsSel);
+      } catch {
+        resultsEl = null;
+      }
+    }
+    if (!resultsEl) {
+      const ctl = (el.getAttribute('aria-controls') || '').trim();
+      if (ctl) resultsEl = document.getElementById(ctl);
+    }
+    const items = [];
+    if (resultsEl) {
+      let list = Array.from(resultsEl.querySelectorAll('[data-water-result]'));
+      if (!list.length) list = Array.from(resultsEl.children).filter((node) => node.nodeType === 1);
+      for (const item of list) {
+        items.push({
+          el: item,
+          hidden: item.hasAttribute('hidden') ? item.getAttribute('hidden') : null,
+          text: String(item.textContent || '').toLowerCase(),
+        });
+      }
+    }
+    control.search = { clearBtn, metaEl, resultsEl, items, internal: false };
+    this._syncSearchFromValue(control, { initial: true });
+    this._on(el, 'input', () => {
+      if (!control.search.internal) this._onSearchInput(control);
+    });
+    this._on(el, 'search', () => {
+      if (!control.search.internal) this._onSearchNative(control);
+    });
+    this._on(el, 'focus', () => this._onSearchFocus(control));
+    this._on(el, 'blur', () => {
+      control.searchState.focused = false;
+    });
+    this._on(el, 'keyup', () => {
+      if (!this.state.destroyed) this._updateSearchCaret(control);
+    });
+    this._on(el, 'click', () => {
+      if (!this.state.destroyed) this._updateSearchCaret(control);
+    });
+    this._on(el, 'keydown', (event) => this._onSearchKeyDown(control, event));
+    this._on(clearBtn, 'click', (event) => {
+      event.preventDefault();
+      this._applySearchValue(control, '', { source: 'clear', focus: true });
+    });
+    if (typeof MutationObserver === 'function') {
+      const observer = new MutationObserver(() => {
+        if (!this.state.destroyed) this._syncSearchFromValue(control);
+      });
+      observer.observe(el, { attributes: true, attributeFilter: ['aria-invalid', 'data-water-invalid'] });
+      this._extraObservers.push(observer);
+      this.state.observers += 1;
+    }
+  }
+
+  _syncSearchFromValue(control, opts = {}) {
+    const el = control.el;
+    const s = control.search;
+    if (!s) return 'empty';
+    const value = opts.value !== undefined ? String(opts.value) : String(el.value == null ? '' : el.value);
+    const invalid = this._fieldInvalid(el);
+    const percent = this._fieldFillForValue(el, value, WF_SEARCH_FILL);
+    const caret = this._fieldCaretFraction(control);
+    const prev = control.searchState || { focused: false };
+    const q = value.trim().toLowerCase();
+    let matched = null;
+    if (s.resultsEl) {
+      if (!q) {
+        for (const item of s.items) {
+          if (item.hidden === null) item.el.removeAttribute('hidden');
+          else item.el.setAttribute('hidden', item.hidden);
+        }
+      } else {
+        matched = 0;
+        for (const item of s.items) {
+          const hit = item.text.includes(q);
+          if (hit) {
+            matched += 1;
+            item.el.removeAttribute('hidden');
+          } else {
+            item.el.setAttribute('hidden', '');
+          }
+        }
+      }
+    }
+    control.searchState = {
+      value,
+      length: value.length,
+      focused: opts.focused !== undefined ? opts.focused : !!prev.focused,
+      caret,
+      invalid,
+      percent,
+      results: matched,
+      total: s.items.length,
+    };
+    const state = invalid ? 'invalid' : value.length > 0 ? 'filled' : 'empty';
+    el.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    control.fillTarget = percent;
+    control.poolEl.style.setProperty('--wf-fill', percent.toFixed(4));
+    control.pool.focus = caret;
+    control.pool.focusY = 0.5;
+    s.clearBtn.hidden = value.length === 0;
+    if (q && s.resultsEl) {
+      s.metaEl.textContent = matched > 0 ? `${matched} ${matched === 1 ? 'RESULT' : 'RESULTS'}` : 'NO MATCHES';
+      control.poolEl.setAttribute('data-water-has-results', matched > 0 ? 'true' : 'false');
+    } else {
+      s.metaEl.textContent = '';
+      control.poolEl.removeAttribute('data-water-has-results');
+    }
+    if (opts.initial || this.state.mode !== 'webgl') {
+      control.fillDisplay = percent;
+      control.pool.fill = percent;
+    }
+    return state;
+  }
+
+  _updateSearchCaret(control) {
+    const s = control.searchState;
+    if (!s) return;
+    const caret = this._fieldCaretFraction(control);
+    const moved = Math.abs(caret - s.caret) > 0.002;
+    s.caret = caret;
+    control.pool.focus = caret;
+    if (moved && this.state.mode === 'webgl') {
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _searchBurst(control, growing) {
+    control.surgeDir = growing ? 1 : -1;
+    control.current = 1;
+    control.pool.flowPhase += control.surgeDir * 1.1;
+    const caret = control.searchState.caret;
+    if (this.state.mode === 'webgl') {
+      const rect = control.poolEl.getBoundingClientRect();
+      if (rect.width > 10) {
+        control.pool.sim.stamp(caret, 0.52, {
+          amp: growing ? -0.58 : 0.46,
+          sigmaPx: 9,
+          ring: 0.24,
+          ringRadiusPx: 14,
+          prevFactor: 0.62,
+          poolW: rect.width,
+          poolH: rect.height,
+        });
+        this.state.needsRender = true;
+      }
+      this._ensureLoop();
+    } else {
+      control.fillDisplay = control.fillTarget;
+      control.pool.fill = control.fillTarget;
+      control.current = 0;
+    }
+  }
+
+  _onSearchFocus(control) {
+    control.searchState.focused = true;
+    const caret = this._fieldCaretFraction(control);
+    control.searchState.caret = caret;
+    control.pool.focus = caret;
+    control.current = Math.max(control.current, 0.72);
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, -0.62, 9);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _onSearchInput(control) {
+    const el = control.el;
+    const prev = control.searchState ? { value: control.searchState.value, invalid: control.searchState.invalid } : { value: '', invalid: false };
+    this._syncSearchFromValue(control);
+    const ss = control.searchState;
+    const changed = ss.value !== prev.value || ss.invalid !== prev.invalid;
+    if (!changed) return;
+    this._searchBurst(control, ss.value.length >= prev.value.length);
+    dispatchWaterEvent(el, 'waterflow:input', {
+      value: ss.value,
+      length: ss.length,
+      percent: ss.percent,
+      results: ss.results,
+    });
+  }
+
+  _onSearchNative(control) {
+    const state = this._syncSearchFromValue(control);
+    const ss = control.searchState;
+    dispatchWaterEvent(control.el, 'waterflow:state', {
+      state: ss.value.trim() ? 'searched' : 'cleared',
+      value: ss.value,
+      results: ss.results,
+      length: ss.length,
+    });
+    void state;
+  }
+
+  _applySearchValue(control, value, opts = {}) {
+    const el = control.el;
+    const s = control.search;
+    if (!s) return;
+    const prev = control.searchState.value;
+    const str = String(value == null ? '' : value);
+    s.internal = true;
+    let state;
+    try {
+      if (el.value !== str) el.value = str;
+      state = this._syncSearchFromValue(control);
+      const ss = control.searchState;
+      if (ss.value !== prev) this._searchBurst(control, ss.value.length >= prev.length);
+      if (opts.native !== false) {
+        try {
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          if (opts.search !== false) el.dispatchEvent(new Event('search', { bubbles: true }));
+        } catch {
+          /* events are best effort */
+        }
+      }
+      if (opts.focus) {
+        try {
+          el.focus({ preventScroll: true });
+        } catch {
+          el.focus();
+        }
+      }
+      dispatchWaterEvent(el, 'waterflow:input', {
+        value: ss.value,
+        length: ss.length,
+        percent: ss.percent,
+        results: ss.results,
+      });
+      dispatchWaterEvent(el, 'waterflow:state', {
+        state: ss.value.trim() ? 'searched' : 'cleared',
+        value: ss.value,
+        results: ss.results,
+        length: ss.length,
+      });
+    } finally {
+      s.internal = false;
+    }
+    void state;
+  }
+
+  _setSearchValue(control, value) {
+    this._applySearchValue(control, value, { source: 'api', native: false });
+  }
+
+  _onSearchKeyDown(control, event) {
+    if (this.state.destroyed) return;
+    if (event.key === 'Escape' || event.key === 'Esc') {
+      const el = control.el;
+      if (String(el.value || '').length > 0) {
+        event.preventDefault();
+        this._applySearchValue(control, '', { source: 'escape', focus: true });
+      }
+    }
+  }
+
+  /* ---- Date picker — real <input type="date"> + portalled water calendar ---- */
+
+  _setupDate(control) {
+    const el = control.el;
+    const dp = {
+      id: `wf-date-${this.id}-${control.id}`,
+      el: null,
+      listEl: null,
+      pool: null,
+      titleEl: null,
+      prevBtn: null,
+      nextBtn: null,
+      dayEls: [],
+      optionEls: [],
+      open: false,
+      viewY: 0,
+      viewM: 0,
+      active: '',
+      selected: '',
+      activeIndex: -1,
+      focusDisplay: 0.5,
+      focusTarget: 0.5,
+      fillDisplay: WF_DATE_FILL.empty,
+      fillTarget: WF_DATE_FILL.empty,
+      current: 0,
+      surgeDir: 1,
+      lastPointerAt: -1e9,
+      internal: false,
+      min: wfParseIsoDate(el.min),
+      max: wfParseIsoDate(el.max),
+    };
+    if (dp.min) dp.min.iso = wfIsoFromUtcMs(dp.min.ms);
+    if (dp.max) dp.max.iso = wfIsoFromUtcMs(dp.max.ms);
+    control.date = dp;
+    el.setAttribute('aria-haspopup', 'dialog');
+    el.setAttribute('aria-expanded', 'false');
+    el.setAttribute('aria-controls', dp.id);
+    el.removeAttribute('aria-activedescendant');
+    this._syncDateFromValue(control, { initial: true });
+    this._on(el, 'input', () => {
+      if (!dp.internal) this._onDateNative(control);
+    });
+    this._on(el, 'change', () => {
+      if (!dp.internal) this._onDateNative(control);
+    });
+    this._on(el, 'focus', () => this._onDateFocus(control));
+    this._on(el, 'blur', () => {
+      control.dateState.focused = false;
+    });
+    this._on(el, 'pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      event.preventDefault();
+      dp.lastPointerAt = Date.now();
+      try {
+        el.focus({ preventScroll: true });
+      } catch {
+        el.focus();
+      }
+      if (dp.open) this._closeDate(control, { source: 'trigger' });
+      else this._openDate(control);
+    });
+    this._on(el, 'click', (event) => {
+      event.preventDefault();
+      if (Date.now() - dp.lastPointerAt < 700) return;
+      if (dp.open) this._closeDate(control, { source: 'trigger' });
+      else this._openDate(control);
+    });
+    this._on(el, 'keydown', (event) => this._onDateKeyDown(control, event));
+    if (typeof MutationObserver === 'function') {
+      const observer = new MutationObserver(() => {
+        if (!this.state.destroyed) this._syncDateFromValue(control);
+      });
+      observer.observe(el, { attributes: true, attributeFilter: ['aria-invalid', 'data-water-invalid'] });
+      this._extraObservers.push(observer);
+      this.state.observers += 1;
+    }
+  }
+
+  _syncDateFromValue(control, opts = {}) {
+    const el = control.el;
+    const dp = control.date;
+    const raw = opts.value !== undefined ? String(opts.value) : String(el.value == null ? '' : el.value);
+    const parsed = wfParseIsoDate(raw);
+    const value = parsed ? raw : '';
+    const invalid = this._fieldInvalid(el) || (raw !== '' && !parsed);
+    const percent = value ? WF_DATE_FILL.empty + WF_DATE_FILL.span : WF_DATE_FILL.empty;
+    const prev = control.dateState || { focused: false };
+    control.dateState = {
+      value,
+      focused: opts.focused !== undefined ? opts.focused : !!prev.focused,
+      invalid,
+      percent,
+    };
+    const state = invalid ? 'invalid' : value ? 'filled' : 'empty';
+    el.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    control.fillTarget = percent;
+    control.poolEl.style.setProperty('--wf-fill', percent.toFixed(4));
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    if (opts.initial || this.state.mode !== 'webgl') {
+      control.fillDisplay = percent;
+      control.pool.fill = percent;
+    }
+    if (dp) {
+      dp.selected = value;
+      if (dp.open) this._renderDatePanel(control);
+    }
+    return state;
+  }
+
+  _dateBurst(control, growing) {
+    control.surgeDir = growing ? 1 : -1;
+    control.current = 1;
+    control.pool.flowPhase += control.surgeDir * 1.1;
+    if (this.state.mode === 'webgl') {
+      const rect = control.poolEl.getBoundingClientRect();
+      if (rect.width > 10) {
+        control.pool.sim.stamp(0.5, 0.5, {
+          amp: growing ? -0.58 : 0.46,
+          sigmaPx: 9,
+          ring: 0.24,
+          ringRadiusPx: 14,
+          prevFactor: 0.62,
+          poolW: rect.width,
+          poolH: rect.height,
+        });
+        this.state.needsRender = true;
+      }
+      this._ensureLoop();
+    } else {
+      control.fillDisplay = control.fillTarget;
+      control.pool.fill = control.fillTarget;
+      control.current = 0;
+    }
+  }
+
+  _onDateFocus(control) {
+    control.dateState.focused = true;
+    control.current = Math.max(control.current, 0.72);
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, -0.62, 9);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _onDateNative(control) {
+    const dp = control.date;
+    const prev = control.dateState.value;
+    const state = this._syncDateFromValue(control);
+    const ds = control.dateState;
+    if (ds.value !== prev) this._dateBurst(control, true);
+    if (dp && dp.open) this._renderDatePanel(control);
+    dispatchWaterEvent(control.el, 'waterflow:input', {
+      value: ds.value,
+      length: ds.value.length,
+      percent: ds.percent,
+    });
+    dispatchWaterEvent(control.el, 'waterflow:state', {
+      state: ds.value ? 'selected' : 'cleared',
+      value: ds.value,
+      percent: ds.percent,
+    });
+    void state;
+  }
+
+  _ensureDatePanel(control) {
+    const dp = control.date;
+    if (dp.el) return dp;
+    const label = `${this._triggerLabel(control.el, 'Date')} calendar`;
+    const base = this._createPortalBase(control, 'datepicker', 'date', {
+      id: dp.id,
+      role: 'dialog',
+      label,
+      className: 'wf-datepicker',
+    });
+    const head = document.createElement('div');
+    head.className = 'wf-datepicker__head';
+    const prev = document.createElement('button');
+    prev.type = 'button';
+    prev.className = 'wf-datepicker__nav wf-datepicker__nav--prev';
+    prev.setAttribute('aria-label', 'Previous month');
+    prev.textContent = '\u2039';
+    const title = document.createElement('span');
+    title.className = 'wf-datepicker__title';
+    title.id = `${dp.id}-title`;
+    title.setAttribute('aria-live', 'polite');
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'wf-datepicker__nav wf-datepicker__nav--next';
+    next.setAttribute('aria-label', 'Next month');
+    next.textContent = '\u203a';
+    head.appendChild(prev);
+    head.appendChild(title);
+    head.appendChild(next);
+    const week = document.createElement('div');
+    week.className = 'wf-datepicker__weekdays';
+    week.setAttribute('aria-hidden', 'true');
+    for (const wd of ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']) {
+      const cell = document.createElement('span');
+      cell.textContent = wd;
+      week.appendChild(cell);
+    }
+    const grid = document.createElement('div');
+    grid.className = 'wf-selectmenu__list wf-datepicker__grid';
+    grid.setAttribute('role', 'grid');
+    grid.setAttribute('aria-labelledby', title.id);
+    const dayEls = [];
+    const optionEls = [];
+    for (let row = 0; row < 6; row += 1) {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'wf-datepicker__row';
+      rowEl.setAttribute('role', 'row');
+      for (let col = 0; col < 7; col += 1) {
+        const index = row * 7 + col;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'wf-datepicker__day';
+        btn.setAttribute('role', 'gridcell');
+        btn.setAttribute('tabindex', '-1');
+        btn.id = `${dp.id}-d-${index}`;
+        btn.setAttribute('data-index', String(index));
+        rowEl.appendChild(btn);
+        dayEls.push(btn);
+        optionEls.push({ el: btn, full: index });
+      }
+      grid.appendChild(rowEl);
+    }
+    base.el.appendChild(head);
+    base.el.appendChild(week);
+    base.el.appendChild(grid);
+    dp.el = base.el;
+    dp.listEl = grid;
+    dp.pool = base.pool;
+    dp.titleEl = title;
+    dp.prevBtn = prev;
+    dp.nextBtn = next;
+    dp.dayEls = dayEls;
+    dp.optionEls = optionEls;
+    this._on(base.el, 'mousedown', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    this._on(base.el, 'pointermove', (event) => {
+      if (this.state.destroyed || !dp.open || event.pointerType !== 'mouse') return;
+      const btn = event.target && event.target.closest ? event.target.closest('.wf-datepicker__day') : null;
+      if (!btn || !base.el.contains(btn)) return;
+      if (btn.getAttribute('aria-disabled') === 'true') return;
+      const iso = btn.getAttribute('data-iso');
+      if (iso && iso !== dp.active) this._setDateActive(control, iso, { fromPointer: true });
+    });
+    this._on(base.el, 'click', (event) => {
+      if (this.state.destroyed || !dp.open) return;
+      const nav = event.target && event.target.closest ? event.target.closest('.wf-datepicker__nav') : null;
+      if (nav && base.el.contains(nav)) {
+        event.preventDefault();
+        if (nav.disabled) return;
+        this._shiftDateMonth(control, nav === prev ? -1 : 1);
+        return;
+      }
+      const btn = event.target && event.target.closest ? event.target.closest('.wf-datepicker__day') : null;
+      if (!btn || !base.el.contains(btn)) return;
+      event.preventDefault();
+      if (btn.getAttribute('aria-disabled') === 'true') return;
+      const iso = btn.getAttribute('data-iso');
+      if (iso) this._commitDate(control, iso);
+    });
+    this._attachPortalOutsideClose(control, dp, control.el, () => {
+      if (dp.open) this._closeDate(control);
+    });
+    return dp;
+  }
+
+  _renderDatePanel(control) {
+    const dp = control.date;
+    if (!dp || !dp.el) return;
+    const y = dp.viewY;
+    const m = dp.viewM;
+    dp.titleEl.textContent = `${WF_MONTHS[m]} ${y}`;
+    const viewIdx = y * 12 + m;
+    const minIdx = dp.min ? dp.min.y * 12 + dp.min.m : -Infinity;
+    const maxIdx = dp.max ? dp.max.y * 12 + dp.max.m : Infinity;
+    dp.prevBtn.disabled = viewIdx <= minIdx;
+    dp.nextBtn.disabled = viewIdx >= maxIdx;
+    const todayIso = wfTodayIso();
+    const minIso = dp.min ? dp.min.iso : null;
+    const maxIso = dp.max ? dp.max.iso : null;
+    const firstMs = Date.UTC(y, m, 1);
+    const dow = new Date(firstMs).getUTCDay();
+    const offset = (dow + 6) % 7;
+    const startMs = firstMs - offset * 86400000;
+    let activeIndex = -1;
+    for (let i = 0; i < 42; i += 1) {
+      const ms = startMs + i * 86400000;
+      const iso = wfIsoFromUtcMs(ms);
+      const dt = new Date(ms);
+      const cy = dt.getUTCFullYear();
+      const cm = dt.getUTCMonth();
+      const cd = dt.getUTCDate();
+      const btn = dp.dayEls[i];
+      btn.textContent = String(cd);
+      btn.setAttribute('data-iso', iso);
+      if (cm !== m || cy !== y) btn.setAttribute('data-outside', '');
+      else btn.removeAttribute('data-outside');
+      const disabled = !!((minIso && iso < minIso) || (maxIso && iso > maxIso));
+      if (disabled) {
+        btn.setAttribute('aria-disabled', 'true');
+        btn.disabled = true;
+      } else {
+        btn.removeAttribute('aria-disabled');
+        btn.disabled = false;
+      }
+      btn.removeAttribute('data-active');
+      btn.setAttribute('aria-selected', iso === dp.selected ? 'true' : 'false');
+      if (iso === todayIso) btn.setAttribute('aria-current', 'date');
+      else btn.removeAttribute('aria-current');
+      btn.setAttribute('aria-label', `${WF_MONTHS[cm]} ${cd}, ${cy}`);
+      if (iso === dp.active) activeIndex = i;
+    }
+    if (activeIndex < 0) {
+      for (let i = 0; i < 42; i += 1) {
+        if (!dp.dayEls[i].disabled && dp.dayEls[i].getAttribute('data-outside') === null) {
+          activeIndex = i;
+          dp.active = dp.dayEls[i].getAttribute('data-iso');
+          break;
+        }
+      }
+    }
+    if (activeIndex < 0) {
+      for (let i = 0; i < 42; i += 1) {
+        if (!dp.dayEls[i].disabled) {
+          activeIndex = i;
+          dp.active = dp.dayEls[i].getAttribute('data-iso');
+          break;
+        }
+      }
+    }
+    dp.activeIndex = activeIndex;
+    if (activeIndex >= 0) {
+      dp.dayEls[activeIndex].setAttribute('data-active', '');
+      control.el.setAttribute('aria-activedescendant', dp.dayEls[activeIndex].id);
+    } else {
+      control.el.removeAttribute('aria-activedescendant');
+    }
+  }
+
+  _syncDateGeometry(control, opts = {}) {
+    const dp = control.date;
+    if (!dp || !dp.open || !dp.el) return;
+    const menuRect = dp.el.getBoundingClientRect();
+    let frac = 0.5;
+    const entry = dp.activeIndex >= 0 ? dp.optionEls[dp.activeIndex] : null;
+    if (entry && menuRect.height >= 1) {
+      const rowRect = entry.el.getBoundingClientRect();
+      if (rowRect.height >= 1) {
+        frac = wfClamp((rowRect.top + rowRect.height / 2 - menuRect.top) / menuRect.height, 0.05, 0.95);
+      }
+    }
+    dp.focusTarget = frac;
+    const t = dp.activeIndex >= 0 ? wfClamp(dp.activeIndex / 41, 0, 1) : 0;
+    dp.fillTarget = WF_SELECTMENU_FILL.base + WF_SELECTMENU_FILL.span * t;
+    dp.el.style.setProperty('--wf-fill', dp.fillTarget.toFixed(4));
+    dp.el.style.setProperty('--wf-menu-focus', frac.toFixed(4));
+    if (opts.initial || this.state.mode !== 'webgl') {
+      dp.focusDisplay = frac;
+      dp.fillDisplay = dp.fillTarget;
+      if (dp.pool) {
+        dp.pool.focus = frac;
+        dp.pool.focusY = frac;
+        dp.pool.fill = dp.fillTarget;
+      }
+    }
+  }
+
+  _openDate(control, opts = {}) {
+    if (this.state.destroyed) return;
+    const dp = control.date;
+    if (!dp || dp.open) return;
+    this._ensureDatePanel(control);
+    const today = wfTodayIso();
+    const parsed = wfParseIsoDate(String(control.el.value || ''));
+    let startIso = parsed ? String(control.el.value) : today;
+    if (!parsed) {
+      if (dp.min && startIso < dp.min.iso) startIso = dp.min.iso;
+      if (dp.max && startIso > dp.max.iso) startIso = dp.max.iso;
+    }
+    if (dp.min && startIso < dp.min.iso) startIso = dp.min.iso;
+    if (dp.max && startIso > dp.max.iso) startIso = dp.max.iso;
+    const p = wfParseIsoDate(startIso);
+    dp.viewY = p.y;
+    dp.viewM = p.m;
+    dp.selected = parsed ? String(control.el.value) : '';
+    dp.active = startIso;
+    dp.open = true;
+    control.el.setAttribute('aria-expanded', 'true');
+    control.el.setAttribute('aria-controls', dp.id);
+    control.poolEl.setAttribute('data-water-open', '');
+    dp.el.setAttribute('data-water-open', '');
+    this._renderDatePanel(control);
+    this._positionListPanel(control, dp, 332, 360);
+    this._syncDateGeometry(control, { initial: true });
+    dp.current = 1;
+    dp.surgeDir = 1;
+    control.current = 1;
+    control.surgeDir = 1;
+    control.pool.flowPhase += 1.1;
+    const pool = dp.pool;
+    if (pool && dp.el) {
+      pool.alpha = 1;
+      pool.current = 1;
+      pool.focus = dp.focusTarget;
+      pool.fill = dp.fillTarget;
+      pool.flowPhase += 1.2;
+      if (this.state.mode === 'webgl') {
+        const rect = dp.el.getBoundingClientRect();
+        if (rect.width > 10 && rect.height > 10) {
+          pool.sim.splash(0.5, dp.focusTarget, {
+            amp: -0.72,
+            sigmaPx: 10,
+            ring: 0.24,
+            ringRadiusPx: 16,
+            poolW: rect.width,
+            poolH: rect.height,
+          });
+        }
+      }
+    }
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, -0.46, 8);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+    void opts;
+  }
+
+  _closeDate(control, opts = {}) {
+    const dp = control.date;
+    if (!dp || !dp.open) return;
+    dp.open = false;
+    dp.activeIndex = -1;
+    control.poolEl.removeAttribute('data-water-open');
+    if (dp.el) dp.el.removeAttribute('data-water-open');
+    control.el.setAttribute('aria-expanded', 'false');
+    control.el.removeAttribute('aria-activedescendant');
+    if (dp.dayEls) {
+      for (const btn of dp.dayEls) btn.removeAttribute('data-active');
+    }
+    dp.current = 0;
+    if (dp.pool) {
+      dp.pool.alpha = 0;
+      dp.pool.current = 0;
+      dp.pool.animating = false;
+    }
+    control.current = 1;
+    control.pool.flowPhase += 0.6;
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, 0.32, 8);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+    void opts;
+  }
+
+  _setDateActive(control, iso, opts = {}) {
+    const dp = control.date;
+    if (!dp || !dp.open) return;
+    let next = iso;
+    if (dp.min && next < dp.min.iso) next = dp.min.iso;
+    if (dp.max && next > dp.max.iso) next = dp.max.iso;
+    const p = wfParseIsoDate(next);
+    if (!p) return;
+    if (next === dp.active && p.y === dp.viewY && p.m === dp.viewM && !opts.force) return;
+    const prevIdx = dp.activeIndex;
+    dp.active = next;
+    dp.viewY = p.y;
+    dp.viewM = p.m;
+    this._renderDatePanel(control);
+    dp.surgeDir = prevIdx < 0 || dp.activeIndex > prevIdx ? 1 : -1;
+    this._syncDateGeometry(control);
+    dp.current = Math.max(dp.current, opts.fromPointer ? 0.55 : 0.9);
+    const pool = dp.pool;
+    if (!pool) return;
+    pool.current = dp.current;
+    pool.alpha = 1;
+    pool.flowPhase += dp.surgeDir * (opts.fromPointer ? 0.45 : 1.0);
+    if (this.state.mode === 'webgl') {
+      const rect = dp.el.getBoundingClientRect();
+      if (rect.width > 10 && rect.height > 10) {
+        pool.sim.stamp(0.5, dp.focusTarget, {
+          amp: opts.fromPointer ? -0.34 : -0.6,
+          sigmaPx: opts.fromPointer ? 9 : 10.5,
+          ring: opts.fromPointer ? 0.12 : 0.2,
+          ringRadiusPx: 15,
+          prevFactor: 0.62,
+          poolW: rect.width,
+          poolH: rect.height,
+        });
+      }
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _moveDateActive(control, days) {
+    const dp = control.date;
+    if (!dp) return;
+    const base = wfParseIsoDate(dp.active) || wfParseIsoDate(wfTodayIso());
+    if (!base) return;
+    this._setDateActive(control, wfIsoFromUtcMs(base.ms + days * 86400000));
+  }
+
+  _shiftDateMonth(control, delta) {
+    const dp = control.date;
+    if (!dp) return;
+    let idx = dp.viewY * 12 + dp.viewM + delta;
+    if (dp.min) idx = Math.max(idx, dp.min.y * 12 + dp.min.m);
+    if (dp.max) idx = Math.min(idx, dp.max.y * 12 + dp.max.m);
+    const y = Math.floor(idx / 12);
+    const m = idx % 12;
+    const cur = wfParseIsoDate(dp.active);
+    const daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    const day = Math.min(cur ? cur.d : 1, daysInMonth);
+    let iso = wfIsoFromUtcMs(Date.UTC(y, m, day));
+    if (dp.min && iso < dp.min.iso) iso = dp.min.iso;
+    if (dp.max && iso > dp.max.iso) iso = dp.max.iso;
+    this._setDateActive(control, iso, { force: true });
+  }
+
+  _commitDate(control, iso) {
+    const dp = control.date;
+    const parsed = wfParseIsoDate(iso);
+    if (!parsed) return;
+    if (dp && ((dp.min && iso < dp.min.iso) || (dp.max && iso > dp.max.iso))) return;
+    const el = control.el;
+    this._closeDate(control, { source: 'commit' });
+    el.value = iso;
+    this._syncDateFromValue(control, { value: iso });
+    if (dp) dp.internal = true;
+    try {
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    } catch {
+      /* events are best effort */
+    } finally {
+      if (dp) dp.internal = false;
+    }
+    this._dateBurst(control, true);
+    const ds = control.dateState;
+    dispatchWaterEvent(el, 'waterflow:input', { value: iso, length: iso.length, percent: ds.percent });
+    dispatchWaterEvent(el, 'waterflow:state', { state: 'selected', value: iso, percent: ds.percent });
+  }
+
+  _onDateKeyDown(control, event) {
+    if (this.state.destroyed) return;
+    const dp = control.date;
+    if (!dp) return;
+    const key = event.key;
+    if (!dp.open) {
+      if (key === 'ArrowDown' || key === 'Enter' || key === ' ' || key === 'Spacebar') {
+        event.preventDefault();
+        this._openDate(control);
+      }
+      return;
+    }
+    if (key === 'ArrowLeft') {
+      event.preventDefault();
+      this._moveDateActive(control, -1);
+      return;
+    }
+    if (key === 'ArrowRight') {
+      event.preventDefault();
+      this._moveDateActive(control, 1);
+      return;
+    }
+    if (key === 'ArrowUp') {
+      event.preventDefault();
+      this._moveDateActive(control, -7);
+      return;
+    }
+    if (key === 'ArrowDown') {
+      event.preventDefault();
+      this._moveDateActive(control, 7);
+      return;
+    }
+    if (key === 'Home' || key === 'End') {
+      event.preventDefault();
+      const p = wfParseIsoDate(dp.active);
+      if (!p) return;
+      const dow = (new Date(p.ms).getUTCDay() + 6) % 7;
+      const delta = key === 'Home' ? -dow : 6 - dow;
+      this._setDateActive(control, wfIsoFromUtcMs(p.ms + delta * 86400000));
+      return;
+    }
+    if (key === 'PageUp') {
+      event.preventDefault();
+      this._shiftDateMonth(control, event.shiftKey ? -12 : -1);
+      return;
+    }
+    if (key === 'PageDown') {
+      event.preventDefault();
+      this._shiftDateMonth(control, event.shiftKey ? 12 : 1);
+      return;
+    }
+    if (key === 'Enter' || key === ' ' || key === 'Spacebar') {
+      event.preventDefault();
+      if (dp.active) this._commitDate(control, dp.active);
+      return;
+    }
+    if (key === 'Escape' || key === 'Esc') {
+      event.preventDefault();
+      this._closeDate(control);
+      return;
+    }
+    if (key === 'Tab') {
+      this._closeDate(control);
+      return;
+    }
+  }
+
+  _setDateValue(control, value) {
+    const el = control.el;
+    const dp = control.date;
+    let iso = '';
+    if (value !== '') {
+      const parsed = wfParseIsoDate(value);
+      if (!parsed) throw new Error('Waterflow.setState: date state must be an ISO date (YYYY-MM-DD) or ""');
+      iso = value.trim();
+    }
+    el.value = iso;
+    this._syncDateFromValue(control, { value: iso });
+    if (dp && dp.open) {
+      if (iso) {
+        const p = wfParseIsoDate(iso);
+        dp.viewY = p.y;
+        dp.viewM = p.m;
+        dp.active = iso;
+      }
+      this._renderDatePanel(control);
+      this._positionListPanel(control, dp, 332, 360);
+      this._syncDateGeometry(control, { initial: true });
+    }
+    this._dateBurst(control, iso !== '');
+    const ds = control.dateState;
+    dispatchWaterEvent(el, 'waterflow:input', { value: iso, length: iso.length, percent: ds.percent });
+    dispatchWaterEvent(el, 'waterflow:state', { state: iso ? 'selected' : 'cleared', value: iso, percent: ds.percent });
+  }
+
+  /* ---- Time picker — real <input type="time"> + portalled water time columns ---- */
+
+  _timeFormat(parts, withSeconds) {
+    return `${wfPad2(parts.hour)}:${wfPad2(parts.minute)}${withSeconds ? `:${wfPad2(parts.second)}` : ''}`;
+  }
+
+  _timePart(tm, col) {
+    return col === 0 ? tm.pending.hour : col === 1 ? tm.pending.minute : tm.pending.second;
+  }
+
+  _timeSnapPending(control) {
+    const tm = control.time;
+    if (!tm) return;
+    const p = tm.pending;
+    p.hour = ((Math.round(p.hour) % 24) + 24) % 24;
+    let mi = Math.round(p.minute / tm.minuteStep) * tm.minuteStep;
+    if (mi > 59) mi = 0;
+    if (mi < 0) mi = 0;
+    p.minute = mi;
+    if (tm.hasSeconds) {
+      let se = Math.round(p.second / tm.secondStep) * tm.secondStep;
+      if (se > 59) se = 0;
+      if (se < 0) se = 0;
+      p.second = se;
+    } else {
+      p.second = 0;
+    }
+  }
+
+  _setupTime(control) {
+    const el = control.el;
+    const stepRaw = parseFloat(el.step);
+    const stepSeconds = Number.isFinite(stepRaw) && stepRaw > 0 ? stepRaw : 60;
+    const initial = wfParseTimeValue(String(el.value == null ? '' : el.value));
+    const hasSeconds = stepSeconds < 60 || (initial ? initial.hasSeconds : false);
+    const tm = {
+      id: `wf-time-${this.id}-${control.id}`,
+      el: null,
+      listEl: null,
+      pool: null,
+      displayEl: null,
+      doneBtn: null,
+      colEls: [],
+      optionEls: [],
+      open: false,
+      activeSegment: 0,
+      segmentCount: hasSeconds ? 3 : 2,
+      pending: {
+        hour: initial ? initial.hour : 0,
+        minute: initial ? initial.minute : 0,
+        second: initial ? initial.second : 0,
+      },
+      activeIndex: -1,
+      focusDisplay: 0.5,
+      focusTarget: 0.5,
+      fillDisplay: WF_TIME_FILL.empty,
+      fillTarget: WF_TIME_FILL.empty,
+      current: 0,
+      surgeDir: 1,
+      hasSeconds,
+      stepSeconds,
+      minuteStep: stepSeconds >= 60 ? Math.max(1, Math.round(stepSeconds / 60)) : 1,
+      secondStep: stepSeconds < 60 ? Math.max(1, Math.round(stepSeconds)) : 1,
+      lastPointerAt: -1e9,
+      internal: false,
+    };
+    control.time = tm;
+    el.setAttribute('aria-haspopup', 'dialog');
+    el.setAttribute('aria-expanded', 'false');
+    el.setAttribute('aria-controls', tm.id);
+    this._syncTimeFromValue(control, { initial: true });
+    this._on(el, 'input', () => {
+      if (!tm.internal) this._onTimeNative(control);
+    });
+    this._on(el, 'change', () => {
+      if (!tm.internal) this._onTimeNative(control);
+    });
+    this._on(el, 'focus', () => this._onTimeFocus(control));
+    this._on(el, 'blur', () => {
+      control.timeState.focused = false;
+    });
+    this._on(el, 'pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      event.preventDefault();
+      tm.lastPointerAt = Date.now();
+      try {
+        el.focus({ preventScroll: true });
+      } catch {
+        el.focus();
+      }
+      if (tm.open) this._closeTime(control, { source: 'trigger' });
+      else this._openTime(control);
+    });
+    this._on(el, 'click', (event) => {
+      event.preventDefault();
+      if (Date.now() - tm.lastPointerAt < 700) return;
+      if (tm.open) this._closeTime(control, { source: 'trigger' });
+      else this._openTime(control);
+    });
+    this._on(el, 'keydown', (event) => this._onTimeKeyDown(control, event));
+    if (typeof MutationObserver === 'function') {
+      const observer = new MutationObserver(() => {
+        if (!this.state.destroyed) this._syncTimeFromValue(control);
+      });
+      observer.observe(el, { attributes: true, attributeFilter: ['aria-invalid', 'data-water-invalid'] });
+      this._extraObservers.push(observer);
+      this.state.observers += 1;
+    }
+  }
+
+  _syncTimeFromValue(control, opts = {}) {
+    const el = control.el;
+    const tm = control.time;
+    const raw = opts.value !== undefined ? String(opts.value) : String(el.value == null ? '' : el.value);
+    const parsed = wfParseTimeValue(raw);
+    const withSeconds = tm ? tm.hasSeconds : parsed ? parsed.hasSeconds : false;
+    const value = parsed ? this._timeFormat(parsed, withSeconds) : '';
+    const invalid = this._fieldInvalid(el) || (raw !== '' && !parsed);
+    const percent = parsed ? WF_TIME_FILL.empty + WF_TIME_FILL.span : WF_TIME_FILL.empty;
+    const prev = control.timeState || { focused: false };
+    control.timeState = {
+      value,
+      focused: opts.focused !== undefined ? opts.focused : !!prev.focused,
+      invalid,
+      percent,
+      hour: parsed ? parsed.hour : null,
+      minute: parsed ? parsed.minute : null,
+      second: parsed ? parsed.second : 0,
+      hasSeconds: withSeconds,
+    };
+    const state = invalid ? 'invalid' : parsed ? 'filled' : 'empty';
+    el.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    control.fillTarget = percent;
+    control.poolEl.style.setProperty('--wf-fill', percent.toFixed(4));
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    if (opts.initial || this.state.mode !== 'webgl') {
+      control.fillDisplay = percent;
+      control.pool.fill = percent;
+    }
+    if (tm && (!tm.open || opts.initial || opts.value !== undefined)) {
+      tm.pending = {
+        hour: parsed ? parsed.hour : 0,
+        minute: parsed ? parsed.minute : 0,
+        second: parsed ? parsed.second : 0,
+      };
+      this._timeSnapPending(control);
+      if (tm.open) this._renderTimeActive(control, { silent: true });
+    }
+    return state;
+  }
+
+  _timeBurst(control, growing) {
+    control.surgeDir = growing ? 1 : -1;
+    control.current = 1;
+    control.pool.flowPhase += control.surgeDir * 1.1;
+    if (this.state.mode === 'webgl') {
+      const rect = control.poolEl.getBoundingClientRect();
+      if (rect.width > 10) {
+        control.pool.sim.stamp(0.5, 0.5, {
+          amp: growing ? -0.58 : 0.46,
+          sigmaPx: 9,
+          ring: 0.24,
+          ringRadiusPx: 14,
+          prevFactor: 0.62,
+          poolW: rect.width,
+          poolH: rect.height,
+        });
+        this.state.needsRender = true;
+      }
+      this._ensureLoop();
+    } else {
+      control.fillDisplay = control.fillTarget;
+      control.pool.fill = control.fillTarget;
+      control.current = 0;
+    }
+  }
+
+  _onTimeFocus(control) {
+    control.timeState.focused = true;
+    control.current = Math.max(control.current, 0.72);
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, -0.62, 9);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _onTimeNative(control) {
+    const prev = control.timeState.value;
+    const state = this._syncTimeFromValue(control);
+    const ts = control.timeState;
+    if (ts.value !== prev) this._timeBurst(control, ts.value !== '');
+    const tm = control.time;
+    if (tm && tm.open) {
+      this._renderTimeActive(control, { silent: true });
+      this._syncTimeGeometry(control, { initial: true });
+    }
+    dispatchWaterEvent(control.el, 'waterflow:input', {
+      value: ts.value,
+      length: ts.value.length,
+      percent: ts.percent,
+      hour: ts.hour,
+      minute: ts.minute,
+      second: ts.second,
+    });
+    dispatchWaterEvent(control.el, 'waterflow:state', {
+      state: ts.value ? 'selected' : 'cleared',
+      value: ts.value,
+      percent: ts.percent,
+      hour: ts.hour,
+      minute: ts.minute,
+      second: ts.second,
+    });
+    void state;
+  }
+
+  _ensureTimePanel(control) {
+    const tm = control.time;
+    if (tm.el) return tm;
+    const label = `${this._triggerLabel(control.el, 'Time')} time picker`;
+    const base = this._createPortalBase(control, 'timepicker', 'time', {
+      id: tm.id,
+      role: 'dialog',
+      label,
+      className: 'wf-timepicker',
+    });
+    const display = document.createElement('div');
+    display.className = 'wf-timepicker__display';
+    display.setAttribute('aria-live', 'polite');
+    const cols = document.createElement('div');
+    cols.className = 'wf-selectmenu__list wf-timepicker__cols';
+    cols.setAttribute('role', 'presentation');
+    const defs = [
+      { key: 'hour', label: 'Hour', values: Array.from({ length: 24 }, (_, i) => i) },
+      { key: 'minute', label: 'Minute', values: [] },
+      { key: 'second', label: 'Second', values: [] },
+    ];
+    for (let m = 0; m < 60; m += tm.minuteStep) defs[1].values.push(m);
+    if (tm.hasSeconds) {
+      for (let s = 0; s < 60; s += tm.secondStep) defs[2].values.push(s);
+    }
+    const visibleDefs = tm.hasSeconds ? defs : defs.slice(0, 2);
+    const optionEls = [];
+    for (let c = 0; c < visibleDefs.length; c += 1) {
+      const def = visibleDefs[c];
+      const col = document.createElement('div');
+      col.className = 'wf-timepicker__col';
+      col.setAttribute('data-col', def.key);
+      const colLabel = document.createElement('span');
+      colLabel.className = 'wf-timepicker__col-label';
+      colLabel.id = `${tm.id}-l-${c}`;
+      colLabel.textContent = def.label;
+      const list = document.createElement('div');
+      list.className = 'wf-timepicker__list';
+      list.setAttribute('role', 'listbox');
+      list.setAttribute('aria-labelledby', colLabel.id);
+      const options = [];
+      for (const v of def.values) {
+        const opt = document.createElement('button');
+        opt.type = 'button';
+        opt.className = 'wf-selectmenu__option wf-timepicker__option';
+        opt.setAttribute('role', 'option');
+        opt.setAttribute('tabindex', '-1');
+        opt.setAttribute('data-col', String(c));
+        opt.setAttribute('data-value', String(v));
+        opt.id = `${tm.id}-o-${c}-${v}`;
+        opt.textContent = wfPad2(v);
+        const index = optionEls.length;
+        opt.setAttribute('data-index', String(index));
+        list.appendChild(opt);
+        options.push({ el: opt, value: v, index });
+        optionEls.push({ el: opt, index, col: c, value: v });
+      }
+      col.appendChild(colLabel);
+      col.appendChild(list);
+      cols.appendChild(col);
+      tm.colEls[c] = { el: col, listEl: list, options };
+    }
+    const done = document.createElement('button');
+    done.type = 'button';
+    done.className = 'wf-timepicker__done';
+    done.textContent = 'Done';
+    base.el.appendChild(display);
+    base.el.appendChild(cols);
+    base.el.appendChild(done);
+    tm.el = base.el;
+    tm.listEl = cols;
+    tm.pool = base.pool;
+    tm.displayEl = display;
+    tm.doneBtn = done;
+    tm.colEls.length = visibleDefs.length;
+    tm.optionEls = optionEls;
+    this._on(base.el, 'mousedown', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    this._on(base.el, 'pointermove', (event) => {
+      if (this.state.destroyed || !tm.open || event.pointerType !== 'mouse') return;
+      const btn = event.target && event.target.closest ? event.target.closest('.wf-timepicker__option') : null;
+      if (!btn || !base.el.contains(btn)) return;
+      const col = Number(btn.getAttribute('data-col'));
+      const value = Number(btn.getAttribute('data-value'));
+      if (!Number.isFinite(col) || !Number.isFinite(value)) return;
+      if (this._timePart(tm, col) === value) return;
+      this._timeSetPart(control, col, value, { fromPointer: true });
+    });
+    this._on(base.el, 'click', (event) => {
+      if (this.state.destroyed || !tm.open) return;
+      const doneHit = event.target && event.target.closest ? event.target.closest('.wf-timepicker__done') : null;
+      if (doneHit && base.el.contains(doneHit)) {
+        event.preventDefault();
+        this._commitTime(control);
+        return;
+      }
+      const btn = event.target && event.target.closest ? event.target.closest('.wf-timepicker__option') : null;
+      if (!btn || !base.el.contains(btn)) return;
+      event.preventDefault();
+      const col = Number(btn.getAttribute('data-col'));
+      const value = Number(btn.getAttribute('data-value'));
+      if (!Number.isFinite(col) || !Number.isFinite(value)) return;
+      this._timeSetPart(control, col, value, { fromPointer: true });
+      if (col === tm.segmentCount - 1) {
+        this._commitTime(control);
+      } else {
+        this._timeSetSegment(control, Math.min(tm.segmentCount - 1, col + 1));
+      }
+    });
+    this._attachPortalOutsideClose(control, tm, control.el, () => {
+      if (tm.open) this._closeTime(control);
+    });
+    return tm;
+  }
+
+  _timeSetPart(control, col, value, opts = {}) {
+    const tm = control.time;
+    if (!tm) return;
+    const key = col === 0 ? 'hour' : col === 1 ? 'minute' : 'second';
+    if (tm.pending[key] === value) return;
+    tm.pending[key] = value;
+    tm.activeSegment = wfClamp(col, 0, tm.segmentCount - 1);
+    this._timeSnapPending(control);
+    this._renderTimeActive(control);
+    tm.surgeDir = 1;
+    tm.current = Math.max(tm.current, opts.fromPointer ? 0.55 : 0.9);
+    const pool = tm.pool;
+    if (!pool || !tm.el) return;
+    pool.current = tm.current;
+    pool.alpha = 1;
+    pool.flowPhase += 0.5;
+    if (this.state.mode === 'webgl') {
+      const rect = tm.el.getBoundingClientRect();
+      if (rect.width > 10 && rect.height > 10) {
+        pool.sim.stamp(0.5, tm.focusTarget, {
+          amp: opts.fromPointer ? -0.3 : -0.55,
+          sigmaPx: 10,
+          ring: 0.16,
+          ringRadiusPx: 15,
+          prevFactor: 0.62,
+          poolW: rect.width,
+          poolH: rect.height,
+        });
+      }
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _timeSetSegment(control, seg, opts = {}) {
+    const tm = control.time;
+    if (!tm) return;
+    const next = wfClamp(seg, 0, tm.segmentCount - 1);
+    if (next === tm.activeSegment && opts.quiet) return;
+    tm.activeSegment = next;
+    this._renderTimeActive(control);
+    if (!opts.quiet) {
+      tm.current = Math.max(tm.current, 0.6);
+      if (tm.pool) tm.pool.current = tm.current;
+      if (this.state.mode === 'webgl') this.state.needsRender = true;
+    }
+  }
+
+  _timeAdjust(control, delta) {
+    const tm = control.time;
+    if (!tm) return;
+    const col = tm.colEls[tm.activeSegment];
+    if (!col || !col.options.length) return;
+    const cur = this._timePart(tm, tm.activeSegment);
+    let idx = col.options.findIndex((opt) => opt.value === cur);
+    if (idx < 0) idx = 0;
+    const len = col.options.length;
+    const next = col.options[(((idx + delta) % len) + len) % len];
+    this._timeSetPart(control, tm.activeSegment, next.value, {});
+    tm.surgeDir = delta >= 0 ? 1 : -1;
+  }
+
+  _renderTimeActive(control, opts = {}) {
+    const tm = control.time;
+    if (!tm || !tm.el) return;
+    const p = tm.pending;
+    const values = [p.hour, p.minute, p.second];
+    let activeEntry = null;
+    for (let c = 0; c < tm.colEls.length; c += 1) {
+      const col = tm.colEls[c];
+      if (!col) continue;
+      let best = col.options[0];
+      let bestScore = Infinity;
+      const want = values[c];
+      for (const opt of col.options) {
+        const on = opt.value === want;
+        opt.el.setAttribute('aria-selected', on ? 'true' : 'false');
+        opt.el.removeAttribute('data-active');
+        if (on) { best = opt; bestScore = -1; }
+        if (bestScore !== -1) {
+          const diff = Math.abs(opt.value - want);
+          if (diff < bestScore) {
+            bestScore = diff;
+            best = opt;
+          }
+        }
+      }
+      if (c === tm.activeSegment && best) {
+        best.el.setAttribute('data-active', '');
+        activeEntry = best;
+      }
+    }
+    tm.activeIndex = activeEntry ? activeEntry.index : -1;
+    if (activeEntry) control.el.setAttribute('aria-activedescendant', activeEntry.el.id);
+    else control.el.removeAttribute('aria-activedescendant');
+    if (tm.displayEl) tm.displayEl.textContent = this._timeFormat(p, tm.hasSeconds);
+    if (tm.open && !opts.silent) this._scrollTimeActive(control);
+    if (!opts.silent) this._syncTimeGeometry(control);
+  }
+
+  _scrollTimeActive(control) {
+    const tm = control.time;
+    if (!tm || !tm.open) return;
+    const col = tm.colEls[tm.activeSegment];
+    if (!col || !col.listEl) return;
+    const entry = col.options.find((opt) => opt.value === this._timePart(tm, tm.activeSegment));
+    if (!entry) return;
+    const listEl = col.listEl;
+    const listRect = listEl.getBoundingClientRect();
+    const rowRect = entry.el.getBoundingClientRect();
+    if (rowRect.height < 1 || listRect.height < 1) return;
+    listEl.scrollTop += rowRect.top + rowRect.height / 2 - (listRect.top + listRect.height / 2);
+  }
+
+  _syncTimeGeometry(control, opts = {}) {
+    const tm = control.time;
+    if (!tm || !tm.open || !tm.el) return;
+    const panelRect = tm.el.getBoundingClientRect();
+    let frac = 0.5;
+    const entry = tm.activeIndex >= 0 ? tm.optionEls[tm.activeIndex] : null;
+    if (entry && panelRect.height >= 1) {
+      const rowRect = entry.el.getBoundingClientRect();
+      if (rowRect.height >= 1) {
+        frac = wfClamp((rowRect.top + rowRect.height / 2 - panelRect.top) / panelRect.height, 0.05, 0.95);
+      }
+    }
+    tm.focusTarget = frac;
+    const secs = tm.pending.hour * 3600 + tm.pending.minute * 60 + tm.pending.second;
+    const t = wfClamp(secs / 86399, 0, 1);
+    tm.fillTarget = WF_SELECTMENU_FILL.base + WF_SELECTMENU_FILL.span * t;
+    tm.el.style.setProperty('--wf-fill', tm.fillTarget.toFixed(4));
+    tm.el.style.setProperty('--wf-menu-focus', frac.toFixed(4));
+    if (opts.initial || this.state.mode !== 'webgl') {
+      tm.focusDisplay = frac;
+      tm.fillDisplay = tm.fillTarget;
+      if (tm.pool) {
+        tm.pool.focus = frac;
+        tm.pool.focusY = frac;
+        tm.pool.fill = tm.fillTarget;
+      }
+    }
+  }
+
+  _openTime(control) {
+    if (this.state.destroyed) return;
+    const tm = control.time;
+    if (!tm || tm.open) return;
+    this._ensureTimePanel(control);
+    const parsed = wfParseTimeValue(String(control.el.value == null ? '' : control.el.value));
+    tm.pending = {
+      hour: parsed ? parsed.hour : 0,
+      minute: parsed ? parsed.minute : 0,
+      second: parsed ? parsed.second : 0,
+    };
+    this._timeSnapPending(control);
+    tm.activeSegment = 0;
+    tm.open = true;
+    control.el.setAttribute('aria-expanded', 'true');
+    control.el.setAttribute('aria-controls', tm.id);
+    control.poolEl.setAttribute('data-water-open', '');
+    tm.el.setAttribute('data-water-open', '');
+    this._renderTimeActive(control, { silent: true });
+    this._positionListPanel(control, tm, tm.hasSeconds ? 292 : 220, tm.hasSeconds ? 330 : 270);
+    this._scrollTimeActive(control);
+    this._syncTimeGeometry(control, { initial: true });
+    tm.current = 1;
+    tm.surgeDir = 1;
+    control.current = 1;
+    control.surgeDir = 1;
+    control.pool.flowPhase += 1.1;
+    const pool = tm.pool;
+    if (pool && tm.el) {
+      pool.alpha = 1;
+      pool.current = 1;
+      pool.focus = tm.focusTarget;
+      pool.fill = tm.fillTarget;
+      pool.flowPhase += 1.2;
+      if (this.state.mode === 'webgl') {
+        const rect = tm.el.getBoundingClientRect();
+        if (rect.width > 10 && rect.height > 10) {
+          pool.sim.splash(0.5, tm.focusTarget, {
+            amp: -0.72,
+            sigmaPx: 10,
+            ring: 0.24,
+            ringRadiusPx: 16,
+            poolW: rect.width,
+            poolH: rect.height,
+          });
+        }
+      }
+    }
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, -0.46, 8);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _closeTime(control, opts = {}) {
+    const tm = control.time;
+    if (!tm || !tm.open) return;
+    tm.open = false;
+    tm.activeIndex = -1;
+    control.poolEl.removeAttribute('data-water-open');
+    if (tm.el) tm.el.removeAttribute('data-water-open');
+    control.el.setAttribute('aria-expanded', 'false');
+    control.el.removeAttribute('aria-activedescendant');
+    if (tm.optionEls) {
+      for (const item of tm.optionEls) item.el.removeAttribute('data-active');
+    }
+    tm.current = 0;
+    if (tm.pool) {
+      tm.pool.alpha = 0;
+      tm.pool.current = 0;
+      tm.pool.animating = false;
+    }
+    control.current = 1;
+    control.pool.flowPhase += 0.6;
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, 0.32, 8);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+    void opts;
+  }
+
+  _commitTime(control) {
+    const tm = control.time;
+    if (!tm || !tm.open) return;
+    this._timeSnapPending(control);
+    const value = this._timeFormat(tm.pending, tm.hasSeconds);
+    const parts = { hour: tm.pending.hour, minute: tm.pending.minute, second: tm.pending.second };
+    this._closeTime(control, { source: 'commit' });
+    tm.internal = true;
+    try {
+      control.el.value = value;
+      this._syncTimeFromValue(control, { value });
+      this._timeBurst(control, true);
+      const ts = control.timeState;
+      try {
+        control.el.dispatchEvent(new Event('input', { bubbles: true }));
+        control.el.dispatchEvent(new Event('change', { bubbles: true }));
+      } catch {
+        /* events are best effort */
+      }
+      dispatchWaterEvent(control.el, 'waterflow:input', {
+        value: ts.value,
+        length: ts.value.length,
+        percent: ts.percent,
+        hour: parts.hour,
+        minute: parts.minute,
+        second: parts.second,
+      });
+      dispatchWaterEvent(control.el, 'waterflow:state', {
+        state: 'selected',
+        value: ts.value,
+        percent: ts.percent,
+        hour: parts.hour,
+        minute: parts.minute,
+        second: parts.second,
+      });
+    } finally {
+      tm.internal = false;
+    }
+  }
+
+  _onTimeKeyDown(control, event) {
+    if (this.state.destroyed) return;
+    const tm = control.time;
+    if (!tm) return;
+    const key = event.key;
+    if (!tm.open) {
+      if (key === 'ArrowDown' || key === 'Enter' || key === ' ' || key === 'Spacebar') {
+        event.preventDefault();
+        this._openTime(control);
+      }
+      return;
+    }
+    const segCount = tm.segmentCount;
+    if (key === 'ArrowUp' || key === 'ArrowDown') {
+      event.preventDefault();
+      this._timeAdjust(control, key === 'ArrowDown' ? 1 : -1);
+      return;
+    }
+    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      event.preventDefault();
+      const delta = key === 'ArrowRight' ? 1 : -1;
+      this._timeSetSegment(control, (tm.activeSegment + delta + segCount) % segCount);
+      return;
+    }
+    if (key === 'Home' || key === 'End') {
+      event.preventDefault();
+      const col = tm.colEls[tm.activeSegment];
+      if (!col || !col.options.length) return;
+      const opt = key === 'Home' ? col.options[0] : col.options[col.options.length - 1];
+      this._timeSetPart(control, tm.activeSegment, opt.value, {});
+      return;
+    }
+    if (key === 'PageUp' || key === 'PageDown') {
+      event.preventDefault();
+      this._timeAdjust(control, key === 'PageDown' ? 5 : -5);
+      return;
+    }
+    if (key === 'Enter') {
+      event.preventDefault();
+      this._commitTime(control);
+      return;
+    }
+    if (key === 'Escape' || key === 'Esc') {
+      event.preventDefault();
+      this._closeTime(control, { source: 'escape' });
+      return;
+    }
+    if (key === 'Tab') {
+      this._closeTime(control, { source: 'tab' });
+      return;
+    }
+    if (key === ' ' || key === 'Spacebar') event.preventDefault();
+  }
+
+  _setTimeValue(control, value) {
+    const el = control.el;
+    const tm = control.time;
+    let out = '';
+    if (value !== '') {
+      const parsed = wfParseTimeValue(value);
+      if (!parsed) throw new Error('Waterflow.setState: time state must be an HH:MM or HH:MM:SS string or ""');
+      out = this._timeFormat(parsed, tm ? tm.hasSeconds : parsed.hasSeconds);
+    }
+    if (tm) tm.internal = true;
+    try {
+      el.value = out;
+      this._syncTimeFromValue(control, { value: out });
+      if (tm && tm.open) {
+        this._renderTimeActive(control, { silent: true });
+        this._positionListPanel(control, tm, tm.hasSeconds ? 292 : 220, tm.hasSeconds ? 330 : 270);
+        this._scrollTimeActive(control);
+        this._syncTimeGeometry(control, { initial: true });
+      }
+      this._timeBurst(control, out !== '');
+      const ts = control.timeState;
+      dispatchWaterEvent(el, 'waterflow:input', {
+        value: ts.value,
+        length: ts.value.length,
+        percent: ts.percent,
+        hour: ts.hour,
+        minute: ts.minute,
+        second: ts.second,
+      });
+      dispatchWaterEvent(el, 'waterflow:state', {
+        state: out ? 'selected' : 'cleared',
+        value: ts.value,
+        percent: ts.percent,
+        hour: ts.hour,
+        minute: ts.minute,
+        second: ts.second,
+      });
+    } finally {
+      if (tm) tm.internal = false;
+    }
+  }
+
+  /* ---- Colour picker — native colour swatch + hex field + portalled swatches ---- */
+
+  _colorName(hex) {
+    const hit = WF_COLOR_SWATCHES.find((item) => item[1] === hex);
+    return hit ? hit[0] : null;
+  }
+
+  _setupColor(control) {
+    const el = control.el;
+    const initial = wfParseHexColor(el.value) || '#000000';
+    el.value = initial;
+    const label = this._triggerLabel(el, 'Colour');
+    const hexEl = document.createElement('input');
+    hexEl.type = 'text';
+    hexEl.className = 'wf-color__hex';
+    hexEl.setAttribute('data-water-ui', '');
+    hexEl.setAttribute('data-water-hex', '');
+    hexEl.setAttribute('aria-label', `${label} hex colour`);
+    hexEl.setAttribute('maxlength', '7');
+    hexEl.setAttribute('spellcheck', 'false');
+    hexEl.setAttribute('autocomplete', 'off');
+    hexEl.setAttribute('autocapitalize', 'off');
+    hexEl.setAttribute('inputmode', 'text');
+    control.poolEl.appendChild(hexEl);
+    const cp = {
+      id: `wf-color-${this.id}-${control.id}`,
+      el: null,
+      listEl: null,
+      pool: null,
+      optionEls: [],
+      open: false,
+      activeIndex: -1,
+      focusDisplay: 0.5,
+      focusTarget: 0.5,
+      fillDisplay: WF_COLOR_FILL,
+      fillTarget: WF_COLOR_FILL,
+      current: 0,
+      surgeDir: 1,
+      hexEl,
+      commitStart: initial,
+      lastPointerAt: -1e9,
+      internal: false,
+    };
+    control.color = cp;
+    el.setAttribute('aria-haspopup', 'dialog');
+    el.setAttribute('aria-expanded', 'false');
+    el.setAttribute('aria-controls', cp.id);
+    this._syncColorFromValue(control, { initial: true, value: initial });
+    this._on(el, 'input', () => {
+      if (!cp.internal) this._onColorNative(control);
+    });
+    this._on(el, 'change', () => {
+      if (!cp.internal) this._onColorNative(control);
+    });
+    this._on(el, 'focus', () => this._onColorFocus(control));
+    this._on(el, 'blur', () => {
+      if (document.activeElement !== hexEl) control.colorState.focused = false;
+    });
+    this._on(el, 'pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      event.preventDefault();
+      cp.lastPointerAt = Date.now();
+      try {
+        el.focus({ preventScroll: true });
+      } catch {
+        el.focus();
+      }
+      if (cp.open) this._closeColor(control, { source: 'trigger' });
+      else this._openColor(control);
+    });
+    this._on(el, 'click', (event) => {
+      event.preventDefault();
+      if (Date.now() - cp.lastPointerAt < 700) return;
+      if (cp.open) this._closeColor(control, { source: 'trigger' });
+      else this._openColor(control);
+    });
+    this._on(el, 'keydown', (event) => this._onColorKeyDown(control, event));
+    this._on(hexEl, 'focus', () => {
+      control.colorState.focused = true;
+      cp.commitStart = String(el.value || '').toLowerCase() || '#000000';
+      try {
+        hexEl.select();
+      } catch {
+        /* ignore */
+      }
+    });
+    this._on(hexEl, 'input', () => this._onColorHexInput(control));
+    this._on(hexEl, 'keydown', (event) => {
+      if (this.state.destroyed) return;
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        this._commitColorHex(control, { force: true });
+        return;
+      }
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        event.preventDefault();
+        const hex = String(el.value || '#000000').toLowerCase();
+        hexEl.value = hex;
+        hexEl.removeAttribute('aria-invalid');
+        this._syncColorFromValue(control, { value: hex, hexInvalid: false });
+      }
+    });
+    this._on(hexEl, 'change', () => this._commitColorHex(control));
+    this._on(hexEl, 'blur', () => {
+      this._commitColorHex(control);
+      if (document.activeElement !== el) control.colorState.focused = false;
+    });
+    if (typeof MutationObserver === 'function') {
+      const observer = new MutationObserver(() => {
+        if (!this.state.destroyed) this._syncColorFromValue(control, { keepHex: true });
+      });
+      observer.observe(el, { attributes: true, attributeFilter: ['aria-invalid', 'data-water-invalid'] });
+      this._extraObservers.push(observer);
+      this.state.observers += 1;
+    }
+  }
+
+  _syncColorFromValue(control, opts = {}) {
+    const el = control.el;
+    const cp = control.color;
+    const raw = opts.value !== undefined ? String(opts.value) : String(el.value == null ? '' : el.value);
+    const hex = wfParseHexColor(raw) || '#000000';
+    if (opts.value === undefined && String(el.value || '').toLowerCase() !== hex) {
+      try {
+        el.value = hex;
+      } catch {
+        /* ignore */
+      }
+    }
+    const prev = control.colorState || { focused: false, hexInvalid: false };
+    const hexInvalid = opts.hexInvalid !== undefined ? opts.hexInvalid : !!prev.hexInvalid;
+    const invalid = this._fieldInvalid(el);
+    const percent = WF_COLOR_FILL;
+    control.colorState = {
+      value: hex,
+      percent,
+      focused: opts.focused !== undefined ? opts.focused : !!prev.focused,
+      invalid,
+      hexInvalid,
+    };
+    if (cp && opts.keepHex !== true) {
+      cp.hexEl.value = hex;
+      if (!hexInvalid) cp.hexEl.removeAttribute('aria-invalid');
+    }
+    const state = invalid || hexInvalid ? 'invalid' : 'filled';
+    el.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    control.poolEl.style.setProperty('--wf-color', hex);
+    control.fillTarget = percent;
+    control.poolEl.style.setProperty('--wf-fill', percent.toFixed(4));
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    if (opts.initial || this.state.mode !== 'webgl') {
+      control.fillDisplay = percent;
+      control.pool.fill = percent;
+    }
+    if (cp && cp.open) this._renderColorActive(control);
+    return state;
+  }
+
+  _colorBurst(control, growing) {
+    control.surgeDir = growing ? 1 : -1;
+    control.current = 1;
+    control.pool.flowPhase += control.surgeDir * 1.1;
+    if (this.state.mode === 'webgl') {
+      const rect = control.poolEl.getBoundingClientRect();
+      if (rect.width > 10) {
+        control.pool.sim.stamp(0.25, 0.5, {
+          amp: growing ? -0.56 : 0.44,
+          sigmaPx: 9,
+          ring: 0.24,
+          ringRadiusPx: 14,
+          prevFactor: 0.62,
+          poolW: rect.width,
+          poolH: rect.height,
+        });
+        this.state.needsRender = true;
+      }
+      this._ensureLoop();
+    } else {
+      control.fillDisplay = control.fillTarget;
+      control.pool.fill = control.fillTarget;
+      control.current = 0;
+    }
+  }
+
+  _onColorFocus(control) {
+    control.colorState.focused = true;
+    control.current = Math.max(control.current, 0.72);
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, -0.62, 9);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _onColorNative(control) {
+    const cp = control.color;
+    const prev = control.colorState.value;
+    const state = this._syncColorFromValue(control, { hexInvalid: false });
+    const cs = control.colorState;
+    if (cp) cp.commitStart = cs.value;
+    if (cs.value !== prev) this._colorBurst(control, true);
+    if (cp && cp.open) this._renderColorActive(control);
+    const name = this._colorName(cs.value);
+    dispatchWaterEvent(control.el, 'waterflow:input', {
+      value: cs.value,
+      hex: cs.value,
+      percent: cs.percent,
+      name,
+    });
+    dispatchWaterEvent(control.el, 'waterflow:state', {
+      state,
+      value: cs.value,
+      hex: cs.value,
+      name,
+      percent: cs.percent,
+    });
+  }
+
+  _onColorHexInput(control) {
+    if (this.state.destroyed) return;
+    const cp = control.color;
+    const el = control.el;
+    if (!cp) return;
+    const hexEl = cp.hexEl;
+    const raw = String(hexEl.value || '');
+    const hex = wfParseHexColor(raw);
+    if (!hex) {
+      hexEl.setAttribute('aria-invalid', 'true');
+      const prevState = control.colorState;
+      control.colorState = { ...prevState, hexInvalid: true };
+      control.poolEl.setAttribute('data-water-state', 'invalid');
+      el.setAttribute('data-water-state', 'invalid');
+      return;
+    }
+    hexEl.removeAttribute('aria-invalid');
+    const prev = control.colorState.value;
+    cp.internal = true;
+    try {
+      if (el.value !== hex) el.value = hex;
+      const state = this._syncColorFromValue(control, { value: hex, hexInvalid: false, keepHex: true });
+      const cs = control.colorState;
+      if (cs.value !== prev) this._colorBurst(control, true);
+      if (cp.open) this._renderColorActive(control);
+      if (hex !== prev) {
+        try {
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        } catch {
+          /* events are best effort */
+        }
+        const name = this._colorName(hex);
+        dispatchWaterEvent(el, 'waterflow:input', { value: hex, hex, percent: cs.percent, name });
+        dispatchWaterEvent(el, 'waterflow:state', { state, value: hex, hex, name, percent: cs.percent });
+      }
+      void state;
+    } finally {
+      cp.internal = false;
+    }
+    if (document.activeElement !== hexEl) hexEl.value = hex;
+  }
+
+  _commitColorHex(control, opts = {}) {
+    const cp = control.color;
+    const el = control.el;
+    if (!cp) return;
+    const hexEl = cp.hexEl;
+    const raw = String(hexEl.value || '');
+    const hex = wfParseHexColor(raw);
+    if (!hex) {
+      const current = String(el.value || '#000000').toLowerCase();
+      hexEl.value = current;
+      hexEl.removeAttribute('aria-invalid');
+      this._syncColorFromValue(control, { value: current, hexInvalid: false });
+      return;
+    }
+    hexEl.value = hex;
+    hexEl.removeAttribute('aria-invalid');
+    const prevNative = String(el.value || '').toLowerCase();
+    const changed = hex !== cp.commitStart || hex !== prevNative || !!opts.force;
+    cp.internal = true;
+    try {
+      if (el.value !== hex) el.value = hex;
+      const state = this._syncColorFromValue(control, { value: hex, hexInvalid: false });
+      const cs = control.colorState;
+      if (changed) {
+        try {
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        } catch {
+          /* events are best effort */
+        }
+        const name = this._colorName(hex);
+        dispatchWaterEvent(el, 'waterflow:input', { value: hex, hex, percent: cs.percent, name });
+        dispatchWaterEvent(el, 'waterflow:state', { state, value: hex, hex, name, percent: cs.percent });
+      }
+      void state;
+      cp.commitStart = hex;
+      if (changed) this._colorBurst(control, true);
+    } finally {
+      cp.internal = false;
+    }
+  }
+
+  _renderColorActive(control) {
+    const cp = control.color;
+    if (!cp || !cp.el) return;
+    const cur = control.colorState.value;
+    let activeEntry = null;
+    for (let i = 0; i < cp.optionEls.length; i += 1) {
+      const item = cp.optionEls[i];
+      item.el.setAttribute('aria-selected', item.hex === cur ? 'true' : 'false');
+      if (i === cp.activeIndex) {
+        item.el.setAttribute('data-active', '');
+        activeEntry = item;
+      } else {
+        item.el.removeAttribute('data-active');
+      }
+    }
+    if (activeEntry) control.el.setAttribute('aria-activedescendant', activeEntry.el.id);
+    else control.el.removeAttribute('aria-activedescendant');
+  }
+
+  _syncColorGeometry(control, opts = {}) {
+    const cp = control.color;
+    if (!cp || !cp.open || !cp.el) return;
+    const panelRect = cp.el.getBoundingClientRect();
+    let frac = 0.5;
+    const entry = cp.activeIndex >= 0 ? cp.optionEls[cp.activeIndex] : null;
+    if (entry && panelRect.height >= 1) {
+      const rowRect = entry.el.getBoundingClientRect();
+      if (rowRect.height >= 1) {
+        frac = wfClamp((rowRect.top + rowRect.height / 2 - panelRect.top) / panelRect.height, 0.05, 0.95);
+      }
+    }
+    cp.focusTarget = frac;
+    cp.fillTarget = WF_COLOR_FILL;
+    cp.el.style.setProperty('--wf-fill', cp.fillTarget.toFixed(4));
+    cp.el.style.setProperty('--wf-menu-focus', frac.toFixed(4));
+    if (opts.initial || this.state.mode !== 'webgl') {
+      cp.focusDisplay = frac;
+      cp.fillDisplay = cp.fillTarget;
+      if (cp.pool) {
+        cp.pool.focus = frac;
+        cp.pool.focusY = frac;
+        cp.pool.fill = cp.fillTarget;
+      }
+    }
+  }
+
+  _ensureColorPanel(control) {
+    const cp = control.color;
+    if (cp.el) return cp;
+    const label = `${this._triggerLabel(control.el, 'Colour')} colour picker`;
+    const base = this._createPortalBase(control, 'colorpicker', 'color', {
+      id: cp.id,
+      role: 'dialog',
+      label,
+      className: 'wf-colourpicker',
+    });
+    const title = document.createElement('div');
+    title.className = 'wf-colourpicker__title';
+    title.textContent = 'Choose a colour';
+    title.id = `${cp.id}-title`;
+    const grid = document.createElement('div');
+    grid.className = 'wf-selectmenu__list wf-colourpicker__grid';
+    grid.setAttribute('role', 'listbox');
+    grid.setAttribute('aria-labelledby', title.id);
+    grid.id = `${cp.id}-grid`;
+    const optionEls = [];
+    for (let i = 0; i < WF_COLOR_SWATCHES.length; i += 1) {
+      const [name, hex] = WF_COLOR_SWATCHES[i];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wf-colourpicker__swatch';
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('tabindex', '-1');
+      btn.setAttribute('data-index', String(i));
+      btn.setAttribute('data-hex', hex);
+      btn.setAttribute('aria-label', `${name} ${hex}`);
+      btn.id = `${cp.id}-s-${i}`;
+      btn.style.setProperty('--wf-swatch', hex);
+      grid.appendChild(btn);
+      optionEls.push({ el: btn, full: i, hex, name });
+    }
+    base.el.appendChild(title);
+    base.el.appendChild(grid);
+    cp.el = base.el;
+    cp.listEl = grid;
+    cp.pool = base.pool;
+    cp.optionEls = optionEls;
+    this._on(base.el, 'mousedown', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    this._on(base.el, 'pointermove', (event) => {
+      if (this.state.destroyed || !cp.open || event.pointerType !== 'mouse') return;
+      const sw = event.target && event.target.closest ? event.target.closest('.wf-colourpicker__swatch') : null;
+      if (!sw || !base.el.contains(sw)) return;
+      const idx = Number(sw.getAttribute('data-index'));
+      if (!Number.isInteger(idx) || idx === cp.activeIndex) return;
+      this._setColorActive(control, idx, { fromPointer: true });
+    });
+    this._on(base.el, 'click', (event) => {
+      if (this.state.destroyed || !cp.open) return;
+      const sw = event.target && event.target.closest ? event.target.closest('.wf-colourpicker__swatch') : null;
+      if (!sw || !base.el.contains(sw)) return;
+      event.preventDefault();
+      const idx = Number(sw.getAttribute('data-index'));
+      if (Number.isInteger(idx)) this._commitColorIndex(control, idx);
+    });
+    this._attachPortalOutsideClose(control, cp, control.el, () => {
+      if (cp.open) this._closeColor(control);
+    });
+    return cp;
+  }
+
+  _openColor(control) {
+    if (this.state.destroyed) return;
+    const cp = control.color;
+    if (!cp || cp.open) return;
+    this._ensureColorPanel(control);
+    const cur = control.colorState.value;
+    let idx = cp.optionEls.findIndex((item) => item.hex === cur);
+    if (idx < 0) idx = 0;
+    cp.activeIndex = idx;
+    cp.open = true;
+    control.el.setAttribute('aria-expanded', 'true');
+    control.el.setAttribute('aria-controls', cp.id);
+    control.poolEl.setAttribute('data-water-open', '');
+    cp.el.setAttribute('data-water-open', '');
+    this._renderColorActive(control);
+    this._positionListPanel(control, cp, 216, 260);
+    this._syncColorGeometry(control, { initial: true });
+    cp.current = 1;
+    cp.surgeDir = 1;
+    control.current = 1;
+    control.surgeDir = 1;
+    control.pool.flowPhase += 1.1;
+    const pool = cp.pool;
+    if (pool && cp.el) {
+      pool.alpha = 1;
+      pool.current = 1;
+      pool.focus = cp.focusTarget;
+      pool.fill = cp.fillTarget;
+      pool.flowPhase += 1.2;
+      if (this.state.mode === 'webgl') {
+        const rect = cp.el.getBoundingClientRect();
+        if (rect.width > 10 && rect.height > 10) {
+          pool.sim.splash(0.5, cp.focusTarget, {
+            amp: -0.72,
+            sigmaPx: 10,
+            ring: 0.24,
+            ringRadiusPx: 16,
+            poolW: rect.width,
+            poolH: rect.height,
+          });
+        }
+      }
+    }
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, -0.46, 8);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _closeColor(control, opts = {}) {
+    const cp = control.color;
+    if (!cp || !cp.open) return;
+    cp.open = false;
+    cp.activeIndex = -1;
+    control.poolEl.removeAttribute('data-water-open');
+    if (cp.el) cp.el.removeAttribute('data-water-open');
+    control.el.setAttribute('aria-expanded', 'false');
+    control.el.removeAttribute('aria-activedescendant');
+    if (cp.optionEls) {
+      for (const item of cp.optionEls) item.el.removeAttribute('data-active');
+    }
+    cp.current = 0;
+    if (cp.pool) {
+      cp.pool.alpha = 0;
+      cp.pool.current = 0;
+      cp.pool.animating = false;
+    }
+    control.current = 1;
+    control.pool.flowPhase += 0.6;
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, 0.32, 8);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+    void opts;
+  }
+
+  _setColorActive(control, idx, opts = {}) {
+    const cp = control.color;
+    if (!cp || !cp.open) return;
+    const count = cp.optionEls.length;
+    if (!count) return;
+    const next = ((idx % count) + count) % count;
+    if (next === cp.activeIndex && !opts.force) return;
+    const prevIdx = cp.activeIndex;
+    cp.activeIndex = next;
+    this._renderColorActive(control);
+    cp.surgeDir = next >= prevIdx ? 1 : -1;
+    this._syncColorGeometry(control);
+    cp.current = Math.max(cp.current, opts.fromPointer ? 0.55 : 0.9);
+    const pool = cp.pool;
+    if (!pool) return;
+    pool.current = cp.current;
+    pool.alpha = 1;
+    pool.flowPhase += cp.surgeDir * (opts.fromPointer ? 0.45 : 1.0);
+    if (this.state.mode === 'webgl') {
+      const rect = cp.el.getBoundingClientRect();
+      if (rect.width > 10 && rect.height > 10) {
+        pool.sim.stamp(0.5, cp.focusTarget, {
+          amp: opts.fromPointer ? -0.34 : -0.6,
+          sigmaPx: opts.fromPointer ? 9 : 10.5,
+          ring: opts.fromPointer ? 0.12 : 0.2,
+          ringRadiusPx: 15,
+          prevFactor: 0.62,
+          poolW: rect.width,
+          poolH: rect.height,
+        });
+      }
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _commitColorIndex(control, idx) {
+    const cp = control.color;
+    const el = control.el;
+    if (!cp) return;
+    const entry = cp.optionEls[idx];
+    if (!entry) return;
+    const hex = entry.hex;
+    this._closeColor(control, { source: 'commit' });
+    cp.internal = true;
+    try {
+      el.value = hex;
+      cp.hexEl.removeAttribute('aria-invalid');
+      const state = this._syncColorFromValue(control, { value: hex, hexInvalid: false });
+      cp.commitStart = hex;
+      this._colorBurst(control, true);
+      try {
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      } catch {
+        /* events are best effort */
+      }
+      const cs = control.colorState;
+      dispatchWaterEvent(el, 'waterflow:input', { value: hex, hex, percent: cs.percent, name: entry.name });
+      dispatchWaterEvent(el, 'waterflow:state', {
+        state: 'selected',
+        value: hex,
+        hex,
+        percent: cs.percent,
+        name: entry.name,
+      });
+      void state;
+    } finally {
+      cp.internal = false;
+    }
+  }
+
+  _onColorKeyDown(control, event) {
+    if (this.state.destroyed) return;
+    const cp = control.color;
+    if (!cp) return;
+    const key = event.key;
+    const count = cp.optionEls.length;
+    if (!cp.open) {
+      if (key === 'ArrowDown' || key === 'Enter' || key === ' ' || key === 'Spacebar') {
+        event.preventDefault();
+        this._openColor(control);
+      }
+      return;
+    }
+    if (key === 'ArrowRight' || key === 'ArrowLeft') {
+      event.preventDefault();
+      this._setColorActive(control, cp.activeIndex + (key === 'ArrowRight' ? 1 : -1));
+      return;
+    }
+    if (key === 'ArrowDown' || key === 'ArrowUp') {
+      event.preventDefault();
+      this._setColorActive(control, cp.activeIndex + (key === 'ArrowDown' ? 4 : -4));
+      return;
+    }
+    if (key === 'Home' || key === 'End') {
+      event.preventDefault();
+      this._setColorActive(control, key === 'Home' ? 0 : count - 1);
+      return;
+    }
+    if (key === 'Enter' || key === ' ' || key === 'Spacebar') {
+      event.preventDefault();
+      if (cp.activeIndex >= 0) this._commitColorIndex(control, cp.activeIndex);
+      return;
+    }
+    if (key === 'Escape' || key === 'Esc') {
+      event.preventDefault();
+      this._closeColor(control, { source: 'escape' });
+      return;
+    }
+    if (key === 'Tab') {
+      this._closeColor(control, { source: 'tab' });
+    }
+  }
+
+  _setColorValue(control, hex) {
+    const el = control.el;
+    const cp = control.color;
+    if (!cp) return;
+    cp.internal = true;
+    try {
+      el.value = hex;
+      cp.hexEl.removeAttribute('aria-invalid');
+      const state = this._syncColorFromValue(control, { value: hex, hexInvalid: false });
+      cp.commitStart = hex;
+      if (cp.open) {
+        let idx = cp.optionEls.findIndex((item) => item.hex === hex);
+        if (idx < 0) idx = 0;
+        cp.activeIndex = idx;
+        this._renderColorActive(control);
+        this._positionListPanel(control, cp, 216, 260);
+        this._syncColorGeometry(control, { initial: true });
+      }
+      this._colorBurst(control, true);
+      const cs = control.colorState;
+      const name = this._colorName(hex);
+      dispatchWaterEvent(el, 'waterflow:input', { value: hex, hex, percent: cs.percent, name });
+      dispatchWaterEvent(el, 'waterflow:state', { state, value: hex, hex, percent: cs.percent, name });
+      void state;
+    } finally {
+      cp.internal = false;
+    }
+  }
+
+  /* ---- File drop — drop-zone pool + real <input type="file"> ---- */
+
+  _setupFiledrop(control) {
+    const el = control.el;
+    const promptText = (el.getAttribute('data-water-prompt') || 'Drop files here or tap to browse').trim();
+    const content = document.createElement('div');
+    content.className = 'wf-drop__content';
+    content.setAttribute('data-water-ui', '');
+    const promptEl = document.createElement('span');
+    promptEl.className = 'wf-drop__prompt';
+    promptEl.textContent = promptText;
+    const metaEl = document.createElement('span');
+    metaEl.className = 'wf-drop__meta';
+    const listEl = document.createElement('ul');
+    listEl.className = 'wf-drop__list';
+    listEl.setAttribute('role', 'list');
+    listEl.setAttribute('aria-label', 'Selected files');
+    listEl.hidden = true;
+    const statusEl = document.createElement('span');
+    statusEl.className = 'wf-drop__status wf-sr-only';
+    statusEl.setAttribute('role', 'status');
+    statusEl.setAttribute('aria-live', 'polite');
+    content.appendChild(promptEl);
+    content.appendChild(metaEl);
+    content.appendChild(listEl);
+    control.poolEl.appendChild(content);
+    control.poolEl.appendChild(statusEl);
+    const maxFilesRaw = parseInt(el.getAttribute('data-water-max-files'), 10);
+    const maxSizeRaw = parseInt(el.getAttribute('data-water-max-size'), 10);
+    const fd = {
+      contentEl: content,
+      promptEl,
+      metaEl,
+      listEl,
+      statusEl,
+      files: [],
+      maxFiles: Number.isFinite(maxFilesRaw) && maxFilesRaw > 0 ? maxFilesRaw : 4,
+      maxSize: Number.isFinite(maxSizeRaw) && maxSizeRaw > 0 ? maxSizeRaw : 5 * 1024 * 1024,
+      multi: !!el.multiple,
+      dragDepth: 0,
+      dragging: false,
+      lastStamp: 0,
+      internal: false,
+    };
+    control.filedrop = fd;
+    const initialFiles = [];
+    try {
+      if (el.files && el.files.length) {
+        for (const f of el.files) initialFiles.push(f);
+      }
+    } catch {
+      /* ignore */
+    }
+    this._syncFiledrop(control, { files: initialFiles, initial: true });
+    this._on(el, 'change', () => {
+      if (!fd.internal) this._onFiledropNative(control);
+    });
+    this._on(el, 'focus', () => {
+      control.filedropState.focused = true;
+      control.current = Math.max(control.current, 0.7);
+      if (this.state.mode === 'webgl') {
+        this._stampControlCenter(control, -0.55, 9);
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+    });
+    this._on(el, 'blur', () => {
+      control.filedropState.focused = false;
+    });
+    this._on(control.poolEl, 'dragenter', (event) => {
+      if (this.state.destroyed) return;
+      event.preventDefault();
+      fd.dragDepth += 1;
+      if (!fd.dragging) this._filedropDragStart(control);
+      this._filedropDragRipple(control, event);
+    });
+    this._on(control.poolEl, 'dragover', (event) => {
+      if (this.state.destroyed) return;
+      event.preventDefault();
+      try {
+        if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+      } catch {
+        /* ignore */
+      }
+      if (!fd.dragging) {
+        fd.dragDepth = 1;
+        this._filedropDragStart(control);
+      }
+      this._filedropDragRipple(control, event);
+    });
+    this._on(control.poolEl, 'dragleave', (event) => {
+      if (this.state.destroyed) return;
+      event.preventDefault();
+      fd.dragDepth = Math.max(0, fd.dragDepth - 1);
+      if (fd.dragDepth === 0) this._filedropDragEnd(control);
+    });
+    this._on(control.poolEl, 'drop', (event) => {
+      if (this.state.destroyed) return;
+      event.preventDefault();
+      event.stopPropagation();
+      fd.dragDepth = 0;
+      this._filedropDragEnd(control);
+      const dt = event.dataTransfer;
+      const files = dt && dt.files ? Array.from(dt.files) : [];
+      this._filedropAccept(control, files, { source: 'drop' });
+    });
+    this._on(window, 'drop', () => {
+      if (!fd.dragging && fd.dragDepth === 0) return;
+      fd.dragDepth = 0;
+      this._filedropDragEnd(control);
+    });
+    this._on(window, 'dragend', () => {
+      if (fd.dragging || fd.dragDepth) {
+        fd.dragDepth = 0;
+        this._filedropDragEnd(control);
+      }
+    });
+  }
+
+  _filedropDragStart(control) {
+    const fd = control.filedrop;
+    if (!fd) return;
+    fd.dragging = true;
+    control.poolEl.setAttribute('data-water-dragover', '');
+    control.filedropState.dragging = true;
+    control.current = 1;
+    control.pool.flowPhase += 0.9;
+    if (this.state.mode === 'webgl') {
+      const rect = control.poolEl.getBoundingClientRect();
+      if (rect.width > 10) {
+        control.pool.sim.splash(0.5, 0.5, {
+          amp: -0.5,
+          sigmaPx: 13,
+          ring: 0.22,
+          ringRadiusPx: 20,
+          poolW: rect.width,
+          poolH: rect.height,
+        });
+      }
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _filedropDragEnd(control) {
+    const fd = control.filedrop;
+    if (!fd || !fd.dragging) return;
+    fd.dragging = false;
+    control.poolEl.removeAttribute('data-water-dragover');
+    control.filedropState.dragging = false;
+    control.current = Math.max(control.current, 0.55);
+    if (this.state.mode === 'webgl') {
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _filedropDragRipple(control, event) {
+    const fd = control.filedrop;
+    if (!fd) return;
+    const now = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+    if (now - fd.lastStamp < 90) return;
+    fd.lastStamp = now;
+    control.current = 1;
+    if (this.state.mode !== 'webgl') return;
+    const loc = this._localUV(control.poolEl, event.clientX, event.clientY, false);
+    if (!loc) return;
+    const pool = control.pool;
+    pool.sim.splash(loc.u, loc.v, {
+      amp: -0.4,
+      sigmaPx: 11,
+      ring: 0.2,
+      ringRadiusPx: 16,
+      poolW: loc.rect.width,
+      poolH: loc.rect.height,
+    });
+    pool.flowPhase += 0.35;
+    this.state.needsRender = true;
+    this._ensureLoop();
+  }
+
+  _syncFiledrop(control, opts = {}) {
+    const el = control.el;
+    const fd = control.filedrop;
+    if (!fd) return 'empty';
+    let files = opts.files !== undefined ? opts.files : fd.files;
+    if (!fd.multi) files = files.slice(0, 1);
+    fd.files = files;
+    const count = files.length;
+    let size = 0;
+    for (const f of files) size += Number(f && f.size) || 0;
+    const over = count > fd.maxFiles || size > fd.maxSize;
+    const invalid = this._fieldInvalid(el);
+    const capacity = Math.max(count / fd.maxFiles, size / fd.maxSize);
+    const percent = WF_FILEDROP_FILL.base + WF_FILEDROP_FILL.span * wfClamp(capacity, 0, 1);
+    const prev = control.filedropState || { focused: false };
+    const state = invalid ? 'invalid' : over ? 'over' : count > 0 ? 'filled' : 'empty';
+    control.filedropState = {
+      count,
+      size,
+      percent,
+      over,
+      dragging: !!fd.dragging,
+      focused: opts.focused !== undefined ? opts.focused : !!prev.focused,
+      invalid,
+    };
+    el.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    control.fillTarget = percent;
+    control.poolEl.style.setProperty('--wf-fill', percent.toFixed(4));
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    if (opts.initial || this.state.mode !== 'webgl') {
+      control.fillDisplay = percent;
+      control.pool.fill = percent;
+    }
+    if (count === 0) {
+      fd.metaEl.textContent = `UP TO ${fd.maxFiles} ${fd.maxFiles === 1 ? 'FILE' : 'FILES'} \u00b7 ${wfFormatBytes(fd.maxSize)} TOTAL`;
+    } else {
+      fd.metaEl.textContent = `${count} ${count === 1 ? 'FILE' : 'FILES'} \u00b7 ${wfFormatBytes(size)}${over ? ' \u00b7 OVER LIMIT' : ''}`;
+    }
+    while (fd.listEl.firstChild) fd.listEl.removeChild(fd.listEl.firstChild);
+    for (const f of files) {
+      const li = document.createElement('li');
+      li.className = 'wf-drop__item';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'wf-drop__name';
+      nameEl.textContent = String((f && f.name) || 'file');
+      const sizeEl = document.createElement('span');
+      sizeEl.className = 'wf-drop__size';
+      sizeEl.textContent = wfFormatBytes(Number(f && f.size) || 0);
+      li.appendChild(nameEl);
+      li.appendChild(sizeEl);
+      fd.listEl.appendChild(li);
+    }
+    fd.listEl.hidden = count === 0;
+    if (opts.announce) {
+      if (count === 0) fd.statusEl.textContent = 'No files selected';
+      else if (over) fd.statusEl.textContent = `${count} ${count === 1 ? 'file' : 'files'} selected, ${wfFormatBytes(size)}, over the limit`;
+      else fd.statusEl.textContent = `${count} ${count === 1 ? 'file' : 'files'} selected, ${wfFormatBytes(size)}`;
+    }
+    return state;
+  }
+
+  _filedropBurst(control, growing) {
+    control.surgeDir = growing ? 1 : -1;
+    control.current = 1;
+    control.pool.flowPhase += control.surgeDir * 1.0;
+    if (this.state.mode === 'webgl') {
+      const rect = control.poolEl.getBoundingClientRect();
+      if (rect.width > 10) {
+        control.pool.sim.stamp(0.5, 0.5, {
+          amp: growing ? -0.55 : 0.45,
+          sigmaPx: 11,
+          ring: 0.24,
+          ringRadiusPx: 18,
+          prevFactor: 0.62,
+          poolW: rect.width,
+          poolH: rect.height,
+        });
+        this.state.needsRender = true;
+      }
+      this._ensureLoop();
+    } else {
+      control.fillDisplay = control.fillTarget;
+      control.pool.fill = control.fillTarget;
+      control.current = 0;
+    }
+  }
+
+  _filedropAccept(control, files, opts = {}) {
+    const el = control.el;
+    const fd = control.filedrop;
+    if (!fd) return;
+    let list = Array.from(files || []).filter((f) => f && typeof f.name === 'string');
+    if (!fd.multi) list = list.slice(0, 1);
+    const keyOf = (f) => `${f.name}:${f.size}`;
+    const prevKey = fd.files.map(keyOf).join('|');
+    const nextKey = list.map(keyOf).join('|');
+    try {
+      if (typeof DataTransfer === 'function') {
+        const dt = new DataTransfer();
+        for (const f of list) dt.items.add(f);
+        el.files = dt.files;
+      }
+    } catch {
+      /* keep the internal list when assignment is not possible */
+    }
+    fd.internal = true;
+    try {
+      const state = this._syncFiledrop(control, { files: list, announce: true });
+      const fs = control.filedropState;
+      if (nextKey !== prevKey) this._filedropBurst(control, fs.count > 0 && !fs.over);
+      if (opts.source === 'drop') {
+        try {
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        } catch {
+          /* events are best effort */
+        }
+      }
+      const detail = {
+        files: fs.count ? fd.files.map((f) => ({ name: String(f.name || ''), size: Number(f.size) || 0, type: String(f.type || '') })) : [],
+        count: fs.count,
+        size: fs.size,
+        percent: fs.percent,
+        over: fs.over,
+      };
+      dispatchWaterEvent(el, 'waterflow:input', detail);
+      dispatchWaterEvent(el, 'waterflow:state', {
+        state,
+        count: fs.count,
+        size: fs.size,
+        percent: fs.percent,
+        over: fs.over,
+      });
+    } finally {
+      fd.internal = false;
+    }
+  }
+
+  _onFiledropNative(control) {
+    const el = control.el;
+    const fd = control.filedrop;
+    if (!fd) return;
+    let files = [];
+    try {
+      files = el.files ? Array.from(el.files) : [];
+    } catch {
+      files = [];
+    }
+    const keyOf = (f) => `${f.name}:${f.size}`;
+    const prevKey = fd.files.map(keyOf).join('|');
+    const nextKey = files.map(keyOf).join('|');
+    const state = this._syncFiledrop(control, { files, announce: true });
+    const fs = control.filedropState;
+    if (nextKey !== prevKey) this._filedropBurst(control, fs.count > 0 && !fs.over);
+    const detail = {
+      files: fd.files.map((f) => ({ name: String(f.name || ''), size: Number(f.size) || 0, type: String(f.type || '') })),
+      count: fs.count,
+      size: fs.size,
+      percent: fs.percent,
+      over: fs.over,
+    };
+    dispatchWaterEvent(el, 'waterflow:input', detail);
+    dispatchWaterEvent(el, 'waterflow:state', {
+      state,
+      count: fs.count,
+      size: fs.size,
+      percent: fs.percent,
+      over: fs.over,
+    });
+  }
+
+  /* ---- Dual-thumb range — two native range inputs in one water channel ---- */
+
+  _rangeFraction(r, value) {
+    return wfClamp((value - r.min) / (r.max - r.min || 1), 0, 1);
+  }
+
+  _rangeSnap(r, value) {
+    const decimals = (String(r.step).split('.')[1] || '').length;
+    const clamped = wfClamp(value, r.min, r.max);
+    const snapped = r.min + Math.round((clamped - r.min) / r.step) * r.step;
+    let out = wfRound(wfClamp(snapped, r.min, r.max), Math.min(6, Math.max(0, decimals)));
+    if (out > r.max) {
+      out = wfRound(r.min + Math.floor((r.max - r.min) / r.step + 1e-9) * r.step, Math.min(6, Math.max(0, decimals)));
+    }
+    if (out < r.min) out = r.min;
+    return out;
+  }
+
+  _setupRange(control) {
+    const group = control.el;
+    const els = Array.from(group.querySelectorAll('input[type="range"]'));
+    if (els.length < 2) return;
+    const a = els[0];
+    const b = els[1];
+    const inputs = [
+      { el: a, originalAttrs: captureAttrs(a, ['min', 'max', 'step', 'aria-label', 'data-water-state']) },
+      { el: b, originalAttrs: captureAttrs(b, ['min', 'max', 'step', 'aria-label', 'data-water-state']) },
+    ];
+    const min = Number.isFinite(parseFloat(a.min)) ? parseFloat(a.min) : 0;
+    let max = Number.isFinite(parseFloat(a.max)) ? parseFloat(a.max) : 100;
+    if (!(max > min)) max = min + 100;
+    let step = parseFloat(a.step);
+    if (!Number.isFinite(step) || step <= 0) step = 1;
+    const gapRaw = parseFloat(group.getAttribute('data-water-min-gap'));
+    const gap = Number.isFinite(gapRaw) && gapRaw > 0 ? Math.min(gapRaw, max - min) : 0;
+    const label = this._triggerLabel(group, 'Range');
+    for (const item of inputs) {
+      const el = item.el;
+      el.min = String(min);
+      el.max = String(max);
+      el.step = String(step);
+      if (!el.hasAttribute('aria-label')) {
+        el.setAttribute('aria-label', `${label} ${el === a ? 'minimum' : 'maximum'}`);
+      }
+    }
+    const r = {
+      inputs,
+      min,
+      max,
+      step,
+      gap,
+      lo: min,
+      hi: max,
+      active: 'max',
+      dragging: null,
+      pointerId: null,
+      focused: false,
+      internal: false,
+    };
+    const loRaw = parseFloat(a.value);
+    const hiRaw = parseFloat(b.value);
+    let lo = this._rangeSnap(r, Number.isFinite(loRaw) ? loRaw : min);
+    let hi = this._rangeSnap(r, Number.isFinite(hiRaw) ? hiRaw : max);
+    if (lo > hi) {
+      const t = lo;
+      lo = hi;
+      hi = t;
+    }
+    if (hi - lo < gap) {
+      hi = Math.min(max, wfRound(lo + gap, 6));
+      if (hi - lo < gap) lo = Math.max(min, wfRound(hi - gap, 6));
+    }
+    r.lo = wfRound(wfClamp(lo, min, max), 6);
+    r.hi = wfRound(wfClamp(hi, min, max), 6);
+    if (r.hi - r.lo < gap) r.hi = Math.min(r.max, r.lo + gap);
+    if (r.hi - r.lo < gap) r.lo = Math.max(r.min, r.hi - gap);
+    const thumbMin = document.createElement('span');
+    thumbMin.className = 'wf-range__thumb wf-range__thumb--min';
+    thumbMin.setAttribute('data-water-ui', '');
+    thumbMin.setAttribute('aria-hidden', 'true');
+    const thumbMax = document.createElement('span');
+    thumbMax.className = 'wf-range__thumb wf-range__thumb--max';
+    thumbMax.setAttribute('data-water-ui', '');
+    thumbMax.setAttribute('aria-hidden', 'true');
+    control.poolEl.appendChild(thumbMin);
+    control.poolEl.appendChild(thumbMax);
+    r.thumbEls = [thumbMin, thumbMax];
+    control.range = r;
+    this._syncRange(control, { initial: true });
+    for (const item of inputs) {
+      const el = item.el;
+      const which = el === a ? 'min' : 'max';
+      this._on(el, 'input', () => {
+        if (r.internal) return;
+        const raw = parseFloat(el.value);
+        if (!Number.isFinite(raw)) return;
+        this._rangeSet(control, which, raw, { source: 'keyboard', fromNative: true });
+      });
+      this._on(el, 'change', () => {
+        if (r.internal) return;
+        r.active = which;
+        this._syncRangeActive(control);
+        this._rangeEmitState(control, which);
+      });
+      this._on(el, 'focus', () => {
+        r.focused = true;
+        r.active = which;
+        this._syncRangeActive(control);
+        control.current = Math.max(control.current, 0.7);
+        if (this.state.mode === 'webgl') {
+          const rect = control.poolEl.getBoundingClientRect();
+          const frac = this._rangeFraction(r, which === 'min' ? r.lo : r.hi);
+          if (rect.width > 10) {
+            control.pool.sim.splash(frac, 0.5, {
+              amp: -0.5,
+              sigmaPx: 10,
+              ring: 0.2,
+              ringRadiusPx: 15,
+              poolW: rect.width,
+              poolH: rect.height,
+            });
+          }
+          this.state.needsRender = true;
+          this._ensureLoop();
+        }
+      });
+      this._on(el, 'blur', () => {
+        if (this.state.destroyed) return;
+        if (!group.contains(document.activeElement)) {
+          r.focused = false;
+          control.rangeState.focused = false;
+        }
+      });
+    }
+    this._on(control.poolEl, 'pointerdown', (event) => {
+      if (this.state.destroyed) return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      event.preventDefault();
+      const rect = control.poolEl.getBoundingClientRect();
+      if (rect.width <= WF_RANGE_INSET_PX * 2) return;
+      const x = wfClamp(
+        (event.clientX - rect.left - WF_RANGE_INSET_PX) / (rect.width - WF_RANGE_INSET_PX * 2),
+        0,
+        1
+      );
+      const raw = r.min + x * (r.max - r.min);
+      let which;
+      if (raw <= r.lo) which = 'min';
+      else if (raw >= r.hi) which = 'max';
+      else if (r.lo === r.hi) which = raw >= r.hi ? 'max' : 'min';
+      else which = raw - r.lo < r.hi - raw ? 'min' : 'max';
+      r.active = which;
+      r.dragging = which;
+      r.pointerId = event.pointerId;
+      control.poolEl.setAttribute('data-water-dragging', which);
+      control.rangeState.dragging = true;
+      const target = which === 'min' ? a : b;
+      try {
+        target.focus({ preventScroll: true });
+      } catch {
+        target.focus();
+      }
+      this._rangeSet(control, which, raw, { source: 'pointer' });
+    });
+    this._on(
+      window,
+      'pointermove',
+      (event) => {
+        if (this.state.destroyed || !r.dragging) return;
+        if (r.pointerId !== null && event.pointerId !== r.pointerId) return;
+        const rect = control.poolEl.getBoundingClientRect();
+        if (rect.width <= WF_RANGE_INSET_PX * 2) return;
+        const x = wfClamp(
+          (event.clientX - rect.left - WF_RANGE_INSET_PX) / (rect.width - WF_RANGE_INSET_PX * 2),
+          0,
+          1
+        );
+        const raw = r.min + x * (r.max - r.min);
+        this._rangeSet(control, r.dragging, raw, { source: 'pointer' });
+      },
+      { passive: true }
+    );
+    const endDrag = (event) => {
+      if (this.state.destroyed || !r.dragging) return;
+      if (event && event.pointerId !== undefined && r.pointerId !== null && event.pointerId !== r.pointerId) return;
+      const which = r.dragging;
+      r.dragging = null;
+      r.pointerId = null;
+      control.poolEl.removeAttribute('data-water-dragging');
+      control.rangeState.dragging = false;
+      const movedEl = which === 'min' ? a : b;
+      r.internal = true;
+      try {
+        try {
+          movedEl.dispatchEvent(new Event('change', { bubbles: true }));
+        } catch {
+          /* events are best effort */
+        }
+      } finally {
+        r.internal = false;
+      }
+      this._rangeEmitState(control, which);
+    };
+    this._on(window, 'pointerup', endDrag, { passive: true });
+    this._on(window, 'pointercancel', endDrag, { passive: true });
+  }
+
+  _syncRange(control, opts = {}) {
+    const r = control.range;
+    if (!r) return;
+    const a = r.inputs[0].el;
+    const b = r.inputs[1].el;
+    const decimals = Math.min(6, Math.max(0, (String(r.step).split('.')[1] || '').length));
+    const fmt = (n) => (decimals ? wfRound(n, decimals).toFixed(decimals) : String(n));
+    const loStr = fmt(r.lo);
+    const hiStr = fmt(r.hi);
+    if (String(a.value) !== loStr) a.value = loStr;
+    if (String(b.value) !== hiStr) b.value = hiStr;
+    const fa = this._rangeFraction(r, r.lo);
+    const fb = this._rangeFraction(r, r.hi);
+    const span = Math.max(0, fb - fa);
+    control.poolEl.style.setProperty('--wf-range-a', fa.toFixed(4));
+    control.poolEl.style.setProperty('--wf-range-b', fb.toFixed(4));
+    control.poolEl.style.setProperty('--wf-fill', span.toFixed(4));
+    control.poolEl.setAttribute('data-water-active', r.active);
+    control.poolEl.setAttribute('data-water-state', 'ready');
+    control.el.setAttribute('data-water-state', 'ready');
+    a.setAttribute('data-water-state', 'ready');
+    b.setAttribute('data-water-state', 'ready');
+    control.rangeState = {
+      min: r.min,
+      max: r.max,
+      gap: r.gap,
+      lo: r.lo,
+      hi: r.hi,
+      active: r.active,
+      dragging: !!r.dragging,
+      focused: !!r.focused,
+      percent: [fa, fb],
+      span,
+    };
+    const pool = control.pool;
+    pool.rangeStart = fa;
+    pool.rangeEnd = fb;
+    pool.focus = r.active === 'min' ? fa : fb;
+    pool.focusY = 0.5;
+    control.fillTarget = span;
+    if (opts.initial || opts.snapFill || this.state.mode !== 'webgl') {
+      control.fillDisplay = span;
+      pool.fill = span;
+    }
+  }
+
+  _syncRangeActive(control) {
+    const r = control.range;
+    if (!r) return;
+    const fa = this._rangeFraction(r, r.lo);
+    const fb = this._rangeFraction(r, r.hi);
+    control.poolEl.setAttribute('data-water-active', r.active);
+    control.rangeState.active = r.active;
+    control.pool.focus = r.active === 'min' ? fa : fb;
+    control.pool.focusY = 0.5;
+    control.rangeState.percent = [fa, fb];
+    control.rangeState.span = Math.max(0, fb - fa);
+  }
+
+  _rangeEmitState(control, which) {
+    const r = control.range;
+    if (!r) return;
+    const rs = control.rangeState;
+    dispatchWaterEvent(control.el, 'waterflow:state', {
+      state: 'ready',
+      values: [r.lo, r.hi],
+      min: r.min,
+      max: r.max,
+      percent: [rs.percent[0], rs.percent[1]],
+      span: rs.span,
+      which: which || r.active,
+    });
+  }
+
+  _rangeSet(control, which, raw, opts = {}) {
+    const r = control.range;
+    if (!r) return;
+    let next = this._rangeSnap(r, raw);
+    if (which === 'min') {
+      const maxLo = r.hi - r.gap;
+      next = wfRound(Math.min(next, maxLo), 6);
+      if (next < r.min) next = r.min;
+      next = Math.max(next, r.min);
+    } else {
+      const minHi = r.lo + r.gap;
+      next = wfRound(Math.max(next, minHi), 6);
+      if (next > r.max) next = r.max;
+    }
+    if (!Number.isFinite(next)) return;
+    const prevLo = r.lo;
+    const prevHi = r.hi;
+    const prevValue = which === 'min' ? prevLo : prevHi;
+    const changed = Math.abs(next - prevValue) > 1e-9;
+    if (which === 'min') r.lo = next;
+    else r.hi = next;
+    this._syncRange(control);
+    if (changed) {
+      const span = control.rangeState.span;
+      const frac = this._rangeFraction(r, next);
+      control.pool.current = 1;
+      control.pool.flowPhase += (which === 'min' ? -1 : 1) * 0.9;
+      control.surgeDir = next >= prevValue ? 1 : -1;
+      if (this.state.mode === 'webgl') {
+        const rect = control.poolEl.getBoundingClientRect();
+        if (rect.width > 10) {
+          control.pool.sim.stamp(frac, 0.5, {
+            amp: control.surgeDir > 0 ? -0.5 : 0.42,
+            sigmaPx: 9,
+            ring: 0.2,
+            ringRadiusPx: 15,
+            prevFactor: 0.62,
+            poolW: rect.width,
+            poolH: rect.height,
+          });
+        }
+        this.state.needsRender = true;
+        this._ensureLoop();
+      } else {
+        control.fillDisplay = span;
+        control.pool.fill = span;
+        control.current = 0;
+      }
+      if (!opts.fromNative) {
+        const movedEl = which === 'min' ? r.inputs[0].el : r.inputs[1].el;
+        r.internal = true;
+        try {
+          try {
+            movedEl.dispatchEvent(new Event('input', { bubbles: true }));
+            if (opts.source !== 'pointer') movedEl.dispatchEvent(new Event('change', { bubbles: true }));
+          } catch {
+            /* events are best effort */
+          }
+        } finally {
+          r.internal = false;
+        }
+      }
+      const rs = control.rangeState;
+      dispatchWaterEvent(control.el, 'waterflow:input', {
+        value: which === 'min' ? r.lo : r.hi,
+        values: [r.lo, r.hi],
+        min: r.min,
+        max: r.max,
+        percent: [rs.percent[0], rs.percent[1]],
+        span,
+        which,
+        source: opts.source || (opts.fromNative ? 'native' : 'api'),
+      });
+    }
+    if (opts.commit) this._rangeEmitState(control, which);
+  }
+
+  _setRangeValue(control, state) {
+    let rawLo;
+    let rawHi;
+    if (
+      Array.isArray(state) &&
+      state.length === 2 &&
+      Number.isFinite(state[0]) &&
+      Number.isFinite(state[1])
+    ) {
+      rawLo = state[0];
+      rawHi = state[1];
+    } else if (
+      state &&
+      typeof state === 'object' &&
+      Number.isFinite(state.min) &&
+      Number.isFinite(state.max)
+    ) {
+      rawLo = state.min;
+      rawHi = state.max;
+    } else {
+      throw new Error('Waterflow.setState: range state must be [min, max] or { min, max } with finite numbers');
+    }
+    const r = control.range;
+    if (!r) return;
+    let lo = this._rangeSnap(r, rawLo);
+    let hi = this._rangeSnap(r, rawHi);
+    if (lo > hi) {
+      const t = lo;
+      lo = hi;
+      hi = t;
+    }
+    if (hi - lo < r.gap) {
+      hi = Math.min(r.max, wfRound(lo + r.gap, 6));
+      if (hi - lo < r.gap) lo = Math.max(r.min, wfRound(hi - r.gap, 6));
+    }
+    lo = wfClamp(lo, r.min, r.max);
+    hi = wfClamp(hi, r.min, r.max);
+    if (hi - lo < r.gap) hi = Math.min(r.max, lo + r.gap);
+    if (hi - lo < r.gap) lo = Math.max(r.min, hi - r.gap);
+    const prevLo = r.lo;
+    const prevHi = r.hi;
+    r.lo = wfRound(lo, 6);
+    r.hi = wfRound(hi, 6);
+    this._syncRange(control);
+    if (r.lo === prevLo && r.hi === prevHi) return;
+    this._syncRangeActive(control);
+    const span = control.rangeState.span;
+    control.surgeDir = r.hi - r.lo >= prevHi - prevLo ? 1 : -1;
+    control.current = 1;
+    control.pool.flowPhase += control.surgeDir * 1.0;
+    if (this.state.mode === 'webgl') {
+      const rect = control.poolEl.getBoundingClientRect();
+      if (rect.width > 10) {
+        const frac = this._rangeFraction(r, r.active === 'min' ? r.lo : r.hi);
+        control.pool.sim.stamp(frac, 0.5, {
+          amp: control.surgeDir > 0 ? -0.5 : 0.42,
+          sigmaPx: 10,
+          ring: 0.22,
+          ringRadiusPx: 16,
+          prevFactor: 0.62,
+          poolW: rect.width,
+          poolH: rect.height,
+        });
+      }
+      this.state.needsRender = true;
+      this._ensureLoop();
+    } else {
+      control.fillDisplay = span;
+      control.pool.fill = span;
+      control.current = 0;
+    }
+    const rs = control.rangeState;
+    dispatchWaterEvent(control.el, 'waterflow:input', {
+      value: r.active === 'min' ? r.lo : r.hi,
+      values: [r.lo, r.hi],
+      min: r.min,
+      max: r.max,
+      percent: [rs.percent[0], rs.percent[1]],
+      span,
+      which: r.active,
+      source: 'api',
+    });
+    this._rangeEmitState(control, r.active);
+  }
+
   _restoreControl(control) {
     const { el, parent, poolEl, labelEl } = control;
     if (control.kind === 'button') {
@@ -6315,6 +10399,75 @@ export class WaterflowInstance {
       cb.listEl = null;
       cb.pool = null;
       cb.optionEls = [];
+    } else if (control.kind === 'code') {
+      for (const item of control.code ? control.code.cells : []) {
+        if (item.el && item.el.isConnected) restoreAttrs(item.el, item.originalAttrs);
+      }
+    } else if (control.kind === 'search') {
+      const s = control.search;
+      if (s) {
+        for (const item of s.items) {
+          if (!item.el) continue;
+          if (item.hidden === null) item.el.removeAttribute('hidden');
+          else item.el.setAttribute('hidden', item.hidden);
+        }
+        s.items = [];
+      }
+    } else if (control.kind === 'date') {
+      const dp = control.date;
+      if (dp) {
+        dp.open = false;
+        if (dp.el && dp.el.parentNode) dp.el.parentNode.removeChild(dp.el);
+        if (this.state.renderer && dp.pool) {
+          try {
+            this.state.renderer.removePool(dp.pool.name);
+          } catch {
+            /* renderer may already be gone */
+          }
+        }
+        dp.el = null;
+        dp.listEl = null;
+        dp.pool = null;
+        dp.optionEls = [];
+      }
+    } else if (control.kind === 'time') {
+      const tm = control.time;
+      if (tm) {
+        tm.open = false;
+        if (tm.el && tm.el.parentNode) tm.el.parentNode.removeChild(tm.el);
+        if (this.state.renderer && tm.pool) {
+          try {
+            this.state.renderer.removePool(tm.pool.name);
+          } catch {
+            /* renderer may already be gone */
+          }
+        }
+        tm.el = null;
+        tm.listEl = null;
+        tm.pool = null;
+        tm.optionEls = [];
+      }
+    } else if (control.kind === 'color') {
+      const cp = control.color;
+      if (cp) {
+        cp.open = false;
+        if (cp.el && cp.el.parentNode) cp.el.parentNode.removeChild(cp.el);
+        if (this.state.renderer && cp.pool) {
+          try {
+            this.state.renderer.removePool(cp.pool.name);
+          } catch {
+            /* renderer may already be gone */
+          }
+        }
+        cp.el = null;
+        cp.listEl = null;
+        cp.pool = null;
+        cp.optionEls = [];
+      }
+    } else if (control.kind === 'range') {
+      for (const item of control.range ? control.range.inputs : []) {
+        if (item.el && item.el.isConnected) restoreAttrs(item.el, item.originalAttrs);
+      }
     }
     restoreAttrs(el, control.originalAttrs);
     if (control.originalStyle === null) el.removeAttribute('style');
@@ -7658,6 +11811,147 @@ export class WaterflowInstance {
           !pool.sim.still ||
           control.current > 0.012 ||
           Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'number') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.5);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'code') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 9, dt);
+          control.current *= Math.exp(-dt * 2.4);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = typeof control.codeState.focus === 'number' ? control.codeState.focus : 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'search') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.5);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = control.searchState.caret;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'date') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.5);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'time') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.5);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'color') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.5);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'filedrop') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.4);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'range') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 9, dt);
+          control.current *= Math.exp(-dt * 2.4);
+          if (control.current < 0.012) control.current = 0;
+        }
+        const r = control.range;
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = r
+          ? this._rangeFraction(r, r.active === 'min' ? r.lo : r.hi)
+          : 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.rangeStart = r ? this._rangeFraction(r, r.lo) : 0;
+        pool.rangeEnd = r ? this._rangeFraction(r, r.hi) : 1;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
       }
       if (control.kind === 'menu' && control.menu.pool) {
         if (this._syncPortalPool(control, control.menu, 'menu', dt, advanceTime)) anyAnimating = true;
@@ -7665,6 +11959,12 @@ export class WaterflowInstance {
         if (this._syncPortalPool(control, control.tooltip, 'tooltip', dt, advanceTime)) anyAnimating = true;
       } else if (control.kind === 'combobox' && control.combobox.pool) {
         if (this._syncPortalPool(control, control.combobox, 'combobox', dt, advanceTime)) anyAnimating = true;
+      } else if (control.kind === 'date' && control.date && control.date.pool) {
+        if (this._syncPortalPool(control, control.date, 'date', dt, advanceTime)) anyAnimating = true;
+      } else if (control.kind === 'time' && control.time && control.time.pool) {
+        if (this._syncPortalPool(control, control.time, 'time', dt, advanceTime)) anyAnimating = true;
+      } else if (control.kind === 'color' && control.color && control.color.pool) {
+        if (this._syncPortalPool(control, control.color, 'color', dt, advanceTime)) anyAnimating = true;
       }
       if (pool.animating) anyAnimating = true;
       if (advanceTime && dt > 0 && pool.animating) pool.time += dt;
@@ -8067,7 +12367,15 @@ export class WaterflowInstance {
           control.kind === 'badge' ||
           control.kind === 'card' ||
           control.kind === 'table' ||
-          control.kind === 'combobox'
+          control.kind === 'combobox' ||
+          control.kind === 'number' ||
+          control.kind === 'code' ||
+          control.kind === 'search' ||
+          control.kind === 'date' ||
+          control.kind === 'time' ||
+          control.kind === 'color' ||
+          control.kind === 'filedrop' ||
+          control.kind === 'range'
         ) {
           let settling = false;
           if (control.kind === 'table') {
@@ -8080,6 +12388,21 @@ export class WaterflowInstance {
               Math.abs(p.fillDisplay - p.fillTarget) > 0.002;
           } else if (control.kind === 'combobox' && control.combobox.open && control.combobox.pool) {
             const p = control.combobox;
+            settling = settling || p.current > 0.012 || !p.pool.sim.still ||
+              Math.abs(p.focusDisplay - p.focusTarget) > 0.002 ||
+              Math.abs(p.fillDisplay - p.fillTarget) > 0.002;
+          } else if (control.kind === 'date' && control.date && control.date.open && control.date.pool) {
+            const p = control.date;
+            settling = settling || p.current > 0.012 || !p.pool.sim.still ||
+              Math.abs(p.focusDisplay - p.focusTarget) > 0.002 ||
+              Math.abs(p.fillDisplay - p.fillTarget) > 0.002;
+          } else if (control.kind === 'time' && control.time && control.time.open && control.time.pool) {
+            const p = control.time;
+            settling = settling || p.current > 0.012 || !p.pool.sim.still ||
+              Math.abs(p.focusDisplay - p.focusTarget) > 0.002 ||
+              Math.abs(p.fillDisplay - p.fillTarget) > 0.002;
+          } else if (control.kind === 'color' && control.color && control.color.open && control.color.pool) {
+            const p = control.color;
             settling = settling || p.current > 0.012 || !p.pool.sim.still ||
               Math.abs(p.focusDisplay - p.focusTarget) > 0.002 ||
               Math.abs(p.fillDisplay - p.fillTarget) > 0.002;
@@ -8127,6 +12450,18 @@ export class WaterflowInstance {
         } else if (visible && control.kind === 'combobox' && control.combobox.open && control.combobox.pool && !control.combobox.pool.sim.still) {
           active = true;
           control.combobox.pool.sim.tick(dt);
+          this.state.needsRender = true;
+        } else if (visible && control.kind === 'date' && control.date && control.date.open && control.date.pool && !control.date.pool.sim.still) {
+          active = true;
+          control.date.pool.sim.tick(dt);
+          this.state.needsRender = true;
+        } else if (visible && control.kind === 'time' && control.time && control.time.open && control.time.pool && !control.time.pool.sim.still) {
+          active = true;
+          control.time.pool.sim.tick(dt);
+          this.state.needsRender = true;
+        } else if (visible && control.kind === 'color' && control.color && control.color.open && control.color.pool && !control.color.pool.sim.still) {
+          active = true;
+          control.color.pool.sim.tick(dt);
           this.state.needsRender = true;
         } else if (
           visible &&

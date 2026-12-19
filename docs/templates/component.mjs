@@ -1,6 +1,6 @@
 /**
- * Component page template: /docs/<slug>/ for the twenty-one controls and the
- * launch screen (page 22). Order: breadcrumb → kicker + h1 + lede → live
+ * Component page template: /docs/<slug>/ for the twenty-nine controls and the
+ * launch screen (page 30). Order: breadcrumb → kicker + h1 + lede → live
  * sample (also the page's Waterflow capture root, #page) → what it does →
  * use it for / not for → options → markup & examples → API → accessibility →
  * related → previous/next pager, with an "On this page" rail on desktop.
@@ -9,7 +9,16 @@
 import { COMPONENT_PAGES, componentHref } from '../manifest.mjs';
 import { docsNav, docFooter, codeBlock, esc, stripTags } from './shell.mjs';
 
-const cssKind = (slug) => (slug === 'toggle-group' ? 'toggle' : slug);
+const CSS_KINDS = {
+  'toggle-group': 'toggle',
+  'one-time-code': 'code',
+  'date-picker': 'date',
+  'time-picker': 'time',
+  'colour-picker': 'color',
+  'file-drop': 'filedrop',
+  'dual-range': 'range',
+};
+const cssKind = (slug) => CSS_KINDS[slug] || slug;
 
 /** Remove the kit-card title heading from a component's live markup. */
 function stripTitle(live, slug) {

@@ -89,6 +89,30 @@ const tableReadoutEl = document.getElementById('table-readout');
 const comboboxEl = document.getElementById('spot-combobox');
 const comboboxReadoutEl = document.getElementById('combobox-readout');
 
+const numberEl = document.getElementById('tide-number');
+const numberReadoutEl = document.getElementById('number-readout');
+
+const codeEl = document.getElementById('tide-code');
+const codeReadoutEl = document.getElementById('code-readout');
+
+const searchEl = document.getElementById('tide-search');
+const searchReadoutEl = document.getElementById('search-readout');
+
+const dateEl = document.getElementById('tide-date');
+const dateReadoutEl = document.getElementById('date-readout');
+
+const timeEl = document.getElementById('tide-time');
+const timeReadoutEl = document.getElementById('time-readout');
+
+const colorEl = document.getElementById('tide-color');
+const colorReadoutEl = document.getElementById('color-readout');
+
+const filedropEl = document.getElementById('tide-files');
+const filedropReadoutEl = document.getElementById('filedrop-readout');
+
+const rangeEl = document.getElementById('tide-range');
+const rangeReadoutEl = document.getElementById('range-readout');
+
 const themeDockEl = document.getElementById('theme-dock');
 const themeButtons = themeDockEl ? Array.from(themeDockEl.querySelectorAll('[data-theme]')) : [];
 
@@ -353,6 +377,170 @@ function renderComboboxReadout(detail) {
   }
   const percent = detail && typeof detail.percent === 'number' ? detail.percent : 0.24;
   comboboxReadoutEl.textContent = `${length} ${length === 1 ? 'CHAR' : 'CHARS'} · FILL ${Math.round(percent * 100)}%`;
+}
+
+function renderNumberReadout(detail) {
+  if (!numberReadoutEl) return;
+  const invalid =
+    (detail && detail.state === 'invalid') ||
+    !!(numberEl && numberEl.validity && numberEl.validity.badInput);
+  if (invalid) {
+    numberReadoutEl.textContent = 'INVALID · 16%';
+    return;
+  }
+  let value = null;
+  let percent = 0.16;
+  if (detail && typeof detail.percent === 'number') {
+    value = detail.value === undefined ? null : detail.value;
+    percent = detail.percent;
+  } else if (numberEl) {
+    const raw = String(numberEl.value || '').trim();
+    if (raw !== '') {
+      const n = Number(raw);
+      if (Number.isFinite(n)) {
+        const min = Number.isFinite(parseFloat(numberEl.min)) ? parseFloat(numberEl.min) : 0;
+        let max = Number.isFinite(parseFloat(numberEl.max)) ? parseFloat(numberEl.max) : min + 100;
+        if (!(max > min)) max = min + 100;
+        value = n;
+        percent = 0.16 + 0.76 * Math.min(1, Math.max(0, (n - min) / (max - min)));
+      }
+    }
+  }
+  const pct = Math.round(percent * 100);
+  numberReadoutEl.textContent =
+    value === null || value === undefined ? `EMPTY · ${pct}%` : `${value} M · ${pct}%`;
+}
+
+function renderCodeReadout(detail) {
+  if (!codeReadoutEl || !codeEl) return;
+  const cells = Array.from(codeEl.querySelectorAll('input'));
+  const total = detail && typeof detail.total === 'number' ? detail.total : cells.length;
+  const filled =
+    detail && typeof detail.filled === 'number'
+      ? detail.filled
+      : cells.filter((cell) => cell.value.length > 0).length;
+  const percent =
+    detail && typeof detail.percent === 'number'
+      ? detail.percent
+      : 0.22 + 0.7 * (total > 0 ? filled / total : 0);
+  const pct = Math.round(percent * 100);
+  codeReadoutEl.textContent =
+    total > 0 && filled === total
+      ? `COMPLETE · ${filled} OF ${total} · ${pct}%`
+      : `${filled} OF ${total} · ${pct}%`;
+}
+
+function renderSearchReadout(detail) {
+  if (!searchReadoutEl || !searchEl) return;
+  const list = document.getElementById('tide-search-results');
+  const items = list ? Array.from(list.querySelectorAll('li')) : [];
+  const visible = items.filter((item) => !item.hasAttribute('hidden')).length;
+  const total = items.length || 6;
+  const value =
+    detail && typeof detail.value === 'string' ? detail.value : String(searchEl.value || '');
+  const length =
+    detail && typeof detail.length === 'number' ? detail.length : value.length;
+  if (!value) {
+    searchReadoutEl.textContent = `EMPTY · ${visible} RESULTS`;
+    return;
+  }
+  searchReadoutEl.textContent = `${visible} OF ${total} RESULTS · ${length} ${length === 1 ? 'CHAR' : 'CHARS'}`;
+}
+
+function renderDateReadout(detail) {
+  if (!dateReadoutEl) return;
+  const value =
+    detail && typeof detail.value === 'string'
+      ? detail.value
+      : String((dateEl && dateEl.value) || '');
+  dateReadoutEl.textContent = value ? `${value} · 86%` : 'NO DATE · 24%';
+}
+
+function renderTimeReadout(detail) {
+  if (!timeReadoutEl) return;
+  const value =
+    detail && typeof detail.value === 'string'
+      ? detail.value
+      : String((timeEl && timeEl.value) || '');
+  timeReadoutEl.textContent = value ? `${value} · 86%` : 'NO TIME · 24%';
+}
+
+const COLOR_NAMES = {
+  '#0c8b96': 'Lagoon',
+  '#f08a24': 'Orange',
+  '#8d46d8': 'Grape',
+  '#4fae2f': 'Apple',
+  '#2f6fd0': 'Berry',
+  '#7d9a2e': 'Matcha',
+  '#e0568a': 'Rose',
+  '#233f9e': 'Midnight',
+  '#ff6238': 'Coral',
+  '#ffd166': 'Sun',
+  '#072a31': 'Ink',
+  '#fffdf4': 'Paper',
+};
+
+function renderColorReadout(detail) {
+  if (!colorReadoutEl || !colorEl) return;
+  const hex =
+    detail && typeof detail.hex === 'string'
+      ? detail.hex
+      : String(colorEl.value || '').toLowerCase();
+  const name =
+    detail && typeof detail.name === 'string' ? detail.name : COLOR_NAMES[hex] || null;
+  colorReadoutEl.textContent = `${name ? name.toUpperCase() : 'CUSTOM'} · ${hex.toUpperCase()} · 56%`;
+}
+
+function formatBytes(bytes) {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${Math.max(0, Math.round(n))} B`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let value = n / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  const text = value >= 10 ? value.toFixed(0) : value.toFixed(1);
+  return `${text} ${units[unit]}`;
+}
+
+function renderFiledropReadout(detail) {
+  if (!filedropReadoutEl) return;
+  let count = 0;
+  let size = 0;
+  let percent = 0.18;
+  let over = false;
+  if (detail) {
+    count = typeof detail.count === 'number' ? detail.count : 0;
+    size = typeof detail.size === 'number' ? detail.size : 0;
+    percent = typeof detail.percent === 'number' ? detail.percent : percent;
+    over = !!detail.over;
+  }
+  const pct = Math.round(percent * 100);
+  if (!count) {
+    filedropReadoutEl.textContent = `NO FILES · 0 B · ${pct}%`;
+    return;
+  }
+  filedropReadoutEl.textContent = `${count} ${count === 1 ? 'FILE' : 'FILES'} · ${formatBytes(size)} · ${pct}%${over ? ' · OVER LIMIT' : ''}`;
+}
+
+function renderRangeReadout(detail) {
+  if (!rangeReadoutEl || !rangeEl) return;
+  const inputs = Array.from(rangeEl.querySelectorAll('input[type="range"]'));
+  const a = inputs[0];
+  const b = inputs[1];
+  const lo = detail && Array.isArray(detail.values) ? detail.values[0] : a ? parseFloat(a.value) : 0;
+  const hi = detail && Array.isArray(detail.values) ? detail.values[1] : b ? parseFloat(b.value) : 0;
+  const min = detail && typeof detail.min === 'number' ? detail.min : a ? parseFloat(a.min) : 0;
+  const max = detail && typeof detail.max === 'number' ? detail.max : a ? parseFloat(a.max) : 100;
+  const span =
+    detail && typeof detail.span === 'number'
+      ? detail.span
+      : max > min
+        ? (hi - lo) / (max - min)
+        : 0;
+  rangeReadoutEl.textContent = `${lo}–${hi} M · SPAN ${Math.round(span * 100)}%`;
 }
 
 /* --------------------------------------------------------------------------
@@ -965,4 +1153,57 @@ if (comboboxEl) {
   renderComboboxReadout();
   comboboxEl.addEventListener('waterflow:input', (event) => renderComboboxReadout(event.detail));
   comboboxEl.addEventListener('waterflow:state', (event) => renderComboboxReadout(event.detail));
+}
+
+if (numberEl) {
+  renderNumberReadout();
+  numberEl.addEventListener('waterflow:input', (event) => renderNumberReadout(event.detail));
+  numberEl.addEventListener('waterflow:state', (event) => renderNumberReadout(event.detail));
+  numberEl.addEventListener('input', () => renderNumberReadout());
+  numberEl.addEventListener('change', () => renderNumberReadout());
+}
+
+if (codeEl) {
+  renderCodeReadout();
+  codeEl.addEventListener('waterflow:input', (event) => renderCodeReadout(event.detail));
+  codeEl.addEventListener('waterflow:complete', () => renderCodeReadout());
+}
+
+if (searchEl) {
+  renderSearchReadout();
+  searchEl.addEventListener('waterflow:input', (event) => renderSearchReadout(event.detail));
+  searchEl.addEventListener('waterflow:state', (event) => renderSearchReadout(event.detail));
+}
+
+if (dateEl) {
+  renderDateReadout();
+  dateEl.addEventListener('waterflow:input', (event) => renderDateReadout(event.detail));
+  dateEl.addEventListener('waterflow:state', (event) => renderDateReadout(event.detail));
+  dateEl.addEventListener('change', () => renderDateReadout());
+}
+
+if (timeEl) {
+  renderTimeReadout();
+  timeEl.addEventListener('waterflow:input', (event) => renderTimeReadout(event.detail));
+  timeEl.addEventListener('waterflow:state', (event) => renderTimeReadout(event.detail));
+  timeEl.addEventListener('change', () => renderTimeReadout());
+}
+
+if (colorEl) {
+  renderColorReadout();
+  colorEl.addEventListener('waterflow:input', (event) => renderColorReadout(event.detail));
+  colorEl.addEventListener('waterflow:state', (event) => renderColorReadout(event.detail));
+  colorEl.addEventListener('change', () => renderColorReadout());
+}
+
+if (filedropEl) {
+  renderFiledropReadout();
+  filedropEl.addEventListener('waterflow:input', (event) => renderFiledropReadout(event.detail));
+  filedropEl.addEventListener('waterflow:state', (event) => renderFiledropReadout(event.detail));
+}
+
+if (rangeEl) {
+  renderRangeReadout();
+  rangeEl.addEventListener('waterflow:input', (event) => renderRangeReadout(event.detail));
+  rangeEl.addEventListener('waterflow:state', (event) => renderRangeReadout(event.detail));
 }

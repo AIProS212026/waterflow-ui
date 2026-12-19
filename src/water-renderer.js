@@ -29,7 +29,7 @@ export const SPILL_MARGIN = Object.freeze({ x: 112, top: 146, bottom: 138 });
 const POOL_UNIFORMS = [
   'uCanvasSize', 'uCenter', 'uQuadMin', 'uQuadSize', 'uPoolSize', 'uGrid',
   'uKind', 'uTime', 'uFlowPhase', 'uCurrent', 'uFill', 'uEnergy', 'uDpr',
-  'uFocus', 'uFocusY', 'uIndeterminate', 'uZone', 'uAlpha', 'uTint', 'uDeep', 'uBase',
+  'uFocus', 'uFocusY', 'uIndeterminate', 'uZone', 'uRange', 'uAlpha', 'uTint', 'uDeep', 'uBase',
   'uMid', 'uHi', 'uHover', 'uBackdrop', 'uHeight', 'uWindowOrigin', 'uWindowSize',
 ];
 
@@ -92,6 +92,14 @@ const KIND_INDEX = Object.freeze({
   card: 19,
   table: 20,
   combobox: 21,
+  number: 22,
+  code: 23,
+  search: 24,
+  date: 25,
+  time: 26,
+  color: 27,
+  filedrop: 28,
+  range: 29,
 });
 
 function compileShader(gl, type, source) {
@@ -310,6 +318,7 @@ export class WaterRenderer {
     gl.uniform1f(L.uFocusY, pool.focusY === undefined ? 0.5 : pool.focusY);
     gl.uniform1f(L.uIndeterminate, pool.indeterminate ? 1 : 0);
     gl.uniform1f(L.uZone, pool.zone || 0);
+    gl.uniform2f(L.uRange, pool.rangeStart || 0, pool.rangeEnd === undefined ? 1 : pool.rangeEnd);
     gl.uniform1f(L.uAlpha, pool.alpha === undefined ? 1 : pool.alpha);
     const theme = pool.theme || WF_RENDERER_THEME_FALLBACK;
     const baseVec = hexVec3(theme.base, WF_FALLBACK_BASE);

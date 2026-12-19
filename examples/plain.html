@@ -430,6 +430,65 @@
       line-height: 1.15;
     }
     .panel--combobox .panel__status { color: #21302d; }
+    /* Batch 2 components (22–29) */
+    .panel--number,
+    .panel--code,
+    .panel--search,
+    .panel--color,
+    .panel--range {
+      background:
+        repeating-linear-gradient(115deg, rgba(33, 48, 45, 0.1) 0 10px, rgba(33, 48, 45, 0) 10px 24px),
+        linear-gradient(120deg, #c8f3ee 0%, #ffd166 100%);
+    }
+    .panel--date,
+    .panel--time,
+    .panel--filedrop {
+      background:
+        radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+        linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
+      color: #f7f0df;
+    }
+    .panel--date h2,
+    .panel--time h2,
+    .panel--filedrop h2 { color: var(--wf-w-accent, #9cefe3); }
+    .panel--date .panel__status,
+    .panel--time .panel__status,
+    .panel--filedrop .panel__status { color: var(--wf-w-accent, #9cefe3); }
+    .panel--filedrop .plain-label { color: #f7f0df; }
+    .panel--number label,
+    .panel--code label,
+    .panel--search label,
+    .panel--color label,
+    .panel--date label,
+    .panel--time label,
+    .panel--filedrop label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 22px;
+      font-style: italic;
+      line-height: 1.15;
+    }
+    .plain-results {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .plain-results li {
+      padding: 6px 11px;
+      border: 2px solid rgba(33, 48, 45, 0.25);
+      border-radius: 999px;
+      background: #fff8ea;
+      color: #21302d;
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .plain-results li[hidden] { display: none; }
     .post__foot {
       margin-top: 34px;
       padding-top: 16px;
@@ -501,12 +560,13 @@
     <p class="post__lede">
       This page is an ordinary article: hand-written HTML and CSS, no bundler, no framework,
       no JavaScript of its own beyond a handful of small listeners. Waterflow UI is dropped in with
-      one stylesheet and one module script, and it finds the twenty-one ordinary form elements below by
+      one stylesheet and one module script, and it finds the twenty-nine ordinary form elements below by
       itself. All of them are real controls — a button, a range, a checkbox switch, a checkbox, a
       select, a toggle group, a tablist, a progress element, a text field, a textarea, a radio group,
       a disclosure button, a meter, a menu trigger, a dialog trigger, a tooltip trigger, a badge, a
-      card, a sortable table, a combobox and a polite live region — and the water is drawn in a
-      single canvas laid over a snapshot of this article.
+      card, a sortable table, a combobox, a number stepper, a one-time code, a search field, a date
+      picker, a time picker, a colour picker, a file drop, a dual-thumb range and a polite live
+      region — and the water is drawn in a single canvas laid over a snapshot of this article.
     </p>
 
     <section class="panel panel--brew" aria-labelledby="brew-heading">
@@ -761,6 +821,79 @@
       <p class="panel__status" id="tea-spot-status">TYPE TO FILTER · ARROWS MOVE · ENTER SELECTS</p>
     </section>
 
+    <section class="panel panel--number" aria-labelledby="tea-number-heading">
+      <h2 id="tea-number-heading">Number stepper</h2>
+      <label for="tea-number">Cups today</label>
+      <input type="number" id="tea-number" data-water="number" min="0" max="8" step="1" value="2" inputmode="numeric" aria-describedby="tea-number-status" />
+      <p class="panel__status" id="tea-number-status">2 CUPS · STEP OR HOLD · 0–8</p>
+    </section>
+
+    <section class="panel panel--code" aria-labelledby="tea-code-heading">
+      <h2 id="tea-code-heading">One-time code</h2>
+      <p class="plain-label" id="tea-code-label">Six-digit tea pass</p>
+      <div class="plain-code" id="tea-code" data-water="code" data-water-pattern="numeric" role="group" aria-labelledby="tea-code-label" aria-describedby="tea-code-status">
+        <input type="text" aria-label="Digit 1" maxlength="1" inputmode="numeric" autocomplete="off" />
+        <input type="text" aria-label="Digit 2" maxlength="1" inputmode="numeric" autocomplete="off" />
+        <input type="text" aria-label="Digit 3" maxlength="1" inputmode="numeric" autocomplete="off" />
+        <input type="text" aria-label="Digit 4" maxlength="1" inputmode="numeric" autocomplete="off" />
+        <input type="text" aria-label="Digit 5" maxlength="1" inputmode="numeric" autocomplete="off" />
+        <input type="text" aria-label="Digit 6" maxlength="1" inputmode="numeric" autocomplete="off" />
+      </div>
+      <p class="panel__status" id="tea-code-status">0 OF 6 · 22%</p>
+    </section>
+
+    <section class="panel panel--search" aria-labelledby="tea-search-heading">
+      <h2 id="tea-search-heading">Search</h2>
+      <label for="tea-search">Find a tea</label>
+      <input type="search" id="tea-search" data-water="search" data-water-results="#tea-search-results" placeholder="Type to filter five teas…" autocomplete="off" aria-describedby="tea-search-status" />
+      <ul class="plain-results" id="tea-search-results" role="list" data-water-ui aria-label="Tea list">
+        <li data-water-result>Green</li>
+        <li data-water-result>Oolong</li>
+        <li data-water-result>Black</li>
+        <li data-water-result>White</li>
+        <li data-water-result>Pu-erh</li>
+      </ul>
+      <p class="panel__status" id="tea-search-status">EMPTY · 5 TEAS</p>
+    </section>
+
+    <section class="panel panel--date" aria-labelledby="tea-date-heading">
+      <h2 id="tea-date-heading">Date picker</h2>
+      <label for="tea-date">Best before</label>
+      <input type="date" id="tea-date" data-water="date" min="2026-01-01" max="2027-12-31" value="2026-12-24" aria-describedby="tea-date-status" />
+      <p class="panel__status" id="tea-date-status">2026-12-24 · 86%</p>
+    </section>
+
+    <section class="panel panel--time" aria-labelledby="tea-time-heading">
+      <h2 id="tea-time-heading">Time picker</h2>
+      <label for="tea-time">Steep until</label>
+      <input type="time" id="tea-time" data-water="time" value="15:30" step="300" aria-describedby="tea-time-status" />
+      <p class="panel__status" id="tea-time-status">15:30 · 86%</p>
+    </section>
+
+    <section class="panel panel--color" aria-labelledby="tea-color-heading">
+      <h2 id="tea-color-heading">Colour picker</h2>
+      <label for="tea-color">Label colour</label>
+      <input type="color" id="tea-color" data-water="color" value="#f08a24" aria-describedby="tea-color-status" />
+      <p class="panel__status" id="tea-color-status">ORANGE · #F08A24 · 56%</p>
+    </section>
+
+    <section class="panel panel--filedrop" aria-labelledby="tea-files-heading">
+      <h2 id="tea-files-heading">File drop</h2>
+      <label for="tea-files">Brew photos</label>
+      <input type="file" id="tea-files" data-water="filedrop" multiple data-water-prompt="Drop tea photos here or tap to browse" data-water-max-files="3" data-water-max-size="2097152" aria-describedby="tea-files-status" />
+      <p class="panel__status" id="tea-files-status">NO FILES · 0 B · 18%</p>
+    </section>
+
+    <section class="panel panel--range" aria-labelledby="tea-range-heading">
+      <h2 id="tea-range-heading">Dual-thumb range</h2>
+      <p class="plain-label" id="tea-range-label">Steeping window (minutes)</p>
+      <div class="plain-range" id="tea-range" data-water="range" role="group" aria-labelledby="tea-range-label" data-water-min-gap="1" aria-describedby="tea-range-status">
+        <input type="range" min="0" max="10" step="0.5" value="2" aria-label="Steeping window minimum" />
+        <input type="range" min="0" max="10" step="0.5" value="6" aria-label="Steeping window maximum" />
+      </div>
+      <p class="panel__status" id="tea-range-status">2–6 MIN · SPAN 40%</p>
+    </section>
+
     <p>
       When the cup is empty, tip the leaves out and let the pot dry upside down. The next
       brew starts clean, and the water on this page settles back to stillness.
@@ -777,7 +910,8 @@
     <p class="post__foot">
       Built with waterflow-ui — button, slider, switch, tabs, progress, toast, field, radios,
       disclosure, meter, checkbox, select, toggle group, textarea, menu, dialog, tooltip, badge,
-      card, table and combobox, nothing else.
+      card, table, combobox, number stepper, one-time code, search, date picker, time picker,
+      colour picker, file drop and dual-thumb range, nothing else.
     </p>
   </article>
 
@@ -945,6 +1079,80 @@
     var teaTableStatus = document.getElementById('tea-table-status');
     teaTable.addEventListener('waterflow:sort', function (event) {
       teaTableStatus.textContent = 'SORTED · ' + String(event.detail.direction || '').toUpperCase();
+    });
+
+    var teaNumber = document.getElementById('tea-number');
+    var teaNumberStatus = document.getElementById('tea-number-status');
+    teaNumber.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      if (d.state === 'invalid') teaNumberStatus.textContent = 'INVALID · 16%';
+      else if (d.value === null) teaNumberStatus.textContent = 'EMPTY · 16%';
+      else teaNumberStatus.textContent = d.value + (d.value === 1 ? ' CUP' : ' CUPS') + ' · ' + Math.round(d.percent * 100) + '% · 0–8';
+    });
+
+    var teaCode = document.getElementById('tea-code');
+    var teaCodeStatus = document.getElementById('tea-code-status');
+    teaCode.addEventListener('waterflow:input', function (event) {
+      var d = event.detail;
+      var pct = Math.round(d.percent * 100) + '%';
+      teaCodeStatus.textContent = d.filled === d.total && d.total > 0
+        ? 'COMPLETE · ' + d.filled + ' OF ' + d.total + ' · ' + pct
+        : d.filled + ' OF ' + d.total + ' · ' + pct;
+    });
+
+    var teaSearch = document.getElementById('tea-search');
+    var teaSearchStatus = document.getElementById('tea-search-status');
+    teaSearch.addEventListener('waterflow:input', function (event) {
+      var d = event.detail;
+      if (!d.value) {
+        var shown = document.querySelectorAll('#tea-search-results li:not([hidden])').length;
+        teaSearchStatus.textContent = 'EMPTY · ' + shown + ' TEAS';
+      } else {
+        teaSearchStatus.textContent = (d.results === null ? '—' : d.results) + ' OF 5 TEAS · ' + d.length + (d.length === 1 ? ' CHAR' : ' CHARS');
+      }
+    });
+
+    var teaDate = document.getElementById('tea-date');
+    var teaDateStatus = document.getElementById('tea-date-status');
+    teaDate.addEventListener('waterflow:state', function (event) {
+      teaDateStatus.textContent = event.detail.value ? event.detail.value + ' · 86%' : 'NO DATE · 24%';
+    });
+
+    var teaTime = document.getElementById('tea-time');
+    var teaTimeStatus = document.getElementById('tea-time-status');
+    teaTime.addEventListener('waterflow:state', function (event) {
+      teaTimeStatus.textContent = event.detail.value ? event.detail.value + ' · 86%' : 'NO TIME · 24%';
+    });
+
+    var teaColor = document.getElementById('tea-color');
+    var teaColorStatus = document.getElementById('tea-color-status');
+    teaColor.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaColorStatus.textContent = (d.name ? d.name.toUpperCase() : 'CUSTOM') + ' · ' + String(d.hex || d.value || '').toUpperCase() + ' · 56%';
+    });
+
+    var teaFiles = document.getElementById('tea-files');
+    var teaFilesStatus = document.getElementById('tea-files-status');
+    teaFiles.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      var pct = Math.round(d.percent * 100) + '%';
+      if (!d.count) {
+        teaFilesStatus.textContent = 'NO FILES · 0 B · ' + pct;
+        return;
+      }
+      var size = d.size < 1024
+        ? d.size + ' B'
+        : d.size < 1048576
+          ? (d.size / 1024 >= 10 ? (d.size / 1024).toFixed(0) : (d.size / 1024).toFixed(1)) + ' KB'
+          : (d.size / 1048576 >= 10 ? (d.size / 1048576).toFixed(0) : (d.size / 1048576).toFixed(1)) + ' MB';
+      teaFilesStatus.textContent = d.count + ' FILE' + (d.count === 1 ? '' : 'S') + ' · ' + size + ' · ' + pct + (d.over ? ' · OVER LIMIT' : '');
+    });
+
+    var teaRange = document.getElementById('tea-range');
+    var teaRangeStatus = document.getElementById('tea-range-status');
+    teaRange.addEventListener('waterflow:input', function (event) {
+      var d = event.detail;
+      teaRangeStatus.textContent = d.values[0] + '–' + d.values[1] + ' MIN · SPAN ' + Math.round(d.span * 100) + '%';
     });
   </script>
   <script type="module" src="../dist/waterflow.min.js"></script>

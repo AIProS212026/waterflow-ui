@@ -23,7 +23,15 @@ export type WaterControlKind =
   | 'badge'
   | 'card'
   | 'table'
-  | 'combobox';
+  | 'combobox'
+  | 'number'
+  | 'code'
+  | 'search'
+  | 'date'
+  | 'time'
+  | 'color'
+  | 'filedrop'
+  | 'range';
 export type WaterButtonState = 'idle' | 'loading' | 'success';
 export type WaterToastState = 'shown' | 'hidden';
 export type WaterDisclosureState = 'open' | 'closed';
@@ -35,6 +43,14 @@ export type WaterBadgeLevel = 'low' | 'mid' | 'high';
 export type WaterMenuState = 'open' | 'closed';
 export type WaterTooltipState = 'shown' | 'hidden';
 export type WaterSortDirection = 'ascending' | 'descending';
+export type WaterNumberState = 'empty' | 'filled' | 'invalid';
+export type WaterCodeState = 'empty' | 'filled' | 'complete' | 'invalid';
+export type WaterSearchState = 'empty' | 'filled' | 'invalid';
+export type WaterDateState = 'empty' | 'filled' | 'invalid';
+export type WaterTimeState = 'empty' | 'filled' | 'invalid';
+export type WaterColorState = 'filled' | 'invalid';
+export type WaterFileDropState = 'empty' | 'filled' | 'over' | 'invalid';
+export type WaterRangeState = 'ready';
 export type WaterMode = 'webgl' | 'css';
 export type WaterThemePreset = 'water' | 'orange' | 'grape' | 'apple' | 'berry' | 'matcha' | 'rose' | 'midnight';
 /** A preset name, a hex colour ("#ff7a00"), or a token object. */
@@ -201,6 +217,16 @@ export interface WaterflowControlDebug {
     | WaterBadgeLevel
     | 'ready'
     | 'sorted'
+    | WaterNumberState
+    | WaterCodeState
+    | WaterSearchState
+    | WaterDateState
+    | WaterTimeState
+    | WaterColorState
+    | WaterFileDropState
+    | WaterRangeState
+    | 'searched'
+    | 'cleared'
     | null;
   /** button */
   progress?: number;
@@ -222,8 +248,9 @@ export interface WaterflowControlDebug {
   low?: number;
   high?: number;
   optimum?: number;
-  percent?: number;
-  /** field */
+  /** percent fill 0..1; range reports the two thumb fractions as [min, max] */
+  percent?: number | number[];
+  /** field, number, code, search, date, time, textarea, combobox, range */
   length?: number;
   focused?: boolean;
   /** disclosure */
@@ -239,7 +266,7 @@ export interface WaterflowControlDebug {
   /** toggle group */
   pressed?: string[];
   count?: number;
-  /** menu, dialog, tooltip, combobox */
+  /** menu, dialog, tooltip, combobox, date, time, colour picker */
   open?: boolean;
   /** menu, combobox */
   activeIndex?: number;
@@ -268,6 +295,35 @@ export interface WaterflowControlDebug {
   sortDirection?: WaterSortDirection | null;
   /** combobox: options currently shown, total options available */
   total?: number;
+  /** number stepper */
+  step?: number | null;
+  /** one-time code */
+  filled?: number;
+  complete?: boolean;
+  /** search */
+  results?: number | null;
+  /** date, time, colour picker */
+  active?: string | number | null;
+  activeSegment?: number;
+  hasSeconds?: boolean;
+  stepSeconds?: number;
+  hour?: number | null;
+  minute?: number | null;
+  second?: number | null;
+  /** colour picker */
+  hex?: string;
+  hexInvalid?: boolean;
+  /** file drop */
+  size?: number;
+  names?: string[];
+  maxFiles?: number;
+  maxSize?: number;
+  over?: boolean;
+  dragging?: boolean;
+  /** dual-thumb range */
+  values?: [number, number];
+  gap?: number;
+  span?: number;
 }
 
 export interface WaterflowDebug {
@@ -333,7 +389,18 @@ export interface WaterflowStateEventDetail {
     | WaterDisclosureState
     | WaterMenuState
     | WaterTooltipState
-    | WaterBadgeLevel;
+    | WaterBadgeLevel
+    | WaterFieldState
+    | WaterNumberState
+    | WaterCodeState
+    | WaterSearchState
+    | WaterDateState
+    | WaterTimeState
+    | WaterColorState
+    | WaterFileDropState
+    | WaterRangeState
+    | 'searched'
+    | 'cleared';
   progress?: number;
   index?: number;
   /** menu, dialog, tooltip */
@@ -342,13 +409,13 @@ export interface WaterflowStateEventDetail {
   source?: string;
   /** badge */
   level?: WaterBadgeLevel;
-  percent?: number;
+  percent?: number | number[];
   tabId?: string | null;
   panelId?: string | null;
   checked?: boolean;
   message?: string;
-  /** radios */
-  value?: string;
+  /** radios, number, code, search, date, time, colour, range */
+  value?: string | number | null;
   optionId?: string | null;
   name?: string | null;
   /** disclosure */
@@ -358,9 +425,30 @@ export interface WaterflowStateEventDetail {
   /** select */
   label?: string | null;
   /** toggle group */
-  active?: boolean;
+  active?: boolean | string;
   pressed?: string[];
   count?: number;
+  /** one-time code */
+  length?: number;
+  filled?: number;
+  total?: number;
+  /** search */
+  results?: number | null;
+  /** colour picker */
+  hex?: string;
+  /** file drop */
+  size?: number;
+  over?: boolean;
+  /** dual-thumb range */
+  values?: [number, number];
+  min?: number;
+  max?: number;
+  span?: number;
+  which?: string;
+  /** time picker */
+  hour?: number | null;
+  minute?: number | null;
+  second?: number | null;
 }
 
 export interface WaterflowSortEventDetail {
@@ -372,9 +460,44 @@ export interface WaterflowSortEventDetail {
 
 export interface WaterflowInputEventDetail {
   value: number | string;
-  percent: number;
-  /** field */
+  /** fill fraction 0..1; dual-thumb range reports [minFraction, maxFraction] */
+  percent: number | number[];
+  /** field, one-time code, search, date, time */
   length?: number;
+  /** number stepper */
+  number?: number | null;
+  min?: number;
+  max?: number;
+  step?: number;
+  /** one-time code */
+  filled?: number;
+  total?: number;
+  activeIndex?: number;
+  /** search, file drop */
+  results?: number | null;
+  /** colour picker */
+  hex?: string;
+  name?: string | null;
+  /** time picker */
+  hour?: number;
+  minute?: number;
+  second?: number;
+  /** file drop */
+  files?: Array<{ name: string; size: number; type: string }>;
+  count?: number;
+  size?: number;
+  over?: boolean;
+  /** dual-thumb range */
+  values?: [number, number];
+  which?: 'min' | 'max';
+  /** dual-thumb range: pointer | keyboard | native | api */
+  source?: string;
+  span?: number;
+}
+
+export interface WaterflowCompleteEventDetail {
+  value: string;
+  length: number;
 }
 
 export interface WaterflowProgressEventDetail {
@@ -424,12 +547,15 @@ export interface WaterflowInstance {
    * meter number; checkbox boolean or `'mixed'`; select index/value/label/id/element;
    * toggle group array of values, boolean (all / none), or one value/index/id/button;
    * textarea string; menu and dialog boolean or `'open' | 'closed'`; tooltip boolean or
-   * `'shown' | 'hidden'`; badge `'low' | 'mid' | 'high'`; combobox string. Card and table
-   * have no state and throw.
+   * `'shown' | 'hidden'`; badge `'low' | 'mid' | 'high'`; combobox string;
+   * number finite number (or null / "" to clear); one-time code string; search string;
+   * date ISO date string or ""; time HH:MM / HH:MM:SS string or ""; colour hex string;
+   * dual-thumb range `[lo, hi]` or `{ min, max }`. Card, table and file drop have no
+   * settable state and throw.
    */
   setState(target: Element | string, state: WaterStateValue): WaterflowInstance;
-  /** Read a control's state: button/string, switch boolean, tabs index, progress value/null, toast string, field string, radios value/null, disclosure boolean, meter number, checkbox boolean or 'mixed', select value/null, toggle group array of pressed values, textarea string, menu boolean, dialog boolean, tooltip 'shown' | 'hidden', badge level, combobox string. Card and table throw. */
-  getState(target: Element | string): WaterButtonState | WaterToastState | boolean | number | string | string[] | null;
+  /** Read a control's state: button/string, switch boolean, tabs index, progress value/null, toast string, field string, radios value/null, disclosure boolean, meter number, checkbox boolean or 'mixed', select value/null, toggle group array of pressed values, textarea string, menu boolean, dialog boolean, tooltip 'shown' | 'hidden', badge level, combobox string, number number/null, one-time code string, search string, date string, time string, colour lowercase hex string, file drop array of file names, dual-thumb range `[lo, hi]`. Card and table throw. */
+  getState(target: Element | string): WaterButtonState | WaterToastState | boolean | number | string | string[] | number[] | null;
   /**
    * Show a toast with a message (announced by its live region). Optional
    * `options` override the element's `data-water-drops` / `data-water-speed` /

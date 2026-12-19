@@ -39,6 +39,14 @@ import badgeMod from '../pages/badge.mjs';
 import cardMod from '../pages/card.mjs';
 import tableMod from '../pages/table.mjs';
 import comboboxMod from '../pages/combobox.mjs';
+import numberMod from '../pages/number.mjs';
+import oneTimeCodeMod from '../pages/one-time-code.mjs';
+import searchMod from '../pages/search.mjs';
+import datePickerMod from '../pages/date-picker.mjs';
+import timePickerMod from '../pages/time-picker.mjs';
+import colourPickerMod from '../pages/colour-picker.mjs';
+import fileDropMod from '../pages/file-drop.mjs';
+import dualRangeMod from '../pages/dual-range.mjs';
 
 const MODULES = {
   button: buttonMod,
@@ -62,9 +70,26 @@ const MODULES = {
   card: cardMod,
   table: tableMod,
   combobox: comboboxMod,
+  number: numberMod,
+  'one-time-code': oneTimeCodeMod,
+  search: searchMod,
+  'date-picker': datePickerMod,
+  'time-picker': timePickerMod,
+  'colour-picker': colourPickerMod,
+  'file-drop': fileDropMod,
+  'dual-range': dualRangeMod,
 };
 
-const cssKind = (slug) => (slug === 'toggle-group' ? 'toggle' : slug);
+const CSS_KINDS = {
+  'toggle-group': 'toggle',
+  'one-time-code': 'code',
+  'date-picker': 'date',
+  'time-picker': 'time',
+  'colour-picker': 'color',
+  'file-drop': 'filedrop',
+  'dual-range': 'range',
+};
+const cssKind = (slug) => CSS_KINDS[slug] || slug;
 
 /** One short plain-text introduction per component band (stacked under the title). */
 const INTROS = {
@@ -106,9 +131,25 @@ const INTROS = {
     'A real table in a focusable scroller. Press a header button to sort the rows ascending or descending — aria-sort, the arrow glyph and the readout follow.',
   combobox:
     'A text input backed by a datalist. Type to filter the water listbox, arrow through options, Enter to commit — or leave your own free text in the field.',
+  number:
+    'A real number input between two water step buttons. Tap to step, hold to repeat, type freely — the pool rises with the value and both buttons disable at the bounds.',
+  'one-time-code':
+    'Six real single-character inputs in one segmented channel. Type to advance, Backspace to step back, paste a full code and watch the cells fill.',
+  search:
+    'A search input that filters a real list as you type. The water pill carries a clear button and a live result count; Escape clears the query.',
+  'date-picker':
+    'A real date input with a portalled water calendar. Open the grid, move by day or month, and Enter commits the highlighted day to the native value.',
+  'time-picker':
+    'A real time input with portalled water columns. Arrow keys adjust hours and minutes, Left/Right switches column, Enter or Done commits.',
+  'colour-picker':
+    'A native colour swatch, a hex field that applies live and a portalled grid of twelve water swatches. Arrows move across the grid, Enter picks.',
+  'file-drop':
+    'A file input slid under a water pool. Drag files over it to ripple and release, or tap to browse — the list, meta and level follow the count and size.',
+  'dual-range':
+    'Two real range inputs in one channel. Drag either lens-shaped handle, or Tab to a thumb and use the arrow keys — the water fills the span between them.',
 };
 
-/** Full-width bands 03–21, in document order (one control each). */
+/** Full-width bands 03–29, in document order (one control each). */
 const POOLS = [
   { slug: 'switch', kind: 'switch', num: '03', label: 'SWITCH', labelledby: 'switch-label', titleId: 'kit-switch-title', ink: false },
   { slug: 'tabs', kind: 'tabs', num: '04', label: 'TABS', labelledby: 'kit-tabs-title', titleId: 'kit-tabs-title', ink: true },
@@ -129,6 +170,14 @@ const POOLS = [
   { slug: 'card', kind: 'card', num: '19', label: 'CARD', labelledby: 'card-card-title', titleId: 'card-card-title', ink: false },
   { slug: 'table', kind: 'table', num: '20', label: 'TABLE', labelledby: 'table-card-title', titleId: 'table-card-title', ink: true },
   { slug: 'combobox', kind: 'combobox', num: '21', label: 'COMBOBOX', labelledby: 'combobox-label', titleId: 'combobox-card-title', ink: false },
+  { slug: 'number', kind: 'number', num: '22', label: 'NUMBER STEPPER', labelledby: 'number-label', titleId: 'number-card-title', ink: true },
+  { slug: 'one-time-code', kind: 'code', num: '23', label: 'ONE-TIME CODE', labelledby: 'code-label', titleId: 'code-card-title', ink: true },
+  { slug: 'search', kind: 'search', num: '24', label: 'SEARCH', labelledby: 'search-label', titleId: 'search-card-title', ink: true },
+  { slug: 'date-picker', kind: 'date', num: '25', label: 'DATE PICKER', labelledby: 'date-label', titleId: 'date-card-title', ink: true },
+  { slug: 'time-picker', kind: 'time', num: '26', label: 'TIME PICKER', labelledby: 'time-label', titleId: 'time-card-title', ink: true },
+  { slug: 'colour-picker', kind: 'color', num: '27', label: 'COLOUR PICKER', labelledby: 'color-label', titleId: 'color-card-title', ink: true },
+  { slug: 'file-drop', kind: 'filedrop', num: '28', label: 'FILE DROP', labelledby: 'filedrop-label', titleId: 'filedrop-card-title', ink: true },
+  { slug: 'dual-range', kind: 'range', num: '29', label: 'DUAL-THUMB RANGE', labelledby: 'range-label', titleId: 'range-card-title', ink: true },
 ];
 
 /**
@@ -195,7 +244,7 @@ ${HERO_FRAME_INNER}    </div>
        ============================================================ -->
   <section class="stage stage--index" id="site-index" aria-labelledby="site-index-title">
     <div class="stage__inner">
-      <p class="kit-eyebrow" aria-hidden="true">SITE INDEX · TWENTY-SEVEN PAGES</p>
+      <p class="kit-eyebrow" aria-hidden="true">SITE INDEX · THIRTY-FIVE PAGES</p>
       <h2 class="kit-title" id="site-index-title">Find your way</h2>
       <p class="kit-intro">Switch the tabs to browse every page as real links, or use the jump list to go straight there. The same index sits in the docs sidebar and phone drawer.</p>
       <nav class="site-index-nav" aria-label="Site index">
@@ -211,7 +260,7 @@ ${indent(siteIndex({ prefix: 'site', currentHref: '/', live: true, context: 'dem
     <div class="stage__inner">
       <p class="intro-eyebrow" aria-hidden="true">DOCUMENTATION · A NOTE ON THE MATERIAL</p>
       <h2 class="intro-title" id="intro-title">The material is water.</h2>
-      <p class="intro-lead">A small component library where water is the interface material: twenty-one real, accessible HTML controls sit in shallow pools that bend a live snapshot of the page, and a launch screen drains to reveal it. The site index above is built from the library's own Tabs and Select — with real links inside.</p>
+      <p class="intro-lead">A small component library where water is the interface material: twenty-nine real, accessible HTML controls sit in shallow pools that bend a live snapshot of the page, and a launch screen drains to reveal it. The site index above is built from the library's own Tabs and Select — with real links inside.</p>
       <ul class="intro-points">
         <li><strong>Real controls.</strong> Native HTML, keys, screen readers.</li>
         <li><strong>Never stuck.</strong> CSS still water without WebGL2.</li>
@@ -241,14 +290,14 @@ ${CURRENT_FRAME_INNER}      </div>
 ${POOLS.map(kitSection).join('\n\n')}
 
   <!-- ============================================================
-       STAGE 24 — THE LAUNCH SCREEN
+       STAGE 30 — THE LAUNCH SCREEN
        The welcome screen is part of the library: Waterflow.launch()
        runs it on load (demo.js) with the library's own Button component
        as its start control, and the button below runs it again.
        ============================================================ -->
   <section class="stage stage--launch" id="launch" aria-labelledby="launch-stage-title">
     <div class="stage__inner">
-      <p class="kit-eyebrow" aria-hidden="true">22 / THE LAUNCH SCREEN</p>
+      <p class="kit-eyebrow" aria-hidden="true">30 / THE LAUNCH SCREEN</p>
       <h2 class="kit-title" id="launch-stage-title">Drain to reveal${anchorHandle('launch', 'Launch')}</h2>
       <p class="kit-intro">The welcome screen you just passed through is part of the library: one call, the library's own Button component over a sheet of water that tears into uneven fingers and falls off the bottom edge.</p>
       <div class="launch-replay-row">
@@ -261,8 +310,8 @@ ${POOLS.map(kitSection).join('\n\n')}
 
   <footer class="colophon">
     <div class="colophon__brand">Waterflow<sup>°</sup></div>
-    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. Twenty-three pools on this page — the twenty-one controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
-    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Textarea<br />Menu · Dialog · Tooltip<br />Badge · Card · Table<br />Combobox · Launch</div>
+    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. Thirty-one pools on this page — the twenty-nine controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
+    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Textarea<br />Menu · Dialog · Tooltip<br />Badge · Card · Table<br />Combobox · Number stepper<br />One-time code · Search<br />Date picker · Time picker<br />Colour picker · File drop<br />Dual-thumb range · Launch</div>
   </footer>
 
   <div class="toast-dock" data-water-ui>

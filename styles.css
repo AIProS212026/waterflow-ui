@@ -1137,6 +1137,102 @@ body {
   color: #d6e8e4;
 }
 
+/* Batch 2 components (22–29): dark documentation sample plate, matching the
+   Select/Toggle cards above. On the demo page the stage rules override this. */
+.kit-card--number .kit-live,
+.kit-card--code .kit-live,
+.kit-card--search .kit-live,
+.kit-card--date .kit-live,
+.kit-card--time .kit-live,
+.kit-card--color .kit-live,
+.kit-card--filedrop .kit-live,
+.kit-card--range .kit-live {
+  background:
+    radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+    linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
+  color: var(--cream);
+}
+
+.kit-card--number .kit-card__label,
+.kit-card--code .kit-card__label,
+.kit-card--search .kit-card__label,
+.kit-card--date .kit-card__label,
+.kit-card--time .kit-card__label,
+.kit-card--color .kit-card__label,
+.kit-card--filedrop .kit-card__label,
+.kit-card--range .kit-card__label {
+  margin-bottom: 8px;
+}
+
+.kit-card--number .kit-card__title,
+.kit-card--number .kit-card__readout,
+.kit-card--code .kit-card__title,
+.kit-card--code .kit-card__readout,
+.kit-card--search .kit-card__title,
+.kit-card--search .kit-card__readout,
+.kit-card--date .kit-card__title,
+.kit-card--date .kit-card__readout,
+.kit-card--time .kit-card__title,
+.kit-card--time .kit-card__readout,
+.kit-card--color .kit-card__title,
+.kit-card--color .kit-card__readout,
+.kit-card--filedrop .kit-card__title,
+.kit-card--filedrop .kit-card__readout,
+.kit-card--range .kit-card__title,
+.kit-card--range .kit-card__readout {
+  color: var(--wf-w-accent, var(--aqua));
+}
+
+.kit-card--number .kit-card__readout,
+.kit-card--code .kit-card__readout,
+.kit-card--search .kit-card__readout,
+.kit-card--date .kit-card__readout,
+.kit-card--time .kit-card__readout,
+.kit-card--color .kit-card__readout,
+.kit-card--filedrop .kit-card__readout,
+.kit-card--range .kit-card__readout {
+  margin-top: 10px;
+}
+
+.kit-card--number .kit-card__hint,
+.kit-card--code .kit-card__hint,
+.kit-card--search .kit-card__hint,
+.kit-card--date .kit-card__hint,
+.kit-card--time .kit-card__hint,
+.kit-card--color .kit-card__hint,
+.kit-card--filedrop .kit-card__hint,
+.kit-card--range .kit-card__hint {
+  color: #d6e8e4;
+}
+
+/* Filtered list beside the Search live sample (real <ul>, items hidden with
+   the native hidden attribute). Sits on dark plates in both demo and docs. */
+.kit-search-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kit-search-results li {
+  padding: 7px 12px;
+  border: 1px solid rgba(244, 234, 215, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e6efeb;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kit-search-results li[hidden] {
+  display: none;
+}
+
 .toast-dock {
   position: fixed;
   left: 0;

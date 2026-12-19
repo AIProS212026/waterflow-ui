@@ -96,7 +96,7 @@ uniform vec2 uWindowOrigin;  // window top-left in canvas CSS px (root origin + 
 uniform vec2 uWindowSize;    // captured window size in CSS px
 uniform vec2 uPoolSize;
 uniform vec2 uGrid;
-uniform int uKind;          // 0 button, 1 slider, 2 switch, 3 tabs, 4 progress, 5 toast, 6 field, 7 disclosure, 8 radios, 9 meter, 10 checkbox, 11 select, 12 toggle, 13 select menu, 14 textarea, 15 menu, 16 dialog, 17 tooltip, 18 badge, 19 card, 20 table, 21 combobox
+uniform int uKind;          // 0 button, 1 slider, 2 switch, 3 tabs, 4 progress, 5 toast, 6 field, 7 disclosure, 8 radios, 9 meter, 10 checkbox, 11 select, 12 toggle, 13 select menu, 14 textarea, 15 menu, 16 dialog, 17 tooltip, 18 badge, 19 card, 20 table, 21 combobox, 22 number, 23 code, 24 search, 25 date, 26 time, 27 color, 28 filedrop, 29 range
 uniform float uTime;        // advances only while this pool is active
 uniform float uFlowPhase;   // slider current advection (radians-ish)
 uniform float uCurrent;     // 0..1 recent interaction strength
@@ -107,6 +107,7 @@ uniform float uFocus;       // 0..1 active lens centre x (tabs, radios, toggle, 
 uniform float uFocusY;      // 0..1 active lens centre y from the top (textarea caret line, table row, row portals); 0.5 neutral
 uniform float uIndeterminate;// 1 while a progress bar has no known value
 uniform float uZone;        // 0 optimum, 1 suboptimum, 2 poor (meter)
+uniform vec2 uRange;        // 0..1 thumb positions of the dual-thumb range (lo, hi)
 uniform float uAlpha;       // 0..1 pool presence (toast hides by fading)
 uniform vec3 uTint;         // depth multiply tint (0..1 RGB, from the active theme)
 uniform vec3 uDeep;         // deep-water mix colour
@@ -122,14 +123,14 @@ vec3 hiSoft() { return uHi * vec3(0.933, 1.0, 0.99); }
 vec3 hiCaustic() { return uHi * vec3(0.87, 1.0, 0.97); }
 
 float shapeRadius(vec2 halfP) {
-  if (uKind == 13) return min(24.0, min(halfP.x, halfP.y));
+  if (uKind == 13 || uKind == 28) return min(24.0, min(halfP.x, halfP.y));
   if (uKind == 14 || uKind == 19) return min(26.0, min(halfP.x, halfP.y));
   if (uKind == 20) return min(24.0, min(halfP.x, halfP.y));
   return halfP.y;
 }
 
 float sdPoolShape(vec2 p, vec2 halfP) {
-  if (uKind == 13 || uKind == 14 || uKind == 19 || uKind == 20) {
+  if (uKind == 13 || uKind == 14 || uKind == 19 || uKind == 20 || uKind == 28) {
     return sdRoundBox(p, halfP, shapeRadius(halfP));
   }
   return sdCapsule(p, halfP);
@@ -233,7 +234,7 @@ void main() {
 
   // --- tint by depth: clear at the rim, deeper teal in the middle --------
   float deep = smoothstep(0.0, 1.0, depth);
-  float fill = clamp(uFill, 0.0, 1.0);
+  float fill = (uKind == 29) ? 0.0 : clamp(uFill, 0.0, 1.0);
   float fromBottom = clamp(0.5 - vRel.y / uPoolSize.y, 0.0, 1.0);
   float fromLeft = clamp(vRel.x / uPoolSize.x + 0.5, 0.0, 1.0);
   // Every vessel fills bottom-up except the progress bar, which fills left -> right:
@@ -282,9 +283,16 @@ void main() {
   if (uKind == 19) deepAmt = max(deepAmt, 0.58);
   if (uKind == 20) deepAmt = max(deepAmt, 0.64);
   if (uKind == 21) deepAmt = max(deepAmt, 0.5);
+  if (uKind == 22) deepAmt = max(deepAmt, 0.5);
+  if (uKind == 23) deepAmt = max(deepAmt, 0.5);
+  if (uKind == 24) deepAmt = max(deepAmt, 0.5);
+  if (uKind == 25) deepAmt = max(deepAmt, 0.5);
+  if (uKind == 26) deepAmt = max(deepAmt, 0.5);
+  if (uKind == 27) deepAmt = max(deepAmt, 0.5);
+  if (uKind == 28) deepAmt = max(deepAmt, 0.56);
   // Pools that carry text keep their highlights quieter so labels stay legible
   // under the scrim without draining the colour out of the water.
-  float textQuiet = (uKind == 0 || uKind == 3 || uKind == 5 || uKind == 6 || uKind == 7 || uKind == 8 || uKind == 11 || uKind == 12 || uKind == 13 || uKind == 14 || uKind == 15 || uKind == 16 || uKind == 17 || uKind == 18 || uKind == 19 || uKind == 20 || uKind == 21) ? 1.0 : 0.0;
+  float textQuiet = (uKind == 0 || uKind == 3 || uKind == 5 || uKind == 6 || uKind == 7 || uKind == 8 || uKind == 11 || uKind == 12 || uKind == 13 || uKind == 14 || uKind == 15 || uKind == 16 || uKind == 17 || uKind == 18 || uKind == 19 || uKind == 20 || uKind == 21 || uKind == 22 || uKind == 23 || uKind == 24 || uKind == 25 || uKind == 26 || uKind == 27 || uKind == 28) ? 1.0 : 0.0;
 
   vec3 col = refr;
   col *= mix(vec3(1.0), uTint, deepAmt * 0.66);
@@ -528,6 +536,85 @@ void main() {
     col += hiSoft() * lens * (0.035 + 0.16 * uCurrent);
     float streak = pow(max(0.0, 1.0 - abs(sin(luv.x * aspect * 6.2 - uFlowPhase * 1.3 + luv.y * 3.0))), 12.0);
     col += hiSoft() * streak * (0.012 + 0.18 * uCurrent);
+  }
+
+  // --- number stepper: level swell and stepping current ---------------------
+  if (uKind == 22) {
+    float nx = (luv.x - 0.5) * aspect;
+    float swell = exp(-nx * nx * 1.6) * (0.6 + 0.4 * sin(luv.x * aspect * 3.2 - uFlowPhase * 1.6));
+    col += hiSoft() * swell * (0.03 + 0.15 * uCurrent);
+    float streak = pow(max(0.0, 1.0 - abs(sin(luv.y * 4.8 + luv.x * aspect * 2.4 - uFlowPhase * 1.4))), 12.0);
+    col += hiSoft() * streak * (0.012 + 0.2 * uCurrent);
+  }
+
+  // --- one-time code: active-cell lens and fill streak ----------------------
+  if (uKind == 23) {
+    float cx = (luv.x - uFocus) * aspect;
+    float lens = exp(-cx * cx * 6.0);
+    col += hiSoft() * lens * (0.05 + 0.2 * uCurrent);
+    float streak = pow(max(0.0, 1.0 - abs(sin(luv.x * aspect * 5.4 - uFlowPhase * 1.4 + luv.y * 2.6))), 12.0);
+    col += hiSoft() * streak * (0.012 + 0.2 * uCurrent);
+  }
+
+  // --- search: caret lens plus a magnifier ring -----------------------------
+  if (uKind == 24) {
+    float sx2 = (luv.x - uFocus) * aspect;
+    float lens = exp(-sx2 * sx2 * 5.0);
+    col += hiSoft() * lens * (0.035 + 0.16 * uCurrent);
+    vec2 mv = (luv - vec2(uFocus, 0.5)) * vec2(aspect, 1.0);
+    float ring = smoothstep(0.05, 0.0, abs(length(mv) - 0.3));
+    col += hiSoft() * ring * (0.012 + 0.09 * uCurrent);
+  }
+
+  // --- date picker: a gentle calendar wash and hovered-day lens ------------
+  if (uKind == 25) {
+    float dy = luv.y - uFocus;
+    float band = exp(-dy * dy * 34.0) * (0.78 + 0.22 * exp(-pow((luv.x - 0.5) * 1.6, 2.0)));
+    col += hiSoft() * band * (0.035 + 0.15 * uCurrent);
+    float streak = pow(max(0.0, 1.0 - abs(sin(luv.y * aspect * 5.0 + luv.x * 2.0 - uFlowPhase * 1.2))), 12.0);
+    col += hiSoft() * streak * (0.006 + 0.04 * uCurrent);
+  }
+
+  // --- time picker: clock ring plus an active hand --------------------------
+  if (uKind == 26) {
+    vec2 tv = (luv - vec2(0.5, 0.5)) * vec2(aspect, 1.0);
+    float rr = length(tv);
+    float ringT = smoothstep(0.07, 0.0, abs(rr - 0.36)) * 0.5;
+    col += hiSoft() * ringT * (0.03 + 0.12 * uCurrent);
+    float hand = smoothstep(0.05, 0.0, abs(luv.y - uFocus)) * (0.6 + 0.4 * exp(-pow((luv.x - 0.5) * 1.8, 2.0)));
+    col += hiSoft() * hand * (0.03 + 0.15 * uCurrent);
+  }
+
+  // --- colour picker: a swatch bead and row sheen ---------------------------
+  if (uKind == 27) {
+    float kx = (luv.x - 0.26) * aspect;
+    float ky = luv.y - 0.5;
+    float bead = exp(-kx * kx * 9.0 - ky * ky * 9.0);
+    col += hiSoft() * bead * (0.06 + 0.22 * uCurrent);
+    float grid = pow(max(0.0, 1.0 - abs(sin(luv.y * 4.6 - uFocusY * 3.0))), 12.0);
+    col += hiSoft() * grid * (0.006 + 0.05 * uCurrent);
+  }
+
+  // --- file drop: concentric drop rings from the centre ---------------------
+  if (uKind == 28) {
+    vec2 fv = (luv - vec2(0.5, 0.56)) * vec2(aspect, 1.0);
+    float rr = length(fv);
+    float rings = pow(max(0.0, 1.0 - abs(sin(rr * 15.0 - uTime * 5.5 - uFlowPhase * 1.2))), 9.0);
+    col += hiMix(0.25) * rings * (0.05 + 0.42 * uCurrent) * smoothstep(1.2, 0.05, rr);
+  }
+
+  // --- dual-thumb range: a glowing band between the two thumbs --------------
+  if (uKind == 29) {
+    float a = clamp(min(uRange.x, uRange.y), 0.0, 1.0);
+    float b = clamp(max(uRange.x, uRange.y), 0.0, 1.0);
+    float inBand = smoothstep(a - 0.02, a + 0.02, luv.x) * (1.0 - smoothstep(b - 0.02, b + 0.02, luv.x));
+    float bandY = exp(-pow((luv.y - 0.5) * 4.2, 2.0));
+    col += hiSoft() * bandY * inBand * (0.06 + 0.2 * uCurrent);
+    float edgeA = smoothstep(0.035, 0.0, abs(luv.x - a)) + smoothstep(0.035, 0.0, abs(luv.x - b));
+    col += hiMix(0.3) * edgeA * bandY * (0.08 + 0.22 * uCurrent);
+    float hx = (luv.x - uFocus) * aspect;
+    float lens = exp(-hx * hx * 14.0) * exp(-pow((luv.y - 0.5) * 3.2, 2.0));
+    col += hiSoft() * lens * (0.09 + 0.26 * uCurrent);
   }
 
   // --- button hover: a meniscus ring, a soft centre and a small glint ------

@@ -84,8 +84,16 @@ EXPECTED_COMPONENTS = [
     ("card", "19", "Card"),
     ("table", "20", "Table"),
     ("combobox", "21", "Combobox"),
+    ("number", "22", "Number stepper"),
+    ("one-time-code", "23", "One-time code"),
+    ("search", "24", "Search"),
+    ("date-picker", "25", "Date picker"),
+    ("time-picker", "26", "Time picker"),
+    ("colour-picker", "27", "Colour picker"),
+    ("file-drop", "28", "File drop"),
+    ("dual-range", "29", "Dual-thumb range"),
 ]
-EXPECTED_LAUNCH = ("launch", "22", "Launch")
+EXPECTED_LAUNCH = ("launch", "30", "Launch")
 EXPECTED_GUIDES = [
     ("getting-started", "/docs/", "Getting started"),
     ("themes", "/docs/themes/", "Themes"),
@@ -93,7 +101,15 @@ EXPECTED_GUIDES = [
     ("browser-support", "/docs/browser-support/", "Browser support"),
 ]
 EXPECTED_SIDEBAR_GROUPS = ["Demo", "Get started", "Components"]
-SLUG_KIND = {"toggle-group": "toggle"}
+SLUG_KIND = {
+    "toggle-group": "toggle",
+    "one-time-code": "code",
+    "date-picker": "date",
+    "time-picker": "time",
+    "colour-picker": "color",
+    "file-drop": "filedrop",
+    "dual-range": "range",
+}
 
 
 def kind_of(slug: str) -> str:
@@ -111,6 +127,8 @@ KIND_INDEX = {
     "select": 11, "toggle": 12, PORTAL_KIND: 13,
     "textarea": 14, "menu": 15, "dialog": 16, "tooltip": 17, "badge": 18,
     "card": 19, "table": 20, "combobox": 21,
+    "number": 22, "code": 23, "search": 24, "date": 25, "time": 26,
+    "color": 27, "filedrop": 28, "range": 29,
 }
 INDEX_KIND = {v: k for k, v in KIND_INDEX.items()}
 
@@ -168,22 +186,32 @@ EXPECTED_SCRIMS = {
     "card": 62,
     "table": 62,
     "combobox": 66,
+    "number": 66,
+    "code": 66,
+    "search": 66,
+    "date": 66,
+    "time": 66,
+    "color": 66,
+    "filedrop": 66,
 }
 TEXT_KINDS = set(EXPECTED_SCRIMS)
 FOCUS_KINDS = {
     "button", "slider", "switch", "tabs", "field", "disclosure", "radios", "checkbox",
     "select", "toggle", "textarea", "menu", "dialog", "tooltip", "combobox", "table", "card",
+    "number", "code", "search", "date", "time", "color", "filedrop", "range",
 }
 CSS_FILL_KINDS = [
     "switch", "tabs", "progress", "toast", "field", "disclosure",
     "radios", "meter", "checkbox", "select", "toggle", "selectmenu",
     "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox",
+    "number", "code", "search", "date", "time", "color", "filedrop", "range",
 ]
 INTERACTIVE_KINDS = {
     "button", "slider", "switch", "tabs", "field", "radios", "disclosure", "checkbox",
     "select", "toggle", "textarea", "menu", "dialog", "tooltip", "combobox", "table",
+    "number", "code", "search", "date", "time", "color", "filedrop", "range",
 }
-SHADER_ACCENT_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+SHADER_ACCENT_INDICES = list(range(0, 10)) + list(range(11, 30))
 SHADER_PLAIN_INDICES = [10]  # checkbox keeps the plain shape/tint path
 
 EXPECTED_FILL_CONST = {
@@ -204,6 +232,14 @@ EXPECTED_FILL_CONST = {
     "WF_DIALOG_FILL": {"closed": 0.42, "open": 0.90},
     "WF_TOOLTIP_FILL": {"trigger": 0.48, "bubble": 0.62},
     "WF_COMBOBOX_FILL": {"empty": 0.24, "minLen": 0, "fullLen": 24, "span": 0.72},
+    "WF_NUMBER_FILL": {"base": 0.16, "span": 0.76},
+    "WF_CODE_FILL": {"base": 0.22, "span": 0.70},
+    "WF_SEARCH_FILL": {"empty": 0.24, "minLen": 0, "fullLen": 24, "span": 0.72},
+    "WF_DATE_FILL": {"empty": 0.24, "span": 0.62},
+    "WF_TIME_FILL": {"empty": 0.24, "span": 0.62},
+    "WF_COLOR_FILL": 0.56,
+    "WF_FILEDROP_FILL": {"base": 0.18, "span": 0.74},
+    "WF_RANGE_FILL": {"min": 0.0, "max": 1.0},
 }
 
 # Browser fill math mirror (docs/style-contract.md section 5.3).
@@ -229,6 +265,14 @@ FILLS = {
     "tooltip": {"trigger": 0.48, "bubble": 0.62},
     "table": {"fill": 0.34},
     "combobox": {"empty": 0.24, "fullLen": 24, "span": 0.72},
+    "number": {"base": 0.16, "span": 0.76},
+    "code": {"base": 0.22, "span": 0.70},
+    "search": {"empty": 0.24, "fullLen": 24, "span": 0.72},
+    "date": {"empty": 0.24, "span": 0.62},
+    "time": {"empty": 0.24, "span": 0.62},
+    "color": 0.56,
+    "filedrop": {"base": 0.18, "span": 0.74},
+    "range": {"min": 0.0, "max": 1.0},
 }
 
 # Owner-frozen decisions (docs/style-contract.md section 9.5) — do not retune.
@@ -261,6 +305,14 @@ AXE_EXPECTED_TAGS = {
     "card": "ARTICLE",
     "table": "TABLE",
     "combobox": "INPUT",
+    "number": "INPUT",
+    "code": "DIV",
+    "search": "INPUT",
+    "date": "INPUT",
+    "time": "INPUT",
+    "color": "INPUT",
+    "filedrop": "INPUT",
+    "range": "DIV",
 }
 
 UA_ANDROID = (
@@ -1446,7 +1498,14 @@ def mount_snapshot(page, kind):
           const el = pool.querySelector('[data-water]');
           const layers = Array.from(pool.querySelectorAll('.wf-css-surface, .wf-css-fill, .wf-thumb, .wf-switch__thumb, .wf-tab-indicator, .wf-radio-indicator, .wf-check__mark'));
           const badLayers = layers.filter((l) => l.getAttribute('aria-hidden') !== 'true' || (l.tabIndex !== undefined && l.tabIndex >= 0)).length;
-          const readoutsMounted = Array.from(root.querySelectorAll('[data-water-ui]')).filter((x) => x.closest('.wf-pool') && !x.classList.contains('wf-pool')).length;
+          // Generated pool parts (number step buttons, search clear/meta, the
+          // colour hex field, the file-drop card, range thumbs) carry
+          // data-water-ui so the snapshot skips them and always use a wf- class;
+          // only authored readouts (no wf- class) count as mistakenly mounted.
+          const readoutsMounted = Array.from(root.querySelectorAll('[data-water-ui]')).filter((x) => {
+            if (!x.closest('.wf-pool') || x.classList.contains('wf-pool')) return false;
+            return !Array.from(x.classList).some((c) => c.startsWith('wf-'));
+          }).length;
           let name = '';
           let tag = el ? el.tagName : null;
           if (el) {
@@ -1982,6 +2041,14 @@ FOCUS_TARGETS = {
     "combobox": '#page .wf-pool[data-water-kind="combobox"] > [data-water]',
     "table": '#page .wf-pool[data-water-kind="table"] .wf-table__scroller',
     "card": '#page .wf-pool[data-water-kind="card"] a[href]',
+    "number": '#page .wf-pool[data-water-kind="number"] > [data-water]',
+    "code": '#page .wf-pool[data-water-kind="code"] > [data-water] input',
+    "search": '#page .wf-pool[data-water-kind="search"] > [data-water]',
+    "date": '#page .wf-pool[data-water-kind="date"] > [data-water]',
+    "time": '#page .wf-pool[data-water-kind="time"] > [data-water]',
+    "color": '#page .wf-pool[data-water-kind="color"] > [data-water]',
+    "filedrop": '#page .wf-pool[data-water-kind="filedrop"] > [data-water]',
+    "range": '#page .wf-pool[data-water-kind="range"] > [data-water] input[type="range"]',
 }
 
 
