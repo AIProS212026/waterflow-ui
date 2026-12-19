@@ -105,6 +105,8 @@ export const HERO_FRAME_INNER = `    <header class="masthead" data-water-ui>
     </button>
     <p class="hint hint--button" id="button-hint" data-water-ui>PRESS TO FILL <span>·</span> SWIPE FOR A WAKE</p>
 
+    <p class="hero-links"><a class="hero-links__link" href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a><span class="hero-links__dot" aria-hidden="true">·</span><a class="hero-links__link" href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer">Author <span aria-hidden="true">↗</span></a><span class="hero-links__dot" aria-hidden="true">·</span><a class="hero-links__link" href="mailto:Maplemule10001@gmail.com">Email</a></p>
+
     <div class="tide-band" aria-hidden="true"></div>
 `;
 

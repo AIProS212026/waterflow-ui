@@ -2545,7 +2545,8 @@ def section_keyboard(browser, browser_name, target):
             # here like the other heading anchors.
             stops = []
             slider_anchor = []
-            for _ in range(50):
+            hero_link_stops = []
+            for _ in range(60):
                 info = page.evaluate(
                     "() => { const a = document.activeElement; return { tag: a ? a.tagName : '', id: a ? (a.id || '') : '', "
                     "cls: a ? String(a.className || '') : '', href: a ? (a.getAttribute('href') || '') : '', "
@@ -2557,9 +2558,18 @@ def section_keyboard(browser, browser_name, target):
                     slider_anchor.append(info["href"])
                     page.keyboard.press("Tab")
                     continue
+                if info["tag"] == "A" and "hero-links__link" in info["cls"]:
+                    hero_link_stops.append({"href": info["href"], "text": info["text"]})
+                    page.keyboard.press("Tab")
+                    continue
                 stops.append(info)
                 page.keyboard.press("Tab")
             link_stops = [s for s in stops if s["tag"] == "A" and "site-index__link" in s["cls"]]
+            want_hero_links = [
+                ("https://github.com/AIProS212026/waterflow-ui", "GitHub repository \u2197"),
+                ("https://github.com/AIProS212026", "Author \u2197"),
+                ("mailto:Maplemule10001@gmail.com", "Email"),
+            ]
             if browser_name in ("chromium", "firefox"):
                 stops_ok = (
                     len(stops) == 44
@@ -2571,18 +2581,20 @@ def section_keyboard(browser, browser_name, target):
                     and stops[-1]["tag"] == "A" and "stage__docs-link" in stops[-1]["cls"]
                     and stops[-1]["href"] == "/docs/slider/" and stops[-1]["text"] == "Slider page \u2192"
                     and slider_anchor == ["#current"]
+                    and [(h["href"], h["text"]) for h in hero_link_stops] == want_hero_links
                 )
-                stop_names = "home link, jump select, active Components tab, thirty-nine component links, the LiquidGlass credit, the Slider page link and the slider copy-link handle"
+                stop_names = "the hero's GitHub repository, Author and Email links, the home link, jump select, active Components tab, thirty-nine component links, the LiquidGlass credit, the Slider page link and the slider copy-link handle"
             else:
                 stops_ok = (
                     len(stops) == 2
                     and stops[0]["tag"] == "SELECT" and stops[0]["id"] == "site-jump"
                     and stops[1]["tag"] == "BUTTON" and stops[1]["id"] == "site-tab-components"
                     and slider_anchor == []
+                    and hero_link_stops == []
                 )
-                stop_names = "the jump select and the active Components tab (WebKit skips anchors)"
+                stop_names = "the jump select and the active Components tab (WebKit skips anchors, including the hero project links)"
             check(checks, f"Tab walks the site index before the slider — {stop_names}",
-                  stops_ok, [{"tag": s["tag"], "id": s["id"], "cls": s["cls"], "href": s["href"]} for s in stops] + [{"sliderAnchor": slider_anchor}])
+                  stops_ok, [{"tag": s["tag"], "id": s["id"], "cls": s["cls"], "href": s["href"]} for s in stops] + [{"sliderAnchor": slider_anchor}, {"heroLinks": hero_link_stops}])
             site_nav = page.evaluate(
                 """() => { const n = document.querySelector('#site-index nav'); if (!n) return null;
                     const links = Array.from(n.querySelectorAll('a.site-index__link'));
@@ -4140,6 +4152,10 @@ LAYOUT_JS = """
     dockMaxW: dockEl ? getComputedStyle(dockEl).maxWidth : null,
     activeChip: activeChip ? { bg: getComputedStyle(activeChip).backgroundColor, border: getComputedStyle(activeChip).borderColor, color: getComputedStyle(activeChip).color } : null,
     activeSw: activeSw ? { bg: getComputedStyle(activeSw).backgroundColor, border: getComputedStyle(activeSw).borderColor, shadow: getComputedStyle(activeSw).boxShadow, w: activeSw.getBoundingClientRect().width, h: activeSw.getBoundingClientRect().height } : null,
+    heroLinks: Array.from(document.querySelectorAll('.hero-links__link')).map((a) => {
+      const r = a.getBoundingClientRect();
+      return { href: a.getAttribute('href'), text: a.textContent.replace(/\\s+/g, ' ').trim(), h: r.height, w: r.width };
+    }),
   };
   const d = window.__wf.debug();
   return {
@@ -4288,16 +4304,19 @@ def section_layout(browser, browser_name, target):
                   {"ratio": round(sw_ratio, 2), "swatch": rv["activeSw"], "chip": rv["activeChip"]})
             band = rv["heroBand"]
             btn_pool = next((p for p in info["pools"] if p["kind"] == "button"), None)
-            check(checks, "390 px: hero striped graphic band sits behind the Dive in button, the eyebrow uses text-wrap: balance, and the blank cream gap below the tide band is trimmed",
+            check(checks, "390 px: hero striped graphic band sits behind the Dive in button, the eyebrow uses text-wrap: balance, the hero project links (GitHub repository, Author, Email) are real 44 px tab stops, and the blank cream gap below the tide band is trimmed",
                   band is not None and btn_pool is not None
                   and band["width"] >= info["root"]["width"] - 2 and band["height"] >= 40
                   and "gradient" in (rv["heroBandBg"] or "").lower()
                   and band["top"] <= btn_pool["top"] + 2 and band["bottom"] >= btn_pool["bottom"] - 2
                   and rv["factWrap"] == "balance"
                   and rv["factText"] == "THIRTY-EIGHT LIVE CONTROLS \u00b7 EIGHT THEMES \u00b7 ONE WEBGL2 CANVAS"
+                  and [(h["href"], h["text"]) for h in rv["heroLinks"]] == HERO_PROJECT_LINKS
+                  and all(h["h"] >= 44 and h["w"] > 0 for h in rv["heroLinks"])
                   and rv["heroStage"] is not None and rv["tide"] is not None
                   and 0 <= rv["heroStage"]["bottom"] - rv["tide"]["bottom"] <= 40,
                   {"band": band, "button": btn_pool, "bg": rv["heroBandBg"], "factWrap": rv["factWrap"],
+                   "heroLinks": rv["heroLinks"],
                    "gap": (rv["heroStage"]["bottom"] - rv["tide"]["bottom"]) if rv["tide"] else None})
             check(checks, "390 px: toast dock sits above the theme dock without overlap",
                   toast is not None and dock is not None and toast["bottom"] <= dock["top"] - 4,
@@ -4307,7 +4326,7 @@ def section_layout(browser, browser_name, target):
             col_bottom = page.evaluate("""() => {
               const dockRect = document.querySelector('#theme-dock').getBoundingClientRect();
               let textBottom = -Infinity;
-              for (const el of document.querySelectorAll('.colophon__brand, .colophon__meta, .colophon__copy')) {
+              for (const el of document.querySelectorAll('.colophon__brand, .colophon__meta, .colophon__copy, .colophon__links')) {
                 const range = document.createRange();
                 range.selectNodeContents(el);
                 const r = range.getBoundingClientRect();
@@ -4515,6 +4534,27 @@ def section_layout(browser, browser_name, target):
                       and siD["box"]["left"] >= infoD["root"]["left"] - 1
                       and siD["box"]["right"] <= infoD["root"]["right"] + 1,
                       {"nav": nd, "siteIndex": siD, "root": infoD["root"]})
+                rvD = infoD["review"]
+                dockD = lay["dock"]
+                btnsD = lay["dockButtons"]
+                in_dock = all(b["left"] >= dockD["left"] - 1 and b["right"] <= dockD["right"] + 1
+                              and b["top"] >= dockD["top"] - 1 and b["bottom"] <= dockD["bottom"] + 1 for b in btnsD)
+                check(checks, f"{vw} px: the eight-theme dock is a vertical rail in the reserved right gutter — clear of the page column (left edge at or right of the column's right edge + 4 px) and the viewport edge, all 8 chips at least 44×44 inside it, and the hero shows the three project links as 44 px targets",
+                      dockD is not None and dockD["left"] >= infoD["root"]["right"] + 4
+                      and dockD["right"] <= infoD["innerWidth"] - 1
+                      and dockD["top"] >= 0 and dockD["bottom"] <= infoD["innerHeight"] + 1
+                      and dockD["width"] <= 72
+                      and len(btnsD) == len(THEMES) and in_dock
+                      and sorted(b["theme"] for b in btnsD) == sorted(THEMES)
+                      and all(b["width"] >= 44 and b["height"] >= 44 for b in btnsD)
+                      and [(h["href"], h["text"]) for h in rvD["heroLinks"]] == HERO_PROJECT_LINKS
+                      and all(h["h"] >= 44 and h["w"] > 0 for h in rvD["heroLinks"]),
+                      {"dock": dockD, "rootRight": infoD["root"]["right"], "innerWidth": infoD["innerWidth"],
+                       "chips": [(b["theme"], round(b["width"], 1), round(b["height"], 1)) for b in btnsD],
+                       "heroLinks": rvD["heroLinks"]})
+                check(checks, f"{vw} px: the theme rail does not cover the footer (the colophon column ends left of the rail)",
+                      lay["colophon"]["right"] <= dockD["left"] - 4,
+                      {"colophon": lay["colophon"], "dock": dockD})
             else:
                 check(checks, f"{vw} px: plain article uses a wider centred column with larger type",
                       lay["post"]["width"] >= 820 and lay["post"]["width"] <= 880
@@ -9881,6 +9921,19 @@ NAV_COMPONENT_HREFS = ["/docs/" + page_slug(kind) + "/" for kind in DOC_KINDS]
 NAV_COMPONENT_NAMES = [doc_name(kind) for kind in DOC_KINDS]
 NAV_ALL_LINK_HREFS = NAV_GUIDE_HREFS + NAV_COMPONENT_HREFS
 NAV_ALL_LINK_NAMES = NAV_GUIDE_NAMES + NAV_COMPONENT_NAMES
+# Project links repeated in the demo hero, the demo colophon and every docs footer.
+HERO_PROJECT_LINKS = [
+    ("https://github.com/AIProS212026/waterflow-ui", "GitHub repository \u2197"),
+    ("https://github.com/AIProS212026", "Author \u2197"),
+    ("mailto:Maplemule10001@gmail.com", "Email"),
+]
+FOOTER_PROJECT_LINKS = HERO_PROJECT_LINKS
+PROJECT_LINK_HREFS = {href for href, _ in HERO_PROJECT_LINKS}
+DEMO_COLOPHON_SITE_LINKS = [
+    ("/docs/", "Documentation"),
+    ("/examples/plain.html", "Plain example"),
+    ("#site-index", "Site index"),
+]
 
 DEMO_DOCS_JS = r'''
 () => {
@@ -10106,6 +10159,8 @@ DRAWER_JS = r'''
     toc: rect(document.querySelector('.doc-toc')),
     tocDisplay: document.querySelector('.doc-toc') ? cs(document.querySelector('.doc-toc')).display : null,
     dock: rect(dock), dockZ: dock ? cs(dock).zIndex : null, dockHit,
+    bodyPadRight: cs(document.body).paddingRight,
+    htmlClientWidth: document.documentElement.clientWidth,
     active: document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : null,
   };
 }
@@ -10244,6 +10299,15 @@ PAGE_INFO_JS = r'''
   }));
   const pager = q('.doc-pager');
   const tocEl = q('.doc-toc');
+  const heroLinks = qa('.hero-links__link').map((a) => {
+    const r = a.getBoundingClientRect();
+    return { href: a.getAttribute('href'), text: text(a), h: r.height, w: r.width, target: a.getAttribute('target'), rel: a.getAttribute('rel') || '' };
+  });
+  const footerLinks = qa('.colophon a, .doc-footer a').map((a) => {
+    const r = a.getBoundingClientRect();
+    return { href: a.getAttribute('href'), text: text(a), h: r.height, w: r.width };
+  });
+  const root = q('.colophon') || q('.doc-footer');
   return {
     url: location.pathname, innerWidth: window.innerWidth, innerHeight: window.innerHeight,
     scrollWidth: document.documentElement.scrollWidth,
@@ -10287,6 +10351,9 @@ PAGE_INFO_JS = r'''
       pools: demoIndexEl.querySelectorAll('.wf-pool').length,
     } : null,
     article: rect(q('.doc-article')),
+    pageBox: q('#page') ? rect(q('#page')) : null,
+    dockBox: q('#theme-dock') ? rect(q('#theme-dock')) : null,
+    bodyPadRight: getComputedStyle(document.body).paddingRight,
     breadcrumb: !!q('.doc-breadcrumb'),
     internal: Array.from(new Set(internal)),
     missingAnchors: Array.from(new Set(anchors.filter((h) => !ids.has(decodeURIComponent(h.slice(1)))))).slice(0, 5),
@@ -10306,6 +10373,9 @@ PAGE_INFO_JS = r'''
     useGrid: qa('.doc-use-grid').length, dlRows: qa('.doc-dl__row').length,
     guideArticle: !!q('.doc-article--guide'), prose: !!q('.doc-prose'),
     themeChips: qa('#theme-dock .theme-dock__btn').length,
+    hasDocFooter: !!q('.doc-footer'), hasColophon: !!q('.colophon'),
+    footerInPage: root ? !!root.closest('#page') : null,
+    heroLinks, footerLinks,
     preInPage: qa('#page pre').length, docCode: qa('.doc-code').length, docs: qa('.docs[data-doc]').length,
     refIndex: qa('#ref-index').length,
     bodyText: (document.body.innerText || '').slice(0, 30000),
@@ -10884,7 +10954,7 @@ def section_docs(browser, browser_name, target="demo"):
                "toggle": [nj3["toggleTag"], nj3["toggleHref"], nj3["toggleLabel"], tr], "navDisp": nj3["navDisp"]})
         check_console(checks, logs2, "docs phone select and no-JS: zero console errors")
 
-    # ---- desktop 1280: demo site index, card link, sidebar three-zone layout, static tabs + Select ----
+    # ---- desktop 1280: demo site index + rail, single-column docs (drawer at every width), static tabs + Select ----
     dlogs = []
     with open_page(browser, browser_name, viewport=(1280, 900), dpr=1, mobile=False, touch=False,
                    logs=dlogs, scenario="docs-desktop") as (ctx, page):
@@ -10923,13 +10993,16 @@ def section_docs(browser, browser_name, target="demo"):
             and all(l["rect"]["l"] >= pr["l"] - 1 and l["rect"]["r"] <= pr["r"] + 1
                     and l["rect"]["t"] >= pr["t"] - 1 and l["rect"]["b"] <= pr["b"] + 1
                     for l in dpanels[1]["links"])
-            and ddrawer["tag"] is None
+            and ddrawer["tag"] is None and ddrawer["bodyPadRight"] == "76px"
+            and ddrawer["dock"] is not None and ddrawer["dock"]["h"] > ddrawer["dock"]["w"]
+            and ddrawer["dock"]["r"] <= dinfo["innerWidth"] - 1
         )
-        check(checks, "docs desktop: at 1280 px the demo stays one full-width column — 36 kit cards in a single column, the site index stacking full-width Select, full-width Tabs and the one-column 39-link Components panel below them — with no code blocks, no drawer and no overflow",
+        check(checks, "docs desktop: at 1280 px the demo stays one full-width column — 36 kit cards in a single column, the site index stacking full-width Select, full-width Tabs and the one-column 39-link Components panel below them — with no code blocks, no drawer, no overflow, and the theme rail sitting in the reserved 76 px right gutter",
               desk_ok,
               {"scrollWidth": dinfo["scrollWidth"], "innerWidth": dinfo["innerWidth"],
                "kitCols": dinfo["kitCols"], "kitCount": dinfo["kitCount"],
-               "jump": jr, "tablist": tr, "panels": pr, "cols": len(cols), "drawer": ddrawer["tag"]})
+               "jump": jr, "tablist": tr, "panels": pr, "cols": len(cols), "drawer": ddrawer["tag"],
+               "bodyPadRight": ddrawer["bodyPadRight"], "dock": ddrawer["dock"]})
 
         page.evaluate("() => window.scrollTo(0, 0)")
         page.wait_for_timeout(220)
@@ -10952,6 +11025,9 @@ def section_docs(browser, browser_name, target="demo"):
         tidx = page.evaluate(SITE_INDEX_JS, "#docs-nav .site-index")
         tocnav = toastd["nav"] or {}
         t_art, t_toc = toastd["article"] or {}, toastd["tocBox"] or {}
+        t_toggle = tdrawer["toggle"] or {}
+        t_dock = tdrawer["dock"] or {}
+        t_footer_project = [(l["href"], l["text"]) for l in toastd["footerLinks"] if l["href"] in PROJECT_LINK_HREFS]
         toast_d_ok = (
             toastd["h1"] == [{"text": "Toast", "aria": None}] and toastd["title"] == "Toast — Waterflow UI"
             and tocnav.get("active") == ["/docs/toast/"] and tocnav.get("staticIndex") == "static"
@@ -10960,22 +11036,51 @@ def section_docs(browser, browser_name, target="demo"):
             and [t["selected"] for t in (tocnav.get("tabs") or [])] == ["false", "true"]
             and [p["hidden"] for p in (tocnav.get("panels") or [])] == [True, False]
             and [p["links"] for p in (tocnav.get("panels") or [])] == [4, 39]
-            and tdrawer["toggle"]["disp"] == "none" and tdrawer["panelVis"] == "visible"
-            and tdrawer["scrimDisp"] == "none" and tocnav.get("namesVisible") is True
-            and 180 <= tocnav["rect"]["w"] <= 260 and tocnav["rect"]["r"] <= t_art["l"] - 8
-            and t_art["r"] <= t_toc["l"] - 8 and t_toc["r"] <= toastd["innerWidth"] - 8
-            and t_toc.get("display") not in (None, "none")
+            and tdrawer["open"] == "false"
+            and t_toggle.get("disp") not in (None, "none") and t_toggle.get("expanded") == "false"
+            and t_toggle.get("rect", {}).get("w", 0) >= 44 and t_toggle.get("rect", {}).get("h", 0) >= 44
+            and tdrawer["panelVis"] == "hidden" and tdrawer["scrimVis"] == "hidden"
+            and tdrawer["scrimDisp"] not in (None, "none")
+            and tdrawer["tocDisplay"] == "none"
+            and tdrawer["bodyPadRight"] == "76px"
+            and t_art.get("w", 0) >= 1000 and t_art["r"] <= toastd["innerWidth"] - 76
+            and tdrawer["dock"] is not None and t_dock["l"] >= t_art["r"] + 4
+            and t_dock["r"] <= toastd["innerWidth"] - 1 and t_dock["t"] >= 0 and t_dock["b"] <= toastd["innerHeight"]
+            and t_dock["w"] <= 72 and t_dock["h"] > t_dock["w"]
             and tidx["visibleLinks"] == NAV_COMPONENT_HREFS and tidx["allLinks"] == NAV_ALL_LINK_HREFS
             and tidx["minVisibleLinkH"] >= 44 - 0.5
             and toastd["launchApi"] == "undefined" and toastd["launchOverlay"] is False
             and toastd["scrollWidth"] <= toastd["innerWidth"] + 1
+            and toastd["hasDocFooter"] is True
+            and t_footer_project == FOOTER_PROJECT_LINKS
+            and all(l["h"] >= 44 for l in toastd["footerLinks"] if l["href"] in PROJECT_LINK_HREFS)
         )
-        check(checks, "docs desktop: clicking the Toast card title opens /docs/toast/ in the three-zone layout — the named Site index sidebar left (220 px, Components open, /docs/toast/ current, 39 links >= 44 px), article middle, this-page TOC right, toggle hidden",
+        check(checks, "docs desktop: clicking the Toast card title opens /docs/toast/ in the single stacked column — the drawer stays closed (toggle visible, 44 px, aria-expanded=false), the TOC is hidden, the article is 1000+ px wide inside the reserved 76 px rail gutter, and the docs footer carries the repository, author and email links as 44 px targets",
               toast_d_ok,
               {"h1": toastd["h1"], "title": toastd["title"], "active": tocnav.get("active"), "select": tocnav.get("select"),
-               "tabs": tocnav.get("tabs"), "panels": tocnav.get("panels"), "namesVisible": tocnav.get("namesVisible"),
-               "navRect": tocnav.get("rect"), "article": t_art, "toc": t_toc, "toggle": tdrawer["toggle"]["disp"],
-               "panelVis": tdrawer["panelVis"], "visibleLinks": tidx["visibleLinks"], "minH": tidx["minVisibleLinkH"]})
+               "tabs": tocnav.get("tabs"), "panels": tocnav.get("panels"), "toggle": t_toggle,
+               "panelVis": tdrawer["panelVis"], "scrimVis": tdrawer["scrimVis"], "tocDisplay": tdrawer["tocDisplay"],
+               "article": t_art, "toc": t_toc, "dock": t_dock, "bodyPadRight": tdrawer["bodyPadRight"],
+               "footerProject": t_footer_project, "innerWidth": toastd["innerWidth"]})
+
+        page.wait_for_timeout(200)
+        shot(page, browser_name, "demo", "docs-1280-component-desktop.png")
+
+        page.locator("#docs-nav-toggle").click()
+        page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'true'", timeout=5000)
+        page.wait_for_timeout(300)
+        opened = page.evaluate(DRAWER_JS)
+        check(checks, "docs desktop: the topbar toggle opens the Site index drawer at 1280 px — panel visible over a visible scrim, the close button takes focus, the toggle reports aria-expanded=true, and the panel scrolls inside the window",
+              opened["open"] == "true" and opened["panelVis"] == "visible" and opened["scrimVis"] == "visible"
+              and opened["scrimDisp"] not in (None, "none")
+              and (opened["toggle"] or {}).get("expanded") == "true"
+              and opened["panel"] is not None and 180 <= opened["panel"]["w"] <= 360 and opened["panel"]["l"] >= -1
+              and opened["panelOverflowY"] in ("auto", "scroll")
+              and opened["closeDisp"] not in (None, "none") and opened["headDisp"] not in (None, "none")
+              and opened["active"] == "docs-nav-close",
+              {"open": opened["open"], "panelVis": opened["panelVis"], "scrimVis": opened["scrimVis"],
+               "panel": opened["panel"], "panelOverflowY": opened["panelOverflowY"], "toggle": opened["toggle"],
+               "active": opened["active"], "closeDisp": opened["closeDisp"], "headDisp": opened["headDisp"]})
 
         page.locator('#docs-nav a.site-index__link[href="/docs/switch/"]').click()
         page.wait_for_url("**/docs/switch/", timeout=10000)
@@ -10985,6 +11090,9 @@ def section_docs(browser, browser_name, target="demo"):
         swi = page.evaluate(SITE_INDEX_JS, "#docs-nav .site-index")
         swnav = sw["nav"] or {}
         sw_art, sw_toc = sw["article"] or {}, sw["tocBox"] or {}
+        sw_toggle = swd["toggle"] or {}
+        sw_dock = swd["dock"] or {}
+        sw_footer_project = [(l["href"], l["text"]) for l in sw["footerLinks"] if l["href"] in PROJECT_LINK_HREFS]
         sw_panels = swi["panels"]
         sw_cols = [c for c in (sw_panels[1]["ulCols"] or "").split(" ") if c]
         sw_ok = (
@@ -10995,13 +11103,13 @@ def section_docs(browser, browser_name, target="demo"):
             and [t["selected"] for t in (swnav.get("tabs") or [])] == ["false", "true"]
             and [p["hidden"] for p in (swnav.get("panels") or [])] == [True, False]
             and sw["launchApi"] == "undefined" and sw["launchOverlay"] is False
-            and swd["toggle"]["disp"] == "none" and swd["panelVis"] == "visible"
-            and swd["scrimDisp"] == "none" and swd["navOverflowY"] in ("auto", "scroll")
-            and swnav.get("namesVisible") is True
-            and 180 <= swnav["rect"]["w"] <= 260 and swnav["rect"]["r"] <= sw_art["l"] - 8
-            and sw_art["r"] <= sw_toc["l"] - 8 and sw_toc["r"] <= sw["innerWidth"] - 8
-            and sw_toc.get("display") not in (None, "none")
-            and swnav["rect"]["h"] <= sw["innerHeight"] - 118
+            and swd["open"] == "false" and swd["panelVis"] == "hidden" and swd["scrimVis"] == "hidden"
+            and sw_toggle.get("disp") not in (None, "none") and sw_toggle.get("expanded") == "false"
+            and sw_toggle.get("rect", {}).get("w", 0) >= 44 and sw_toggle.get("rect", {}).get("h", 0) >= 44
+            and swd["tocDisplay"] == "none" and swd["bodyPadRight"] == "76px"
+            and sw_art.get("w", 0) >= 1000 and sw_art["r"] <= sw["innerWidth"] - 76
+            and swd["dock"] is not None and sw_dock["l"] >= sw_art["r"] + 4
+            and sw_dock["r"] <= sw["innerWidth"] - 1
             and sw["toc"] == ["#" + h for h in sw["h2s"]]
             and swi["allLinks"] == NAV_ALL_LINK_HREFS and swi["visibleLinks"] == NAV_COMPONENT_HREFS
             and swi["minVisibleLinkH"] >= 44 - 0.5
@@ -11011,15 +11119,19 @@ def section_docs(browser, browser_name, target="demo"):
             and all(l["rect"]["l"] >= swi["panelsRect"]["l"] - 1 and l["rect"]["r"] <= swi["panelsRect"]["r"] + 1
                     for l in sw_panels[1]["links"])
             and sw["scrollWidth"] <= sw["innerWidth"] + 1
+            and sw["hasDocFooter"] is True and sw_footer_project == FOOTER_PROJECT_LINKS
+            and all(l["h"] >= 44 for l in sw["footerLinks"] if l["href"] in PROJECT_LINK_HREFS)
         )
-        check(checks, "docs desktop: clicking the sidebar link opens /docs/switch/ in the three-zone layout — sticky 220 px Site index sidebar (Components open, /docs/switch/ current, 39 links), article middle, TOC right, toggle hidden, nav scrolls inside the viewport",
+        check(checks, "docs desktop: the drawer link opens /docs/switch/ in the single stacked column — the drawer closes on navigation (toggle visible, aria-expanded=false), the TOC stays hidden, the article is 1000+ px wide inside the 76 px rail gutter, the theme rail is clear of it, and the static 43-link index still marks /docs/switch/ current (Components open, 39 links >= 44 px)",
               sw_ok,
               {"h1": sw["h1"], "title": sw["title"], "active": swnav.get("active"), "select": swnav.get("select"),
-               "navRect": swnav.get("rect"), "article": sw_art, "toc": sw_toc, "tocDisplay": sw_toc.get("display"),
-               "namesVisible": swnav.get("namesVisible"), "overflow": swd["navOverflowY"],
-               "visibleLinks": swi["visibleLinks"], "minH": swi["minVisibleLinkH"], "cols": len(sw_cols)})
-        shot(page, browser_name, "demo", "docs-1280-component-desktop.png")
+               "toggle": sw_toggle, "panelVis": swd["panelVis"], "article": sw_art, "tocBox": sw_toc,
+               "dock": sw_dock, "visibleLinks": swi["visibleLinks"], "minH": swi["minVisibleLinkH"],
+               "cols": len(sw_cols), "footerProject": sw_footer_project})
 
+        page.locator("#docs-nav-toggle").click()
+        page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'true'", timeout=5000)
+        page.wait_for_timeout(300)
         page.locator("#docs-nav-tab-guides").click()
         page.wait_for_function(
             "() => document.querySelector('#docs-nav-tab-guides').getAttribute('aria-selected') === 'true' "
@@ -11034,7 +11146,7 @@ def section_docs(browser, browser_name, target="demo"):
             timeout=5000)
         page.wait_for_timeout(200)
         sw_comp = page.evaluate(SITE_INDEX_JS, "#docs-nav .site-index")
-        check(checks, "docs desktop: the sidebar Tabs switch the static index between Get started (4 links) and Components (39 links) without leaving /docs/switch/, keeping /docs/switch/ selected",
+        check(checks, "docs desktop: inside the open drawer the Tabs switch the static index between Get started (4 links) and Components (39 links) without leaving /docs/switch/, keeping /docs/switch/ selected",
               sw_guides["visibleLinks"] == NAV_GUIDE_HREFS
               and [p["hidden"] for p in sw_guides["panels"]] == [False, True]
               and sw_guides["minVisibleLinkH"] >= 44 - 0.5
@@ -11047,6 +11159,19 @@ def section_docs(browser, browser_name, target="demo"):
                "components": sw_comp["visibleLinks"], "compHidden": [p["hidden"] for p in sw_comp["panels"]],
                "select": sw_comp["select"]["value"]})
 
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'false'", timeout=5000)
+        page.wait_for_timeout(260)
+        esc = page.evaluate(DRAWER_JS)
+        check(checks, "docs desktop: Escape closes the drawer and returns focus to the topbar toggle",
+              esc["open"] == "false" and esc["panelVis"] == "hidden" and esc["scrimVis"] == "hidden"
+              and (esc["toggle"] or {}).get("expanded") == "false" and esc["active"] == "docs-nav-toggle",
+              {"open": esc["open"], "panelVis": esc["panelVis"], "scrimVis": esc["scrimVis"],
+               "active": esc["active"], "toggle": esc["toggle"]})
+
+        page.locator("#docs-nav-toggle").click()
+        page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'true'", timeout=5000)
+        page.wait_for_timeout(300)
         page.select_option("#docs-nav-jump", "/docs/api/")
         page.wait_for_url("**/docs/api/", timeout=10000)
         wait_plain(page)
@@ -11055,6 +11180,9 @@ def section_docs(browser, browser_name, target="demo"):
         apii = page.evaluate(SITE_INDEX_JS, "#docs-nav .site-index")
         apinav = api["nav"] or {}
         api_art, api_toc = api["article"] or {}, api["tocBox"] or {}
+        api_toggle = apid["toggle"] or {}
+        api_dock = apid["dock"] or {}
+        api_footer_project = [(l["href"], l["text"]) for l in api["footerLinks"] if l["href"] in PROJECT_LINK_HREFS]
         api_ok = (
             api["h1"] == [{"text": "API reference", "aria": None}] and api["title"] == "API reference — Waterflow UI"
             and apinav.get("active") == ["/docs/api/"]
@@ -11065,17 +11193,21 @@ def section_docs(browser, browser_name, target="demo"):
             and apii["visibleLinks"] == NAV_GUIDE_HREFS and apii["allLinks"] == NAV_ALL_LINK_HREFS
             and apii["minVisibleLinkH"] >= 44 - 0.5
             and apii["home"]["href"] == "/" and apii["home"]["current"] is None
-            and apinav.get("namesVisible") is True
-            and apid["toggle"]["disp"] == "none" and apid["panelVis"] == "visible"
-            and 180 <= apinav["rect"]["w"] <= 260 and apinav["rect"]["r"] <= api_art["l"] - 8
-            and api_art["r"] <= api_toc["l"] - 8 and api_toc["r"] <= api["innerWidth"] - 8
+            and apid["open"] == "false" and apid["panelVis"] == "hidden"
+            and api_toggle.get("disp") not in (None, "none") and api_toggle.get("expanded") == "false"
+            and apid["tocDisplay"] == "none" and apid["bodyPadRight"] == "76px"
+            and api_art.get("w", 0) >= 1000 and api_art["r"] <= api["innerWidth"] - 76
+            and apid["dock"] is not None and api_dock["l"] >= api_art["r"] + 4
+            and api["toc"] == ["#" + h for h in api["h2s"]]
             and api["scrollWidth"] <= api["innerWidth"] + 1
+            and api["hasDocFooter"] is True and api_footer_project == FOOTER_PROJECT_LINKS
         )
-        check(checks, "docs desktop: choosing API in the sidebar Select opens /docs/api/ with the Get started group active (4 links, /docs/api/ current, Select showing /docs/api/) and the three-zone layout intact",
+        check(checks, "docs desktop: choosing API in the drawer Select opens /docs/api/ with the Get started group active (4 links, /docs/api/ current, Select showing /docs/api/), the drawer closed again and the single stacked column (hidden TOC, 1000+ px article, reserved rail gutter) intact",
               api_ok,
               {"h1": api["h1"], "title": api["title"], "active": apinav.get("active"), "select": apinav.get("select"),
                "tabs": apinav.get("tabs"), "panels": apinav.get("panels"), "visibleLinks": apii["visibleLinks"],
-               "navRect": apinav.get("rect"), "article": api_art, "toc": api_toc})
+               "toggle": api_toggle, "panelVis": apid["panelVis"], "article": api_art, "tocDisplay": apid["tocDisplay"],
+               "dock": api_dock, "footerProject": api_footer_project})
         check_console(checks, dlogs, "docs desktop: zero console errors")
 
     return finish_section("docs", checks, t0, data, logs)
@@ -12780,12 +12912,51 @@ def section_pages(browser, browser_name, target="demo"):
                         and ht.get("label") == "Jump to the site index" and ht.get("disp") not in (None, "none")
                         and ht.get("w", 0) >= 44 and ht.get("h", 0) >= 44
                     )
-                    check(checks, f"{label}: demo has no drawer — a skip link to #page opens the page, its 43-link site index (live Select + Tabs, Components open, 39 links, 2 pools) sits in #page with the home link current and the masthead anchor pointing at #site-index",
-                          nav_ok,
-                          {"siteIndex": si, "heroToggle": ht, "skip": info["skip"]})
+                    hero_links_ok = (
+                        [(h["href"], h["text"]) for h in info["heroLinks"]] == HERO_PROJECT_LINKS
+                        and all(h["h"] >= 44 - 0.5 and h["w"] > 0 for h in info["heroLinks"])
+                        and all(h["target"] == "_blank" and "noopener" in h["rel"] and "noreferrer" in h["rel"] for h in info["heroLinks"][:2])
+                        and info["heroLinks"][2]["target"] is None
+                    )
+                    col_project = [(l["href"], l["text"]) for l in info["footerLinks"] if l["href"] in PROJECT_LINK_HREFS]
+                    col_site = [(l["href"], l["text"]) for l in info["footerLinks"] if l["href"] not in PROJECT_LINK_HREFS]
+                    col_ok = (
+                        info["hasColophon"] is True and info["hasDocFooter"] is False
+                        and info["footerInPage"] is True
+                        and len(info["footerLinks"]) == 6
+                        and col_project == FOOTER_PROJECT_LINKS
+                        and col_site == DEMO_COLOPHON_SITE_LINKS
+                        and all(l["h"] >= 44 - 0.5 and l["w"] > 0 for l in info["footerLinks"])
+                    )
+                    check(checks, f"{label}: demo has no drawer — a skip link to #page opens the page, its 43-link site index (live Select + Tabs, Components open, 39 links, 2 pools) sits in #page with the home link current and the masthead anchor pointing at #site-index; the hero shows the three project links (GitHub repository, Author, Email) and the colophon carries them plus Documentation, Plain example and Site index",
+                          nav_ok and hero_links_ok and col_ok,
+                          {"siteIndex": si, "heroToggle": ht, "skip": info["skip"],
+                           "heroLinks": info["heroLinks"], "footerLinks": info["footerLinks"],
+                           "hasColophon": info["hasColophon"], "hasDocFooter": info["hasDocFooter"],
+                           "footerInPage": info["footerInPage"]})
+                    if vw == 1280:
+                        pb = info["pageBox"] or {}
+                        db = info["dockBox"] or {}
+                        check(checks, f"{label}: at 1280 px the theme rail sits in the reserved 76 px right gutter — clear of the page column and the colophon, the viewport edge and the window height — with no horizontal overflow",
+                              info["bodyPadRight"] == "76px"
+                              and pb.get("r", 1e9) <= info["innerWidth"] - 76
+                              and db.get("l", -1) >= pb.get("r", 1e9) + 4
+                              and db.get("r", 1e9) <= info["innerWidth"] - 1
+                              and db.get("t", -1) >= 0 and db.get("b", 1e9) <= info["innerHeight"] + 1
+                              and db.get("w", 1e9) <= 72 and db.get("h", 0) > db.get("w", 0)
+                              and info["scrollWidth"] <= info["innerWidth"] + 1,
+                              {"page": pb, "dock": db, "bodyPadRight": info["bodyPadRight"],
+                               "innerWidth": info["innerWidth"], "innerHeight": info["innerHeight"]})
                 else:
                     art, toc = info["article"] or {}, info["tocBox"] or {}
                     exp_guides = url in GUIDE_URLS
+                    docs_footer_project = [(l["href"], l["text"]) for l in info["footerLinks"] if l["href"] in PROJECT_LINK_HREFS]
+                    footer_ok = (
+                        info["hasDocFooter"] is True and info["hasColophon"] is False
+                        and info["heroLinks"] == []
+                        and docs_footer_project == FOOTER_PROJECT_LINKS
+                        and all(l["h"] >= 44 - 0.5 and l["w"] > 0 for l in info["footerLinks"] if l["href"] in PROJECT_LINK_HREFS)
+                    )
                     nav_ok = (
                         info["bodyPage"] == "docs" and nav.get("links") == 43 and nav.get("hrefs") == NAV_ALL_LINK_HREFS
                         and nav.get("active") == [url] and nav.get("staticIndex") == "static"
@@ -12798,6 +12969,7 @@ def section_pages(browser, browser_name, target="demo"):
                         and nav.get("toggle") is not None
                         and info["skip"] is not None and info["skip"]["href"] == "#doc-main"
                         and bool(info["toc"]) and info["toc"] == ["#" + h for h in info["h2s"]]
+                        and footer_ok
                     )
                     if vw == 390:
                         nav_ok = (nav_ok and nav["toggle"]["disp"] != "none"
@@ -12806,17 +12978,25 @@ def section_pages(browser, browser_name, target="demo"):
                                   and toc.get("display") == "none" and art.get("w", 1e9) <= vw)
                         layout_text = "phone drawer: toggle visible, drawer and TOC hidden, article fits 390 px"
                     else:
-                        nav_ok = (nav_ok and nav["toggle"]["disp"] == "none" and nav.get("panelVis") == "visible"
-                                  and nav.get("namesVisible") is True and nav.get("rect", {}).get("r", 1e9) <= art.get("l", 0) - 8
-                                  and toc.get("display") not in (None, "none") and toc.get("l", -1) >= art.get("r", 1e9) + 8
-                                  and toc.get("r", 1e9) <= info["innerWidth"] - 8)
-                        layout_text = "three-zone layout: named sidebar left, article middle, TOC right, toggle hidden"
-                    check(checks, f"{label}: static 43-link Site index marks this page current (matching group open, Select showing {url}), skip link present, TOC matches the h2s; {layout_text}",
+                        db = info["dockBox"] or {}
+                        nav_ok = (nav_ok and nav["toggle"]["disp"] != "none"
+                                  and nav["toggle"]["w"] >= 44 and nav["toggle"]["h"] >= 44
+                                  and nav.get("panelVis") == "hidden" and toc.get("display") == "none"
+                                  and info["bodyPadRight"] == "76px"
+                                  and 1000 <= art.get("w", 0) and art.get("r", 1e9) <= info["innerWidth"] - 76
+                                  and db.get("l", -1) >= art.get("r", 1e9) + 4
+                                  and db.get("r", 1e9) <= info["innerWidth"] - 1
+                                  and db.get("t", -1) >= 0 and db.get("b", 1e9) <= info["innerHeight"] + 1
+                                  and db.get("w", 1e9) <= 72 and db.get("h", 0) > db.get("w", 0))
+                        layout_text = "wide single column at 1280 px: drawer toggle visible (drawer and TOC hidden), article 1000+ px wide inside the reserved 76 px rail gutter, theme rail clear of the article, footer project links present"
+                    check(checks, f"{label}: static 43-link Site index marks this page current (matching group open, Select showing {url}), skip link present, TOC matches the h2s, footer carries the repository/author/email links; {layout_text}",
                           nav_ok,
                           {"active": nav.get("active"), "links": nav.get("links"), "toggle": nav.get("toggle"),
                            "staticIndex": nav.get("staticIndex"), "select": nav.get("select"), "tabs": nav.get("tabs"),
                            "panels": nav.get("panels"), "home": nav.get("home"),
                            "panelVis": nav.get("panelVis"), "navRect": nav.get("rect"), "art": art, "toc": toc,
+                           "dock": info["dockBox"], "bodyPadRight": info["bodyPadRight"],
+                           "footerProject": docs_footer_project,
                            "h2s": info["h2s"], "tocLinks": info["toc"]})
 
                 # 4) per-kind checks

@@ -25,7 +25,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { SITE, ALL_PAGES, COMPONENT_PAGES } from '../docs/manifest.mjs';
-import { renderShell, themeDock, esc, stripTags } from '../docs/templates/shell.mjs';
+import { renderShell, themeDock, docFooter, esc, stripTags } from '../docs/templates/shell.mjs';
 import { renderDemo } from '../docs/templates/demo.mjs';
 import { renderComponent, componentMeta } from '../docs/templates/component.mjs';
 import { renderGuide, guideMeta } from '../docs/templates/guide.mjs';
@@ -101,6 +101,7 @@ function render404() {
     </div>
   </div>
 </main>
+${docFooter()}
 ${themeDock()}
 <script type="module" src="/demo/demo.js"></script>
 </body>

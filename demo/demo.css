@@ -252,6 +252,54 @@ body[data-page="demo"] .hero-docs__link:focus-visible {
   box-shadow: none;
 }
 
+/* Project links in the hero: repository, author, email. They sit in flow
+   under the button hint and above the tide band, so the focus order follows
+   the visual order (heading anchor → Button page → Dive in → these links →
+   the site index). */
+body[data-page="demo"] .hero-links {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  margin: -6px var(--d-gutter) clamp(10px, 1.6vw, 16px);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(10px, 2.5vw, 12.5px);
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--d-ink-mono);
+}
+
+body[data-page="demo"] .hero-links__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: 4px;
+  color: var(--cobalt);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+body[data-page="demo"] .hero-links__link:hover {
+  color: var(--ink);
+}
+
+body[data-page="demo"] .hero-links__link:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 3px;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+body[data-page="demo"] .hero-links__dot {
+  color: var(--coral);
+}
+
 /* A bold ink/cream striped band sits behind the hero water button (same
    diagonal-stripe language as the Refractive Pill mark) so the refraction is
    obvious on first sight instead of bending faint cream dots. It is a real
@@ -1223,6 +1271,58 @@ body[data-page="demo"] .colophon__meta {
   color: var(--d-ink-mono);
 }
 
+/* Linked footer: project links (repository, author, email) and site links
+   (documentation, plain example, back to the site index). */
+body[data-page="demo"] .colophon__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(10px, 2.4vw, 12px);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--d-ink-mono);
+}
+
+body[data-page="demo"] .colophon__links--project {
+  order: 1;
+}
+
+body[data-page="demo"] .colophon__links--site {
+  order: 4;
+  padding-top: clamp(10px, 2vw, 16px);
+  border-top: 1.5px solid rgba(7, 42, 49, 0.22);
+}
+
+body[data-page="demo"] .colophon__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: 4px;
+  color: var(--cobalt);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+body[data-page="demo"] .colophon__link:hover {
+  color: var(--ink);
+}
+
+body[data-page="demo"] .colophon__link:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+body[data-page="demo"] .colophon__links__dot {
+  color: var(--coral);
+}
+
 /* --------------------------------------------------------------------------
    Tablet and desktop refinements — type and pools grow, still one column
    -------------------------------------------------------------------------- */
@@ -1256,7 +1356,23 @@ body[data-page="demo"] .colophon__meta {
   }
 
   body[data-page="demo"] .stage--pool .kit-card__title {
-    font-size: clamp(44px, 4.4vw, 64px);
+    font-size: clamp(30px, 2.9vw, 38px);
+  }
+
+  body[data-page="demo"] .kit-title {
+    font-size: clamp(40px, 4.4vw, 56px);
+  }
+
+  body[data-page="demo"] .intro-title {
+    font-size: clamp(44px, 4.8vw, 64px);
+  }
+
+  body[data-page="demo"] .current-title__script {
+    font-size: clamp(34px, 3.8vw, 54px);
+  }
+
+  body[data-page="demo"] .current-title__big {
+    font-size: clamp(56px, 7.6vw, 104px);
   }
 
   body[data-page="demo"] .stage--pool .kit-intro {
@@ -1264,7 +1380,7 @@ body[data-page="demo"] .colophon__meta {
   }
 
   body[data-page="demo"] .stage--pool .kit-card__label {
-    font-size: 34px;
+    font-size: 28px;
   }
 
   body[data-page="demo"] .stage--pool .kit-card__hint {

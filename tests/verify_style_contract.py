@@ -3829,12 +3829,26 @@ def run_demo_layout(rec: Recorder, browser, browser_name: str, base: str):
                         if (b.top < a.bottom - 2) overlap += 1;
                       }
                       const r = pageEl.getBoundingClientRect();
+                      const dock = document.querySelector('#theme-dock');
+                      const dr = dock ? dock.getBoundingClientRect() : null;
+                      const chips = dock ? Array.from(dock.querySelectorAll('[data-theme]')).map((b) => {
+                        const cr = b.getBoundingClientRect();
+                        return { theme: b.dataset.theme, w: cr.width, h: cr.height };
+                      }) : [];
+                      const linkBox = (a) => { const lr = a.getBoundingClientRect(); return { href: a.getAttribute('href'), h: lr.height, w: lr.width }; };
                       return {
                         overlap,
                         pageWidth: r.width,
+                        pageRight: r.right,
                         innerWidth: window.innerWidth,
+                        innerHeight: window.innerHeight,
                         overflow: document.documentElement.scrollWidth - window.innerWidth,
                         stages: stages.length,
+                        padRight: getComputedStyle(document.body).paddingRight,
+                        dock: dr ? { l: dr.left, r: dr.right, t: dr.top, b: dr.bottom, w: dr.width, h: dr.height } : null,
+                        chips,
+                        heroLinks: Array.from(document.querySelectorAll('.hero-links__link')).map(linkBox),
+                        footerLinks: Array.from(document.querySelectorAll('.colophon a')).map(linkBox),
                       };
                     }"""
                 )
@@ -3844,9 +3858,193 @@ def run_demo_layout(rec: Recorder, browser, browser_name: str, base: str):
                           snap["pageWidth"] <= cap + 2 and snap["pageWidth"] >= min(snap["innerWidth"], cap) - 40,
                           snap["pageWidth"], f"<= {cap} and near min(viewport, {cap})")
                 rec.check(g, f"{width}px: no horizontal overflow", snap["overflow"] <= 1, snap["overflow"], "<= 1")
+                if width == 1280:
+                    d = snap["dock"] or {}
+                    rec.eq(g, "1280px: the body reserves a 76 px right gutter for the theme rail", snap["padRight"], "76px")
+                    rec.check(g, "1280px: the page column ends inside the reserved gutter; the hero shows 3 project links and the colophon 6 links, all >= 44 px",
+                              snap["pageRight"] <= snap["innerWidth"] - 76 + 1
+                              and len(snap["heroLinks"]) == 3 and all(l["h"] >= 43.5 and l["w"] > 0 for l in snap["heroLinks"])
+                              and len(snap["footerLinks"]) == 6 and all(l["h"] >= 43.5 and l["w"] > 0 for l in snap["footerLinks"]),
+                              {"pageRight": snap["pageRight"], "innerWidth": snap["innerWidth"],
+                               "heroLinks": snap["heroLinks"], "footerLinks": snap["footerLinks"]},
+                              "page right <= innerWidth - 76, 3 hero + 6 colophon links >= 44 px")
+                    rec.check(g, "1280px: the eight-theme dock is a vertical rail right of the page column, inside the viewport, every chip >= 44x44",
+                              bool(d) and d["l"] >= snap["pageRight"] + 4 and d["r"] <= snap["innerWidth"] - 1
+                              and d["t"] >= 0 and d["b"] <= snap["innerHeight"] + 1
+                              and d["w"] <= 72 and d["h"] > d["w"]
+                              and len(snap["chips"]) == 8 and sorted(c["theme"] for c in snap["chips"]) == sorted(EXPECTED_THEMES)
+                              and all(c["w"] >= 43.5 and c["h"] >= 43.5 for c in snap["chips"]),
+                              {"dock": d, "pageRight": snap["pageRight"], "innerWidth": snap["innerWidth"],
+                               "innerHeight": snap["innerHeight"], "chips": snap["chips"]},
+                              "rail left >= pageRight + 4, right <= innerWidth - 1, 8 chips >= 44x44")
+                else:
+                    rec.check(g, f"{width}px: no theme rail — the dock stays clear of the page column bottom",
+                              snap["dock"] is None or (snap["dock"]["h"] < snap["dock"]["w"] or snap["dock"]["w"] > 100),
+                              snap["dock"], "bottom bar below 1000 px")
             check_console_clean(rec, browser_name, scenario, logs)
     except Exception:
         rec.check(f"{browser_name}.runner", "demo layout completed", False, traceback.format_exc()[-1500:], "no exception")
+
+
+PROJECT_LINKS = (
+    ("https://github.com/AIProS212026/waterflow-ui", "GitHub repository"),
+    ("https://github.com/AIProS212026", "Author"),
+    ("mailto:Maplemule10001@gmail.com", "Email"),
+)
+PROJECT_HREFS = tuple(h for h, _ in PROJECT_LINKS)
+DOCS_LAYOUT_JS = """() => {
+  const r = (sel) => { const el = document.querySelector(sel); if (!el) return null; const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; };
+  const cs = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el) : null; };
+  const dock = document.querySelector('#theme-dock');
+  const dr = dock ? dock.getBoundingClientRect() : null;
+  const chips = dock ? Array.from(dock.querySelectorAll('[data-theme]')).map((b) => { const br = b.getBoundingClientRect(); return { theme: b.dataset.theme, w: br.width, h: br.height }; }) : [];
+  const linkBox = (a) => { const lr = a.getBoundingClientRect(); return { href: a.getAttribute('href'), h: lr.height, w: lr.width }; };
+  const toggle = document.getElementById('docs-nav-toggle');
+  const panel = document.querySelector('.docs-nav__panel');
+  const scrim = document.querySelector('.docs-nav__scrim');
+  return {
+    innerWidth: window.innerWidth, innerHeight: window.innerHeight,
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    padRight: getComputedStyle(document.body).paddingRight,
+    article: r('.doc-article'),
+    tocDisplay: cs('.doc-toc') ? cs('.doc-toc').display : null,
+    toggle: toggle ? Object.assign({ disp: getComputedStyle(toggle).display, expanded: toggle.getAttribute('aria-expanded') }, r('#docs-nav-toggle')) : null,
+    panelVis: panel ? getComputedStyle(panel).visibility : null,
+    scrimVis: scrim ? getComputedStyle(scrim).visibility : null,
+    navOpen: document.getElementById('docs-nav') ? document.getElementById('docs-nav').dataset.open : null,
+    dock: dr ? { l: dr.left, r: dr.right, t: dr.top, b: dr.bottom, w: dr.width, h: dr.height } : null,
+    chips,
+    hasFooter: !!document.querySelector('.doc-footer'),
+    colophon: !!document.querySelector('.colophon'),
+    footerLinks: Array.from(document.querySelectorAll('.doc-footer a, .colophon a')).map(linkBox),
+    hasHeroLinks: !!document.querySelector('.hero-links'),
+  };
+}"""
+
+
+def run_docs_layout(rec: Recorder, browser, browser_name: str, base: str):
+    g = f"{browser_name}.docslayout"
+    logs = []
+    try:
+        # Desktop 1280: single stacked column, drawer only, right-edge theme rail, linked docs footer.
+        with open_page(browser, browser_name, base, viewport=(1280, 900), dpr=1, mobile=False, touch=False,
+                       logs=logs, scenario="docs-layout") as (ctx, page):
+            page.goto(f"{base}/docs/toast/", wait_until="load")
+            page.wait_for_timeout(340)
+            desk = page.evaluate(DOCS_LAYOUT_JS)
+            a, d, t = desk["article"] or {}, desk["dock"] or {}, desk["toggle"] or {}
+            project = [(l["href"], l["h"], l["w"]) for l in desk["footerLinks"] if l["href"] in PROJECT_HREFS]
+            rec.check(g, "1280px docs: single stacked column — the drawer toggle is visible (panel and scrim hidden), the TOC is hidden, and the 1000+ px article sits inside the reserved 76 px rail gutter",
+                      desk["overflow"] <= 1 and desk["padRight"] == "76px" and desk["tocDisplay"] == "none"
+                      and desk["navOpen"] == "false" and desk["panelVis"] == "hidden" and desk["scrimVis"] == "hidden"
+                      and t.get("disp") not in (None, "none") and t.get("expanded") == "false" and t.get("w", 0) >= 44 and t.get("h", 0) >= 44
+                      and a.get("w", 0) >= 1000 and a.get("r", 1e9) <= desk["innerWidth"] - 76,
+                      {"article": a, "padRight": desk["padRight"], "tocDisplay": desk["tocDisplay"], "toggle": t,
+                       "navOpen": desk["navOpen"], "panelVis": desk["panelVis"], "scrimVis": desk["scrimVis"]},
+                      "article >= 1000 px and right <= innerWidth - 76")
+            rec.check(g, "1280px docs: the theme dock is a vertical rail right of the article, inside the viewport, 8 chips >= 44x44",
+                      bool(d) and d["l"] >= a.get("r", 1e9) + 4 and d["r"] <= desk["innerWidth"] - 1
+                      and d["t"] >= 0 and d["b"] <= desk["innerHeight"] + 1 and d["w"] <= 72 and d["h"] > d["w"]
+                      and len(desk["chips"]) == 8 and sorted(c["theme"] for c in desk["chips"]) == sorted(EXPECTED_THEMES)
+                      and all(c["w"] >= 43.5 and c["h"] >= 43.5 for c in desk["chips"]),
+                      {"dock": d, "article": a, "chips": desk["chips"]}, "rail right of article, 8 chips >= 44x44")
+            rec.check(g, "docs footer: repository, author and email links present as 44 px targets on the desktop page (and no demo hero links on docs)",
+                      desk["hasFooter"] and not desk["colophon"] and not desk["hasHeroLinks"]
+                      and len(project) == 3 and all(p[1] >= 43.5 and p[2] > 0 for p in project),
+                      {"project": project, "hasFooter": desk["hasFooter"], "colophon": desk["colophon"],
+                       "hasHeroLinks": desk["hasHeroLinks"]},
+                      "3 project links >= 44 px in .doc-footer")
+            page.locator("#docs-nav-toggle").click()
+            page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'true'", timeout=4000)
+            page.wait_for_timeout(280)
+            opened = page.evaluate(DOCS_LAYOUT_JS)
+            rec.check(g, "1280px docs: the topbar toggle opens the drawer (panel visible, scrim visible, toggle aria-expanded=true)",
+                      opened["navOpen"] == "true" and opened["panelVis"] == "visible" and opened["scrimVis"] == "visible"
+                      and (opened["toggle"] or {}).get("expanded") == "true",
+                      {"open": opened["navOpen"], "panelVis": opened["panelVis"], "scrimVis": opened["scrimVis"]},
+                      "open, visible")
+            page.keyboard.press("Escape")
+            page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'false'", timeout=4000)
+            page.wait_for_timeout(240)
+            closed = page.evaluate("() => ({ open: document.getElementById('docs-nav').dataset.open, vis: getComputedStyle(document.querySelector('.docs-nav__panel')).visibility, active: document.activeElement ? document.activeElement.id : null })")
+            rec.check(g, "1280px docs: Escape closes the drawer and returns focus to the toggle",
+                      closed["open"] == "false" and closed["vis"] == "hidden" and closed["active"] == "docs-nav-toggle",
+                      closed, "closed + focus toggle")
+
+        # Phone 390: same drawer-only column, no rail, footer links still present.
+        with open_page(browser, browser_name, base, logs=logs, scenario="docs-layout-phone") as (ctx, page):
+            page.goto(f"{base}/docs/toast/", wait_until="load")
+            page.wait_for_timeout(340)
+            phone = page.evaluate(DOCS_LAYOUT_JS)
+            pa, pd = phone["article"] or {}, phone["dock"] or {}
+            pp = [(l["href"], l["h"]) for l in phone["footerLinks"] if l["href"] in PROJECT_HREFS]
+            rec.check(g, "390px docs: phone layout unchanged — drawer toggle visible, drawer and TOC hidden, article fits 390 px, bottom dock bar (not a rail), footer links >= 44 px",
+                      phone["overflow"] <= 1 and phone["tocDisplay"] == "none"
+                      and phone["toggle"] is not None and phone["toggle"]["disp"] != "none"
+                      and phone["toggle"]["w"] >= 44 and phone["toggle"]["h"] >= 44
+                      and phone["panelVis"] == "hidden" and pa.get("w", 1e9) <= 390
+                      and bool(pd) and pd["w"] > 100 and pd["b"] <= 844 + 1
+                      and len(pp) == 3 and all(h >= 43.5 for _, h in pp),
+                      {"article": pa, "toggle": phone["toggle"], "tocDisplay": phone["tocDisplay"],
+                       "dock": pd, "footerProject": pp},
+                      "390: toggle visible, TOC hidden, bottom dock, footer links")
+            check_console_clean(rec, browser_name, "docs layout", logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "docs layout completed", False, traceback.format_exc()[-1500:], "no exception")
+
+
+def static_links(rec: Recorder):
+    g = "static.links"
+    site = ROOT / "site"
+    targets = [site / "index.html", site / "404.html", site / "docs" / "index.html"] + sorted((site / "docs").glob("*/index.html"))
+    missing = []
+    for path in targets:
+        if not path.is_file():
+            missing.append((str(path.name), "file missing"))
+            continue
+        rel = path.relative_to(site).as_posix()
+        if rel == "docs/getting-started/index.html":
+            continue  # meta-refresh redirect stub: no chrome, no footer
+        html = path.read_text(encoding="utf-8")
+        if rel == "index.html":
+            if 'class="hero-links"' not in html or 'class="colophon"' not in html:
+                missing.append((rel, "hero-links/colophon"))
+        elif 'class="doc-footer"' not in html:
+            missing.append((rel, "doc-footer"))
+        for href, _label in PROJECT_LINKS:
+            if f'href="{href}"' not in html:
+                missing.append((rel, f"href {href}"))
+    rec.eq(g, "demo, every docs page and 404 link the repository, the author and the email, and each carries its footer (demo colophon, docs/custom 404 doc-footer)", missing[:12], [])
+    demo_html = (site / "index.html").read_text(encoding="utf-8") if (site / "index.html").is_file() else ""
+    rec.check(g, "demo hero links sit in flow after the Dive in hint and before the tide band",
+              all(tok in demo_html for tok in ('class="hero-links"', 'class="hero-links__link"', 'class="hero-links__dot"'))
+              and 0 < demo_html.find('class="hero-links"') < demo_html.find('class="tide-band"'),
+              [tok for tok in ('hero-links', 'hero-links__link', 'hero-links__dot') if tok not in demo_html],
+              "all present, before the tide band")
+    html404 = (site / "404.html").read_text(encoding="utf-8") if (site / "404.html").is_file() else ""
+    rec.check(g, "404.html carries the linked docs footer (Site index, Live demo, Plain example, project links)",
+              'class="doc-footer"' in html404 and 'href="/docs/"' in html404 and 'href="/examples/plain.html"' in html404
+              and 'href="/"' in html404,
+              [tok for tok in ("doc-footer", 'href="/docs/"', 'href="/examples/plain.html"', 'href="/"') if tok not in html404],
+              "doc-footer with links")
+    css = read_text("styles.css")
+    flat_css = re.sub(r"\s+", " ", css)
+    rec.check(g, "desktop theme rail CSS: reserved 76 px gutter at min-width 1000 px and a 62 px right-edge rail with 44 px chips",
+              "@media (min-width: 1000px) { :root { --dock-reserve: 76px; } body { padding-right: var(--dock-reserve); } .theme-dock {" in flat_css
+              and "flex-direction: column; flex-wrap: nowrap; align-items: stretch; width: 62px;" in flat_css
+              and "transform: translateY(-50%);" in flat_css
+              and ".theme-dock__btn { flex-direction: column;" in flat_css and "min-height: 44px;" in flat_css,
+              [tok for tok in ("--dock-reserve: 76px;", "width: 62px;", "translateY(-50%)", "min-height: 44px;") if tok not in flat_css],
+              "reserve 76 px + 62 px rail + 44 px chips")
+    rec.check(g, "docs single-column CSS: 1180 px doc layout at >=1000 px, .doc-toc hidden at every width, no 220 px static sidebar grid",
+              "@media (min-width: 1000px) { .doc-layout { max-width: 1180px; padding: 0 32px; }" in flat_css
+              and ".doc-toc { display: none; }" in flat_css
+              and "grid-template-columns: 220px" not in flat_css
+              and ".doc-layout > .docs-nav" not in flat_css,
+              {"layout1180": "@media (min-width: 1000px) { .doc-layout { max-width: 1180px; padding: 0 32px; }" in flat_css,
+               "tocHidden": ".doc-toc { display: none; }" in flat_css,
+               "noSidebarGrid": "grid-template-columns: 220px" not in flat_css},
+              "single stacked docs column")
 
 
 # --- fallback, context loss, reduced motion --------------------------------
@@ -4092,6 +4290,7 @@ CONTRAST_DEMO_PROBES = [
     ("tag", "#tide-tags .wf-tags__chip .wf-tags__text", None),
     ("calendar", "#tide-calendar .wf-calendar__day[aria-selected='true']", None),
     ("breadcrumb", "#tide-breadcrumb a[href]", None),
+    ("breadcrumb-current", "#tide-breadcrumb [aria-current='page']", None),
     ("pagination", "#tide-pagination a[aria-current='page']", None),
     ("stepper", "#tide-stepper [data-water-step][aria-current='step'] .wf-stepper__label", None),
     ("tree", "#tide-tree #tree-tide .wf-tree__label", None),
@@ -4771,6 +4970,7 @@ def run_browser_suite(rec: Recorder, browsers, base, manifest, theme_probe):
                 run_new_portals(rec, browser, name, base)
                 run_demo(rec, browser, name, base, manifest)
                 run_demo_layout(rec, browser, name, base)
+                run_docs_layout(rec, browser, name, base)
                 run_fallback_and_motion(rec, browser, name, base, manifest)
                 run_contrast(rec, browser, name, base, theme_probe)
                 run_nojs(rec, browser, name, base, manifest)
@@ -4872,6 +5072,12 @@ def main():
         static_docs(rec, manifest)
     except Exception:
         rec.check("static.docs", "docs assertions ran", False, traceback.format_exc()[-1200:], "no exception")
+
+    print("== static links ==")
+    try:
+        static_links(rec)
+    except Exception:
+        rec.check("static.links", "footer/hero link assertions ran", False, traceback.format_exc()[-1200:], "no exception")
 
     print("== static roadmap ==")
     try:

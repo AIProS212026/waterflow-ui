@@ -36,7 +36,9 @@ export function stripTags(html) {
     .trim();
 }
 
-/** The eight-theme bar that sits at the bottom of every page. */
+/** The eight-theme bar on every page: a fixed bottom bar on phones and
+ * tablets, a right-edge vertical rail with a reserved gutter from 1000 px
+ * (layout in styles.css). */
 export function themeDock() {
   const buttons = THEMES.map(
     (t) =>
@@ -132,7 +134,7 @@ ${panels}
       </div>`;
 }
 
-/** The contents drawer (phones/tablets) and desktop sidebar (docs pages). */
+/** The contents drawer opened by the topbar toggle at every width. */
 export function docsNav(currentHref) {
   return `<nav class="docs-nav" id="docs-nav" aria-label="Site index" data-open="false" data-water-ui>
     <div class="docs-nav__scrim" id="docs-nav-scrim" aria-hidden="true"></div>
@@ -187,6 +189,7 @@ export function docFooter() {
         <p class="doc-footer__meta">Version ${esc(SITE.version)} · ${esc(SITE.license)} license</p>
         <p class="doc-footer__credit">With thanks to <a href="${SITE.credit.href}" target="_blank" rel="noopener noreferrer">${esc(SITE.credit.label)}</a> — an early reference for material-led interface components. Here the material is water.</p>
         <p class="doc-footer__links"><a href="/">Live demo</a> <span aria-hidden="true">·</span> <a href="/examples/plain.html">Plain example</a></p>
+        <p class="doc-footer__links doc-footer__links--project"><a href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a> <span aria-hidden="true">·</span> <a href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer">Author <span aria-hidden="true">↗</span></a> <span aria-hidden="true">·</span> <a href="mailto:Maplemule10001@gmail.com">Email</a></p>
       </div>
       <nav class="doc-footer__nav" aria-label="Site map">
         <div>

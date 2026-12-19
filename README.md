@@ -1585,7 +1585,10 @@ wf.getTheme();   // { name, label, base, mid, deep, light, hi, accent, ink, focu
   on phones each chip stacks its swatch above its label so all eight fit one
   row at 390 px (two rows at 320 px), every chip at least 44 × 44 px and inside
   the viewport, and the toast dock lifts above it automatically. From 700 px the
-  dock returns to horizontal pill chips. Chips call `setTheme()`, keep
+  dock returns to horizontal pill chips. From 1000 px the dock becomes a
+  vertical right-edge rail (62 px wide, chips 48 × ≥44 px) in a reserved 76 px
+  right gutter so it never covers page content; the toast dock drops back to
+  the bottom edge (`--demo-toast-lift: 0px`). Chips call `setTheme()`, keep
   `aria-pressed` in sync and follow `waterflow:theme` events. The plain example
   sets `data-water-theme="orange"` on `<body>` with no JavaScript call.
 - **Contrast:** the contrast section measures all eight presets in both
@@ -1824,8 +1827,9 @@ and `demo/demo.js` (66 files in total). `node scripts/build-docs.mjs --check`
 fails if `site/` is out of date. Every page is a complete HTML document
 (`lang="en"`, its own title, meta description and trailing-slash canonical on
 `https://waterflowui.loc.cc`), loads `dist/waterflow.css`, `styles.css` and
-the single module script `demo/demo.js`, carries the fixed eight-theme dock
-(`#theme-dock`) and the `brand/favicon.svg` icon. Design tokens and the
+the single module script `demo/demo.js`, carries the eight-theme dock
+(`#theme-dock`: a fixed bottom bar below 1000 px, a right-edge vertical rail in
+a reserved 76 px gutter from 1000 px) and the `brand/favicon.svg` icon. Design tokens and the
 design-system notes live in `docs/design-system/waterflow-ui/` (`OVERRIDES.md`
 records where Waterflow's own decisions win over the UI UX Pro Max guidance).
 
@@ -1868,13 +1872,21 @@ comes from its control label, `aria-labelledby` → `switch-label`,
 `stepper-label`, `tree-label`, `bottomtabs-label` or the card title),
 followed by `39 / THE LAUNCH SCREEN` ("Drain to reveal"), which pairs the
 **Replay launch** button (`#replay-launch`) with a link to `/docs/launch/`.
-The colophon closes the page. The hero reads **"Water that flows."**
+The linked colophon closes the page (project links — GitHub repository,
+Author, Email — plus site links to `/docs/`, `/examples/plain.html` and
+`#site-index`). The hero reads **"Water that flows."**
 (`WATER` / `THAT.` / `flows.`). The hero also links to the Button page
 (`a.hero-docs__link`, "Button page →", mono uppercase cobalt above the striped
 band), and the Slider stage lead links to the Slider page
 (`a.stage__docs-link`, "Slider page →", bold accent colour on the dark band);
 both sit above the page art, are real keyboard tab stops with a visible focus
-ring, and have 44 px hit height.
+ring, and have 44 px hit height. Between the Button hint and the striped tide
+band the hero adds one row of project links (`.hero-links`):
+`https://github.com/AIProS212026/waterflow-ui` (GitHub repository),
+`https://github.com/AIProS212026` (Author) and `mailto:Maplemule10001@gmail.com`
+(Email) — real links, 44 px targets, the external two `target="_blank"
+rel="noopener noreferrer"`, and real Tab stops before the site index in
+Chromium and Firefox (WebKit's engine default skips anchors).
 
 **Mount on scroll.** Every component band on the demo — the hero Button
 (`#pool-button`), the Slider stage (`#current`) and all thirty-six remaining
@@ -1944,9 +1956,10 @@ removes every pool and restores the authored DOM.
   index") opens the `#docs-nav` drawer holding the static copy of the index,
   which stops above the fixed theme dock. Tab stays inside the open drawer;
   Esc, the scrim or a link closes it and returns focus to the toggle; choosing
-  a link navigates to that page and marks it current. From 1280 px docs pages
-  show the index as a sticky 220 px sidebar (toggle hidden); the demo's anchor
-  stays visible. Both the tabs and the select work without Waterflow on docs
+  a link navigates to that page and marks it current. The drawer is the only
+  index layout at every width — there is no static sidebar, and the toggle
+  stays visible on desktop; the demo's anchor stays visible too. Both the tabs
+  and the select work without Waterflow on docs
   pages: the tablist switches panels in place (click and arrow keys) and the
   select follows its value. With JavaScript off a `<noscript>` stylesheet
   hides the select and tab controls and shows both link panels — every
@@ -1955,14 +1968,23 @@ removes every pool and restores the authored DOM.
 - **Phone and desktop layout.** Mobile-first from 320 px up; every width is
   one stacked vertical column of full-width bands (no side rail, no two-column
   rows) capped at 460 px below 700 px, 720 px at 700–999 px and 1180 px from
-  1000 px, with the single `--u` variable growing type and pool sizes. The
-  site index stays one column at every width: full-width select, full-width
-  tabs, then the 39-link Components list stacked below. The fixed theme dock
-  stacks each chip's swatch above its label so all eight chips fit one row at
-  390 px (two rows at 320 px); from 700 px the chips become a horizontal pill
-  row. The shared canvas and the forty pools track live window resizes
-  (1440 → 390 → 1280 recaptures the snapshot and moves every pool with its
-  control).
+  1000 px, with the single `--u` variable growing type and pool sizes. Desktop
+  section headings are scaled down: `.stage--pool .kit-card__title` is
+  `clamp(30px, 2.9vw, 38px)` from 700 px (it measured 56–63 px at 1280–1440 px
+  before), `.kit-card__label` 28 px (was 34 px), `.kit-title`
+  `clamp(40px, 4.4vw, 56px)`, `.intro-title` `clamp(44px, 4.8vw, 64px)`,
+  `.current-title__script` `clamp(34px, 3.8vw, 54px)` and
+  `.current-title__big` `clamp(56px, 7.6vw, 104px)`. The site index stays one
+  column at every width: full-width select, full-width tabs, then the 39-link
+  Components list stacked below. The theme dock stacks each chip's swatch above
+  its label so all eight chips fit one row at 390 px (two rows at 320 px); from
+  700 px the chips become a horizontal pill row. From 1000 px the dock moves
+  out of the content flow altogether: a 62 px vertical rail pinned 10 px from
+  the right edge inside a reserved 76 px right gutter (`--dock-reserve: 76px`,
+  `body { padding-right: var(--dock-reserve) }`), every chip 48 × ≥44 px, so it
+  never covers the column, the colophon or a docs article. The shared canvas
+  and the forty pools track live window resizes (1440 → 390 → 1280 recaptures
+  the snapshot and moves every pool with its control).
 
 ### Guides and component pages
 
@@ -1987,17 +2009,23 @@ removes every pool and restores the authored DOM.
   focus on the launch button), Esc/skip closes it with reason `'skipped'`,
   removes the overlay, clears `wf-launch-open` and returns focus to
   `#replay-launch`.
-- **Every page** carries the eight-theme dock: choosing a theme sets
+- **Every page** carries the eight-theme dock (the bottom bar on phones and
+  tablets, the right-edge rail from 1000 px): choosing a theme sets
   `body[data-water-theme]`, `--wf-w-accent` and the pool themes, and pressing
   Water resets. Docs pages start with a `Skip to content` link
   (`href="#doc-main"`), keep a sticky top bar (brand mark linking home; on
-  component pages the renderer status pill beside it), and from 1280 px use a
-  three-zone layout — a sticky 220 px sidebar holding the static site index,
-  the article, and an "On this page" TOC built from the page's h2s. Below
-  1280 px the sidebar becomes the off-canvas `#docs-nav` drawer opened by the
-  44 px "Open site index" toggle (focus kept inside while open). The site
-  index's tabs and select in the docs shell are wired by `demo.js` without
-  mounting Waterflow, so guide pages stay water-free.
+  component pages the renderer status pill beside it), and stack in one
+  full-width single column at every width — the article is capped at 1180 px
+  from 1000 px (`36px 0 72px` padding) and sits inside the reserved rail
+  gutter. The site index is the off-canvas `#docs-nav` drawer opened by the
+  44 px "Open site index" toggle at every width (no static sidebar; focus kept
+  inside while open, Esc/scrim close returns focus to the toggle), the "On
+  this page" TOC stays in the DOM but `display: none` at every width, and the
+  docs footer carries the project links (GitHub repository, Author, Email) and
+  site links beside the sitemap; `404.html` emits the same `doc-footer()`
+  above the theme dock. The site index's tabs and select in the docs shell are
+  wired by `demo.js` without mounting Waterflow, so guide pages stay
+  water-free.
 - **Contrast**: docs text runs are sampled from rendered pixels at 390 px in
   the Water and Midnight themes, with and without WebGL2, on four docs pages
   (`/docs/`, `/docs/themes/`, `/docs/button/`, `/docs/api/`), against WCAG AA
@@ -2285,19 +2313,20 @@ scroller). Live sample cards on component pages are excluded there because
 the `contrast` section above samples the same controls through screenshots.
 
 Measured worst-pixel contrast (2026-12-19, `python tests/verify_final.py
-contrast keyboard --browsers chromium,firefox,webkit --targets demo,plain` on
-the rebuilt Batch 3 site, merged into `verification/final/report.json`; 390×844
-at DPR 1, headless Playwright on Windows; every named case is sampled in all
-eight presets and both renderer modes). Themes in the table are in order:
-water, orange, grape, apple, berry, matcha, rose, midnight.
+keyboard layout contrast docs pages --browsers chromium,firefox,webkit
+--targets demo,plain` on the desktop-polish tree, merged into
+`verification/final/report.json`; 390×844 at DPR 1, headless Playwright on
+Windows; every named case is sampled in all eight presets and both renderer
+modes). Themes in the table are in order: water, orange, grape, apple, berry,
+matcha, rose, midnight.
 
 | Browser | Page | Cases | WebGL2 min (eight themes, in order) | CSS fallback min (eight themes, in order) | Lowest case |
 | --- | --- | --- | --- | --- | --- |
-| Chromium | Demo (`/`) | 191 | 4.99 / 5.64 / 6.01 / 5.01 / 5.51 / 5.30 / 5.60 / 6.33 | 5.10 / 5.57 / 6.19 / 5.05 / 5.58 / 5.28 / 5.69 / 6.33 | `card-heading` 5.05 (apple, CSS) / `field-value` 4.99 (water, WebGL2) |
+| Chromium | Demo (`/`) | 191 | 4.99 / 5.63 / 6.33 / 5.02 / 5.46 / 5.31 / 5.60 / 6.33 | 5.10 / 5.57 / 6.19 / 5.05 / 5.58 / 5.28 / 5.69 / 6.33 | `card-heading` 5.05 (apple, CSS) / `field-value` 4.99 (water, WebGL2) |
 | Chromium | Plain example | 151 | 4.89 / 5.12 / 5.12 / 4.95 / 5.12 / 5.05 / 5.12 / 5.12 | 4.98 / 5.12 / 5.12 / 4.95 / 5.12 / 5.12 / 5.12 / 5.12 | `tab-oolong` 4.95 (apple, CSS) / `tea-badge-label` 4.89 (water, WebGL2) |
-| Firefox | Demo (`/`) | 191 | 5.08 / 6.06 / 6.36 / 5.14 / 5.60 / 5.39 / 6.36 / 6.36 | 5.11 / 5.59 / 6.22 / 5.06 / 5.64 / 5.32 / 5.72 / 6.36 | `card-heading` 5.06 (apple, CSS) / `field-value` 5.08 (water, WebGL2) |
-| Firefox | Plain example | 151 | 5.17 / 5.17 / 5.17 / 5.03 / 5.17 / 5.17 / 5.17 / 5.17 | 4.91 / 5.17 / 5.17 / 4.86 / 5.17 / 5.08 / 5.17 / 5.17 | `toggle-ginger` 4.86 (apple, CSS) / `field-value` 5.03 (apple, WebGL2) |
-| WebKit | Demo (`/`) | 191 | 5.12 / 5.80 / 6.40 / 5.12 / 6.12 / 5.37 / 6.40 / 6.40 | 5.11 / 5.57 / 6.19 / 5.06 / 5.64 / 5.30 / 5.71 / 6.40 | `card-heading` 5.06 (apple, CSS) / `field-value` 5.12 (water, WebGL2) |
+| Firefox | Demo (`/`) | 191 | 5.08 / 5.83 / 6.36 / 5.13 / 6.09 / 5.39 / 6.35 / 6.36 | 5.11 / 5.59 / 6.22 / 5.06 / 5.64 / 5.32 / 5.72 / 6.36 | `card-heading` 5.06 (apple, CSS) / `field-value` 5.08 (water, WebGL2) |
+| Firefox | Plain example | 151 | 5.17 / 5.17 / 5.17 / 5.06 / 5.17 / 5.17 / 5.17 / 5.17 | 4.91 / 5.17 / 5.17 / 4.86 / 5.17 / 5.08 / 5.17 / 5.17 | `toggle-ginger` 4.86 (apple, CSS) / `field-value` 5.06 (apple, WebGL2) |
+| WebKit | Demo (`/`) | 191 | 5.16 / 5.80 / 6.40 / 5.12 / 5.89 / 5.40 / 6.40 / 6.40 | 5.11 / 5.57 / 6.19 / 5.06 / 5.64 / 5.30 / 5.71 / 6.40 | `card-heading` 5.06 (apple, CSS) / `field-value` 5.12 (apple, WebGL2) |
 | WebKit | Plain example | 151 | 5.06 / 5.14 / 5.14 / 5.13 / 5.14 / 5.14 / 5.14 / 5.14 | 4.92 / 5.14 / 5.14 / 4.93 / 5.14 / 5.14 / 5.14 / 5.14 | `toggle-ginger` 4.92 (water, CSS) / `tea-badge-label` 5.06 (water, WebGL2) |
 
 Each number is the lowest worst-pixel ratio in that browser / page / renderer
@@ -2392,16 +2421,17 @@ falling from ~0.22 ms to ~0.08 ms per frame; the captured window was
 
 Measured run (2026-12-19, `python tests/verify_final.py all` on the Batch 3
 tree, 4013.3 s, headless Playwright on Windows; the failing sections fixed and
-re-run as noted below):
+re-run, then the desktop-polish tree's changed sections re-run in all three
+engines, as noted below):
 
 | Browser | Library fixture checks | Gate checks | Demo checks | Plain example checks | Skipped | Failed |
 | --- | --- | --- | --- | --- | --- | --- |
-| Chromium | 138 passed | 43 passed | 1074 passed | 371 passed | 0 | 0 |
-| Firefox | 138 passed | 43 passed | 1074 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
-| WebKit | 138 passed | 43 passed | 1072 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
-| **Total** | **414 passed** | **129 passed** | **3220 passed + 2 skipped** | **1113 passed + 2 skipped** | **4** | **0** |
+| Chromium | 138 passed | 43 passed | 1081 passed | 371 passed | 0 | 0 |
+| Firefox | 138 passed | 43 passed | 1081 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
+| WebKit | 138 passed | 43 passed | 1079 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
+| **Total** | **414 passed** | **129 passed** | **3241 passed + 2 skipped** | **1113 passed + 2 skipped** | **4** | **0** |
 
-**4876 passed, 0 failed, 4 skipped across 66 sections.** All 66 sections
+**4897 passed, 0 failed, 4 skipped across 66 sections.** All 66 sections
 pass in all three engines in `verification/final/report.json` (the gate's 43
 checks per browser include the Button spill-visible-before-host-melt checks at
 390×844 and 1280×900 and the CSS-fallback hold check). The full `all` run took
@@ -2413,14 +2443,28 @@ fallback and plain page content, the plain example lifts its toast dock above
 the bottom tab bar (`--demo-toast-lift: 0px`), and the plain keyboard Tab walk
 skips the added Batch 3 specimen panels. After rebuilding, the affected
 sections (`contrast` on demo and plain, `keyboard` on plain) were re-run green
-in Chromium, Firefox and WebKit (975.0 s) and merged into `report.json`. The 4
+in Chromium, Firefox and WebKit (975.0 s) and merged into `report.json`. The
+desktop-polish tree then re-ran the five sections whose surfaces or assertions
+changed (`keyboard`, `layout`, `contrast`, `docs`, `pages`; demo and plain as
+applicable) in all three engines (1907.0 s): that run recorded one WebKit-only
+failure — `ResizeObserver loop completed with undelivered notifications` on
+the live 1440 → 390 → 1280 resize, caused by writing `--demo-toast-lift` inside
+the theme dock's ResizeObserver callback — fixed in `demo/demo.js` by
+deferring the lift write to `requestAnimationFrame`; after rebuilding, the
+`layout` section was re-run green in all three engines on demo and plain
+(254.7 s) and merged (the rAF change touches only the resize observer path;
+`keyboard`, `contrast`, `docs` and `pages` run at fixed viewports). The
+sections polish did not touch (`flow`, `touch`,
+`extras`, `fallback`, `progress`, `perf`, `library`, `gate`) are carried from
+the Batch 3 full run. The 4
 skipped checks are one touch swipe-drag on the slider per target in Firefox
 and WebKit: Playwright's continuous CDP touch-event stream is Chromium-only,
 so those runs verified a tap on the slider channel instead. WebKit's demo
 `keyboard` section also records two fewer checks (55 vs 57) because Safari's
 default Tab order skips links, so the two hero link Tab-stop checks (the
 copy-link handle and the Button page link) are asserted only in Chromium and
-Firefox; every other check ran in all three engines.
+Firefox (the site-index Tab walk asserts WebKit reaches none of the hero
+project links either); every other check ran in all three engines.
 
 Sections per target: `flow`, `touch`, `keyboard`, `extras`, `fallback`, `layout`, `contrast`, `progress`, `perf` — `flow` also
 checks that the backdrop snapshot respects `MAX_TEXTURE_SIZE` (4096 and 2048), that the GL
@@ -2444,7 +2488,7 @@ clears both, and `destroy` removes an in-flight overlay and its timers);
 multi-drop arrival, and that reduced motion skips the drops and opening while
 the message stays readable in place — and that custom drops/speed settings are
 ignored there too (no drops, no arrival attribute, no animation) — plus, on the demo target of
-every browser, a `docs` section (35 checks: the demo as a showroom — the hero
+every browser, a `docs` section (37 checks: the demo as a showroom — the hero
 wording and the LiquidGlass credit, the `#site-index` stage between the hero
 and the intro (eyebrow "SITE INDEX · FORTY-FOUR PAGES", a 44 px masthead
 anchor to `#site-index`, a home link marked current, a live Select with 44
@@ -2458,22 +2502,36 @@ launch-page link, no code blocks or reference cards, the masthead brand mark
 (1280) layout of the demo index (one full-width column at every width: select,
 tabs, then the one-column 39-link Components panel below) and the static site
 index in the docs
-shell — the under-1280 px drawer (toggle, scrollable nav, shared
+shell — the phone-width drawer (toggle, scrollable nav, shared
 select/tabs/links, focus trap in order close → home → select → active tab →
 visible links, Esc and scrim close returning focus, select navigation on the
 demo (`/docs/themes/`) and in the drawer (`/docs/launch/`), drawer links opening `/docs/toast/` and `/docs/toggle-group/`, tab
-arrow keys and panel scrolling) and the 1280 px three-zone layout (sticky 220
-px sidebar with the toggle hidden, article middle, TOC right; sidebar tabs
-switch groups; select opens `/docs/api/`; `/docs/switch/` marks its link current), plus a
+arrow keys and panel scrolling, the guide-page drawer focus order and its
+static-tab switching) and the 1280 px single-column layout (the drawer stays
+closed with the 44 px toggle visible, the TOC hidden, the 1000+ px article
+inside the reserved 76 px rail gutter with the theme rail right of it, and the
+docs footer carrying the repository, author and email links as 44 px targets;
+the toggle opens the drawer over a scrim with focus on the close button and Esc
+returns focus; the drawer link opens `/docs/switch/` with the drawer closed and
+the static 43-link index marking it current, and its tabs switch groups in
+place; the drawer select opens `/docs/api/` in the Get started group and closes
+the drawer again), plus a
 no-JavaScript pass (`<noscript>` CSS reveals both link panels and hides the
 script-only controls, clicking a real link reaches `/docs/select/`, and the demo index
-stays visible) and a `pages` section (629 checks: all forty-four generated
+stays visible) and a `pages` section (630 checks: all forty-four generated
 pages at 390 and 1280 px — HTTP 200, title, description, canonical, lang, one
 h1, eight theme chips, no horizontal overflow; in-page anchors; the demo's
 43-link site index and four live pools at load (site index Tabs/Select, toast
-dock and hero button over one canvas; the thirty-seven bands mount on scroll); the
+dock and hero button over one canvas; the thirty-seven bands mount on scroll),
+its hero's three 44 px project links (GitHub repository, Author, Email — the
+first two `_blank` with `noopener noreferrer`) and its colophon's six 44 px
+links (the same three plus Documentation, Plain example and Site index); the
 44-destination site index (home link + 43 links) marking the current page, the
-skip link and TOC = h2s; guide and component-page structure (code blocks with
+skip link and TOC = h2s, and each docs footer's repository/author/email links;
+at 1280 px every docs page is a single column (toggle visible, TOC hidden, the
+1000+ px article inside the reserved 76 px rail gutter with the theme rail
+clear of it) and the demo's theme rail sits in the gutter beside its 1180 px
+column and colophon; guide and component-page structure (code blocks with
 Copy, API tables in focusable scroll regions, key terms, related cards,
 prev/next pager); one live interaction per control sample and the launch
 replay on `/docs/launch/` (modal dialog, `#doc-main` inert, skip restores
@@ -2531,11 +2589,16 @@ hold), cleanup, focus return and `waterflow:launched`,
 Escape-key dismissal, a touch wake, reduced motion, JavaScript disabled, a blocked module script,
 the no-WebGL2 CSS mask fallback, the standalone ES module fixture
 (options/controller/skip/once/destroy contracts) and the plain-script `data-water-launch`
-fixture) and a `layout` section that checks 320, 390, 768, 1280 and 1440 px (the
-docs shell's closed drawer and 44 px toggle at 320/768; the demo's
-single-column bands at every width with its one-column site index panel —
-full-width select, full-width tabs, the 39-link panel stacked below; no
-numbered rail) plus a live 1440 → 390 → 1280 resize on one instance. The
+fixture) and a `layout` section (51 checks on demo, 28 on plain) that checks
+320, 390, 768, 1280 and 1440 px (the docs shell's closed drawer and 44 px
+toggle at 320/768; the demo's single-column bands at every width with its
+one-column site index panel — full-width select, full-width tabs, the 39-link
+panel stacked below; the hero's three 44 px project links at 390 px; at 1280
+and 1440 px the eight-theme dock as a vertical rail in the reserved 76 px
+right gutter, clear of the page column and the colophon, all 8 chips ≥44×44 px
+inside it; no numbered rail) plus a live 1440 → 390 → 1280 resize on one
+instance (the dock-lift write is deferred to `requestAnimationFrame` so WebKit
+reports no ResizeObserver loop error). The
 `contrast` section writes 16 per-theme screenshots per browser, page and renderer
 (32 per browser and page across both renderers; 192 in total).
 
@@ -2645,8 +2708,8 @@ Repository layout:
 | `dist/` | Built `waterflow.js`, `waterflow.min.js`, `waterflow.global.js`, `waterflow.global.min.js`, `waterflow.css`, `waterflow.min.css`, `waterflow.d.ts` — the npm payload. |
 | `docs/` | Docs content model: `manifest.mjs` (pages, sidebar, site constants), `pages/` (38 component modules + 5 guide/launch modules), `templates/` (shell, demo, component, guide, demo art). |
 | `docs/design-system/waterflow-ui/` | Persisted design system (`MASTER.md`, `tokens.css`, `tokens.json`, `OVERRIDES.md`) generated with the UI UX Pro Max skill; `OVERRIDES.md` lists where Waterflow's own decisions win. |
-| `styles.css` | Demo and docs styling: the showroom styles (site index stage, kit cards, hero/current frames) plus the docs layer (top bar, static site index sidebar / drawer, TOC, prose, code blocks, tables, cards, pager, footer, `404`). |
-| `demo/demo.js` | The one module script every page loads: theme dock, site index wiring (jump select + static tablists; drawer on docs), copy buttons, focus trap, page-aware Waterflow init, launch on the demo only, `window.waterflow`. |
+| `styles.css` | Demo and docs styling: the showroom styles (site index stage, kit cards, hero/current frames) plus the docs layer (top bar, off-canvas site index drawer, hidden TOC, prose, code blocks, tables, cards, pager, linked footer, `404`) and the desktop theme rail in its reserved right gutter. |
+| `demo/demo.js` | The one module script every page loads: theme dock (bottom bar or desktop rail, adjusting the toast lift), site index wiring (jump select + static tablists; drawer on docs), copy buttons, focus trap, page-aware Waterflow init, launch on the demo only, `window.waterflow`. |
 | `site/` | Generated documentation site (66 files: 44 pages + `404.html`, `sitemap.xml`, `robots.txt`, `_headers`, `_redirects`, the `/docs/getting-started/` redirect + copied `dist/`, `brand/`, `examples/plain.html`, `styles.css`, `demo/demo.css`, `demo/demo.js`). Not in the npm tarball. |
 | `examples/plain.html` | Plain article page with the library dropped in (no `init()` call, `data-water-theme="orange"` on `<body>`). |
 | `tests/fixtures/` | `bare.html`, `two.html`, `lab.html`, `components.html`, `theme.html`, `global.html`, `launch-standalone.html`, `launch-global.html` and `limits.html` (dynamic disclosure panels, plain vs live `<output>` readouts, text-width field fill, textarea caret and snapshot form state) fixtures used by the library and gate tests. |

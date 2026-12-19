@@ -4,7 +4,7 @@
  * The library (../dist/waterflow.min.js) mounts the canvas, wraps the real
  * controls and drives the water.  This file only handles what is specific to
  * the pages: the renderer status pill, the theme dock, the docs contents
- * drawer and its focus trap, the right-rail scrollspy, the copy buttons, the
+ * drawer and its focus trap, the "On this page" scrollspy, the copy buttons, the
  * readouts beside each live control, and — on the demo page only — the
  * welcome launch screen.
  */
@@ -896,16 +896,37 @@ if (themeDockEl) {
     if (!btn || !themeDockEl.contains(btn)) return;
     applyTheme(btn.dataset.theme);
   });
-  /* The dock wraps to two rows on narrow phones; keep the drawer/toast above it. */
+  /* The dock wraps to two rows on narrow phones; keep the drawer/toast above
+     it. From 1000 px the dock is a right-edge rail in a reserved gutter, so
+     the bottom lift drops back to 0. The observer callback only queues the
+     write for the next frame: writing --demo-toast-lift (which changes the
+     colophon and #page height) while resize notifications are being delivered
+     makes WebKit report "ResizeObserver loop completed with undelivered
+     notifications" on a live viewport resize across the 1000 px breakpoint. */
+  const dockRailQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 1000px)') : null;
+  let liftFrame = 0;
+  let lastLift = null;
   const liftToastDock = () => {
-    const height = Math.ceil(themeDockEl.getBoundingClientRect().height || 0);
-    if (height > 0) rootEl.style.setProperty('--demo-toast-lift', `${height + 12}px`);
+    liftFrame = 0;
+    let lift = '0px';
+    if (!(dockRailQuery && dockRailQuery.matches)) {
+      const height = Math.ceil(themeDockEl.getBoundingClientRect().height || 0);
+      if (height <= 0) return;
+      lift = `${height + 12}px`;
+    }
+    if (lift === lastLift) return;
+    lastLift = lift;
+    rootEl.style.setProperty('--demo-toast-lift', lift);
+  };
+  const queueLift = () => {
+    if (liftFrame) return;
+    liftFrame = window.requestAnimationFrame(liftToastDock);
   };
   liftToastDock();
   if (typeof ResizeObserver === 'function') {
-    new ResizeObserver(liftToastDock).observe(themeDockEl);
+    new ResizeObserver(queueLift).observe(themeDockEl);
   }
-  window.addEventListener('resize', liftToastDock);
+  window.addEventListener('resize', queueLift);
 }
 
 /* --------------------------------------------------------------------------
@@ -945,10 +966,9 @@ if (replayLaunchEl) {
 
 /* --------------------------------------------------------------------------
    Documentation contents drawer + focus trap (docs pages only).
-   Below 1280 px the topbar toggle opens the off-canvas drawer holding the
-   site index; from 1280 px the same index is a static sidebar and the
-   toggle is hidden. The demo has no drawer: its site index is the section
-   near the top of the page.
+   At every width the topbar toggle opens the off-canvas drawer holding the
+   site index; there is no static sidebar. The demo has no drawer: its site
+   index is the section near the top of the page.
    -------------------------------------------------------------------------- */
 
 function navIsOpen() {
@@ -1015,22 +1035,18 @@ if (navEl && navToggleEl) {
       if (hadFocus) navToggleEl.focus({ preventScroll: true });
     });
   }
-  if (typeof window.matchMedia === 'function') {
-    const railQuery = window.matchMedia('(min-width: 1280px)');
-    const onRail = () => {
-      if (railQuery.matches && navIsOpen()) setNavOpen(false);
-    };
-    if (typeof railQuery.addEventListener === 'function') railQuery.addEventListener('change', onRail);
-    else if (typeof railQuery.addListener === 'function') railQuery.addListener(onRail);
-  }
 }
 
 /* --------------------------------------------------------------------------
-   Right-rail scrollspy (docs pages, >= 1280 px "On this page").
+   Scrollspy for the "On this page" list (docs pages). The list stays in the
+   DOM but is hidden in the single-column layout, so the spy only runs when a
+   stylesheet shows it.
    -------------------------------------------------------------------------- */
 
 if (pageKind === 'docs') {
-  const tocLinks = Array.from(document.querySelectorAll('.doc-toc .toc__link'));
+  const tocEl = document.querySelector('.doc-toc');
+  const tocShown = !!tocEl && getComputedStyle(tocEl).display !== 'none';
+  const tocLinks = tocShown ? Array.from(document.querySelectorAll('.doc-toc .toc__link')) : [];
   const spyTargets = tocLinks
     .map((link) => {
       const href = link.getAttribute('href') || '';

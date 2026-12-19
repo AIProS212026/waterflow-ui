@@ -2358,14 +2358,74 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   Docs pages at >= 1280 px show the static site-index sidebar, so the topbar
-   drawer toggle is hidden. The demo's masthead jump link (#site-index) stays
-   visible at every width.
+   Theme dock at desktop widths (>= 1000 px): the eight themes move to a
+   vertical rail pinned to the right edge and the page reserves a matching
+   right gutter (--dock-reserve = 10px edge + 62px rail + 4px gap), so the bar
+   never sits over content. Phones and tablets keep the fixed bottom bar; the
+   demo's masthead jump link and the docs drawer toggle stay visible at every
+   width.
    -------------------------------------------------------------------------- */
 
-@media (min-width: 1280px) {
-  body[data-page="docs"] .docs-nav__toggle {
+@media (min-width: 1000px) {
+  :root {
+    --dock-reserve: 76px;
+  }
+
+  body {
+    padding-right: var(--dock-reserve);
+  }
+
+  .theme-dock {
+    top: 50%;
+    right: 10px;
+    bottom: auto;
+    left: auto;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    width: 62px;
+    max-width: 62px;
+    max-height: calc(100vh - 24px);
+    margin: 0;
+    gap: 2px;
+    padding: 5px;
+    overflow-y: auto;
+    border-radius: 20px;
+    transform: translateY(-50%);
+    scrollbar-width: none;
+  }
+
+  .theme-dock::-webkit-scrollbar {
     display: none;
+  }
+
+  .theme-dock__btn {
+    flex-direction: column;
+    gap: 4px;
+    width: 48px;
+    min-width: 48px;
+    min-height: 44px;
+    padding: 5px 2px 4px;
+    border-radius: 14px;
+    font-size: 10px;
+    letter-spacing: 0.01em;
+  }
+
+  .theme-dock__swatch {
+    width: 11px;
+    height: 11px;
+  }
+
+  /* No bottom bar on desktop: the toast dock sits at the bottom edge (the
+     script sets --demo-toast-lift to 0px at this width) and the drawer runs
+     the full window height. */
+  .toast-dock {
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+
+  .docs-nav__panel {
+    bottom: 0;
+    border-bottom: 0;
   }
 }
 
@@ -2629,7 +2689,10 @@ body {
   }
 }
 
-/* Main layout: single column on phones; 3 zones from 1280 px */
+/* Main layout: one stacked column at every width. The docs article widens
+   to the demo's 1180 px column from 1000 px; there is no sidebar and no
+   "On this page" rail — the drawer toggle in the topbar opens the site index
+   at every width (see the docs shell block above). */
 .doc-main {
   outline: none;
 }
@@ -2655,15 +2718,15 @@ body {
   }
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1000px) {
   .doc-layout {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr) 180px;
-    column-gap: 36px;
-    align-items: start;
-    justify-content: center;
-    max-width: 1280px;
-    padding: 0 28px;
+    max-width: 1180px;
+    padding: 0 32px;
+  }
+
+  .doc-topbar__inner {
+    max-width: 1180px;
+    padding: 6px 32px;
   }
 
   .doc-article {
@@ -3327,7 +3390,9 @@ body {
   color: #e3efeb;
 }
 
-/* Right-rail "On this page" (desktop only) */
+/* "On this page" — kept in the DOM on every docs page but hidden at every
+   width so the article stays one full-width column (the same links survive in
+   the page outline and the no-JS fallback). */
 .doc-toc {
   display: none;
 }
@@ -3381,70 +3446,6 @@ body {
   font-weight: 700;
 }
 
-@media (min-width: 1280px) {
-  .doc-toc {
-    position: sticky;
-    top: 84px;
-    display: block;
-    align-self: start;
-    max-height: calc(100vh - 120px);
-    padding: 6px 0;
-    overflow-y: auto;
-  }
-}
-
-/* Docs sidebar at >= 1280 px: the same site index (Select + Tabs + link
-   panels) becomes a static sticky column beside the article. */
-@media (min-width: 1280px) {
-  body[data-page="docs"] .doc-layout > .docs-nav {
-    position: sticky;
-    inset: auto;
-    top: 84px;
-    left: auto;
-    z-index: 5;
-    display: block;
-    width: auto;
-    max-height: calc(100vh - 120px);
-    padding: 4px 0 12px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    pointer-events: auto;
-    scrollbar-width: thin;
-    transform: none;
-  }
-
-  body[data-page="docs"] .doc-layout > .docs-nav .docs-nav__scrim,
-  body[data-page="docs"] .doc-layout > .docs-nav .docs-nav__head {
-    display: none;
-  }
-
-  body[data-page="docs"] .doc-layout > .docs-nav .docs-nav__panel {
-    position: static;
-    display: block;
-    width: auto;
-    max-width: none;
-    max-height: none;
-    padding: 0;
-    overflow: visible;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    pointer-events: auto;
-    transform: none;
-    visibility: visible;
-    transition: none;
-  }
-
-  body[data-page="docs"] .doc-layout > .docs-nav .site-index {
-    gap: 10px;
-  }
-
-  body[data-page="docs"] .doc-layout > .docs-nav .site-index__jump-head {
-    min-height: 36px;
-  }
-}
-
 /* Docs footer sitemap */
 .doc-footer {
   margin-top: 56px;
@@ -3457,7 +3458,7 @@ body {
 .doc-footer__inner {
   display: grid;
   gap: 28px;
-  max-width: 1280px;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 0 16px;
 }
@@ -3466,6 +3467,16 @@ body {
   .doc-footer__inner {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
     padding: 0 28px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .doc-footer {
+    padding-bottom: 56px;
+  }
+
+  .doc-footer__inner {
+    padding: 0 32px;
   }
 }
 
@@ -3507,6 +3518,10 @@ body {
   margin: 0;
   font-size: 14px;
   color: var(--doc-text-muted);
+}
+
+.doc-footer__links + .doc-footer__links {
+  margin-top: 2px;
 }
 
 .doc-footer a {
