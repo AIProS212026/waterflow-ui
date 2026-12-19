@@ -168,8 +168,8 @@ check(
   )
 );
 check(
-  'dist d.ts mentions all thirty-eight control kinds',
-  ['button', 'slider', 'switch', 'tabs', 'progress', 'toast', 'field', 'radios', 'disclosure', 'meter', 'checkbox', 'select', 'toggle', 'textarea', 'menu', 'dialog', 'tooltip', 'badge', 'card', 'table', 'combobox', 'number', 'code', 'search', 'date', 'time', 'color', 'filedrop', 'range', 'rating', 'tag', 'password', 'calendar', 'breadcrumb', 'pagination', 'stepper', 'tree', 'bottomtabs'].every((k) =>
+  'dist d.ts mentions all forty-six control kinds',
+  ['button', 'slider', 'switch', 'tabs', 'progress', 'toast', 'field', 'radios', 'disclosure', 'meter', 'checkbox', 'select', 'toggle', 'textarea', 'menu', 'dialog', 'tooltip', 'badge', 'card', 'table', 'combobox', 'number', 'code', 'search', 'date', 'time', 'color', 'filedrop', 'range', 'rating', 'tag', 'password', 'calendar', 'breadcrumb', 'pagination', 'stepper', 'tree', 'bottomtabs', 'commandpalette', 'toc', 'notifications', 'drawer', 'popover', 'alert', 'skeleton', 'spinner'].every((k) =>
     readFileSync(join(ROOT, 'dist/waterflow.d.ts'), 'utf8').includes(`'${k}'`)
   )
 );

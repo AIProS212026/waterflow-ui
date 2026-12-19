@@ -101,8 +101,16 @@ EXPECTED_COMPONENTS = [
     ("stepper", "36", "Stepper"),
     ("tree-view", "37", "Tree view"),
     ("bottom-tab-bar", "38", "Bottom tab bar"),
+    ("command-palette", "39", "Command palette"),
+    ("table-of-contents", "40", "Table of contents"),
+    ("notification-centre", "41", "Notification centre"),
+    ("drawer", "42", "Drawer"),
+    ("popover", "43", "Popover"),
+    ("alert-banner", "44", "Alert banner"),
+    ("skeleton", "45", "Skeleton loader"),
+    ("spinner", "46", "Spinner"),
 ]
-EXPECTED_LAUNCH = ("launch", "39", "Launch")
+EXPECTED_LAUNCH = ("launch", "47", "Launch")
 EXPECTED_GUIDES = [
     ("getting-started", "/docs/", "Getting started"),
     ("themes", "/docs/themes/", "Themes"),
@@ -122,6 +130,10 @@ SLUG_KIND = {
     "password-field": "password",
     "tree-view": "tree",
     "bottom-tab-bar": "bottomtabs",
+    "command-palette": "commandpalette",
+    "table-of-contents": "toc",
+    "notification-centre": "notifications",
+    "alert-banner": "alert",
 }
 
 
@@ -144,6 +156,8 @@ KIND_INDEX = {
     "color": 27, "filedrop": 28, "range": 29,
     "rating": 30, "tag": 31, "password": 32, "calendar": 33, "breadcrumb": 34,
     "pagination": 35, "stepper": 36, "tree": 37, "bottomtabs": 38,
+    "commandpalette": 39, "toc": 40, "notifications": 41, "drawer": 42,
+    "popover": 43, "alert": 44, "skeleton": 45, "spinner": 46,
 }
 INDEX_KIND = {v: k for k, v in KIND_INDEX.items()}
 
@@ -217,6 +231,14 @@ EXPECTED_SCRIMS = {
     "stepper": 64,
     "tree": 62,
     "bottomtabs": 68,
+    "commandpalette": 66,
+    "toc": 64,
+    "notifications": 66,
+    "drawer": 66,
+    "popover": 66,
+    "alert": 66,
+    "skeleton": 62,
+    "spinner": 62,
 }
 TEXT_KINDS = set(EXPECTED_SCRIMS)
 FOCUS_KINDS = {
@@ -224,6 +246,7 @@ FOCUS_KINDS = {
     "select", "toggle", "textarea", "menu", "dialog", "tooltip", "combobox", "table", "card",
     "number", "code", "search", "date", "time", "color", "filedrop", "range",
     "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs",
+    "commandpalette", "toc", "notifications", "drawer", "popover", "alert",
 }
 CSS_FILL_KINDS = [
     "switch", "tabs", "progress", "toast", "field", "disclosure",
@@ -231,14 +254,16 @@ CSS_FILL_KINDS = [
     "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox",
     "number", "code", "search", "date", "time", "color", "filedrop", "range",
     "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs",
+    "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner",
 ]
 INTERACTIVE_KINDS = {
     "button", "slider", "switch", "tabs", "field", "radios", "disclosure", "checkbox",
     "select", "toggle", "textarea", "menu", "dialog", "tooltip", "combobox", "table",
     "number", "code", "search", "date", "time", "color", "filedrop", "range",
     "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs",
+    "commandpalette", "toc", "notifications", "drawer", "popover", "alert",
 }
-SHADER_ACCENT_INDICES = list(range(0, 10)) + list(range(11, 39))
+SHADER_ACCENT_INDICES = list(range(0, 10)) + list(range(11, 47))
 SHADER_PLAIN_INDICES = [10]  # checkbox keeps the plain shape/tint path
 
 EXPECTED_FILL_CONST = {
@@ -276,6 +301,14 @@ EXPECTED_FILL_CONST = {
     "WF_STEPPER_FILL": {"base": 0.20, "span": 0.70},
     "WF_TREE_FILL": 0.42,
     "WF_BOTTOMTABS_FILL": 0.0,
+    "WF_COMMANDPALETTE_FILL": {"closed": 0.40, "open": 0.88},
+    "WF_TOC_FILL": {"base": 0.24, "span": 0.60},
+    "WF_NOTIFICATIONS_FILL": {"closed": 0.30, "open": 0.84},
+    "WF_DRAWER_FILL": {"closed": 0.42, "open": 0.90},
+    "WF_POPOVER_FILL": {"closed": 0.38, "open": 0.86, "panel": 0.66},
+    "WF_ALERT_FILL": {"info": 0.46, "success": 0.54, "warning": 0.60, "error": 0.68},
+    "WF_SKELETON_FILL": 0.40,
+    "WF_SPINNER_FILL": 0.56,
 }
 
 # Browser fill math mirror (docs/style-contract.md section 5.3).
@@ -318,6 +351,14 @@ FILLS = {
     "stepper": {"base": 0.20, "span": 0.70},
     "tree": 0.42,
     "bottomtabs": 0.0,
+    "commandpalette": {"closed": 0.40, "open": 0.88},
+    "toc": {"base": 0.24, "span": 0.60},
+    "notifications": {"closed": 0.30, "open": 0.84},
+    "drawer": {"closed": 0.42, "open": 0.90},
+    "popover": {"closed": 0.38, "open": 0.86, "panel": 0.66},
+    "alert": {"info": 0.46, "success": 0.54, "warning": 0.60, "error": 0.68},
+    "skeleton": 0.40,
+    "spinner": 0.56,
 }
 
 # Owner-frozen decisions (docs/style-contract.md section 9.5) — do not retune.
@@ -366,6 +407,14 @@ AXE_EXPECTED_TAGS = {
     "stepper": "DIV",
     "tree": "UL",
     "bottomtabs": "NAV",
+    "commandpalette": "BUTTON",
+    "toc": "NAV",
+    "notifications": "DIV",
+    "drawer": "BUTTON",
+    "popover": "BUTTON",
+    "alert": "DIV",
+    "skeleton": "DIV",
+    "spinner": "DIV",
 }
 
 UA_ANDROID = (
@@ -910,7 +959,10 @@ def static_css(rec: Recorder):
     rec.check(g, "portal .wf-css-fill is created for selectmenu",
               instance.count("'wf-css-fill'") >= 2 and "className = 'wf-css-fill'" in instance,
               instance.count("'wf-css-fill'"), ">= 2")
-    fill_writes = instance.count("setProperty('--wf-fill'")
+    # Batch 3-4 kinds route their writes through the `_applyFillTarget` helper
+    # (which itself calls setProperty('--wf-fill')); count direct writes plus
+    # helper call sites as fill-writer sites.
+    fill_writes = instance.count("setProperty('--wf-fill'") + instance.count("this._applyFillTarget(")
     rec.check(g, "--wf-fill is written for every CSS fill kind",
               fill_writes >= len(CSS_FILL_KINDS), fill_writes, f">= {len(CSS_FILL_KINDS)}")
 
@@ -2565,6 +2617,301 @@ def run_state(rec: Recorder, b: str, page, slug: str, kind: str):
         r = page.evaluate("() => __drift.callResult('setState', 0)")
         rec.check(g, pre + "restoring setState(0) accepted", r["ok"] and (ctl() or {}).get("selectedIndex") == 0, r, {"ok": True})
 
+    elif kind == "commandpalette":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "closed fill is .40", init["fill"], 0.40, 0.03)
+        rec.eq(g, pre + "initial state is closed with five options", [init["ctrl"]["state"], init["ctrl"]["open"], init["ctrl"]["total"], init["ctrl"]["active"]], ["closed", False, 5, 0])
+        rec.eq(g, pre + "dialog is marked as the library dialog and stays closed",
+               page.evaluate("() => { const d = document.getElementById('tide-palette'); return [d.hasAttribute('data-water-dialog'), d.open, d.getAttribute('aria-labelledby'), d.querySelector('.wf-palette__empty').hidden]; }"),
+               [True, False, "tide-palette-heading", True])
+        rec.eq(g, pre + "trigger and input expose dialog/combobox wiring",
+               page.evaluate("() => { const t = document.getElementById('tide-palette-trigger'); const i = document.getElementById('tide-palette-input'); return [t.getAttribute('aria-haspopup'), t.getAttribute('aria-expanded'), t.getAttribute('aria-controls'), i.getAttribute('role'), i.getAttribute('aria-autocomplete'), i.getAttribute('aria-controls'), i.getAttribute('aria-activedescendant')]; }"),
+               ["dialog", "false", "tide-palette", "combobox", "list", "tide-palette-list", "tide-palette-opt-1"])
+        page.evaluate(
+            """() => {
+              window.__drift.palEv = [];
+              window.__drift.palIn = [];
+              const t = __drift.el();
+              t.addEventListener('waterflow:state', (e) => window.__drift.palEv.push(e.detail));
+              t.addEventListener('waterflow:input', (e) => window.__drift.palIn.push(e.detail));
+              return true;
+            }"""
+        )
+        r = page.evaluate("() => __drift.callResult('setState', true)")
+        rec.check(g, pre + "setState(true) accepted", r["ok"], r, {"ok": True})
+        rec.eq(g, pre + "open state: native dialog open, input focused, aria-expanded true, pool state open",
+               page.evaluate("() => { const d = document.getElementById('tide-palette'); return [d.open, document.activeElement && document.activeElement.id, document.getElementById('tide-palette-trigger').getAttribute('aria-expanded'), __drift.pool().getAttribute('data-water-state'), __drift.ctrl().state]; }"),
+               [True, "tide-palette-input", "true", "open", "open"])
+        rec.check(g, pre + "open fill is .88", wait_pool_fill(page, kind, 0.88, 0.04), pf(), 0.88)
+        ev = page.evaluate("() => window.__drift.palEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state reports open with source/results/total",
+                  bool(ev and ev.get("state") == "open" and ev.get("open") is True and ev.get("source") == "api" and ev.get("results") == 5 and ev.get("total") == 5), ev,
+                  {"state": "open", "open": True, "source": "api", "results": 5, "total": 5})
+        page.evaluate("""() => { const i = document.getElementById('tide-palette-input'); i.value = 'api'; i.dispatchEvent(new Event('input', { bubbles: true })); return true; }""")
+        rec.eq(g, pre + "typing filters to the matching option",
+               page.evaluate("() => { const d = document.getElementById('tide-palette'); return { shown: Array.from(d.querySelectorAll('.wf-palette__option')).filter((o) => !o.closest('li').hidden).map((o) => o.id), empty: d.querySelector('.wf-palette__empty').hidden, dbg: [__drift.ctrl().query, __drift.ctrl().results, __drift.ctrl().active] }; }"),
+               {"shown": ["tide-palette-opt-4"], "empty": True, "dbg": ["api", 1, 3]})
+        iev = page.evaluate("() => window.__drift.palIn.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:input reports query/results/total/active/activeId",
+                  bool(iev and iev.get("query") == "api" and iev.get("results") == 1 and iev.get("total") == 5 and iev.get("active") == 3 and iev.get("activeId") == "tide-palette-opt-4"), iev,
+                  {"query": "api", "results": 1, "total": 5, "active": 3, "activeId": "tide-palette-opt-4"})
+        page.evaluate("""() => { const i = document.getElementById('tide-palette-input'); i.value = 'zzzz'; i.dispatchEvent(new Event('input', { bubbles: true })); return true; }""")
+        rec.eq(g, pre + "no match shows the empty message and clears the active option",
+               page.evaluate("() => ({ empty: document.querySelector('#tide-palette .wf-palette__empty').hidden, active: __drift.ctrl().active, ad: document.getElementById('tide-palette-input').getAttribute('aria-activedescendant') })"),
+               {"empty": False, "active": -1, "ad": None})
+        page.evaluate("""() => { const i = document.getElementById('tide-palette-input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); return true; }""")
+        r = page.evaluate("() => __drift.callResult('setState', false)")
+        pal_after_close = page.evaluate("() => { const d = document.getElementById('tide-palette'); return [!d.open, document.activeElement && document.activeElement.id, __drift.ctrl().open]; }")
+        rec.check(g, pre + "setState(false) closed the dialog and returned focus", r["ok"] and pal_after_close == [True, "tide-palette-trigger", False],
+                  {"r_ok": r.get("ok"), "after": pal_after_close}, {"ok": True, "after": [True, "tide-palette-trigger", False]})
+        rec.check(g, pre + "closed fill returns to .40", wait_pool_fill(page, kind, 0.40, 0.04), pf(), 0.40)
+        ev = page.evaluate("() => window.__drift.palEv.slice(-1)[0] || null")
+        rec.check(g, pre + "closed event carries source api", bool(ev and ev.get("state") == "closed" and ev.get("open") is False and ev.get("source") == "api"), ev, {"state": "closed", "source": "api"})
+        bad = page.evaluate("() => __drift.callResult('setState', 'maybe')")
+        rec.check(g, pre + "invalid state throws Waterflow.setState", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+    elif kind == "toc":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "first section fill is .24", init["fill"], 0.24, 0.02)
+        rec.eq(g, pre + "initial active section", [init["ctrl"]["state"], init["ctrl"]["active"], init["ctrl"]["total"], init["ctrl"]["activeId"], init["ctrl"]["activeLabel"]], ["active", 0, 4, "tide-toc-overview", "Overview"])
+        lens = page.evaluate("() => { const l = __drift.pool().querySelector('.wf-toc__lens'); return l ? { hidden: l.getAttribute('aria-hidden'), pe: getComputedStyle(l).pointerEvents, ui: l.hasAttribute('data-water-ui') } : null; }")
+        rec.check(g, pre + "lens is decorative, click-through and data-water-ui", bool(lens and lens["hidden"] == "true" and lens["pe"] == "none" and lens["ui"]), lens, {"hidden": "true", "pe": "none", "ui": True})
+        rec.check(g, pre + "lens geometry variables are written on the pool",
+                  page.evaluate("() => ['--wf-toc-x', '--wf-toc-y', '--wf-toc-w', '--wf-toc-h'].every((p) => __drift.pool().style.getPropertyValue(p).trim().endsWith('px'))"), True, True)
+        rec.eq(g, pre + "only the active link carries aria-current",
+               page.evaluate("() => Array.from(__drift.el().querySelectorAll('a')).map((a) => a.getAttribute('aria-current'))"),
+               ["location", None, None, None])
+        page.evaluate("""() => { window.__drift.tocEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.tocEv.push(e.detail)); return true; }""")
+        r = page.evaluate("() => __drift.callResult('setState', 1)")
+        rec.check(g, pre + "setState(1) accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "fill steps to .44 for section 2", wait_pool_fill(page, kind, 0.44, 0.03), pf(), 0.44)
+        rec.eq(g, pre + "second link becomes current and active id updates",
+               page.evaluate("() => { const c = __drift.ctrl(); const a = __drift.el().querySelectorAll('a'); return [c.active, c.activeId, c.activeLabel, a[0].getAttribute('aria-current'), a[1].getAttribute('aria-current')]; }"),
+               [1, "tide-toc-currents", "Currents", None, "location"])
+        ev = page.evaluate("() => window.__drift.tocEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state reports active with index/id/label/href/total/percent/source",
+                  bool(ev and ev.get("state") == "active" and ev.get("index") == 1 and ev.get("id") == "tide-toc-currents" and ev.get("label") == "Currents" and ev.get("href") == "#tide-toc-currents" and ev.get("total") == 4 and abs(ev.get("percent", 0) - 0.44) < 0.001 and ev.get("source") == "api"), ev,
+                  {"state": "active", "index": 1, "id": "tide-toc-currents", "percent": 0.44, "source": "api"})
+        rec.eq(g, pre + "getState returns the active index", page.evaluate("() => window.waterflow.getState(__drift.el())"), 1)
+        r = page.evaluate("() => __drift.callResult('setState', 'Marks')")
+        rec.check(g, pre + "setState by label accepts and reaches the last section", r["ok"] and wait_pool_fill(page, kind, 0.84, 0.03) and page.evaluate("() => [__drift.ctrl().active, __drift.ctrl().activeId]") == [3, "tide-toc-marks"], r, {"ok": True, "fill": 0.84})
+        bad = page.evaluate("() => __drift.callResult('setState', 'nope')")
+        rec.check(g, pre + "unknown section throws Waterflow.setState", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        bad = page.evaluate("() => __drift.callResult('setState', 99)")
+        rec.check(g, pre + "out-of-range index throws Waterflow.setState", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        r = page.evaluate("() => __drift.callResult('setState', 0)")
+        rec.check(g, pre + "restoring setState(0) accepted", r["ok"] and wait_pool_fill(page, kind, 0.24, 0.03), r, {"ok": True})
+    elif kind == "notifications":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "closed fill is .30", init["fill"], 0.30, 0.03)
+        rec.eq(g, pre + "initial state closed with 2 unread of 3", [init["ctrl"]["state"], init["ctrl"]["open"], init["ctrl"]["unread"], init["ctrl"]["total"]], ["closed", False, 2, 3])
+        rec.eq(g, pre + "source list is hidden while mounted, badge shows 2 and bell exposes the count",
+               page.evaluate("() => { const host = document.getElementById('tide-notifications'); const src = document.getElementById('tide-notif-source'); const bell = document.getElementById('tide-notif-bell'); const badge = bell.querySelector('.wf-notif__badge'); return [src.hidden, badge ? badge.textContent : null, badge ? badge.getAttribute('aria-hidden') : null, bell.getAttribute('aria-label'), bell.getAttribute('aria-haspopup'), bell.getAttribute('aria-expanded'), src.querySelectorAll('[data-water-notification]').length]; }"),
+               [True, "2", "true", "Notifications, 2 unread", "dialog", "false", 3])
+        page.evaluate("""() => { window.__drift.nfEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.nfEv.push(e.detail)); return true; }""")
+        r = page.evaluate("() => __drift.callResult('setState', true)")
+        rec.check(g, pre + "setState(true) accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "open fill is .84", wait_pool_fill(page, kind, 0.84, 0.04), pf(), 0.84)
+        portal = page.evaluate(
+            """() => {
+              const p = document.querySelector('body > .wf-notif-panel');
+              if (!p) return null;
+              const title = p.getAttribute('aria-labelledby');
+              return {
+                cls: p.className, role: p.getAttribute('role'), ui: p.hasAttribute('data-water-ui'),
+                open: p.hasAttribute('data-water-open'), titleOk: !!(title && document.getElementById(title)),
+                listRole: p.querySelector('.wf-notif__list') ? p.querySelector('.wf-notif__list').getAttribute('role') : null,
+                rows: p.querySelectorAll('.wf-notif__item').length,
+                status: !!(p.querySelector('.wf-notif__status') && p.querySelector('.wf-notif__status').getAttribute('role') === 'status'),
+                focused: document.activeElement ? document.activeElement.className : null,
+                badgeText: document.querySelector('#tide-notif-bell .wf-notif__badge').textContent,
+                expanded: document.getElementById('tide-notif-bell').getAttribute('aria-expanded'),
+                controlled: document.getElementById('tide-notif-bell').getAttribute('aria-controls') === p.id,
+              };
+            }"""
+        )
+        rec.check(g, pre + "body portal is an open dialog with list, 3 rows and status region",
+                  bool(portal and "wf-pool--selectmenu" in portal["cls"] and portal["role"] == "dialog" and portal["ui"] and portal["open"] and portal["titleOk"] and portal["listRole"] == "list" and portal["rows"] == 3 and portal["status"]), portal,
+                  {"role": "dialog", "rows": 3})
+        rec.check(g, pre + "opening focuses the first enabled row button and syncs the bell",
+                  bool(portal and portal["focused"] and "wf-notif__mark" in portal["focused"] and portal["badgeText"] == "2" and portal["expanded"] == "true" and portal["controlled"]), portal and {k: portal[k] for k in ("focused", "badgeText", "expanded", "controlled")}, "first mark button focused, expanded true")
+        ev = page.evaluate("() => window.__drift.nfEv.slice(-1)[0] || null")
+        rec.check(g, pre + "open event carries unread/total/source",
+                  bool(ev and ev.get("state") == "open" and ev.get("open") is True and ev.get("unread") == 2 and ev.get("total") == 3 and ev.get("source") == "api"), ev,
+                  {"state": "open", "open": True, "unread": 2, "total": 3, "source": "api"})
+        page.locator('body > .wf-notif-panel .wf-notif__mark[data-water-id="note-tide"]').click()
+        page.wait_for_function("() => __drift.ctrl().unread === 1", timeout=2500)
+        rec.eq(g, pre + "mark read lowers unread, updates badge/aria-label and disables the button",
+               page.evaluate("() => { const m = document.querySelector('body > .wf-notif-panel .wf-notif__mark[data-water-id=\"note-tide\"]'); return [__drift.ctrl().unread, document.querySelector('#tide-notif-bell .wf-notif__badge').textContent, document.getElementById('tide-notif-bell').getAttribute('aria-label'), m.disabled, m.textContent]; }"),
+               [1, "1", "Notifications, 1 unread", True, "Read"])
+        ev = page.evaluate("() => window.__drift.nfEv.slice(-1)[0] || null")
+        rec.check(g, pre + "read event reports id and source button", bool(ev and ev.get("state") == "read" and ev.get("id") == "note-tide" and ev.get("unread") == 1 and ev.get("source") == "button"), ev, {"state": "read", "id": "note-tide", "source": "button"})
+        page.locator('body > .wf-notif-panel .wf-notif__dismiss[data-water-id="note-wind"]').click()
+        page.wait_for_function("() => __drift.ctrl().total === 2", timeout=2500)
+        rec.eq(g, pre + "dismiss removes the item, clears the badge and updates total/unread",
+               page.evaluate("() => ({ total: __drift.ctrl().total, unread: __drift.ctrl().unread, rows: document.querySelectorAll('body > .wf-notif-panel .wf-notif__item').length, badge: document.querySelector('#tide-notif-bell .wf-notif__badge').textContent, badgeHidden: document.querySelector('#tide-notif-bell .wf-notif__badge').hidden, label: document.getElementById('tide-notif-bell').getAttribute('aria-label'), sourceItems: document.getElementById('tide-notif-source').querySelectorAll('[data-water-notification]').length })"),
+               {"total": 2, "unread": 0, "rows": 2, "badge": "", "badgeHidden": True, "label": "Notifications", "sourceItems": 3})
+        ev = page.evaluate("() => window.__drift.nfEv.slice(-1)[0] || null")
+        rec.check(g, pre + "dismissed event reports id and source button", bool(ev and ev.get("state") == "dismissed" and ev.get("id") == "note-wind" and ev.get("source") == "button"), ev, {"state": "dismissed", "id": "note-wind", "source": "button"})
+        r = page.evaluate("() => __drift.callResult('setState', false)")
+        rec.check(g, pre + "setState(false) closes, returns focus to the bell and resets the fill", r["ok"] and page.evaluate("() => [!document.querySelector('body > .wf-notif-panel').hasAttribute('data-water-open'), document.activeElement && document.activeElement.id, __drift.ctrl().open, __drift.pool().getAttribute('data-water-state')]") == [True, "tide-notif-bell", False, "closed"] and wait_pool_fill(page, kind, 0.30, 0.04), r, {"ok": True, "fill": 0.30})
+        bad = page.evaluate("() => __drift.callResult('setState', 'maybe')")
+        rec.check(g, pre + "invalid state throws Waterflow.setState", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+    elif kind == "drawer":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "closed fill is .42", init["fill"], 0.42, 0.03)
+        rec.eq(g, pre + "initial state closed, side right", [init["ctrl"]["state"], init["ctrl"]["open"], init["ctrl"]["side"]], ["closed", False, "right"])
+        rec.eq(g, pre + "dialog marker and trigger wiring",
+               page.evaluate("() => { const d = document.getElementById('tide-drawer'); const t = document.getElementById('tide-drawer-trigger'); return [d.hasAttribute('data-water-dialog'), d.open, t.getAttribute('aria-haspopup'), t.getAttribute('aria-expanded'), t.getAttribute('aria-controls')]; }"),
+               [True, False, "dialog", "false", "tide-drawer"])
+        page.evaluate("""() => { window.__drift.drEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.drEv.push(e.detail)); return true; }""")
+        r = page.evaluate("() => __drift.callResult('setState', true)")
+        rec.check(g, pre + "setState(true) accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "open fill is .90", wait_pool_fill(page, kind, 0.90, 0.04), pf(), 0.90)
+        rec.eq(g, pre + "dialog is modal-open, aria-expanded true and focus is inside",
+               page.evaluate("() => { const d = document.getElementById('tide-drawer'); return [d.open, document.getElementById('tide-drawer-trigger').getAttribute('aria-expanded'), d.contains(document.activeElement), __drift.pool().getAttribute('data-water-state'), getComputedStyle(d).getPropertyValue('--wf-w-base').trim().length > 0]; }"),
+               [True, "true", True, "open", True])
+        ev = page.evaluate("() => window.__drift.drEv.slice(-1)[0] || null")
+        rec.check(g, pre + "open event carries side and source", bool(ev and ev.get("state") == "open" and ev.get("open") is True and ev.get("side") == "right" and ev.get("source") == "api"), ev, {"state": "open", "side": "right", "source": "api"})
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=3000)
+        page.wait_for_timeout(120)
+        rec.check(g, pre + "Escape closes the dialog, returns focus and reports source escape",
+                  page.evaluate("() => { const d = document.getElementById('tide-drawer'); return [!d.open, document.activeElement && document.activeElement.id, __drift.pool().getAttribute('data-water-state')]; }") == [True, "tide-drawer-trigger", "closed"]
+                  and wait_pool_fill(page, kind, 0.42, 0.04)
+                  and (page.evaluate("() => window.__drift.drEv.slice(-1)[0] || null") or {}).get("source") == "escape",
+                  page.evaluate("() => ({ open: document.getElementById('tide-drawer').open, ev: window.__drift.drEv.slice(-1)[0] || null })"), {"source": "escape", "fill": 0.42})
+        page.evaluate("() => __drift.callResult('setState', true)")
+        page.wait_for_timeout(120)
+        page.evaluate("() => { const d = document.getElementById('tide-drawer'); d.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=3000)
+        rec.check(g, pre + "backdrop click closes with source backdrop",
+                  (page.evaluate("() => window.__drift.drEv.slice(-1)[0] || null") or {}).get("source") == "backdrop",
+                  page.evaluate("() => window.__drift.drEv.slice(-1)[0] || null"), {"source": "backdrop"})
+        page.evaluate("() => __drift.callResult('setState', true)")
+        page.wait_for_timeout(120)
+        page.locator("#tide-drawer [data-drawer-close]").click()
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=3000)
+        rec.check(g, pre + "close button closes with source close-button and focus returns",
+                  (page.evaluate("() => window.__drift.drEv.slice(-1)[0] || null") or {}).get("source") == "close-button"
+                  and page.evaluate("() => document.activeElement && document.activeElement.id") == "tide-drawer-trigger",
+                  page.evaluate("() => window.__drift.drEv.slice(-1)[0] || null"), {"source": "close-button"})
+        bad = page.evaluate("() => __drift.callResult('setState', 'maybe')")
+        rec.check(g, pre + "invalid state throws Waterflow.setState", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+    elif kind == "popover":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "closed fill is .38", init["fill"], 0.38, 0.03)
+        rec.eq(g, pre + "initial state closed and panel hidden in place",
+               [init["ctrl"]["state"], init["ctrl"]["open"], page.evaluate("() => { const p = document.getElementById('tide-popover-panel'); return [p.hidden, !!document.querySelector('body > .wf-popover'), document.getElementById('tide-popover-trigger').getAttribute('aria-expanded')]; }")],
+               ["closed", False, [True, False, "false"]])
+        page.evaluate("""() => { window.__drift.poEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.poEv.push(e.detail));
+          const p = document.getElementById('tide-popover-panel'); window.__drift.poSite = { parent: p.parentElement, next: p.nextElementSibling }; return true; }""")
+        r = page.evaluate("() => __drift.callResult('setState', true)")
+        rec.check(g, pre + "setState(true) accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "open fill is .86", wait_pool_fill(page, kind, 0.86, 0.04), pf(), 0.86)
+        port = page.evaluate(
+            """() => {
+              const p = document.querySelector('body > .wf-popover');
+              const panel = document.getElementById('tide-popover-panel');
+              const r = p ? p.getBoundingClientRect() : null;
+              return p ? {
+                cls: p.className, ui: p.hasAttribute('data-water-ui'), open: p.hasAttribute('data-water-open'),
+                inPortal: p.contains(panel), panelHidden: panel.hidden,
+                focus: document.activeElement ? (document.activeElement.getAttribute('href') || document.activeElement.tagName) : null,
+                inside: r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth + 0.5 && r.bottom <= window.innerHeight + 0.5,
+                expanded: document.getElementById('tide-popover-trigger').getAttribute('aria-expanded'),
+                state: __drift.pool().getAttribute('data-water-state'),
+              } : null;
+            }"""
+        )
+        rec.check(g, pre + "portal is open, themed, holds the panel and focuses its first link",
+                  bool(port and "wf-pool--selectmenu" in port["cls"] and port["ui"] and port["open"] and port["inPortal"] and not port["panelHidden"] and port["focus"] == "#what-it-does" and port["inside"] and port["expanded"] == "true" and port["state"] == "open"), port,
+                  {"open": True, "inPortal": True, "focus": "#what-it-does", "inside": True})
+        ev = page.evaluate("() => window.__drift.poEv.slice(-1)[0] || null")
+        rec.check(g, pre + "open event carries source api", bool(ev and ev.get("state") == "open" and ev.get("open") is True and ev.get("source") == "api"), ev, {"state": "open", "source": "api"})
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=3000)
+        rec.eq(g, pre + "Escape closes, restores the panel to its original parent/next sibling and returns focus",
+               page.evaluate("() => { const p = document.getElementById('tide-popover-panel'); return [p.parentElement === window.__drift.poSite.parent, p.nextElementSibling === window.__drift.poSite.next, p.hidden, document.activeElement && document.activeElement.id, __drift.ctrl().open, __drift.pool().getAttribute('data-water-state')]; }"),
+               [True, True, True, "tide-popover-trigger", False, "closed"])
+        rec.check(g, pre + "closed fill returns to .38 and event reports escape",
+                  wait_pool_fill(page, kind, 0.38, 0.04) and (page.evaluate("() => window.__drift.poEv.slice(-1)[0] || null") or {}).get("source") == "escape",
+                  page.evaluate("() => ({ fill: __drift.fill(), ev: window.__drift.poEv.slice(-1)[0] || null })"), {"source": "escape", "fill": 0.38})
+        page.evaluate("() => __drift.callResult('setState', true)")
+        page.wait_for_timeout(120)
+        page.evaluate("() => { document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=3000)
+        rec.check(g, pre + "outside pointer closes with source outside",
+                  (page.evaluate("() => window.__drift.poEv.slice(-1)[0] || null") or {}).get("source") == "outside"
+                  and page.evaluate("() => { const p = document.getElementById('tide-popover-panel'); return p.parentElement === window.__drift.poSite.parent && p.hidden; }"),
+                  page.evaluate("() => window.__drift.poEv.slice(-1)[0] || null"), {"source": "outside"})
+        bad = page.evaluate("() => __drift.callResult('setState', 'maybe')")
+        rec.check(g, pre + "invalid state throws Waterflow.setState", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+    elif kind == "alert":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "warning fill is .60", init["fill"], 0.60, 0.02)
+        rec.eq(g, pre + "initial state warning, zone 2", [init["ctrl"]["state"], init["ctrl"]["level"], init["ctrl"]["dismissed"], init["ctrl"]["zone"]], ["warning", "warning", False, 2])
+        rec.check(g, pre + "pool fill matches the warning level", wait_pool_fill(page, kind, 0.60, 0.03), pf(), 0.60)
+        page.evaluate("""() => { window.__drift.alEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.alEv.push(e.detail)); return true; }""")
+        r = page.evaluate("() => __drift.callResult('setState', 'error')")
+        rec.check(g, pre + "setState('error') accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "error fill is .68 and pool state is error", wait_pool_fill(page, kind, 0.68, 0.03) and page.evaluate("() => [__drift.ctrl().level, __drift.ctrl().zone, __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state')]") == ["error", 3, "error", "error"],
+                  page.evaluate("() => ({ fill: __drift.fill(), ctrl: __drift.ctrl() })"), {"level": "error", "zone": 3})
+        ev = page.evaluate("() => window.__drift.alEv.slice(-1)[0] || null")
+        rec.check(g, pre + "level event carries level/percent/source api", bool(ev and ev.get("state") == "error" and ev.get("level") == "error" and abs(ev.get("percent", 0) - 0.68) < 0.001 and ev.get("dismissed") is False and ev.get("source") == "api"), ev, {"state": "error", "percent": 0.68, "source": "api"})
+        rec.eq(g, pre + "getState returns the level", page.evaluate("() => window.waterflow.getState(__drift.el())"), "error")
+        page.locator("#tide-alert [data-water-dismiss]").click()
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.dismissed === true; }", timeout=2500)
+        rec.eq(g, pre + "dismiss hides the control and pool wrapper, zeroes the fill and reports dismissed",
+               page.evaluate("() => { const el = __drift.el(); return [el.hidden, getComputedStyle(__drift.pool()).display, __drift.fill(), __drift.pool().getAttribute('data-water-state'), __drift.ctrl().state, __drift.ctrl().percent]; }"),
+               [True, "none", 0, "dismissed", "dismissed", 0])
+        ev = page.evaluate("() => window.__drift.alEv.slice(-1)[0] || null")
+        rec.check(g, pre + "dismissed event reports level/percent 0/source dismiss", bool(ev and ev.get("state") == "dismissed" and ev.get("dismissed") is True and ev.get("level") == "error" and ev.get("percent") == 0 and ev.get("source") == "dismiss"), ev, {"state": "dismissed", "source": "dismiss"})
+        rec.eq(g, pre + "getState keeps the last level while dismissed", page.evaluate("() => window.waterflow.getState(__drift.el())"), "error")
+        r = page.evaluate("() => __drift.callResult('setState', 'success')")
+        rec.check(g, pre + "setState('success') restores the banner at .54", r["ok"] and wait_pool_fill(page, kind, 0.54, 0.03) and page.evaluate("() => { const el = __drift.el(); return [el.hidden, __drift.ctrl().dismissed, __drift.ctrl().zone, getComputedStyle(__drift.pool()).display !== 'none']; }") == [False, False, 1, True],
+                  r, {"ok": True, "fill": 0.54})
+        ev = page.evaluate("() => window.__drift.alEv.slice(-1)[0] || null")
+        rec.check(g, pre + "restore event reports success", bool(ev and ev.get("state") == "success" and ev.get("level") == "success" and ev.get("dismissed") is False), ev, {"state": "success"})
+        page.evaluate("() => { __drift.el().setAttribute('data-water-level', 'info'); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.level === 'info'; }", timeout=2500)
+        rec.check(g, pre + "MutationObserver re-tints on data-water-level change to .46", wait_pool_fill(page, kind, 0.46, 0.03) and (page.evaluate("() => window.__drift.alEv.slice(-1)[0] || null") or {}).get("source") == "attribute",
+                  page.evaluate("() => ({ fill: __drift.fill(), ev: window.__drift.alEv.slice(-1)[0] || null })"), {"fill": 0.46, "source": "attribute"})
+        bad = page.evaluate("() => __drift.callResult('setState', 'bogus')")
+        rec.check(g, pre + "invalid level throws Waterflow.setState", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        r = page.evaluate("() => __drift.callResult('setState', 'warning')")
+        rec.check(g, pre + "restoring setState('warning') accepted", r["ok"] and wait_pool_fill(page, kind, 0.60, 0.03), r, {"ok": True})
+    elif kind == "skeleton":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "loading fill is .40", init["fill"], 0.40, 0.02)
+        rec.eq(g, pre + "initial state loading with 4 lines", [init["ctrl"]["state"], init["ctrl"]["busy"], init["ctrl"]["lines"], init["ctrl"]["percent"]], ["loading", True, 4, 0.40])
+        rec.eq(g, pre + "generated blocks: decorative, data-water-ui, four bars with percent widths and stagger",
+               page.evaluate("() => { const b = __drift.pool().querySelector('.wf-skeleton__blocks'); const lines = Array.from(b.querySelectorAll('.wf-skeleton__line')); return { hidden: b.hidden, ariaHidden: b.getAttribute('aria-hidden'), ui: b.hasAttribute('data-water-ui'), count: lines.length, widths: lines.map((l) => l.style.getPropertyValue('--wf-sk-w')), idx: lines.map((l) => l.style.getPropertyValue('--wf-sk-i')), display: getComputedStyle(b).display, busy: __drift.el().getAttribute('aria-busy') }; }"),
+               {"hidden": False, "ariaHidden": "true", "ui": True, "count": 4, "widths": ["92%", "78%", "86%", "62%"], "idx": ["0", "1", "2", "3"], "display": "flex", "busy": "true"})
+        page.evaluate("""() => { window.__drift.skEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.skEv.push(e.detail)); return true; }""")
+        r = page.evaluate("() => __drift.callResult('setState', 'ready')")
+        rec.check(g, pre + "setState('ready') accepted and getState returns ready", r["ok"] and page.evaluate("() => window.waterflow.getState(__drift.el())") == "ready", r, {"ok": True})
+        rec.eq(g, pre + "ready hides the blocks, flips aria-busy and pool state, keeps the .40 fill",
+               page.evaluate("() => { const b = __drift.pool().querySelector('.wf-skeleton__blocks'); return [b.hidden, getComputedStyle(b).display, __drift.el().getAttribute('aria-busy'), __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), __drift.fill()]; }"),
+               [True, "none", "false", "ready", "ready", 0.4])
+        ev = page.evaluate("() => window.__drift.skEv.slice(-1)[0] || null")
+        rec.check(g, pre + "ready event reports state/busy/lines/percent/source", bool(ev and ev.get("state") == "ready" and ev.get("busy") is False and ev.get("lines") == 4 and abs(ev.get("percent", 0) - 0.4) < 0.001 and ev.get("source") == "api"), ev, {"state": "ready", "busy": False, "lines": 4})
+        r = page.evaluate("() => __drift.callResult('setState', 'loading')")
+        rec.check(g, pre + "setState('loading') shows the bars again and marks busy", r["ok"] and page.evaluate("() => [!__drift.pool().querySelector('.wf-skeleton__blocks').hidden, __drift.el().getAttribute('aria-busy'), __drift.ctrl().state]") == [True, "true", "loading"], r, {"ok": True})
+        bad = page.evaluate("() => __drift.callResult('setState', 'idle')")
+        rec.check(g, pre + "invalid state throws Waterflow.setState", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+    elif kind == "spinner":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "spinning fill is .56", init["fill"], 0.56, 0.02)
+        rec.eq(g, pre + "initial state spinning", [init["ctrl"]["state"], init["ctrl"]["spinning"], init["ctrl"]["percent"]], ["spinning", True, 0.56])
+        rec.eq(g, pre + "host keeps role=progressbar, name and ring decoration",
+               page.evaluate("() => { const el = __drift.el(); const ring = el.querySelector('.wf-spinner__ring'); return [el.getAttribute('role'), el.getAttribute('aria-label'), ring ? ring.getAttribute('aria-hidden') : null, el.tabIndex, getComputedStyle(ring).display]; }"),
+               ["progressbar", "Loading the tide table", "true", -1, "none"])
+        rec.eq(g, pre + "pool is a 56×56 circular box", page.evaluate("() => { const r = __drift.pool().getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), getComputedStyle(__drift.pool()).borderRadius]; }"), [56, 56, "50%"])
+        bad = page.evaluate("() => __drift.callResult('setState', 'ready')")
+        rec.check(g, pre + "setState throws (spinner has no state)", (not bad["ok"]) and "spinner has no state" in bad.get("error", ""), bad.get("error"), "spinner has no state")
+        bad = page.evaluate("() => __drift.callResult('getState')")
+        rec.check(g, pre + "getState throws", (not bad["ok"]) and "Waterflow.getState: spinner has no state" in bad.get("error", ""), bad.get("error"), "throws")
+
     # CSS custom property mirrors the fill for every CSS-fill kind except Tabs
     # (its indicator is driven by --wf-tab-x/--wf-tab-w and the pool fill stays 0).
     if kind in CSS_FILL_KINDS and kind not in (PORTAL_KIND, "tabs"):
@@ -2607,6 +2954,12 @@ FOCUS_TARGETS = {
     "stepper": '#page .wf-pool[data-water-kind="stepper"] [data-water-step][aria-current="step"]',
     "tree": '#page .wf-pool[data-water-kind="tree"] [role="treeitem"][tabindex="0"]',
     "bottomtabs": '#page .wf-pool[data-water-kind="bottomtabs"] [role="tab"][aria-selected="true"]',
+    "commandpalette": '#page .wf-pool[data-water-kind="commandpalette"] > [data-water]',
+    "toc": '#page .wf-pool[data-water-kind="toc"] a[href]',
+    "notifications": '#page .wf-pool[data-water-kind="notifications"] .wf-notif__bell',
+    "drawer": '#page .wf-pool[data-water-kind="drawer"] > [data-water]',
+    "popover": '#page .wf-pool[data-water-kind="popover"] > [data-water]',
+    "alert": '#page .wf-pool[data-water-kind="alert"] .wf-alert__dismiss',
 }
 
 
@@ -2715,6 +3068,9 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
     g = f"{b}.interaction"
     pre = f"{slug}: "
 
+    def pf():
+        return page.evaluate("() => (__drift.poolDbg() || {}).fill")
+
     if kind not in FOCUS_KINDS:
         # Progress / meter / toast are not focusable unless authored.
         authored_positive = page.evaluate(
@@ -2730,7 +3086,7 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
 
     target = FOCUS_TARGETS[kind]
     kf = keyboard_focus(page, target)
-    link_kinds = ("card", "breadcrumb", "pagination", "bottomtabs")
+    link_kinds = ("card", "breadcrumb", "pagination", "bottomtabs", "toc")
     if kind in link_kinds and browser_name == "webkit" and not kf.get("ok"):
         # WebKit's engine default leaves links out of the sequential Tab order
         # (verify_final records the same convention: "WebKit skips links on
@@ -3093,6 +3449,139 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
                ["guide", "/docs/", "guide"])
         rec.eq(g, pre + "keyboard navigation never navigates", page.url, url_before)
         page.evaluate("() => __drift.callResult('setState', 0)")
+        page.wait_for_timeout(100)
+    elif kind == "commandpalette":
+        page.evaluate("""() => { window.__drift.palKeyEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.palKeyEv.push(e.detail)); return true; }""")
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.eq(g, pre + "Enter on the trigger opens the palette and focuses the search input",
+               page.evaluate("() => [__drift.ctrl().open, document.activeElement && document.activeElement.id, document.getElementById('tide-palette').open]"),
+               [True, "tide-palette-input", True])
+        page.keyboard.press("ArrowDown")
+        page.wait_for_timeout(80)
+        rec.eq(g, pre + "ArrowDown moves the active option and aria-activedescendant",
+               page.evaluate("() => [__drift.ctrl().active, document.getElementById('tide-palette-input').getAttribute('aria-activedescendant'), document.querySelector('#tide-palette [data-active]').id]"),
+               [1, "tide-palette-opt-2", "tide-palette-opt-2"])
+        page.keyboard.press("End")
+        page.wait_for_timeout(80)
+        rec.eq(g, pre + "End jumps to the last option", page.evaluate("() => [__drift.ctrl().active, document.getElementById('tide-palette-input').getAttribute('aria-activedescendant')]"), [4, "tide-palette-opt-5"])
+        page.keyboard.press("Home")
+        page.wait_for_timeout(80)
+        rec.eq(g, pre + "Home jumps to the first option", page.evaluate("() => __drift.ctrl().active"), 0)
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+        page.wait_for_timeout(100)
+        rec.check(g, pre + "Escape closes the native dialog and returns focus to the trigger",
+                  page.evaluate("() => [!document.getElementById('tide-palette').open, document.activeElement && document.activeElement.id, (window.__drift.palKeyEv.slice(-1)[0] || {}).source]") == [True, "tide-palette-trigger", "escape"],
+                  page.evaluate("() => window.__drift.palKeyEv.slice(-1)[0] || null"), {"source": "escape"})
+        page.keyboard.press("Control+k")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.check(g, pre + "Ctrl+K opens the palette from the page", page.evaluate("() => document.activeElement && document.activeElement.id") == "tide-palette-input",
+                  page.evaluate("() => window.__drift.palKeyEv.slice(-1)[0] || null"), {"source": "shortcut"})
+        page.keyboard.type("opt", delay=20)
+        page.wait_for_timeout(120)
+        rec.eq(g, pre + "typing filters to Options and selects it with Enter",
+               page.evaluate("() => [__drift.ctrl().results, __drift.ctrl().active, document.getElementById('tide-palette-opt-2').closest('li').hidden]"),
+               [1, 1, False])
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => location.hash === '#options' && !document.getElementById('tide-palette').open", timeout=3000)
+        sel_ev = page.evaluate("() => window.__drift.palKeyEv.slice(-1)[0] || null")
+        rec.check(g, pre + "Enter selects the active real link, closes the dialog and emits a selected event",
+                  bool(sel_ev and sel_ev.get("state") == "selected" and sel_ev.get("id") == "tide-palette-opt-2" and sel_ev.get("href") == "#options" and sel_ev.get("source") == "keyboard"), sel_ev,
+                  {"state": "selected", "id": "tide-palette-opt-2", "source": "keyboard"})
+        rec.check(g, pre + "closed fill is .40 after keyboard selection", wait_pool_fill(page, kind, 0.40, 0.04), pf(), 0.40)
+    elif kind == "toc":
+        rec.eq(g, pre + "first link holds focus after Tab and is marked current",
+               page.evaluate("() => { const a = document.activeElement; return [a && a.getAttribute('href'), a && a.getAttribute('aria-current'), __drift.ctrl().active]; }"),
+               ["#tide-toc-overview", "location", 0])
+        page.keyboard.press("ArrowDown")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.active === 1; }", timeout=2500)
+        rec.eq(g, pre + "ArrowDown selects the next section and moves focus to its link",
+               page.evaluate("() => { const a = document.activeElement; return [a && a.getAttribute('href'), a && a.getAttribute('aria-current'), __drift.ctrl().activeId]; }"),
+               ["#tide-toc-currents", "location", "tide-toc-currents"])
+        rec.check(g, pre + "fill rises to .44 for section 2", wait_pool_fill(page, kind, 0.44, 0.03), pf(), 0.44)
+        page.keyboard.press("End")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.active === 3; }", timeout=2500)
+        rec.eq(g, pre + "End selects the last section and focus follows",
+               page.evaluate("() => { const a = document.activeElement; return [a && a.getAttribute('href'), __drift.ctrl().activeId]; }"),
+               ["#tide-toc-marks", "tide-toc-marks"])
+        page.keyboard.press("Home")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.active === 0; }", timeout=2500)
+        page.keyboard.press("ArrowUp")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.active === 3; }", timeout=2500)
+        rec.eq(g, pre + "ArrowUp wraps to the last section", page.evaluate("() => [__drift.ctrl().activeId, location.hash]"), ["tide-toc-marks", ""])
+        page.evaluate("() => __drift.callResult('setState', 0)")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.active === 0; }", timeout=2500)
+    elif kind == "notifications":
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.check(g, pre + "Enter on the bell opens the inbox and focuses the first row action",
+                  page.evaluate("() => { const a = document.activeElement; return [__drift.ctrl().open, !!(a && a.closest('body > .wf-notif-panel') && a.classList.contains('wf-notif__mark'))]; }"),
+                  [True, True])
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+        page.wait_for_timeout(80)
+        rec.check(g, pre + "Escape closes the inbox and returns focus to the bell",
+                  page.evaluate("() => [document.activeElement && document.activeElement.id, document.querySelector('body > .wf-notif-panel').hasAttribute('data-water-open')]"),
+                  ["tide-notif-bell", False])
+        page.keyboard.press("Space")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.eq(g, pre + "Space on the bell reopens the inbox", page.evaluate("() => [__drift.ctrl().open, !!document.querySelector('body > .wf-notif-panel[data-water-open]')]"), [True, True])
+        page.evaluate("() => __drift.callResult('setState', false)")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+    elif kind == "drawer":
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.eq(g, pre + "Enter opens the drawer dialog and moves focus inside",
+               page.evaluate("() => { const d = document.getElementById('tide-drawer'); return [d.open, d.contains(document.activeElement), __drift.ctrl().open]; }"),
+               [True, True, True])
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+        page.wait_for_timeout(100)
+        rec.check(g, pre + "Escape closes the drawer and returns focus to the trigger",
+                  page.evaluate("() => [!document.getElementById('tide-drawer').open, document.activeElement && document.activeElement.id]") == [True, "tide-drawer-trigger"],
+                  page.evaluate("() => document.activeElement && document.activeElement.id"), "tide-drawer-trigger")
+        page.keyboard.press("Space")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.check(g, pre + "Space on the trigger reopens the drawer",
+                  page.evaluate("() => [document.getElementById('tide-drawer').open, document.getElementById('tide-drawer-trigger').getAttribute('aria-expanded')]"), [True, "true"])
+        page.locator("#tide-drawer [data-drawer-close]").click()
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+        rec.eq(g, pre + "close button closes the drawer and returns focus", page.evaluate("() => [document.activeElement && document.activeElement.id, __drift.pool().getAttribute('data-water-state')]"), ["tide-drawer-trigger", "closed"])
+    elif kind == "popover":
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.eq(g, pre + "Enter opens the popover portal and focuses its first link",
+               page.evaluate("() => { const p = document.querySelector('body > .wf-popover'); return [!!p, !!(p && p.contains(document.activeElement)), document.activeElement && document.activeElement.getAttribute('href')]; }"),
+               [True, True, "#what-it-does"])
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+        rec.check(g, pre + "Escape closes the popover and returns focus to the trigger",
+                  page.evaluate("() => [document.activeElement && document.activeElement.id, document.getElementById('tide-popover-panel').hidden, document.getElementById('tide-popover-trigger').getAttribute('aria-expanded')]") == ["tide-popover-trigger", True, "false"],
+                  page.evaluate("() => document.activeElement && document.activeElement.id"), "tide-popover-trigger")
+        page.keyboard.press("Space")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.eq(g, pre + "Space on the trigger reopens the popover", page.evaluate("() => [__drift.ctrl().open, !document.getElementById('tide-popover-panel').hidden]"), [True, True])
+        page.locator(FOCUS_TARGETS["popover"]).click()
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+        rec.eq(g, pre + "clicking the trigger again closes the popover", page.evaluate("() => [__drift.ctrl().open, document.activeElement && document.activeElement.id]"), [False, "tide-popover-trigger"])
+    elif kind == "alert":
+        rec.eq(g, pre + "dismiss button holds focus after Tab and has an accessible name",
+               page.evaluate("() => { const a = document.activeElement; return [a && a.hasAttribute('data-water-dismiss'), a && a.getAttribute('aria-label')]; }"),
+               [True, "Dismiss advisory"])
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.dismissed === true; }", timeout=2500)
+        rec.eq(g, pre + "Enter on the dismiss button dismisses the banner",
+               page.evaluate("() => [__drift.el().hidden, getComputedStyle(__drift.pool()).display, __drift.pool().getAttribute('data-water-state')]"),
+               [True, "none", "dismissed"])
+        page.evaluate("() => __drift.callResult('setState', 'warning')")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.dismissed === false; }", timeout=2500)
+        page.locator(FOCUS_TARGETS["alert"]).focus()
+        page.keyboard.press("Space")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.dismissed === true; }", timeout=2500)
+        rec.eq(g, pre + "Space on the restored dismiss button dismisses again",
+               page.evaluate("() => [__drift.el().hidden, __drift.ctrl().state]"), [True, "dismissed"])
+        page.evaluate("() => __drift.callResult('setState', 'warning')")
         page.wait_for_timeout(100)
 
 
@@ -3965,7 +4454,16 @@ def run_docs_layout(rec: Recorder, browser, browser_name: str, base: str):
                       "open, visible")
             page.keyboard.press("Escape")
             page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'false'", timeout=4000)
-            page.wait_for_timeout(240)
+            # The panel's visibility flips only after the 220 ms closing
+            # transition delay (styles.css); wait for it instead of racing a
+            # fixed sleep (a slow frame left it still "visible" at +240 ms).
+            try:
+                page.wait_for_function(
+                    "() => getComputedStyle(document.querySelector('.docs-nav__panel')).visibility === 'hidden'",
+                    timeout=3000,
+                )
+            except Exception:
+                pass
             closed = page.evaluate("() => ({ open: document.getElementById('docs-nav').dataset.open, vis: getComputedStyle(document.querySelector('.docs-nav__panel')).visibility, active: document.activeElement ? document.activeElement.id : null })")
             rec.check(g, "1280px docs: Escape closes the drawer and returns focus to the toggle",
                       closed["open"] == "false" and closed["vis"] == "hidden" and closed["active"] == "docs-nav-toggle",

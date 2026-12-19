@@ -71,6 +71,14 @@ const WF_PAGINATION_SIM = { cols: 128, rows: 22, damping: 0.9918, waveSpeed: 0.1
 const WF_STEPPER_SIM = { cols: 128, rows: 26, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_TREE_SIM = { cols: 128, rows: 40, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_BOTTOMTABS_SIM = { cols: 128, rows: 24, damping: 0.9918, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_COMMANDPALETTE_SIM = { cols: 112, rows: 26, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_TOC_SIM = { cols: 128, rows: 40, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_NOTIFICATIONS_SIM = { cols: 104, rows: 26, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_DRAWER_SIM = { cols: 112, rows: 26, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_POPOVER_SIM = { cols: 112, rows: 40, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_ALERT_SIM = { cols: 128, rows: 30, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_SKELETON_SIM = { cols: 128, rows: 34, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_SPINNER_SIM = { cols: 56, rows: 56, damping: 0.991, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_POOL_SIMS = {
   button: WF_BUTTON_SIM,
   slider: WF_SLIDER_SIM,
@@ -111,6 +119,14 @@ const WF_POOL_SIMS = {
   stepper: WF_STEPPER_SIM,
   tree: WF_TREE_SIM,
   bottomtabs: WF_BOTTOMTABS_SIM,
+  commandpalette: WF_COMMANDPALETTE_SIM,
+  toc: WF_TOC_SIM,
+  notifications: WF_NOTIFICATIONS_SIM,
+  drawer: WF_DRAWER_SIM,
+  popover: WF_POPOVER_SIM,
+  alert: WF_ALERT_SIM,
+  skeleton: WF_SKELETON_SIM,
+  spinner: WF_SPINNER_SIM,
 };
 const WF_KIND_INDEX = {
   button: 0,
@@ -152,6 +168,14 @@ const WF_KIND_INDEX = {
   stepper: 36,
   tree: 37,
   bottomtabs: 38,
+  commandpalette: 39,
+  toc: 40,
+  notifications: 41,
+  drawer: 42,
+  popover: 43,
+  alert: 44,
+  skeleton: 45,
+  spinner: 46,
 };
 const WF_SWITCH_FILL = { off: 0.2, on: 0.94 };
 const WF_DISCLOSURE_FILL = { closed: 0.3, open: 0.96 };
@@ -186,6 +210,15 @@ const WF_PAGINATION_FILL = { base: 0.18, span: 0.74 };
 const WF_STEPPER_FILL = { base: 0.20, span: 0.70 };
 const WF_TREE_FILL = 0.42;
 const WF_BOTTOMTABS_FILL = 0.0;
+const WF_COMMANDPALETTE_FILL = { closed: 0.40, open: 0.88 };
+const WF_TOC_FILL = { base: 0.24, span: 0.60 };
+const WF_NOTIFICATIONS_FILL = { closed: 0.30, open: 0.84 };
+const WF_DRAWER_FILL = { closed: 0.42, open: 0.90 };
+const WF_POPOVER_FILL = { closed: 0.38, open: 0.86, panel: 0.66 };
+const WF_ALERT_FILL = { info: 0.46, success: 0.54, warning: 0.60, error: 0.68 };
+const WF_SKELETON_FILL = 0.40;
+const WF_SPINNER_FILL = 0.56;
+const WF_ALERT_ZONE = { info: 0, success: 1, warning: 2, error: 3 };
 const WF_RANGE_INSET_PX = 21;
 const WF_MONTHS = [
   'January',
@@ -440,6 +473,14 @@ const WF_CONTROL_ATTRS = {
   stepper: ['data-water-state'],
   tree: ['data-water-state'],
   bottomtabs: ['data-water-state', 'aria-orientation'],
+  commandpalette: ['data-water-state', 'aria-haspopup', 'aria-expanded', 'aria-controls'],
+  toc: ['data-water-state'],
+  notifications: ['data-water-state', 'aria-expanded', 'aria-controls'],
+  drawer: ['data-water-state', 'aria-haspopup', 'aria-expanded', 'aria-controls'],
+  popover: ['data-water-state', 'aria-haspopup', 'aria-expanded', 'aria-controls'],
+  alert: ['data-water-state', 'data-water-level', 'hidden'],
+  skeleton: ['data-water-state', 'aria-busy'],
+  spinner: ['data-water-state'],
 };
 
 function wfApplyAttrs(el, attrs) {
@@ -488,6 +529,14 @@ function isWaterControl(el) {
   if (explicit === 'stepper') return 'stepper';
   if (explicit === 'tree') return 'tree';
   if (explicit === 'bottomtabs') return 'bottomtabs';
+  if (explicit === 'commandpalette' && tag === 'BUTTON') return 'commandpalette';
+  if (explicit === 'toc' && tag === 'NAV') return 'toc';
+  if (explicit === 'notifications') return 'notifications';
+  if (explicit === 'drawer' && tag === 'BUTTON') return 'drawer';
+  if (explicit === 'popover' && tag === 'BUTTON') return 'popover';
+  if (explicit === 'alert') return 'alert';
+  if (explicit === 'skeleton') return 'skeleton';
+  if (explicit === 'spinner') return 'spinner';
   if (tag === 'BUTTON') return el.hasAttribute('aria-expanded') ? 'disclosure' : 'button';
   if (tag === 'INPUT') {
     const type = String(el.type || '').toLowerCase();
@@ -906,6 +955,37 @@ export class WaterflowInstance {
       this._setBottomtabsByApi(control, state);
       return this;
     }
+    if (control.kind === 'commandpalette') {
+      this._setCommandpaletteOpen(control, this._parseOpenState(state, 'commandpalette'));
+      return this;
+    }
+    if (control.kind === 'toc') {
+      this._setTocByApi(control, state);
+      return this;
+    }
+    if (control.kind === 'notifications') {
+      this._setNotificationsOpen(control, this._parseOpenState(state, 'notifications'));
+      return this;
+    }
+    if (control.kind === 'drawer') {
+      this._setDrawerOpen(control, this._parseOpenState(state, 'drawer'));
+      return this;
+    }
+    if (control.kind === 'popover') {
+      this._setPopoverOpen(control, this._parseOpenState(state, 'popover'));
+      return this;
+    }
+    if (control.kind === 'alert') {
+      this._setAlertByApi(control, state);
+      return this;
+    }
+    if (control.kind === 'skeleton') {
+      this._setSkeletonState(control, state);
+      return this;
+    }
+    if (control.kind === 'spinner') {
+      throw new Error('Waterflow.setState: spinner has no state — it spins until removed');
+    }
     throw new Error('Waterflow.setState: slider has no state — read or write its value natively');
   }
 
@@ -991,6 +1071,16 @@ export class WaterflowInstance {
       return tr.items[tr.selected].value;
     }
     if (control.kind === 'bottomtabs') return control.bottomtabs ? control.bottomtabs.index : 0;
+    if (control.kind === 'commandpalette') return !!(control.palette && control.palette.open);
+    if (control.kind === 'toc') return control.toc ? control.toc.active : 0;
+    if (control.kind === 'notifications') return !!(control.notifs && control.notifs.open);
+    if (control.kind === 'drawer') return !!(control.drawer && control.drawer.open);
+    if (control.kind === 'popover') return !!(control.popover && control.popover.open);
+    if (control.kind === 'alert') return control.alert ? control.alert.level : 'info';
+    if (control.kind === 'skeleton') return control.skeleton ? control.skeleton.state : 'loading';
+    if (control.kind === 'spinner') {
+      throw new Error('Waterflow.getState: spinner has no state — it spins until removed');
+    }
     throw new Error('Waterflow.getState: slider has no state — read its value natively');
   }
 
@@ -1457,6 +1547,68 @@ export class WaterflowInstance {
           entry.tabs = bt ? bt.tabs.length : 0;
           entry.percent = 0;
           entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'commandpalette') {
+          const pal = c.palette;
+          entry.state = pal && pal.open ? 'open' : 'closed';
+          entry.open = !!(pal && pal.open);
+          entry.query = pal ? pal.query : '';
+          entry.results = pal ? pal.results : 0;
+          entry.total = pal ? pal.items.length : 0;
+          entry.active = pal ? pal.active : -1;
+          entry.percent = wfRound(pal ? pal.percent : WF_COMMANDPALETTE_FILL.closed, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'toc') {
+          const toc = c.toc;
+          const cur = toc && toc.links[toc.active] ? toc.links[toc.active] : null;
+          entry.state = 'active';
+          entry.active = toc ? toc.active : 0;
+          entry.total = toc ? toc.links.length : 0;
+          entry.activeId = cur ? cur.id : '';
+          entry.activeLabel = cur ? cur.label : '';
+          entry.percent = wfRound(toc ? toc.percent : WF_TOC_FILL.base, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
+          entry.focusY = wfRound(c.pool.focusY === undefined ? 0.5 : c.pool.focusY, 3);
+        } else if (c.kind === 'notifications') {
+          const nf = c.notifs;
+          entry.state = nf && nf.open ? 'open' : 'closed';
+          entry.open = !!(nf && nf.open);
+          entry.unread = nf ? nf.items.filter((it) => it.unread).length : 0;
+          entry.total = nf ? nf.items.length : 0;
+          entry.percent = wfRound(nf ? nf.percent : WF_NOTIFICATIONS_FILL.closed, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'drawer') {
+          const dr = c.drawer;
+          entry.state = dr && dr.open ? 'open' : 'closed';
+          entry.open = !!(dr && dr.open);
+          entry.side = dr ? dr.side : 'right';
+          entry.percent = wfRound(dr ? dr.percent : WF_DRAWER_FILL.closed, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'popover') {
+          const po = c.popover;
+          entry.state = po && po.open ? 'open' : 'closed';
+          entry.open = !!(po && po.open);
+          entry.percent = wfRound(po ? po.percent : WF_POPOVER_FILL.closed, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'alert') {
+          const al = c.alert;
+          entry.state = al && al.dismissed ? 'dismissed' : al ? al.level : 'info';
+          entry.level = al ? al.level : 'info';
+          entry.dismissed = !!(al && al.dismissed);
+          entry.percent = wfRound(al ? al.percent : WF_ALERT_FILL.info, 3);
+          entry.zone = c.pool.zone || 0;
+          entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'skeleton') {
+          const sk = c.skeleton;
+          entry.state = sk ? sk.state : 'loading';
+          entry.busy = !!(sk && sk.state === 'loading');
+          entry.lines = sk ? sk.lines : 0;
+          entry.percent = wfRound(WF_SKELETON_FILL, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'spinner') {
+          entry.state = 'spinning';
+          entry.spinning = true;
+          entry.percent = wfRound(WF_SPINNER_FILL, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
         }
         return entry;
       }),
@@ -1639,6 +1791,8 @@ export class WaterflowInstance {
     }
     if (control.kind === 'select') this._applySelectMenuTheme(control, theme);
     if (control.kind === 'dialog') this._applyDialogTheme(control);
+    if (control.kind === 'commandpalette') this._applyCommandpaletteTheme(control);
+    if (control.kind === 'drawer') this._applyDrawerTheme(control);
     const active = control.pool.theme || theme || this.state.theme;
     for (const popup of this._controlPopups(control)) {
       if (popup.pool && popup.pool.name !== `${control.pool.name}:menu`) {
@@ -1821,7 +1975,15 @@ export class WaterflowInstance {
       kind === 'pagination' ||
       kind === 'stepper' ||
       kind === 'tree' ||
-      kind === 'bottomtabs'
+      kind === 'bottomtabs' ||
+      kind === 'commandpalette' ||
+      kind === 'toc' ||
+      kind === 'notifications' ||
+      kind === 'drawer' ||
+      kind === 'popover' ||
+      kind === 'alert' ||
+      kind === 'skeleton' ||
+      kind === 'spinner'
     ) {
       fillEl = document.createElement('span');
       fillEl.className = 'wf-css-fill';
@@ -2069,6 +2231,14 @@ export class WaterflowInstance {
       stepper: null,
       tree: null,
       bottomtabs: null,
+      palette: null,
+      toc: null,
+      notifs: null,
+      drawer: null,
+      popover: null,
+      alert: null,
+      skeleton: null,
+      spinner: null,
       pool: {
         name: this._nextPoolName(kind),
         el: poolEl,
@@ -2135,6 +2305,14 @@ export class WaterflowInstance {
     else if (kind === 'stepper') this._setupStepper(control);
     else if (kind === 'tree') this._setupTree(control);
     else if (kind === 'bottomtabs') this._setupBottomtabs(control);
+    else if (kind === 'commandpalette') this._setupCommandpalette(control);
+    else if (kind === 'toc') this._setupToc(control);
+    else if (kind === 'notifications') this._setupNotifications(control);
+    else if (kind === 'drawer') this._setupDrawer(control);
+    else if (kind === 'popover') this._setupPopover(control);
+    else if (kind === 'alert') this._setupAlert(control);
+    else if (kind === 'skeleton') this._setupSkeleton(control);
+    else if (kind === 'spinner') this._setupSpinner(control);
     if (kind !== 'badge') this._attachPointer(control);
     return control;
   }
@@ -2374,6 +2552,7 @@ export class WaterflowInstance {
       else if (control.kind === 'stepper') this._syncStepperGeometry(control);
       else if (control.kind === 'tree') this._syncTreeGeometry(control);
       else if (control.kind === 'bottomtabs') this._syncBottomtabsGeometry(control);
+      else if (control.kind === 'toc') this._syncTocGeometry(control);
     }
   }
 
@@ -4621,6 +4800,8 @@ export class WaterflowInstance {
     if (control.date && control.date.el) list.push(control.date);
     if (control.time && control.time.el) list.push(control.time);
     if (control.color && control.color.el) list.push(control.color);
+    if (control.notifs && control.notifs.el) list.push(control.notifs);
+    if (control.popover && control.popover.el) list.push(control.popover);
     return list;
   }
 
@@ -4632,6 +4813,11 @@ export class WaterflowInstance {
       else if (control.kind === 'date' && control.date && control.date.open) this._closeDate(control);
       else if (control.kind === 'time' && control.time && control.time.open) this._closeTime(control);
       else if (control.kind === 'color' && control.color && control.color.open) this._closeColor(control);
+      else if (control.kind === 'notifications' && control.notifs && control.notifs.open) {
+        this._setNotificationsOpen(control, false, { source: 'resize', returnFocus: false });
+      } else if (control.kind === 'popover' && control.popover && control.popover.open) {
+        this._setPopoverOpen(control, false, { source: 'resize', returnFocus: false });
+      }
     }
   }
 
@@ -12953,6 +13139,1622 @@ export class WaterflowInstance {
     this._bottomtabsSelect(control, index, { source: 'api', force: true });
   }
 
+  /* ------------------------------------------------------------------------
+     Batch 4 — Command palette, Table of contents, Notification centre,
+     Drawer, Popover, Alert banner, Skeleton loader and Spinner
+     ------------------------------------------------------------------------ */
+
+  /* ---- Command palette — trigger + native <dialog> search launcher ---- */
+
+  _applyCommandpaletteTheme(control) {
+    const pal = control.palette;
+    if (!pal || !pal.el) return;
+    this._themePortal(pal.el, null, control.pool.theme || this.state.theme || wfResolveTheme('water'));
+  }
+
+  _setupCommandpalette(control) {
+    const el = control.el;
+    const pal = (control.palette = control.palette || {
+      el: null,
+      open: false,
+      query: '',
+      active: -1,
+      results: 0,
+      items: [],
+      total: 0,
+      generatedIds: [],
+      percent: WF_COMMANDPALETTE_FILL.closed,
+      input: null,
+      listEl: null,
+      emptyEl: null,
+      inputAttrs: null,
+      emptyHidden: null,
+      originalId: null,
+      generatedId: false,
+      originalMarker: null,
+      originalStyle: null,
+      wasOpen: false,
+      activeId: null,
+      escapeRequested: false,
+    });
+    el.setAttribute('aria-haspopup', 'dialog');
+    el.setAttribute('aria-expanded', 'false');
+    let dlg = null;
+    const id = (el.getAttribute('aria-controls') || '').trim();
+    if (id) dlg = document.getElementById(id);
+    if (!dlg) {
+      let sib = el.nextElementSibling;
+      while (sib && !dlg) {
+        if (sib.tagName === 'DIALOG') dlg = sib;
+        sib = sib.nextElementSibling;
+      }
+    }
+    pal.el = dlg;
+    pal.open = false;
+    pal.query = '';
+    pal.active = -1;
+    pal.results = 0;
+    pal.items = [];
+    pal.generatedIds = [];
+    pal.percent = WF_COMMANDPALETTE_FILL.closed;
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, pal.percent, { initial: true });
+    if (!dlg) {
+      this._syncCommandpaletteState(control, { initial: true });
+      return;
+    }
+    pal.originalId = dlg.hasAttribute('id') ? dlg.getAttribute('id') : null;
+    if (!pal.originalId) {
+      dlg.id = `wf-palette-${this.id}-${control.id}`;
+      pal.generatedId = true;
+    }
+    pal.originalMarker = dlg.hasAttribute('data-water-dialog') ? dlg.getAttribute('data-water-dialog') : null;
+    pal.originalStyle = dlg.getAttribute('style');
+    pal.wasOpen = dlg.hasAttribute('open') || dlg.open === true;
+    dlg.setAttribute('data-water-dialog', '');
+    el.setAttribute('aria-controls', dlg.id);
+    pal.input = dlg.querySelector('input[role="combobox"], input[type="search"], input');
+    pal.listEl = dlg.querySelector('[role="listbox"]');
+    pal.emptyEl = dlg.querySelector('[data-palette-empty], .wf-palette__empty');
+    if (pal.listEl) {
+      const opts = Array.from(pal.listEl.querySelectorAll('[role="option"]'));
+      pal.items = opts.map((opt, i) => {
+        const li = opt.closest('li') || opt;
+        let oid = opt.id;
+        if (!oid) {
+          oid = `wf-palette-opt-${this.id}-${control.id}-${i + 1}`;
+          opt.id = oid;
+          pal.generatedIds.push(opt);
+        }
+        return {
+          el: opt,
+          li,
+          id: oid,
+          href: opt.getAttribute('href') || null,
+          text: `${opt.textContent || ''} ${opt.getAttribute('data-water-keywords') || ''}`.toLowerCase().replace(/\s+/g, ' ').trim(),
+          originalHidden: li.hasAttribute('hidden') ? li.getAttribute('hidden') : null,
+        };
+      });
+    }
+    pal.total = pal.items.length;
+    if (pal.input) {
+      pal.inputAttrs = captureAttrs(pal.input, ['aria-activedescendant', 'aria-expanded', 'aria-controls', 'role', 'aria-autocomplete']);
+      pal.input.setAttribute('role', 'combobox');
+      pal.input.setAttribute('aria-autocomplete', 'list');
+      pal.input.setAttribute('aria-expanded', 'false');
+      if (pal.listEl && pal.listEl.id) pal.input.setAttribute('aria-controls', pal.listEl.id);
+    }
+    if (pal.emptyEl) pal.emptyHidden = pal.emptyEl.hasAttribute('hidden') ? pal.emptyEl.getAttribute('hidden') : null;
+    this._applyCommandpaletteTheme(control);
+    this._filterCommandpalette(control, '', { initial: true });
+    this._syncCommandpaletteState(control, { initial: true });
+    this._on(el, 'click', () => {
+      if (this.state.destroyed) return;
+      this._setCommandpaletteOpen(control, !pal.open, { source: 'trigger' });
+    });
+    this._on(document, 'keydown', (event) => {
+      if (this.state.destroyed) return;
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+      if (event.key !== 'k' && event.key !== 'K') return;
+      if (!pal.open && event.target && event.target.closest && event.target.closest('input, textarea, [contenteditable="true"]')) return;
+      event.preventDefault();
+      this._setCommandpaletteOpen(control, !pal.open, { source: 'shortcut' });
+    });
+    this._on(dlg, 'cancel', () => {
+      pal.escapeRequested = true;
+    });
+    this._on(dlg, 'close', () => {
+      if (this.state.destroyed) return;
+      if (!pal.open) return;
+      const source = pal.escapeRequested ? 'escape' : 'native';
+      pal.escapeRequested = false;
+      this._commandpaletteClosed(control, source);
+    });
+    this._on(dlg, 'click', (event) => {
+      if (this.state.destroyed || !pal.open) return;
+      if (event.target === dlg) {
+        this._setCommandpaletteOpen(control, false, { source: 'backdrop' });
+        return;
+      }
+      const closer = event.target && event.target.closest ? event.target.closest('[data-dialog-close], [data-palette-close]') : null;
+      if (closer && dlg.contains(closer)) this._setCommandpaletteOpen(control, false, { source: 'close-button' });
+    });
+    if (pal.input) {
+      this._on(pal.input, 'input', () => {
+        if (this.state.destroyed) return;
+        this._filterCommandpalette(control, String(pal.input.value || ''));
+      });
+      this._on(pal.input, 'keydown', (event) => this._onCommandpaletteKey(control, event));
+    }
+    if (pal.listEl) {
+      this._on(pal.listEl, 'pointermove', (event) => {
+        if (this.state.destroyed || !pal.open) return;
+        const opt = event.target && event.target.closest ? event.target.closest('[role="option"]') : null;
+        if (!opt) return;
+        const idx = pal.items.findIndex((it) => it.el === opt);
+        if (idx >= 0 && !pal.items[idx].li.hidden && idx !== pal.active) {
+          pal.active = idx;
+          this._renderCommandpaletteActive(control);
+        }
+      });
+      this._on(pal.listEl, 'click', (event) => {
+        if (this.state.destroyed || !pal.open) return;
+        const opt = event.target && event.target.closest ? event.target.closest('[role="option"]') : null;
+        if (!opt) return;
+        const idx = pal.items.findIndex((it) => it.el === opt);
+        if (idx < 0) return;
+        pal.active = idx;
+        this._renderCommandpaletteActive(control);
+        const item = pal.items[idx];
+        this._setCommandpaletteOpen(control, false, { source: 'select', returnFocus: false });
+        dispatchWaterEvent(el, 'waterflow:state', {
+          state: 'selected',
+          id: item.id,
+          href: item.href,
+          label: String(item.el.textContent || '').replace(/\s+/g, ' ').trim(),
+          query: pal.query,
+          source: 'pointer',
+        });
+      });
+    }
+  }
+
+  _filterCommandpalette(control, query, opts = {}) {
+    const pal = control.palette;
+    if (!pal) return;
+    const raw = String(query == null ? '' : query);
+    const q = raw.trim().toLowerCase();
+    pal.query = raw;
+    let results = 0;
+    let first = -1;
+    for (let i = 0; i < pal.items.length; i += 1) {
+      const it = pal.items[i];
+      const match = !q || it.text.indexOf(q) >= 0;
+      it.li.hidden = !match;
+      if (match) {
+        results += 1;
+        if (first < 0) first = i;
+      }
+    }
+    pal.results = results;
+    pal.active = !opts.initial && pal.active >= 0 && pal.items[pal.active] && !pal.items[pal.active].li.hidden ? pal.active : first;
+    if (pal.emptyEl) pal.emptyEl.hidden = results > 0;
+    this._renderCommandpaletteActive(control);
+    if (!opts.initial) {
+      dispatchWaterEvent(control.el, 'waterflow:input', {
+        query: pal.query,
+        results,
+        total: pal.total,
+        active: pal.active,
+        activeId: pal.active >= 0 && pal.items[pal.active] ? pal.items[pal.active].id : null,
+      });
+    }
+  }
+
+  _renderCommandpaletteActive(control) {
+    const pal = control.palette;
+    if (!pal) return;
+    let activeId = null;
+    for (let i = 0; i < pal.items.length; i += 1) {
+      const it = pal.items[i];
+      if (i === pal.active) {
+        it.el.setAttribute('data-active', '');
+        activeId = it.id;
+      } else {
+        it.el.removeAttribute('data-active');
+      }
+    }
+    pal.activeId = activeId;
+    if (pal.input) {
+      if (activeId) pal.input.setAttribute('aria-activedescendant', activeId);
+      else pal.input.removeAttribute('aria-activedescendant');
+    }
+    const cur = pal.active >= 0 ? pal.items[pal.active] : null;
+    if (cur && pal.listEl) {
+      try {
+        cur.el.scrollIntoView({ block: 'nearest' });
+      } catch {
+        /* scroll is best effort */
+      }
+    }
+  }
+
+  _onCommandpaletteKey(control, event) {
+    const pal = control.palette;
+    if (!pal || !pal.open) return;
+    const visible = [];
+    for (let i = 0; i < pal.items.length; i += 1) if (!pal.items[i].li.hidden) visible.push(i);
+    const key = event.key;
+    if (key === 'ArrowDown' || key === 'ArrowUp') {
+      event.preventDefault();
+      if (!visible.length) return;
+      const pos = visible.indexOf(pal.active);
+      const nextPos = pos < 0 ? (key === 'ArrowDown' ? 0 : visible.length - 1) : (pos + (key === 'ArrowDown' ? 1 : -1) + visible.length) % visible.length;
+      pal.active = visible[nextPos];
+      this._renderCommandpaletteActive(control);
+      dispatchWaterEvent(control.el, 'waterflow:input', {
+        query: pal.query,
+        results: pal.results,
+        total: pal.total,
+        active: pal.active,
+        activeId: pal.activeId,
+        source: 'keyboard',
+      });
+      return;
+    }
+    if (key === 'Home' || key === 'End') {
+      event.preventDefault();
+      if (!visible.length) return;
+      pal.active = key === 'Home' ? visible[0] : visible[visible.length - 1];
+      this._renderCommandpaletteActive(control);
+      dispatchWaterEvent(control.el, 'waterflow:input', {
+        query: pal.query,
+        results: pal.results,
+        total: pal.total,
+        active: pal.active,
+        activeId: pal.activeId,
+        source: 'keyboard',
+      });
+      return;
+    }
+    if (key === 'Enter') {
+      event.preventDefault();
+      if (pal.active < 0 || !pal.items[pal.active] || pal.items[pal.active].li.hidden) return;
+      const item = pal.items[pal.active];
+      this._setCommandpaletteOpen(control, false, { source: 'select', returnFocus: false });
+      dispatchWaterEvent(control.el, 'waterflow:state', {
+        state: 'selected',
+        id: item.id,
+        href: item.href,
+        label: String(item.el.textContent || '').replace(/\s+/g, ' ').trim(),
+        query: pal.query,
+        source: 'keyboard',
+      });
+      try {
+        item.el.click();
+      } catch {
+        /* the real anchor navigates */
+      }
+    }
+  }
+
+  _syncCommandpaletteState(control, opts = {}) {
+    const pal = control.palette;
+    if (!pal) return;
+    const open = !!pal.open;
+    const state = open ? 'open' : 'closed';
+    control.el.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    control.el.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (pal.el) control.el.setAttribute('aria-controls', pal.el.id);
+    if (pal.input) pal.input.setAttribute('aria-expanded', open ? 'true' : 'false');
+    pal.percent = open ? WF_COMMANDPALETTE_FILL.open : WF_COMMANDPALETTE_FILL.closed;
+    this._applyFillTarget(control, pal.percent, { initial: !!opts.initial });
+  }
+
+  _commandpaletteClosed(control, source) {
+    const pal = control.palette;
+    if (!pal) return;
+    pal.open = false;
+    this._syncCommandpaletteState(control);
+    control.current = 1;
+    control.surgeDir = -1;
+    control.pool.flowPhase += 0.9;
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, 0.46, 9);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+    try {
+      if (control.el && control.el.isConnected) control.el.focus({ preventScroll: true });
+    } catch {
+      /* focus is best effort */
+    }
+    dispatchWaterEvent(control.el, 'waterflow:state', {
+      state: 'closed',
+      open: false,
+      source,
+      results: pal.results,
+      total: pal.total,
+    });
+  }
+
+  _setCommandpaletteOpen(control, next, opts = {}) {
+    if (this.state.destroyed) return;
+    const pal = control.palette;
+    if (!pal || !pal.el) {
+      if (next) throw new Error('Waterflow: command palette dialog not found');
+      return;
+    }
+    const source = opts.source || 'api';
+    if (next) {
+      if (pal.open) return;
+      pal.escapeRequested = false;
+      if (pal.input) pal.input.value = '';
+      this._filterCommandpalette(control, '', { initial: true });
+      try {
+        if (typeof pal.el.showModal === 'function') pal.el.showModal();
+        else pal.el.setAttribute('open', '');
+      } catch {
+        pal.el.setAttribute('open', '');
+      }
+      pal.open = true;
+      this._syncCommandpaletteState(control);
+      control.current = 1;
+      control.surgeDir = 1;
+      control.pool.flowPhase += 1.2;
+      if (this.state.mode === 'webgl') {
+        this._stampControlCenter(control, -0.68, 10);
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+      if (pal.input) {
+        try {
+          pal.input.focus({ preventScroll: true });
+        } catch {
+          /* focus is best effort */
+        }
+      }
+      dispatchWaterEvent(control.el, 'waterflow:state', {
+        state: 'open',
+        open: true,
+        source,
+        results: pal.results,
+        total: pal.total,
+      });
+      return;
+    }
+    if (!pal.open) {
+      if (pal.el.open) {
+        try {
+          pal.el.close();
+        } catch {
+          pal.el.removeAttribute('open');
+        }
+      }
+      return;
+    }
+    const wasEscape = pal.escapeRequested;
+    try {
+      if (typeof pal.el.close === 'function' && pal.el.open) pal.el.close();
+      else pal.el.removeAttribute('open');
+    } catch {
+      /* fall through to the state sync below */
+    }
+    pal.escapeRequested = false;
+    pal.open = false;
+    this._syncCommandpaletteState(control);
+    control.current = 1;
+    control.surgeDir = -1;
+    control.pool.flowPhase += 0.9;
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, 0.46, 9);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+    if (opts.returnFocus !== false) {
+      try {
+        if (control.el && control.el.isConnected) control.el.focus({ preventScroll: true });
+      } catch {
+        /* focus is best effort */
+      }
+    }
+    dispatchWaterEvent(control.el, 'waterflow:state', {
+      state: 'closed',
+      open: false,
+      source: wasEscape ? 'escape' : source,
+      results: pal.results,
+      total: pal.total,
+    });
+  }
+
+  /* ---- Table of contents — nav of real anchor links with a sliding lens ---- */
+
+  _setupToc(control) {
+    const nav = control.el;
+    const links = Array.from(nav.querySelectorAll('a[href^="#"]'))
+      .map((a) => {
+        const id = (a.getAttribute('href') || '').slice(1);
+        const target = id ? document.getElementById(id) : null;
+        return {
+          el: a,
+          id,
+          target,
+          label: String(a.textContent || '').replace(/\s+/g, ' ').trim(),
+          originalAttrs: captureAttrs(a, ['aria-current']),
+        };
+      })
+      .filter((it) => it.id && it.target);
+    const lensEl = document.createElement('span');
+    lensEl.className = 'wf-toc__lens';
+    lensEl.setAttribute('aria-hidden', 'true');
+    lensEl.setAttribute('data-water-ui', '');
+    control.poolEl.appendChild(lensEl);
+    let active = links.findIndex((it) => ['location', 'page', 'true'].includes(it.el.getAttribute('aria-current') || ''));
+    if (active < 0) active = 0;
+    control.toc = { links, active, lensEl, observer: null, visible: new Map(), percent: WF_TOC_FILL.base, surgeDir: 1 };
+    nav.setAttribute('data-water-state', 'active');
+    control.poolEl.setAttribute('data-water-state', 'active');
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._renderToc(control, { initial: true });
+    this._on(nav, 'click', (event) => {
+      const toc = control.toc;
+      if (!toc) return;
+      const a = event.target && event.target.closest ? event.target.closest('a[href^="#"]') : null;
+      if (!a || !nav.contains(a)) return;
+      const idx = toc.links.findIndex((it) => it.el === a);
+      if (idx >= 0 && idx !== toc.active) this._tocSelect(control, idx, { source: 'pointer' });
+    });
+    this._on(nav, 'keydown', (event) => {
+      const toc = control.toc;
+      if (!toc || !toc.links.length) return;
+      const key = event.key;
+      if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Home' && key !== 'End') return;
+      event.preventDefault();
+      const n = toc.links.length;
+      let target = toc.active;
+      if (key === 'ArrowDown') target = (toc.active + 1) % n;
+      else if (key === 'ArrowUp') target = (toc.active - 1 + n) % n;
+      else if (key === 'Home') target = 0;
+      else target = n - 1;
+      this._tocSelect(control, target, { source: 'keyboard', focusEl: true });
+    });
+    if (typeof IntersectionObserver === 'function' && links.length) {
+      const visible = control.toc.visible;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (this.state.destroyed) return;
+          const toc = control.toc;
+          if (!toc) return;
+          for (const entry of entries) {
+            visible.set(entry.target, entry.isIntersecting ? Math.max(0.05, entry.intersectionRatio) : 0);
+          }
+          let best = -1;
+          let bestScore = 0;
+          for (let i = 0; i < toc.links.length; i += 1) {
+            const score = visible.get(toc.links[i].target) || 0;
+            if (score > bestScore) {
+              bestScore = score;
+              best = i;
+            }
+          }
+          if (best >= 0 && best !== toc.active) this._tocSelect(control, best, { source: 'observer' });
+        },
+        { rootMargin: '-18% 0px -62% 0px', threshold: [0, 0.05, 0.2, 0.5, 0.8] }
+      );
+      for (const it of links) observer.observe(it.target);
+      this._extraObservers.push(observer);
+      this.state.observers += 1;
+      control.toc.observer = observer;
+    }
+  }
+
+  _tocPercent(control, index) {
+    const toc = control.toc;
+    const n = toc ? toc.links.length : 0;
+    if (index < 0 || n === 0) return WF_TOC_FILL.base;
+    if (n === 1) return WF_TOC_FILL.base + WF_TOC_FILL.span * 0.5;
+    return WF_TOC_FILL.base + WF_TOC_FILL.span * wfClamp(index / (n - 1), 0, 1);
+  }
+
+  _syncTocGeometry(control) {
+    const toc = control.toc;
+    if (!toc) return;
+    const active = toc.links[toc.active];
+    if (!active) return;
+    const poolRect = control.poolEl.getBoundingClientRect();
+    const rect = active.el.getBoundingClientRect();
+    if (poolRect.width < 2 || poolRect.height < 2 || rect.width < 1) return;
+    const x = rect.left - poolRect.left;
+    const y = rect.top - poolRect.top;
+    control.poolEl.style.setProperty('--wf-toc-x', `${wfRound(x, 1)}px`);
+    control.poolEl.style.setProperty('--wf-toc-y', `${wfRound(y, 1)}px`);
+    control.poolEl.style.setProperty('--wf-toc-w', `${wfRound(rect.width, 1)}px`);
+    control.poolEl.style.setProperty('--wf-toc-h', `${wfRound(rect.height, 1)}px`);
+    control.focus = wfClamp((x + rect.width / 2) / poolRect.width, 0.06, 0.94);
+    control.pool.focus = control.focus;
+    control.pool.focusY = wfClamp((y + rect.height / 2) / poolRect.height, 0.06, 0.94);
+  }
+
+  _renderToc(control, opts = {}) {
+    const toc = control.toc;
+    if (!toc) return;
+    for (let i = 0; i < toc.links.length; i += 1) {
+      const it = toc.links[i];
+      if (i === toc.active) it.el.setAttribute('aria-current', 'location');
+      else it.el.removeAttribute('aria-current');
+    }
+    toc.percent = this._tocPercent(control, toc.active);
+    this._applyFillTarget(control, toc.percent, { initial: !!opts.initial });
+    this._syncTocGeometry(control);
+    if (!opts.initial) {
+      const fy = control.pool.focusY === undefined ? 0.5 : control.pool.focusY;
+      this._lensPulse(control, control.focus, fy, { dir: toc.surgeDir || 1, amp: -0.4 });
+    }
+    if (this.state.mode === 'webgl' && !opts.initial) {
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _tocFocus(control, index) {
+    const toc = control.toc;
+    const it = toc && toc.links[index];
+    if (!it) return;
+    try {
+      it.el.focus();
+    } catch {
+      /* focus is best effort */
+    }
+  }
+
+  _tocSelect(control, index, opts = {}) {
+    const toc = control.toc;
+    if (!toc) return;
+    if (!Number.isInteger(index) || index < 0 || index >= toc.links.length) {
+      throw new Error(`Waterflow.setState: toc index must be an integer from 0 to ${Math.max(0, toc.links.length - 1)}`);
+    }
+    const prev = toc.active;
+    toc.surgeDir = index >= prev ? 1 : -1;
+    if (index === prev && !opts.force) {
+      if (opts.focusEl) this._tocFocus(control, index);
+      return;
+    }
+    toc.active = index;
+    this._renderToc(control);
+    if (opts.focusEl) this._tocFocus(control, index);
+    if (opts.initial) return;
+    const it = toc.links[index];
+    dispatchWaterEvent(control.el, 'waterflow:state', {
+      state: 'active',
+      index,
+      id: it.id,
+      label: it.label,
+      href: it.el.getAttribute('href'),
+      total: toc.links.length,
+      percent: toc.percent,
+      source: opts.source || 'user',
+    });
+  }
+
+  _setTocByApi(control, state) {
+    const toc = control.toc;
+    if (!toc) return;
+    let index = -1;
+    if (state && typeof state === 'object' && state.nodeType === 1) {
+      index = toc.links.findIndex((it) => it.el === state || it.target === state || it.target.contains(state));
+    } else if (typeof state === 'number') {
+      if (Number.isInteger(state) && state >= 0 && state < toc.links.length) index = state;
+    } else if (typeof state === 'string') {
+      const s = state.trim();
+      if (s) {
+        index = toc.links.findIndex(
+          (it) =>
+            it.id === s ||
+            it.el.getAttribute('href') === s ||
+            (s.startsWith('#') && it.id === s.slice(1)) ||
+            it.label.toLowerCase() === s.toLowerCase()
+        );
+        if (index < 0 && /^\d+$/.test(s)) {
+          const n = parseInt(s, 10);
+          if (n >= 0 && n < toc.links.length) index = n;
+        }
+      }
+    }
+    if (index < 0) throw new Error(`Waterflow.setState: unknown toc section "${String(state)}"`);
+    this._tocSelect(control, index, { source: 'api', force: true });
+  }
+
+  /* ---- Notification centre — bell trigger + portalled inbox ---- */
+
+  _setupNotifications(control) {
+    const host = control.el;
+    const nf = (control.notifs = control.notifs || {
+      items: [],
+      total: 0,
+      unread: 0,
+      open: false,
+      built: false,
+      el: null,
+      listEl: null,
+      emptyEl: null,
+      statusEl: null,
+      pool: null,
+      id: '',
+      bell: null,
+      badgeEl: null,
+      bellAttrs: null,
+      sourceEl: null,
+      sourceHidden: null,
+      emptyText: '',
+    });
+    nf.bell = host.querySelector('.wf-notif__bell, button');
+    nf.sourceEl = host.querySelector('.wf-notif__source');
+    const sourceNodes = nf.sourceEl
+      ? Array.from(nf.sourceEl.querySelectorAll('[data-water-notification]'))
+      : Array.from(host.querySelectorAll('[data-water-notification]'));
+    nf.items = sourceNodes.map((node, i) => ({
+      id: node.getAttribute('data-water-id') || `note-${i + 1}`,
+      title: node.getAttribute('data-water-title') || String(node.textContent || '').replace(/\s+/g, ' ').trim(),
+      time: node.getAttribute('data-water-time') || '',
+      level: node.getAttribute('data-water-level') || 'info',
+      unread: node.hasAttribute('data-water-unread'),
+      node,
+    }));
+    nf.total = nf.items.length;
+    nf.open = false;
+    nf.built = false;
+    nf.el = null;
+    nf.listEl = null;
+    nf.emptyEl = null;
+    nf.statusEl = null;
+    nf.pool = null;
+    nf.id = '';
+    nf.focusDisplay = 0.5;
+    nf.focusTarget = 0.5;
+    nf.fillDisplay = WF_NOTIFICATIONS_FILL.closed;
+    nf.fillTarget = WF_NOTIFICATIONS_FILL.closed;
+    nf.current = 0;
+    nf.surgeDir = 1;
+    nf.percent = WF_NOTIFICATIONS_FILL.closed;
+    nf.emptyText = (host.getAttribute('data-water-empty') || 'You are all caught up.').trim() || 'You are all caught up.';
+    if (nf.sourceEl) {
+      nf.sourceHidden = nf.sourceEl.hasAttribute('hidden') ? nf.sourceEl.getAttribute('hidden') : null;
+      nf.sourceEl.setAttribute('hidden', '');
+      this._quietTargets.add(nf.sourceEl);
+    }
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, WF_NOTIFICATIONS_FILL.closed, { initial: true });
+    const bell = nf.bell;
+    nf.badgeEl = document.createElement('span');
+    nf.badgeEl.className = 'wf-notif__badge';
+    nf.badgeEl.setAttribute('aria-hidden', 'true');
+    nf.badgeEl.setAttribute('data-water-ui', '');
+    if (bell) {
+      nf.bellAttrs = captureAttrs(bell, ['aria-label', 'aria-expanded', 'aria-haspopup', 'aria-controls']);
+      bell.appendChild(nf.badgeEl);
+      bell.setAttribute('aria-haspopup', 'dialog');
+      bell.setAttribute('aria-expanded', 'false');
+      this._on(bell, 'click', (event) => {
+        if (this.state.destroyed) return;
+        event.preventDefault();
+        this._setNotificationsOpen(control, !nf.open, { source: 'trigger' });
+      });
+    } else {
+      nf.badgeEl = null;
+      this._on(host, 'click', () => {
+        if (this.state.destroyed) return;
+        this._setNotificationsOpen(control, !nf.open, { source: 'trigger' });
+      });
+    }
+    this._syncNotificationsBadge(control);
+    this._syncNotificationsState(control, { initial: true });
+  }
+
+  _syncNotificationsBadge(control) {
+    const nf = control.notifs;
+    if (!nf) return;
+    const unread = nf.items.filter((it) => it.unread).length;
+    nf.unread = unread;
+    if (nf.badgeEl) {
+      nf.badgeEl.textContent = unread > 0 ? String(unread) : '';
+      nf.badgeEl.hidden = unread <= 0;
+    }
+    if (nf.bell) {
+      nf.bell.setAttribute('aria-label', unread > 0 ? `Notifications, ${unread} unread` : 'Notifications');
+      if (nf.id) nf.bell.setAttribute('aria-controls', nf.id);
+    }
+  }
+
+  _syncNotificationsState(control, opts = {}) {
+    const nf = control.notifs;
+    if (!nf) return;
+    const open = !!nf.open;
+    const state = open ? 'open' : 'closed';
+    control.el.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    if (nf.bell) nf.bell.setAttribute('aria-expanded', open ? 'true' : 'false');
+    nf.percent = open ? WF_NOTIFICATIONS_FILL.open : WF_NOTIFICATIONS_FILL.closed;
+    this._applyFillTarget(control, nf.percent, { initial: !!opts.initial });
+  }
+
+  _renderNotifList(control, opts = {}) {
+    const nf = control.notifs;
+    if (!nf || !nf.listEl) return;
+    while (nf.listEl.firstChild) nf.listEl.removeChild(nf.listEl.firstChild);
+    for (const item of nf.items) {
+      const li = document.createElement('li');
+      li.className = 'wf-notif__item';
+      li.setAttribute('data-water-id', item.id);
+      li.setAttribute('data-water-unread', item.unread ? 'true' : 'false');
+      li.setAttribute('data-water-level', item.level);
+      const dot = document.createElement('span');
+      dot.className = 'wf-notif__dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const body = document.createElement('div');
+      body.className = 'wf-notif__body';
+      const title = document.createElement('p');
+      title.className = 'wf-notif__title';
+      title.textContent = item.title;
+      const meta = document.createElement('p');
+      meta.className = 'wf-notif__meta';
+      meta.textContent = [item.time, item.level].filter(Boolean).join(' · ');
+      body.appendChild(title);
+      body.appendChild(meta);
+      const mark = document.createElement('button');
+      mark.type = 'button';
+      mark.className = 'wf-notif__mark';
+      mark.setAttribute('data-water-id', item.id);
+      mark.setAttribute('aria-label', item.unread ? `Mark ${item.title} as read` : `${item.title} is read`);
+      mark.textContent = item.unread ? 'Mark read' : 'Read';
+      mark.disabled = !item.unread;
+      const dismiss = document.createElement('button');
+      dismiss.type = 'button';
+      dismiss.className = 'wf-notif__dismiss';
+      dismiss.setAttribute('data-water-id', item.id);
+      dismiss.setAttribute('aria-label', `Dismiss ${item.title}`);
+      dismiss.textContent = 'Dismiss';
+      li.appendChild(dot);
+      li.appendChild(body);
+      li.appendChild(mark);
+      li.appendChild(dismiss);
+      nf.listEl.appendChild(li);
+    }
+    if (nf.emptyEl) nf.emptyEl.hidden = nf.items.length > 0;
+    if (opts.initial) return;
+    if (nf.statusEl) {
+      const unread = nf.items.filter((it) => it.unread).length;
+      nf.statusEl.textContent = nf.items.length ? `${unread} unread of ${nf.items.length} notifications.` : 'No notifications.';
+    }
+  }
+
+  _ensureNotifPanel(control) {
+    const nf = control.notifs;
+    if (nf.built && nf.el) return nf;
+    const base = this._createPortalBase(control, 'panel', 'notifications', {
+      className: 'wf-notif-panel',
+      role: 'dialog',
+    });
+    const head = document.createElement('div');
+    head.className = 'wf-notif__head';
+    const title = document.createElement('p');
+    title.className = 'wf-notif__heading';
+    title.id = `${base.id}-title`;
+    title.textContent = 'Notifications';
+    head.appendChild(title);
+    base.el.removeAttribute('aria-label');
+    base.el.setAttribute('aria-labelledby', title.id);
+    const listEl = document.createElement('ul');
+    listEl.className = 'wf-notif__list';
+    listEl.setAttribute('role', 'list');
+    const emptyEl = document.createElement('p');
+    emptyEl.className = 'wf-notif__empty';
+    emptyEl.textContent = nf.emptyText;
+    const statusEl = document.createElement('p');
+    statusEl.className = 'wf-notif__status';
+    statusEl.setAttribute('role', 'status');
+    statusEl.setAttribute('aria-live', 'polite');
+    base.el.appendChild(head);
+    base.el.appendChild(listEl);
+    base.el.appendChild(emptyEl);
+    base.el.appendChild(statusEl);
+    nf.id = base.id;
+    nf.el = base.el;
+    nf.listEl = listEl;
+    nf.emptyEl = emptyEl;
+    nf.statusEl = statusEl;
+    nf.pool = base.pool;
+    nf.built = true;
+    nf.focusDisplay = 0.5;
+    nf.focusTarget = 0.5;
+    nf.fillDisplay = WF_POPOVER_FILL.panel;
+    nf.fillTarget = WF_POPOVER_FILL.panel;
+    nf.current = 0;
+    nf.surgeDir = 1;
+    this._on(base.el, 'keydown', (event) => {
+      if (this.state.destroyed || !nf.open) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        this._setNotificationsOpen(control, false, { source: 'escape' });
+      }
+    });
+    this._on(base.el, 'click', (event) => {
+      if (this.state.destroyed || !nf.open) return;
+      const target = event.target;
+      if (!target || !target.closest) return;
+      const mark = target.closest('.wf-notif__mark');
+      if (mark && base.el.contains(mark)) {
+        event.preventDefault();
+        this._notifMarkRead(control, mark.getAttribute('data-water-id'), { source: 'button' });
+        return;
+      }
+      const dismiss = target.closest('.wf-notif__dismiss');
+      if (dismiss && base.el.contains(dismiss)) {
+        event.preventDefault();
+        this._notifDismiss(control, dismiss.getAttribute('data-water-id'), { source: 'button' });
+      }
+    });
+    this._attachPortalOutsideClose(control, nf, control.el, () => {
+      if (nf.open) this._setNotificationsOpen(control, false, { source: 'outside', returnFocus: false });
+    });
+    this._renderNotifList(control, { initial: true });
+    return nf;
+  }
+
+  _notifPulse(control, amp) {
+    control.current = 1;
+    control.surgeDir = amp < 0 ? -1 : 1;
+    control.pool.flowPhase += control.surgeDir * 1.1;
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, amp, 8);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+  }
+
+  _notifMarkRead(control, id, opts = {}) {
+    const nf = control.notifs;
+    const item = nf.items.find((it) => it.id === id);
+    if (!item || !item.unread) return;
+    item.unread = false;
+    this._renderNotifList(control);
+    this._syncNotificationsBadge(control);
+    this._notifPulse(control, 0.62);
+    dispatchWaterEvent(control.el, 'waterflow:state', {
+      state: 'read',
+      open: !!nf.open,
+      unread: nf.unread,
+      total: nf.items.length,
+      id,
+      source: opts.source || 'api',
+    });
+  }
+
+  _notifDismiss(control, id, opts = {}) {
+    const nf = control.notifs;
+    const idx = nf.items.findIndex((it) => it.id === id);
+    if (idx < 0) return;
+    nf.items.splice(idx, 1);
+    this._renderNotifList(control);
+    this._syncNotificationsBadge(control);
+    this._notifPulse(control, -0.62);
+    dispatchWaterEvent(control.el, 'waterflow:state', {
+      state: 'dismissed',
+      open: !!nf.open,
+      unread: nf.unread,
+      total: nf.items.length,
+      id,
+      source: opts.source || 'api',
+    });
+  }
+
+  _positionNotifPanel(control) {
+    const nf = control.notifs;
+    if (!nf || !nf.el) return;
+    const anchor = (nf.bell || control.el).getBoundingClientRect();
+    const vw = window.innerWidth || document.documentElement.clientWidth || 390;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 844;
+    const margin = 12;
+    const gap = 8;
+    const width = Math.min(340, Math.max(220, vw - margin * 2));
+    nf.el.style.left = '0px';
+    nf.el.style.top = '0px';
+    nf.el.style.width = `${Math.round(width)}px`;
+    nf.el.style.maxHeight = 'none';
+    nf.listEl.style.maxHeight = 'none';
+    const natural = nf.el.scrollHeight;
+    const availBelow = vh - anchor.bottom - gap - margin;
+    const availAbove = anchor.top - gap - margin;
+    let placeBelow;
+    let avail;
+    if (natural <= availBelow) {
+      placeBelow = true;
+      avail = availBelow;
+    } else if (natural <= availAbove) {
+      placeBelow = false;
+      avail = availAbove;
+    } else {
+      placeBelow = availBelow >= availAbove;
+      avail = Math.max(availBelow, availAbove);
+    }
+    const maxTotal = Math.max(120, Math.min(natural, avail));
+    nf.el.style.maxHeight = `${Math.floor(maxTotal)}px`;
+    nf.listEl.style.maxHeight = `${Math.max(60, Math.floor(maxTotal - 64))}px`;
+    const height = nf.el.getBoundingClientRect().height;
+    const left = wfClamp(anchor.right - width, margin, Math.max(margin, vw - margin - width));
+    let top = placeBelow ? anchor.bottom + gap : anchor.top - gap - height;
+    top = wfClamp(top, margin, Math.max(margin, vh - margin - height));
+    nf.el.style.left = `${Math.round(left)}px`;
+    nf.el.style.top = `${Math.round(top)}px`;
+  }
+
+  _setNotificationsOpen(control, next, opts = {}) {
+    if (this.state.destroyed) return;
+    const nf = control.notifs;
+    if (!nf) return;
+    const source = opts.source || 'api';
+    if (next) {
+      if (nf.open) return;
+      this._ensureNotifPanel(control);
+      nf.open = true;
+      this._syncNotificationsBadge(control);
+      this._syncNotificationsState(control);
+      if (nf.el) nf.el.setAttribute('data-water-open', '');
+      this._positionNotifPanel(control);
+      nf.focusTarget = 0.5;
+      control.current = 1;
+      control.surgeDir = 1;
+      control.pool.flowPhase += 1.2;
+      if (this.state.mode === 'webgl') {
+        this._stampControlCenter(control, -0.68, 10);
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+      if (nf.el) {
+        const first = nf.el.querySelector('.wf-notif__item button:not([disabled])');
+        if (first) {
+          try {
+            first.focus({ preventScroll: true });
+          } catch {
+            /* focus is best effort */
+          }
+        }
+      }
+      dispatchWaterEvent(control.el, 'waterflow:state', {
+        state: 'open',
+        open: true,
+        unread: nf.unread,
+        total: nf.items.length,
+        source,
+      });
+      return;
+    }
+    if (!nf.open) return;
+    nf.open = false;
+    if (nf.el) nf.el.removeAttribute('data-water-open');
+    this._syncNotificationsState(control);
+    control.current = 1;
+    control.surgeDir = -1;
+    control.pool.flowPhase += 0.9;
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, 0.46, 9);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+    if (opts.returnFocus !== false && nf.bell) {
+      try {
+        nf.bell.focus({ preventScroll: true });
+      } catch {
+        /* focus is best effort */
+      }
+    }
+    dispatchWaterEvent(control.el, 'waterflow:state', {
+      state: 'closed',
+      open: false,
+      unread: nf.unread,
+      total: nf.items.length,
+      source,
+    });
+  }
+
+  /* ---- Drawer — edge sheet on a native modal <dialog> ---- */
+
+  _applyDrawerTheme(control) {
+    const dr = control.drawer;
+    if (!dr || !dr.el) return;
+    this._themePortal(dr.el, null, control.pool.theme || this.state.theme || wfResolveTheme('water'));
+  }
+
+  _setupDrawer(control) {
+    const el = control.el;
+    const dr = (control.drawer = control.drawer || {
+      el: null,
+      open: false,
+      percent: WF_DRAWER_FILL.closed,
+      side: 'right',
+      originalId: null,
+      generatedId: false,
+      originalMarker: null,
+      originalStyle: null,
+      wasOpen: false,
+      escapeRequested: false,
+    });
+    el.setAttribute('aria-haspopup', 'dialog');
+    el.setAttribute('aria-expanded', 'false');
+    let dlg = null;
+    const id = (el.getAttribute('aria-controls') || '').trim();
+    if (id) dlg = document.getElementById(id);
+    if (!dlg) {
+      let sib = el.nextElementSibling;
+      while (sib && !dlg) {
+        if (sib.tagName === 'DIALOG') dlg = sib;
+        sib = sib.nextElementSibling;
+      }
+    }
+    dr.el = dlg;
+    dr.open = false;
+    dr.percent = WF_DRAWER_FILL.closed;
+    dr.side = 'right';
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, dr.percent, { initial: true });
+    if (!dlg) {
+      this._syncDrawerState(control, { initial: true });
+      return;
+    }
+    const side = (dlg.getAttribute('data-water-side') || 'right').trim().toLowerCase();
+    dr.side = side === 'left' || side === 'bottom' ? side : 'right';
+    dr.originalId = dlg.hasAttribute('id') ? dlg.getAttribute('id') : null;
+    if (!dr.originalId) {
+      dlg.id = `wf-drawer-${this.id}-${control.id}`;
+      dr.generatedId = true;
+    }
+    dr.originalMarker = dlg.hasAttribute('data-water-dialog') ? dlg.getAttribute('data-water-dialog') : null;
+    dr.originalStyle = dlg.getAttribute('style');
+    dr.wasOpen = dlg.hasAttribute('open') || dlg.open === true;
+    dlg.setAttribute('data-water-dialog', '');
+    el.setAttribute('aria-controls', dlg.id);
+    this._applyDrawerTheme(control);
+    this._syncDrawerState(control, { initial: true });
+    this._on(el, 'click', () => {
+      if (this.state.destroyed) return;
+      this._setDrawerOpen(control, !dr.open, { source: 'trigger' });
+    });
+    this._on(dlg, 'cancel', () => {
+      dr.escapeRequested = true;
+    });
+    this._on(dlg, 'close', () => {
+      if (this.state.destroyed) return;
+      if (!dr.open) return;
+      const source = dr.escapeRequested ? 'escape' : 'native';
+      dr.escapeRequested = false;
+      this._syncDrawerClosed(control, source);
+    });
+    this._on(dlg, 'click', (event) => {
+      if (this.state.destroyed || !dr.open) return;
+      if (event.target === dlg) {
+        this._setDrawerOpen(control, false, { source: 'backdrop' });
+        return;
+      }
+      const closer = event.target && event.target.closest ? event.target.closest('[data-drawer-close], [data-dialog-close]') : null;
+      if (closer && dlg.contains(closer)) this._setDrawerOpen(control, false, { source: 'close-button' });
+    });
+  }
+
+  _syncDrawerState(control, opts = {}) {
+    const dr = control.drawer;
+    const open = !!dr.open;
+    const state = open ? 'open' : 'closed';
+    control.el.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    control.el.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (dr.el) control.el.setAttribute('aria-controls', dr.el.id);
+    dr.percent = open ? WF_DRAWER_FILL.open : WF_DRAWER_FILL.closed;
+    this._applyFillTarget(control, dr.percent, { initial: !!opts.initial });
+  }
+
+  _syncDrawerClosed(control, source) {
+    const dr = control.drawer;
+    dr.open = false;
+    this._syncDrawerState(control);
+    control.current = 1;
+    control.surgeDir = -1;
+    control.pool.flowPhase += 0.9;
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, 0.46, 9);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+    try {
+      if (control.el && control.el.isConnected) control.el.focus({ preventScroll: true });
+    } catch {
+      /* focus is best effort */
+    }
+    dispatchWaterEvent(control.el, 'waterflow:state', { state: 'closed', open: false, side: dr.side, source });
+  }
+
+  _setDrawerOpen(control, next, opts = {}) {
+    if (this.state.destroyed) return;
+    const dr = control.drawer;
+    if (!dr || !dr.el) {
+      if (next) throw new Error('Waterflow: drawer dialog element not found');
+      return;
+    }
+    const source = opts.source || 'api';
+    if (next) {
+      if (dr.open) return;
+      dr.escapeRequested = false;
+      try {
+        if (typeof dr.el.showModal === 'function') dr.el.showModal();
+        else dr.el.setAttribute('open', '');
+      } catch {
+        dr.el.setAttribute('open', '');
+      }
+      dr.open = true;
+      this._syncDrawerState(control);
+      control.current = 1;
+      control.surgeDir = 1;
+      control.pool.flowPhase += 1.2;
+      if (this.state.mode === 'webgl') {
+        this._stampControlCenter(control, -0.68, 10);
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+      dispatchWaterEvent(control.el, 'waterflow:state', { state: 'open', open: true, side: dr.side, source });
+      return;
+    }
+    if (!dr.open) {
+      if (dr.el.open) {
+        try {
+          dr.el.close();
+        } catch {
+          dr.el.removeAttribute('open');
+        }
+      }
+      return;
+    }
+    const wasEscape = dr.escapeRequested;
+    // Mark closed before the native close() so the queued `close` event does
+    // not dispatch a second state event or re-focus the trigger later.
+    dr.open = false;
+    try {
+      if (typeof dr.el.close === 'function' && dr.el.open) dr.el.close();
+      else dr.el.removeAttribute('open');
+    } catch {
+      /* fall through to the state sync below */
+    }
+    dr.escapeRequested = false;
+    this._syncDrawerClosed(control, wasEscape ? 'escape' : source);
+  }
+
+  /* ---- Popover — trigger + authored panel moved into a body portal ---- */
+
+  _setupPopover(control) {
+    const el = control.el;
+    const po = (control.popover = control.popover || {
+      panel: null,
+      el: null,
+      pool: null,
+      open: false,
+      built: false,
+      id: '',
+      panelParent: null,
+      panelNext: null,
+      panelHidden: null,
+      panelOriginalId: null,
+      panelGeneratedId: false,
+      align: 'start',
+      focusDisplay: 0.5,
+      focusTarget: 0.5,
+      fillDisplay: WF_POPOVER_FILL.closed,
+      fillTarget: WF_POPOVER_FILL.closed,
+      current: 0,
+      surgeDir: 1,
+      percent: WF_POPOVER_FILL.closed,
+      placeBelow: false,
+    });
+    el.setAttribute('aria-haspopup', 'dialog');
+    el.setAttribute('aria-expanded', 'false');
+    let panel = null;
+    const id = (el.getAttribute('aria-controls') || '').trim();
+    if (id) panel = document.getElementById(id);
+    if (!panel) {
+      let sib = el.nextElementSibling;
+      while (sib && !panel) {
+        if (sib.matches && sib.matches('.wf-popover__panel, [role="dialog"]')) panel = sib;
+        sib = sib.nextElementSibling;
+      }
+    }
+    po.panel = panel;
+    po.el = null;
+    po.pool = null;
+    po.open = false;
+    po.built = false;
+    po.id = '';
+    po.align = (el.getAttribute('data-water-align') || 'start').trim().toLowerCase() === 'end' ? 'end' : 'start';
+    po.focusDisplay = 0.5;
+    po.focusTarget = 0.5;
+    po.fillDisplay = WF_POPOVER_FILL.closed;
+    po.fillTarget = WF_POPOVER_FILL.closed;
+    po.current = 0;
+    po.surgeDir = 1;
+    po.percent = WF_POPOVER_FILL.closed;
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, po.percent, { initial: true });
+    if (!panel) {
+      this._syncPopoverState(control, { initial: true });
+      return;
+    }
+    if (!this._movedPanels) this._movedPanels = new WeakSet();
+    this._movedPanels.add(panel);
+    po.panelParent = panel.parentNode;
+    po.panelNext = panel.nextSibling;
+    po.panelHidden = panel.hasAttribute('hidden') ? panel.getAttribute('hidden') : null;
+    po.panelOriginalId = panel.hasAttribute('id') ? panel.getAttribute('id') : null;
+    if (!po.panelOriginalId) {
+      panel.id = `wf-popover-panel-${this.id}-${control.id}`;
+      po.panelGeneratedId = true;
+    }
+    el.setAttribute('aria-controls', panel.id);
+    panel.setAttribute('hidden', '');
+    this._quietTargets.add(panel);
+    this._syncPopoverState(control, { initial: true });
+    this._on(el, 'click', (event) => {
+      if (this.state.destroyed) return;
+      if (event && event.defaultPrevented) return;
+      this._setPopoverOpen(control, !po.open, { source: 'trigger' });
+    });
+  }
+
+  _syncPopoverState(control, opts = {}) {
+    const po = control.popover;
+    if (!po) return;
+    const open = !!po.open;
+    const state = open ? 'open' : 'closed';
+    control.el.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    control.el.setAttribute('aria-expanded', open ? 'true' : 'false');
+    po.percent = open ? WF_POPOVER_FILL.open : WF_POPOVER_FILL.closed;
+    this._applyFillTarget(control, po.percent, { initial: !!opts.initial });
+  }
+
+  _ensurePopoverPortal(control) {
+    const po = control.popover;
+    if (po.el) {
+      if (po.panel && po.panel.parentNode !== po.el) po.el.appendChild(po.panel);
+      return po;
+    }
+    const base = this._createPortalBase(control, 'panel', 'popover', { className: 'wf-popover' });
+    if (po.panel) base.el.appendChild(po.panel);
+    po.el = base.el;
+    po.pool = base.pool;
+    po.id = base.id;
+    po.built = true;
+    po.focusDisplay = 0.5;
+    po.focusTarget = 0.5;
+    po.fillDisplay = WF_POPOVER_FILL.panel;
+    po.fillTarget = WF_POPOVER_FILL.panel;
+    po.current = 0;
+    po.surgeDir = 1;
+    this._on(base.el, 'keydown', (event) => {
+      if (this.state.destroyed || !po.open) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        this._setPopoverOpen(control, false, { source: 'escape' });
+      }
+    });
+    this._attachPortalOutsideClose(control, po, control.el, () => {
+      if (po.open) this._setPopoverOpen(control, false, { source: 'outside', returnFocus: false });
+    });
+    return po;
+  }
+
+  _positionPopoverPanel(control) {
+    const po = control.popover;
+    if (!po || !po.el) return;
+    const triggerRect = control.poolEl.getBoundingClientRect();
+    const vw = window.innerWidth || document.documentElement.clientWidth || 390;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 844;
+    const margin = 8;
+    const gap = 8;
+    const width = Math.min(320, Math.max(200, vw - margin * 2));
+    po.el.style.width = `${Math.round(width)}px`;
+    po.el.style.left = '0px';
+    po.el.style.top = '0px';
+    const height = po.el.getBoundingClientRect().height;
+    let left = po.align === 'end' ? triggerRect.right - width : triggerRect.left;
+    left = wfClamp(left, margin, Math.max(margin, vw - margin - width));
+    let top = triggerRect.bottom + gap;
+    let placeBelow = true;
+    if (top + height > vh - margin) {
+      if (triggerRect.top - gap - height >= margin) {
+        placeBelow = false;
+        top = triggerRect.top - gap - height;
+      } else {
+        top = Math.max(margin, vh - margin - height);
+      }
+    }
+    po.el.style.left = `${Math.round(left)}px`;
+    po.el.style.top = `${Math.round(top)}px`;
+    po.placeBelow = placeBelow;
+  }
+
+  _setPopoverOpen(control, next, opts = {}) {
+    if (this.state.destroyed) return;
+    const po = control.popover;
+    if (!po || !po.panel) {
+      if (next) throw new Error('Waterflow: popover panel not found');
+      return;
+    }
+    const source = opts.source || 'api';
+    if (next) {
+      if (po.open) return;
+      this._ensurePopoverPortal(control);
+      po.panel.removeAttribute('hidden');
+      po.open = true;
+      if (po.el) po.el.setAttribute('data-water-open', '');
+      this._syncPopoverState(control);
+      this._positionPopoverPanel(control);
+      po.focusTarget = 0.5;
+      control.current = 1;
+      control.surgeDir = 1;
+      control.pool.flowPhase += 1.2;
+      if (this.state.mode === 'webgl') {
+        this._stampControlCenter(control, -0.68, 10);
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+      const first = po.panel.querySelector(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (first) {
+        try {
+          first.focus({ preventScroll: true });
+        } catch {
+          /* focus is best effort */
+        }
+      }
+      dispatchWaterEvent(control.el, 'waterflow:state', { state: 'open', open: true, source });
+      return;
+    }
+    if (!po.open) return;
+    po.open = false;
+    if (po.el) po.el.removeAttribute('data-water-open');
+    if (po.panel) {
+      po.panel.setAttribute('hidden', '');
+      if (po.panelParent && po.panel.parentNode !== po.panelParent) {
+        if (po.panelNext && po.panelNext.parentNode === po.panelParent) po.panelParent.insertBefore(po.panel, po.panelNext);
+        else po.panelParent.appendChild(po.panel);
+      }
+    }
+    this._syncPopoverState(control);
+    control.current = 1;
+    control.surgeDir = -1;
+    control.pool.flowPhase += 0.9;
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, 0.46, 9);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+    if (opts.returnFocus !== false) {
+      try {
+        if (control.el && control.el.isConnected) control.el.focus({ preventScroll: true });
+      } catch {
+        /* focus is best effort */
+      }
+    }
+    dispatchWaterEvent(control.el, 'waterflow:state', { state: 'closed', open: false, source });
+  }
+
+  /* ---- Alert banner — level-tinted notice with a real dismiss button ---- */
+
+  _normalizeAlertLevel(value) {
+    const level = String(value == null ? '' : value).trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(WF_ALERT_FILL, level) ? level : 'info';
+  }
+
+  _setupAlert(control) {
+    const el = control.el;
+    const al = (control.alert = {
+      level: 'info',
+      dismissed: false,
+      percent: WF_ALERT_FILL.info,
+      dismissBtn: el.querySelector('[data-water-dismiss], .wf-alert__dismiss'),
+    });
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    const level = this._normalizeAlertLevel(el.getAttribute('data-water-level'));
+    const hidden = el.hasAttribute('hidden');
+    al.dismissed = hidden;
+    al.level = level;
+    al.percent = hidden ? 0 : WF_ALERT_FILL[level];
+    if (!hidden) {
+      if (el.getAttribute('data-water-level') !== level) el.setAttribute('data-water-level', level);
+      el.setAttribute('data-water-state', level);
+      control.poolEl.setAttribute('data-water-state', level);
+    } else {
+      el.setAttribute('data-water-state', 'dismissed');
+      control.poolEl.setAttribute('data-water-state', 'dismissed');
+      el.setAttribute('data-water-level', level);
+    }
+    this._applyFillTarget(control, al.percent, { initial: true });
+    if (al.dismissBtn) {
+      this._on(al.dismissBtn, 'click', (event) => {
+        if (this.state.destroyed) return;
+        event.preventDefault();
+        this._dismissAlert(control, { source: 'dismiss' });
+      });
+    }
+    if (typeof MutationObserver === 'function') {
+      const observer = new MutationObserver(() => {
+        if (this.state.destroyed) return;
+        const next = this._normalizeAlertLevel(el.getAttribute('data-water-level'));
+        if (next !== al.level) this._applyAlertLevel(control, next, { source: 'attribute' });
+        if (!el.hasAttribute('hidden') && al.dismissed) {
+          al.dismissed = false;
+          this._applyAlertLevel(control, next, { source: 'attribute', force: true });
+        }
+      });
+      observer.observe(el, { attributes: true, attributeFilter: ['data-water-level', 'hidden'] });
+      this._extraObservers.push(observer);
+      this.state.observers += 1;
+    }
+  }
+
+  _applyAlertLevel(control, level, opts = {}) {
+    const al = control.alert;
+    if (!al) return;
+    const prev = al.level;
+    al.level = level;
+    if (control.el.getAttribute('data-water-level') !== level) control.el.setAttribute('data-water-level', level);
+    if (al.dismissed) return;
+    al.percent = WF_ALERT_FILL[level];
+    this._applyFillTarget(control, al.percent, { initial: !!opts.initial });
+    control.el.setAttribute('data-water-state', level);
+    control.poolEl.setAttribute('data-water-state', level);
+    if (!opts.initial && (prev !== level || opts.force)) {
+      control.current = 1;
+      control.surgeDir = WF_ALERT_FILL[level] >= WF_ALERT_FILL[prev] ? 1 : -1;
+      control.pool.flowPhase += control.surgeDir * 1.1;
+      if (this.state.mode === 'webgl') {
+        this._stampControlCenter(control, -0.46, 8);
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+      dispatchWaterEvent(control.el, 'waterflow:state', {
+        state: level,
+        level,
+        percent: al.percent,
+        dismissed: false,
+        source: opts.source || 'api',
+      });
+    }
+  }
+
+  _dismissAlert(control, opts = {}) {
+    const al = control.alert;
+    if (!al || al.dismissed) return;
+    al.dismissed = true;
+    al.percent = 0;
+    control.el.hidden = true;
+    control.el.setAttribute('data-water-state', 'dismissed');
+    control.poolEl.setAttribute('data-water-state', 'dismissed');
+    this._applyFillTarget(control, 0);
+    control.current = 1;
+    control.surgeDir = -1;
+    control.pool.flowPhase += 0.8;
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, 0.42, 8);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+    dispatchWaterEvent(control.el, 'waterflow:state', {
+      state: 'dismissed',
+      dismissed: true,
+      level: al.level,
+      percent: 0,
+      source: opts.source || 'dismiss',
+    });
+  }
+
+  _setAlertByApi(control, state) {
+    const al = control.alert;
+    if (!al) return;
+    const raw = String(state == null ? '' : state).trim().toLowerCase();
+    if (raw === 'dismissed') {
+      this._dismissAlert(control, { source: 'api' });
+      return;
+    }
+    if (!Object.prototype.hasOwnProperty.call(WF_ALERT_FILL, raw)) {
+      throw new Error('Waterflow.setState: alert state must be "info", "success", "warning", "error" or "dismissed"');
+    }
+    let restored = false;
+    if (al.dismissed) {
+      al.dismissed = false;
+      control.el.hidden = false;
+      control.el.removeAttribute('hidden');
+      restored = true;
+    }
+    this._applyAlertLevel(control, raw, { source: 'api', force: restored });
+  }
+
+  /* ---- Skeleton loader — shimmering placeholder bars over a quiet pool ---- */
+
+  _setupSkeleton(control) {
+    const el = control.el;
+    const raw = parseInt(el.getAttribute('data-water-lines') || '4', 10);
+    const lines = Number.isFinite(raw) ? Math.max(1, Math.min(8, raw)) : 4;
+    const sk = (control.skeleton = { state: 'loading', lines, blocksEl: null, lineEls: [], percent: WF_SKELETON_FILL });
+    const blocks = document.createElement('div');
+    blocks.className = 'wf-skeleton__blocks';
+    blocks.setAttribute('aria-hidden', 'true');
+    blocks.setAttribute('data-water-ui', '');
+    const widths = [0.92, 0.78, 0.86, 0.62, 0.88, 0.74, 0.82, 0.58];
+    for (let i = 0; i < lines; i += 1) {
+      const line = document.createElement('span');
+      line.className = 'wf-skeleton__line';
+      line.style.setProperty('--wf-sk-w', `${Math.round(widths[i % widths.length] * 100)}%`);
+      line.style.setProperty('--wf-sk-i', String(i));
+      blocks.appendChild(line);
+      sk.lineEls.push(line);
+    }
+    control.poolEl.appendChild(blocks);
+    sk.blocksEl = blocks;
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    const startReady = (el.getAttribute('data-water-state') || '').trim().toLowerCase() === 'ready';
+    this._setSkeletonState(control, startReady ? 'ready' : 'loading', { initial: true });
+  }
+
+  _setSkeletonState(control, state, opts = {}) {
+    const sk = control.skeleton;
+    if (!sk) return;
+    const next = String(state == null ? '' : state).trim().toLowerCase();
+    if (next !== 'loading' && next !== 'ready') {
+      throw new Error('Waterflow.setState: skeleton state must be "loading" or "ready"');
+    }
+    const prev = sk.state;
+    sk.state = next;
+    const loading = next === 'loading';
+    control.el.setAttribute('data-water-state', next);
+    control.poolEl.setAttribute('data-water-state', next);
+    control.el.setAttribute('aria-busy', loading ? 'true' : 'false');
+    if (sk.blocksEl) sk.blocksEl.hidden = !loading;
+    this._applyFillTarget(control, WF_SKELETON_FILL, { initial: !!opts.initial });
+    if (!opts.initial && prev !== next) {
+      control.current = 1;
+      control.surgeDir = loading ? 1 : -1;
+      control.pool.flowPhase += control.surgeDir * 1.1;
+      if (this.state.mode === 'webgl') {
+        this._stampControlCenter(control, loading ? -0.5 : 0.44, 8);
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+      dispatchWaterEvent(control.el, 'waterflow:state', {
+        state: next,
+        busy: loading,
+        lines: sk.lines,
+        percent: WF_SKELETON_FILL,
+        source: opts.source || 'api',
+      });
+    }
+  }
+
+  /* ---- Spinner — an always-turning progress ring ---- */
+
+  _setupSpinner(control) {
+    control.spinner = { spinning: true };
+    control.el.setAttribute('data-water-state', 'spinning');
+    control.poolEl.setAttribute('data-water-state', 'spinning');
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, WF_SPINNER_FILL, { initial: true });
+  }
+
   _restoreControl(control) {
     const { el, parent, poolEl, labelEl } = control;
     if (control.kind === 'button') {
@@ -13276,6 +15078,132 @@ export class WaterflowInstance {
           if (item.el && item.el.isConnected) restoreAttrs(item.el, item.originalAttrs);
         }
       }
+    } else if (control.kind === 'commandpalette') {
+      const pal = control.palette;
+      if (pal) {
+        if (pal.el) {
+          if (pal.el.open) {
+            try {
+              pal.el.close();
+            } catch {
+              pal.el.removeAttribute('open');
+            }
+          }
+          if (pal.wasOpen) pal.el.setAttribute('open', '');
+          else pal.el.removeAttribute('open');
+          if (pal.generatedId) {
+            if (pal.originalId === null) pal.el.removeAttribute('id');
+            else pal.el.setAttribute('id', pal.originalId);
+          } else if (pal.originalId !== null) {
+            pal.el.setAttribute('id', pal.originalId);
+          }
+          if (pal.originalMarker === null) pal.el.removeAttribute('data-water-dialog');
+          else pal.el.setAttribute('data-water-dialog', pal.originalMarker);
+          if (pal.originalStyle === null) pal.el.removeAttribute('style');
+          else pal.el.setAttribute('style', pal.originalStyle);
+        }
+        if (pal.input && pal.inputAttrs) restoreAttrs(pal.input, pal.inputAttrs);
+        if (pal.emptyEl) {
+          if (pal.emptyHidden === null) pal.emptyEl.removeAttribute('hidden');
+          else pal.emptyEl.setAttribute('hidden', pal.emptyHidden);
+        }
+        for (const opt of pal.generatedIds || []) opt.removeAttribute('id');
+        for (const it of pal.items || []) {
+          if (it.li) {
+            if (it.originalHidden === null) it.li.removeAttribute('hidden');
+            else it.li.setAttribute('hidden', it.originalHidden);
+          }
+          if (it.el) it.el.removeAttribute('data-active');
+        }
+        pal.open = false;
+      }
+    } else if (control.kind === 'toc') {
+      const toc = control.toc;
+      if (toc) {
+        for (const it of toc.links) {
+          if (it.el && it.el.isConnected) restoreAttrs(it.el, it.originalAttrs);
+        }
+      }
+    } else if (control.kind === 'notifications') {
+      const nf = control.notifs;
+      if (nf) {
+        nf.open = false;
+        if (nf.el && nf.el.parentNode) nf.el.parentNode.removeChild(nf.el);
+        if (this.state.renderer && nf.pool) {
+          try {
+            this.state.renderer.removePool(nf.pool.name);
+          } catch {
+            /* renderer may already be gone */
+          }
+        }
+        if (nf.sourceEl) {
+          if (nf.sourceHidden === null) nf.sourceEl.removeAttribute('hidden');
+          else nf.sourceEl.setAttribute('hidden', nf.sourceHidden);
+        }
+        if (nf.bell) {
+          if (nf.badgeEl && nf.badgeEl.parentNode) nf.badgeEl.parentNode.removeChild(nf.badgeEl);
+          if (nf.bellAttrs) restoreAttrs(nf.bell, nf.bellAttrs);
+        }
+        nf.el = null;
+        nf.listEl = null;
+        nf.pool = null;
+        nf.built = false;
+      }
+    } else if (control.kind === 'drawer') {
+      const dr = control.drawer;
+      if (dr && dr.el) {
+        if (dr.el.open) {
+          try {
+            dr.el.close();
+          } catch {
+            dr.el.removeAttribute('open');
+          }
+        }
+        if (dr.wasOpen) dr.el.setAttribute('open', '');
+        else dr.el.removeAttribute('open');
+        if (dr.generatedId) {
+          if (dr.originalId === null) dr.el.removeAttribute('id');
+          else dr.el.setAttribute('id', dr.originalId);
+        } else if (dr.originalId !== null) {
+          dr.el.setAttribute('id', dr.originalId);
+        }
+        if (dr.originalMarker === null) dr.el.removeAttribute('data-water-dialog');
+        else dr.el.setAttribute('data-water-dialog', dr.originalMarker);
+        if (dr.originalStyle === null) dr.el.removeAttribute('style');
+        else dr.el.setAttribute('style', dr.originalStyle);
+        dr.open = false;
+      }
+    } else if (control.kind === 'popover') {
+      const po = control.popover;
+      if (po) {
+        po.open = false;
+        const panel = po.panel;
+        if (panel) {
+          if (po.panelParent) {
+            if (po.panelNext && po.panelNext.parentNode === po.panelParent) po.panelParent.insertBefore(panel, po.panelNext);
+            else if (panel.parentNode !== po.panelParent) po.panelParent.appendChild(panel);
+          }
+          if (po.panelHidden === null) panel.removeAttribute('hidden');
+          else panel.setAttribute('hidden', po.panelHidden);
+          if (po.panelGeneratedId) {
+            if (po.panelOriginalId === null) panel.removeAttribute('id');
+            else panel.setAttribute('id', po.panelOriginalId);
+          } else if (po.panelOriginalId !== null) {
+            panel.setAttribute('id', po.panelOriginalId);
+          }
+        }
+        if (po.el && po.el.parentNode) po.el.parentNode.removeChild(po.el);
+        if (this.state.renderer && po.pool) {
+          try {
+            this.state.renderer.removePool(po.pool.name);
+          } catch {
+            /* renderer may already be gone */
+          }
+        }
+        po.el = null;
+        po.pool = null;
+        po.built = false;
+      }
     }
     restoreAttrs(el, control.originalAttrs);
     if (control.originalStyle === null) el.removeAttribute('style');
@@ -13397,6 +15325,7 @@ export class WaterflowInstance {
   _isRelevantMutation(record) {
     if (this._isOwnUiNode(record.target)) return false;
     if (this._quietTargets && record.target && this._quietTargets.has(record.target)) return false;
+    if (this._movedPanels && record.target && this._movedPanels.has(record.target)) return false;
     if (record.type === 'childList') {
       const nodes = [];
       for (const n of record.addedNodes) nodes.push(n);
@@ -13404,6 +15333,7 @@ export class WaterflowInstance {
       if (nodes.length === 0) return false;
       return nodes.some((node) => {
         if (node.nodeType !== 1) return true;
+        if (this._movedPanels && this._movedPanels.has(node)) return false;
         if (this._isOwnUiNode(node)) return false;
         if (node.closest && (node.closest('.wf-pool') || node.closest('[data-water-ui]'))) return false;
         return true;
@@ -14918,6 +16848,117 @@ export class WaterflowInstance {
         pool.alpha = 1;
         pool.zone = 0;
         pool.animating = !pool.sim.still || control.current > 0.012;
+      } else if (control.kind === 'commandpalette') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 9, dt);
+          control.current *= Math.exp(-dt * 2.3);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating = !pool.sim.still || control.current > 0.012 || Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'toc') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.3);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = control.focus || 0.5;
+        pool.focusY = pool.focusY === undefined ? 0.5 : pool.focusY;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating = !pool.sim.still || control.current > 0.012 || Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'notifications') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 9, dt);
+          control.current *= Math.exp(-dt * 2.3);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating = !pool.sim.still || control.current > 0.012 || Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'drawer') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 9, dt);
+          control.current *= Math.exp(-dt * 2.3);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating = !pool.sim.still || control.current > 0.012 || Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'popover') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 9, dt);
+          control.current *= Math.exp(-dt * 2.3);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating = !pool.sim.still || control.current > 0.012 || Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'alert') {
+        const al = control.alert;
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.3);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = al ? WF_ALERT_ZONE[al.level] || 0 : 0;
+        pool.animating = !pool.sim.still || control.current > 0.012 || Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'skeleton') {
+        const sk = control.skeleton;
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.3);
+          if (control.current < 0.012) control.current = 0;
+          if (sk && sk.state === 'loading') pool.flowPhase += dt * 1.2;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating = sk && sk.state === 'loading' ? true : !pool.sim.still || control.current > 0.012 || Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'spinner') {
+        if (advanceTime && dt > 0) pool.flowPhase += dt * 2.0;
+        pool.fill = WF_SPINNER_FILL;
+        pool.current = 0;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = true;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating = true;
       }
       if (control.kind === 'menu' && control.menu.pool) {
         if (this._syncPortalPool(control, control.menu, 'menu', dt, advanceTime)) anyAnimating = true;
@@ -14931,6 +16972,10 @@ export class WaterflowInstance {
         if (this._syncPortalPool(control, control.time, 'time', dt, advanceTime)) anyAnimating = true;
       } else if (control.kind === 'color' && control.color && control.color.pool) {
         if (this._syncPortalPool(control, control.color, 'color', dt, advanceTime)) anyAnimating = true;
+      } else if (control.kind === 'notifications' && control.notifs && control.notifs.pool) {
+        if (this._syncPortalPool(control, control.notifs, 'notifs', dt, advanceTime)) anyAnimating = true;
+      } else if (control.kind === 'popover' && control.popover && control.popover.pool) {
+        if (this._syncPortalPool(control, control.popover, 'popover', dt, advanceTime)) anyAnimating = true;
       }
       if (pool.animating) anyAnimating = true;
       if (advanceTime && dt > 0 && pool.animating) pool.time += dt;
@@ -15350,11 +17395,32 @@ export class WaterflowInstance {
           control.kind === 'pagination' ||
           control.kind === 'stepper' ||
           control.kind === 'tree' ||
-          control.kind === 'bottomtabs'
+          control.kind === 'bottomtabs' ||
+          control.kind === 'commandpalette' ||
+          control.kind === 'toc' ||
+          control.kind === 'notifications' ||
+          control.kind === 'drawer' ||
+          control.kind === 'popover' ||
+          control.kind === 'alert' ||
+          control.kind === 'skeleton' ||
+          control.kind === 'spinner'
         ) {
           let settling = false;
           if (control.kind === 'table') {
             settling = Math.abs(control.table.focusDisplay - control.table.focusTarget) > 0.002;
+          }
+          if (control.kind === 'spinner') settling = true;
+          if (control.kind === 'skeleton' && control.skeleton && control.skeleton.state === 'loading') settling = true;
+          if (control.kind === 'notifications' && control.notifs.open && control.notifs.pool) {
+            const p = control.notifs;
+            settling = settling || p.current > 0.012 || !p.pool.sim.still ||
+              Math.abs(p.focusDisplay - p.focusTarget) > 0.002 ||
+              Math.abs(p.fillDisplay - p.fillTarget) > 0.002;
+          } else if (control.kind === 'popover' && control.popover.open && control.popover.pool) {
+            const p = control.popover;
+            settling = settling || p.current > 0.012 || !p.pool.sim.still ||
+              Math.abs(p.focusDisplay - p.focusTarget) > 0.002 ||
+              Math.abs(p.fillDisplay - p.fillTarget) > 0.002;
           }
           if (control.kind === 'menu' && control.menu.open && control.menu.pool) {
             const p = control.menu;
@@ -15416,6 +17482,15 @@ export class WaterflowInstance {
         if (visible && menu && menu.open && menu.pool && !menu.pool.sim.still) {
           active = true;
           menu.pool.sim.tick(dt);
+          this.state.needsRender = true;
+        }
+        if (visible && control.kind === 'notifications' && control.notifs.open && control.notifs.pool && !control.notifs.pool.sim.still) {
+          active = true;
+          control.notifs.pool.sim.tick(dt);
+          this.state.needsRender = true;
+        } else if (visible && control.kind === 'popover' && control.popover.open && control.popover.pool && !control.popover.pool.sim.still) {
+          active = true;
+          control.popover.pool.sim.tick(dt);
           this.state.needsRender = true;
         }
         if (visible && control.kind === 'menu' && control.menu.open && control.menu.pool && !control.menu.pool.sim.still) {

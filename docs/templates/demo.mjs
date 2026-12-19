@@ -56,6 +56,14 @@ import paginationMod from '../pages/pagination.mjs';
 import stepperMod from '../pages/stepper.mjs';
 import treeViewMod from '../pages/tree-view.mjs';
 import bottomTabBarMod from '../pages/bottom-tab-bar.mjs';
+import commandPaletteMod from '../pages/command-palette.mjs';
+import tableOfContentsMod from '../pages/table-of-contents.mjs';
+import notificationCentreMod from '../pages/notification-centre.mjs';
+import drawerMod from '../pages/drawer.mjs';
+import popoverMod from '../pages/popover.mjs';
+import alertBannerMod from '../pages/alert-banner.mjs';
+import skeletonMod from '../pages/skeleton.mjs';
+import spinnerMod from '../pages/spinner.mjs';
 
 const MODULES = {
   button: buttonMod,
@@ -96,6 +104,14 @@ const MODULES = {
   stepper: stepperMod,
   'tree-view': treeViewMod,
   'bottom-tab-bar': bottomTabBarMod,
+  'command-palette': commandPaletteMod,
+  'table-of-contents': tableOfContentsMod,
+  'notification-centre': notificationCentreMod,
+  drawer: drawerMod,
+  popover: popoverMod,
+  'alert-banner': alertBannerMod,
+  skeleton: skeletonMod,
+  spinner: spinnerMod,
 };
 
 const CSS_KINDS = {
@@ -110,6 +126,10 @@ const CSS_KINDS = {
   'password-field': 'password',
   'tree-view': 'tree',
   'bottom-tab-bar': 'bottomtabs',
+  'command-palette': 'commandpalette',
+  'table-of-contents': 'toc',
+  'notification-centre': 'notifications',
+  'alert-banner': 'alert',
 };
 const cssKind = (slug) => CSS_KINDS[slug] || slug;
 
@@ -187,6 +207,22 @@ const INTROS = {
     'An ARIA tree of reef habitats. Arrows move between visible rows, Left and Right collapse or expand, Enter selects — the lens sits behind the selected row.',
   'bottom-tab-bar':
     'A bottom tab bar fixed in the thumb zone. Arrow keys cycle the destinations, Enter follows the link, and the lens slides under the active tab.',
+  'command-palette':
+    'A native modal command palette. Press Ctrl or Cmd + K, type to filter real links, move with the arrow keys and press Enter to follow the active option.',
+  'table-of-contents':
+    'An in-page table of contents over one water pool. Click a link or scroll the sample sections and the lens follows the active anchor.',
+  'notification-centre':
+    'A bell button with an unread badge and a portalled inbox. Open it to mark alerts read or dismiss them; the source list stays authored in the page.',
+  drawer:
+    'An edge sheet on a native modal dialog. Open the field notes, then close with Escape, the backdrop or the close button — focus returns to the trigger.',
+  popover:
+    'A trigger button with an authored panel. Opening moves the panel into a fixed water portal and flips it above the trigger when space is tight.',
+  'alert-banner':
+    'A live-region advisory over a level-tinted pool. Dismiss it to hide the banner; setState brings it back at any of four levels.',
+  skeleton:
+    'A 40% pool carrying four shimmering placeholder bars while the list loads. Ready clears the bars and aria-busy; reduced motion keeps them still.',
+  spinner:
+    'A 56 px circular pool that keeps turning. WebGL draws the arc, CSS fallback rotates the ring, and reduced motion holds it still.',
 };
 
 /** Full-width bands 03–38, in document order (one control each). */
@@ -227,6 +263,14 @@ const POOLS = [
   { slug: 'stepper', kind: 'stepper', num: '36', label: 'STEPPER', labelledby: 'stepper-label', titleId: 'stepper-card-title', ink: true },
   { slug: 'tree-view', kind: 'tree', num: '37', label: 'TREE VIEW', labelledby: 'tree-label', titleId: 'tree-view-card-title', ink: true },
   { slug: 'bottom-tab-bar', kind: 'bottomtabs', num: '38', label: 'BOTTOM TAB BAR', labelledby: 'bottomtabs-label', titleId: 'bottom-tab-bar-card-title', ink: true },
+  { slug: 'command-palette', kind: 'commandpalette', num: '39', label: 'COMMAND PALETTE', labelledby: 'commandpalette-label', titleId: 'command-palette-card-title', ink: true },
+  { slug: 'table-of-contents', kind: 'toc', num: '40', label: 'TABLE OF CONTENTS', labelledby: 'toc-label', titleId: 'table-of-contents-card-title', ink: true },
+  { slug: 'notification-centre', kind: 'notifications', num: '41', label: 'NOTIFICATION CENTRE', labelledby: 'notifications-label', titleId: 'notification-centre-card-title', ink: true },
+  { slug: 'drawer', kind: 'drawer', num: '42', label: 'DRAWER', labelledby: 'drawer-label', titleId: 'drawer-card-title', ink: true },
+  { slug: 'popover', kind: 'popover', num: '43', label: 'POPOVER', labelledby: 'popover-label', titleId: 'popover-card-title', ink: true },
+  { slug: 'alert-banner', kind: 'alert', num: '44', label: 'ALERT BANNER', labelledby: 'alert-label', titleId: 'alert-banner-card-title', ink: true },
+  { slug: 'skeleton', kind: 'skeleton', num: '45', label: 'SKELETON LOADER', labelledby: 'skeleton-label', titleId: 'skeleton-card-title', ink: true },
+  { slug: 'spinner', kind: 'spinner', num: '46', label: 'SPINNER', labelledby: 'spinner-label', titleId: 'spinner-card-title', ink: true },
 ];
 
 /**
@@ -254,10 +298,28 @@ function indent(text, spaces) {
     .join('\n');
 }
 
+/**
+ * The shared live samples link to section anchors on their own docs page
+ * (#what-it-does, #api, …). Those ids do not exist on the demo, so each such
+ * link is pointed at the demo's own component bands instead — the in-page
+ * anchor check requires every href^="#" on the demo to resolve.
+ */
+const DEMO_LIVE_REWRITES = {
+  'command-palette': [
+    ['href="#what-it-does"', 'href="#pool-command-palette"'],
+    ['href="#options"', 'href="#pool-table-of-contents"'],
+    ['href="#markup-examples"', 'href="#pool-notification-centre"'],
+    ['href="#api"', 'href="#pool-drawer"'],
+    ['href="#accessibility"', 'href="#pool-popover"'],
+  ],
+  popover: [['href="#what-it-does"', 'href="#pool-popover"']],
+};
+
 function kitSection(cfg) {
   const mod = MODULES[cfg.slug];
   if (!mod) throw new Error(`demo: missing module for ${cfg.slug}`);
-  const live = linkTitle(mod.live, cfg.slug);
+  let live = linkTitle(mod.live, cfg.slug);
+  for (const [from, to] of DEMO_LIVE_REWRITES[cfg.slug] || []) live = live.replace(from, to);
   const cls = `stage stage--pool${cfg.ink ? ' stage--ink' : ''}${cfg.slug === 'switch' ? ' stage--kit' : ''}`;
   return `  <!-- ============================================================
        STAGE ${cfg.num} — ${cfg.label} (one full-width band)
@@ -293,7 +355,7 @@ ${HERO_FRAME_INNER}    </div>
        ============================================================ -->
   <section class="stage stage--index" id="site-index" aria-labelledby="site-index-title">
     <div class="stage__inner">
-      <p class="kit-eyebrow" aria-hidden="true">SITE INDEX · FORTY-FOUR PAGES</p>
+      <p class="kit-eyebrow" aria-hidden="true">SITE INDEX · FIFTY-TWO PAGES</p>
       <h2 class="kit-title" id="site-index-title">Find your way</h2>
       <p class="kit-intro">Switch the tabs to browse every page as real links, or use the jump list to go straight there. The same index sits in the docs sidebar and phone drawer.</p>
       <nav class="site-index-nav" aria-label="Site index">
@@ -309,7 +371,7 @@ ${indent(siteIndex({ prefix: 'site', currentHref: '/', live: true, context: 'dem
     <div class="stage__inner">
       <p class="intro-eyebrow" aria-hidden="true">DOCUMENTATION · A NOTE ON THE MATERIAL</p>
       <h2 class="intro-title" id="intro-title">The material is water.</h2>
-      <p class="intro-lead">A small component library where water is the interface material: thirty-eight real, accessible HTML controls sit in shallow pools that bend a live snapshot of the page, and a launch screen drains to reveal it. The site index above is built from the library's own Tabs and Select — with real links inside.</p>
+      <p class="intro-lead">A small component library where water is the interface material: forty-six real, accessible HTML controls sit in shallow pools that bend a live snapshot of the page, and a launch screen drains to reveal it. The site index above is built from the library's own Tabs and Select — with real links inside.</p>
       <ul class="intro-points">
         <li><strong>Real controls.</strong> Native HTML, keys, screen readers.</li>
         <li><strong>Never stuck.</strong> CSS still water without WebGL2.</li>
@@ -339,14 +401,14 @@ ${CURRENT_FRAME_INNER}      </div>
 ${POOLS.map(kitSection).join('\n\n')}
 
   <!-- ============================================================
-       STAGE 39 — THE LAUNCH SCREEN
+       STAGE 47 — THE LAUNCH SCREEN
        The welcome screen is part of the library: Waterflow.launch()
        runs it on load (demo.js) with the library's own Button component
        as its start control, and the button below runs it again.
        ============================================================ -->
   <section class="stage stage--launch" id="launch" aria-labelledby="launch-stage-title">
     <div class="stage__inner">
-      <p class="kit-eyebrow" aria-hidden="true">39 / THE LAUNCH SCREEN</p>
+      <p class="kit-eyebrow" aria-hidden="true">47 / THE LAUNCH SCREEN</p>
       <h2 class="kit-title" id="launch-stage-title">Drain to reveal${anchorHandle('launch', 'Launch')}</h2>
       <p class="kit-intro">The welcome screen you just passed through is part of the library: one call, the library's own Button component over a sheet of water that tears into uneven fingers and falls off the bottom edge.</p>
       <div class="launch-replay-row">
@@ -360,8 +422,8 @@ ${POOLS.map(kitSection).join('\n\n')}
   <footer class="colophon">
     <div class="colophon__brand">Waterflow<sup>°</sup></div>
     <p class="colophon__links colophon__links--project"><a class="colophon__link" href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer">Author <span aria-hidden="true">↗</span></a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="mailto:Maplemule10001@gmail.com">Email</a></p>
-    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. Forty pools on this page — the thirty-eight controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
-    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Textarea<br />Menu · Dialog · Tooltip<br />Badge · Card · Table<br />Combobox · Number stepper<br />One-time code · Search<br />Date picker · Time picker<br />Colour picker · File drop<br />Dual-thumb range · Rating<br />Tag input · Password field<br />Calendar · Breadcrumb<br />Pagination · Stepper<br />Tree view · Bottom tab bar<br />Launch</div>
+    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. FORTY-EIGHT pools on this page — the forty-six controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
+    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Textarea<br />Menu · Dialog · Tooltip<br />Badge · Card · Table<br />Combobox · Number stepper<br />One-time code · Search<br />Date picker · Time picker<br />Colour picker · File drop<br />Dual-thumb range · Rating<br />Tag input · Password field<br />Calendar · Breadcrumb<br />Pagination · Stepper<br />Tree view · Bottom tab bar<br />Command palette · Table of contents<br />Notification centre · Drawer<br />Popover · Alert banner<br />Skeleton loader · Spinner<br />Launch</div>
     <p class="colophon__links colophon__links--site"><a class="colophon__link" href="/docs/">Documentation</a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="/examples/plain.html">Plain example</a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="#site-index">Site index</a></p>
   </footer>
 

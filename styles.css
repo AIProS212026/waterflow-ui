@@ -1137,7 +1137,7 @@ body {
   color: #d6e8e4;
 }
 
-/* Batch 2 and 3 components (22–38): dark documentation sample plate, matching
+/* Batch 2–4 components (22–46): dark documentation sample plate, matching
    the Select/Toggle cards above. On the demo page the stage rules override this. */
 .kit-card--number .kit-live,
 .kit-card--code .kit-live,
@@ -1155,7 +1155,15 @@ body {
 .kit-card--pagination .kit-live,
 .kit-card--stepper .kit-live,
 .kit-card--tree .kit-live,
-.kit-card--bottomtabs .kit-live {
+.kit-card--bottomtabs .kit-live,
+.kit-card--commandpalette .kit-live,
+.kit-card--toc .kit-live,
+.kit-card--notifications .kit-live,
+.kit-card--drawer .kit-live,
+.kit-card--popover .kit-live,
+.kit-card--alert .kit-live,
+.kit-card--skeleton .kit-live,
+.kit-card--spinner .kit-live {
   background:
     radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
     linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
@@ -1178,7 +1186,15 @@ body {
 .kit-card--pagination .kit-card__label,
 .kit-card--stepper .kit-card__label,
 .kit-card--tree .kit-card__label,
-.kit-card--bottomtabs .kit-card__label {
+.kit-card--bottomtabs .kit-card__label,
+.kit-card--commandpalette .kit-card__label,
+.kit-card--toc .kit-card__label,
+.kit-card--notifications .kit-card__label,
+.kit-card--drawer .kit-card__label,
+.kit-card--popover .kit-card__label,
+.kit-card--alert .kit-card__label,
+.kit-card--skeleton .kit-card__label,
+.kit-card--spinner .kit-card__label {
   margin-bottom: 8px;
 }
 
@@ -1215,7 +1231,23 @@ body {
 .kit-card--tree .kit-card__title,
 .kit-card--tree .kit-card__readout,
 .kit-card--bottomtabs .kit-card__title,
-.kit-card--bottomtabs .kit-card__readout {
+.kit-card--bottomtabs .kit-card__readout,
+.kit-card--commandpalette .kit-card__title,
+.kit-card--commandpalette .kit-card__readout,
+.kit-card--toc .kit-card__title,
+.kit-card--toc .kit-card__readout,
+.kit-card--notifications .kit-card__title,
+.kit-card--notifications .kit-card__readout,
+.kit-card--drawer .kit-card__title,
+.kit-card--drawer .kit-card__readout,
+.kit-card--popover .kit-card__title,
+.kit-card--popover .kit-card__readout,
+.kit-card--alert .kit-card__title,
+.kit-card--alert .kit-card__readout,
+.kit-card--skeleton .kit-card__title,
+.kit-card--skeleton .kit-card__readout,
+.kit-card--spinner .kit-card__title,
+.kit-card--spinner .kit-card__readout {
   color: var(--wf-w-accent, var(--aqua));
 }
 
@@ -1235,7 +1267,15 @@ body {
 .kit-card--pagination .kit-card__readout,
 .kit-card--stepper .kit-card__readout,
 .kit-card--tree .kit-card__readout,
-.kit-card--bottomtabs .kit-card__readout {
+.kit-card--bottomtabs .kit-card__readout,
+.kit-card--commandpalette .kit-card__readout,
+.kit-card--toc .kit-card__readout,
+.kit-card--notifications .kit-card__readout,
+.kit-card--drawer .kit-card__readout,
+.kit-card--popover .kit-card__readout,
+.kit-card--alert .kit-card__readout,
+.kit-card--skeleton .kit-card__readout,
+.kit-card--spinner .kit-card__readout {
   margin-top: 10px;
 }
 
@@ -1255,7 +1295,15 @@ body {
 .kit-card--pagination .kit-card__hint,
 .kit-card--stepper .kit-card__hint,
 .kit-card--tree .kit-card__hint,
-.kit-card--bottomtabs .kit-card__hint {
+.kit-card--bottomtabs .kit-card__hint,
+.kit-card--commandpalette .kit-card__hint,
+.kit-card--toc .kit-card__hint,
+.kit-card--notifications .kit-card__hint,
+.kit-card--drawer .kit-card__hint,
+.kit-card--popover .kit-card__hint,
+.kit-card--alert .kit-card__hint,
+.kit-card--skeleton .kit-card__hint,
+.kit-card--spinner .kit-card__hint {
   color: #d6e8e4;
 }
 
@@ -3620,4 +3668,29 @@ body:has(.wf-pool--bottomtabs) .doc-footer {
   body:has(.wf-pool--bottomtabs) .colophon {
     padding-bottom: calc(var(--u) * 5.8 + max(96px, var(--demo-toast-lift, 112px)) + 84px);
   }
+}
+
+/* --------------------------------------------------------------------------
+   Batch 4 sample helpers. The Table of contents live sample carries four
+   real target sections so its anchor links work on both the demo and docs.
+   -------------------------------------------------------------------------- */
+
+.kit-toc-targets {
+  margin-top: 12px;
+  padding: 4px 2px;
+  color: #d6e8e4;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.kit-toc-targets h4 {
+  margin: 14px 0 4px;
+  color: #fffdf6;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.kit-toc-targets p {
+  margin: 0;
 }

@@ -1448,3 +1448,73 @@ if (bottomtabsEl) {
   renderBottomtabsReadout();
   bottomtabsEl.addEventListener('waterflow:state', (event) => renderBottomtabsReadout(event.detail));
 }
+
+/* Batch 4 readouts — keep the demo cards reporting live state. */
+const paletteEl = document.getElementById('tide-palette-trigger');
+const paletteReadoutEl = document.getElementById('commandpalette-readout');
+if (paletteEl && paletteReadoutEl) {
+  const renderPaletteReadout = (detail) => {
+    if (detail && detail.state === 'selected') {
+      paletteReadoutEl.textContent = `SELECTED · ${String(detail.label || '').toUpperCase()} · ${detail.query ? detail.query.toUpperCase() : 'ALL'}`;
+      return;
+    }
+    if (detail && typeof detail.results === 'number') {
+      paletteReadoutEl.textContent = `${detail.state === 'open' ? 'OPEN' : 'CLOSED'} · ${detail.results} / ${detail.total} COMMANDS${detail.query ? ` · ${String(detail.query).toUpperCase()}` : ''}`;
+    }
+  };
+  paletteEl.addEventListener('waterflow:state', (event) => renderPaletteReadout(event.detail));
+  paletteEl.addEventListener('waterflow:input', (event) => renderPaletteReadout({ ...event.detail, state: 'open' }));
+}
+
+const tocEl = document.getElementById('tide-toc');
+const tocReadoutEl = document.getElementById('toc-readout');
+if (tocEl && tocReadoutEl) {
+  tocEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    tocReadoutEl.textContent = `ACTIVE · ${String(d.label || '').toUpperCase()} · ${d.index + 1} / ${d.total}`;
+  });
+}
+
+const notificationsEl = document.getElementById('tide-notifications');
+const notificationsReadoutEl = document.getElementById('notifications-readout');
+if (notificationsEl && notificationsReadoutEl) {
+  notificationsEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    notificationsReadoutEl.textContent = `${d.open ? 'OPEN' : 'CLOSED'} · ${d.unread} UNREAD · ${d.total} NOTIFICATIONS`;
+  });
+}
+
+const drawerEl = document.getElementById('tide-drawer-trigger');
+const drawerReadoutEl = document.getElementById('drawer-readout');
+if (drawerEl && drawerReadoutEl) {
+  drawerEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    drawerReadoutEl.textContent = `${d.open ? 'OPEN' : 'CLOSED'} · ${String(d.side || 'right').toUpperCase()} EDGE`;
+  });
+}
+
+const popoverEl = document.getElementById('tide-popover-trigger');
+const popoverReadoutEl = document.getElementById('popover-readout');
+if (popoverEl && popoverReadoutEl) {
+  popoverEl.addEventListener('waterflow:state', (event) => {
+    popoverReadoutEl.textContent = `${event.detail.open ? 'OPEN' : 'CLOSED'} · ALIGN START`;
+  });
+}
+
+const alertEl = document.getElementById('tide-alert');
+const alertReadoutEl = document.getElementById('alert-readout');
+if (alertEl && alertReadoutEl) {
+  alertEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    alertReadoutEl.textContent = `${String(d.state || '').toUpperCase()}${typeof d.percent === 'number' ? ` · ${Math.round(d.percent * 100)}%` : ''}`;
+  });
+}
+
+const skeletonEl = document.getElementById('tide-skeleton');
+const skeletonReadoutEl = document.getElementById('skeleton-readout');
+if (skeletonEl && skeletonReadoutEl) {
+  skeletonEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    skeletonReadoutEl.textContent = `${String(d.state || '').toUpperCase()} · ${d.lines} LINES · 40%`;
+  });
+}

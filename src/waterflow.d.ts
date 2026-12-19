@@ -40,7 +40,15 @@ export type WaterControlKind =
   | 'pagination'
   | 'stepper'
   | 'tree'
-  | 'bottomtabs';
+  | 'bottomtabs'
+  | 'commandpalette'
+  | 'toc'
+  | 'notifications'
+  | 'drawer'
+  | 'popover'
+  | 'alert'
+  | 'skeleton'
+  | 'spinner';
 export type WaterButtonState = 'idle' | 'loading' | 'success';
 export type WaterToastState = 'shown' | 'hidden';
 export type WaterDisclosureState = 'open' | 'closed';
@@ -69,6 +77,15 @@ export type WaterPaginationState = 'ready';
 export type WaterStepperState = 'ready';
 export type WaterTreeState = 'ready';
 export type WaterBottomTabsState = 'selected';
+export type WaterCommandPaletteState = 'open' | 'closed';
+export type WaterTocState = 'active';
+export type WaterNotificationsState = 'open' | 'closed';
+export type WaterDrawerState = 'open' | 'closed';
+export type WaterPopoverState = 'open' | 'closed';
+export type WaterAlertLevel = 'info' | 'success' | 'warning' | 'error';
+export type WaterAlertState = WaterAlertLevel | 'dismissed';
+export type WaterSkeletonState = 'loading' | 'ready';
+export type WaterSpinnerState = 'spinning';
 export type WaterMode = 'webgl' | 'css';
 export type WaterThemePreset = 'water' | 'orange' | 'grape' | 'apple' | 'berry' | 'matcha' | 'rose' | 'midnight';
 /** A preset name, a hex colour ("#ff7a00"), or a token object. */
@@ -251,6 +268,14 @@ export interface WaterflowControlDebug {
     | WaterStepperState
     | WaterTreeState
     | WaterBottomTabsState
+    | WaterCommandPaletteState
+    | WaterTocState
+    | WaterNotificationsState
+    | WaterDrawerState
+    | WaterPopoverState
+    | WaterAlertState
+    | WaterSkeletonState
+    | WaterSpinnerState
     | 'searched'
     | 'cleared'
     | null;
@@ -381,6 +406,20 @@ export interface WaterflowControlDebug {
   visible?: number;
   /** bottom tab bar */
   href?: string | null;
+  /** command palette */
+  query?: string;
+  activeId?: string | null;
+  activeLabel?: string | null;
+  /** notification centre */
+  unread?: number;
+  /** drawer */
+  side?: 'left' | 'right' | 'bottom';
+  /** alert banner */
+  dismissed?: boolean;
+  /** skeleton */
+  busy?: boolean;
+  /** spinner */
+  spinning?: boolean;
 }
 
 export interface WaterflowDebug {
@@ -462,6 +501,16 @@ export interface WaterflowStateEventDetail {
     | 'updated'
     | 'expanded'
     | 'collapsed'
+    | WaterCommandPaletteState
+    | WaterTocState
+    | WaterNotificationsState
+    | WaterDrawerState
+    | WaterPopoverState
+    | WaterAlertState
+    | WaterSkeletonState
+    | WaterSpinnerState
+    | 'read'
+    | 'dismissed'
     | 'searched'
     | 'cleared';
   progress?: number;
@@ -650,11 +699,16 @@ export interface WaterflowInstance {
    * tag input string or string[] or null; password string (writes the native value);
    * calendar ISO date string or ""; pagination page number or digit string; stepper
    * 1-based number/string, value, id, panel id, label or element; tree value/id/label/
-   * index/element or null; bottom tab bar zero-based index, id, label, href or element.
+   * index/element or null; bottom tab bar zero-based index, id, label, href or element;
+   * command palette, drawer and popover boolean or `'open' | 'closed'`; table of
+   * contents section index, link element, target element or id; notification centre
+   * boolean or `'open' | 'closed'`; alert banner `'info' | 'success' | 'warning' |
+   * 'error' | 'dismissed'`; skeleton `'loading' | 'ready'`; spinner throws (always
+   * spinning).
    * Card, table, file drop and breadcrumb have no settable state and throw.
    */
   setState(target: Element | string, state: WaterStateValue): WaterflowInstance;
-  /** Read a control's state: button/string, switch boolean, tabs index, progress value/null, toast string, field string, radios value/null, disclosure boolean, meter number, checkbox boolean or 'mixed', select value/null, toggle group array of pressed values, textarea string, menu boolean, dialog boolean, tooltip 'shown' | 'hidden', badge level, combobox string, number number/null, one-time code string, search string, date string, time string, colour lowercase hex string, file drop array of file names, dual-thumb range `[lo, hi]`, rating value/null, tag input string[], password native value string, calendar ISO date string or "", pagination page number, stepper 1-based step number, tree selected value/null, bottom tab bar zero-based index. Card, table and breadcrumb throw. */
+  /** Read a control's state: button/string, switch boolean, tabs index, progress value/null, toast string, field string, radios value/null, disclosure boolean, meter number, checkbox boolean or 'mixed', select value/null, toggle group array of pressed values, textarea string, menu boolean, dialog boolean, tooltip 'shown' | 'hidden', badge level, combobox string, number number/null, one-time code string, search string, date string, time string, colour lowercase hex string, file drop array of file names, dual-thumb range `[lo, hi]`, rating value/null, tag input string[], password native value string, calendar ISO date string or "", pagination page number, stepper 1-based step number, tree selected value/null, bottom tab bar zero-based index, command palette/drawer/popover/notification centre boolean open state, table of contents active index, alert banner level, skeleton `'loading' | 'ready'`. Spinner, card, table and breadcrumb throw. */
   getState(target: Element | string): WaterButtonState | WaterToastState | boolean | number | string | string[] | number[] | null;
   /**
    * Show a toast with a message (announced by its live region). Optional

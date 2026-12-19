@@ -451,7 +451,15 @@
     .panel--calendar,
     .panel--breadcrumb,
     .panel--tree,
-    .panel--bottomtabs {
+    .panel--bottomtabs,
+    .panel--commandpalette,
+    .panel--toc,
+    .panel--notifications,
+    .panel--drawer,
+    .panel--popover,
+    .panel--alert,
+    .panel--skeleton,
+    .panel--spinner {
       background:
         radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
         linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
@@ -464,7 +472,15 @@
     .panel--calendar h2,
     .panel--breadcrumb h2,
     .panel--tree h2,
-    .panel--bottomtabs h2 { color: var(--wf-w-accent, #9cefe3); }
+    .panel--bottomtabs h2,
+    .panel--commandpalette h2,
+    .panel--toc h2,
+    .panel--notifications h2,
+    .panel--drawer h2,
+    .panel--popover h2,
+    .panel--alert h2,
+    .panel--skeleton h2,
+    .panel--spinner h2 { color: var(--wf-w-accent, #9cefe3); }
     .panel--date .panel__status,
     .panel--time .panel__status,
     .panel--filedrop .panel__status,
@@ -472,13 +488,29 @@
     .panel--calendar .panel__status,
     .panel--breadcrumb .panel__status,
     .panel--tree .panel__status,
-    .panel--bottomtabs .panel__status { color: var(--wf-w-accent, #9cefe3); }
+    .panel--bottomtabs .panel__status,
+    .panel--commandpalette .panel__status,
+    .panel--toc .panel__status,
+    .panel--notifications .panel__status,
+    .panel--drawer .panel__status,
+    .panel--popover .panel__status,
+    .panel--alert .panel__status,
+    .panel--skeleton .panel__status,
+    .panel--spinner .panel__status { color: var(--wf-w-accent, #9cefe3); }
     .panel--filedrop .plain-label,
     .panel--password .plain-label,
     .panel--calendar .plain-label,
     .panel--breadcrumb .plain-label,
     .panel--tree .plain-label,
-    .panel--bottomtabs .plain-label { color: #f7f0df; }
+    .panel--bottomtabs .plain-label,
+    .panel--commandpalette .plain-label,
+    .panel--toc .plain-label,
+    .panel--notifications .plain-label,
+    .panel--drawer .plain-label,
+    .panel--popover .plain-label,
+    .panel--alert .plain-label,
+    .panel--skeleton .plain-label,
+    .panel--spinner .plain-label { color: #f7f0df; }
     .panel--number label,
     .panel--code label,
     .panel--search label,
@@ -1074,6 +1106,106 @@
       <p class="panel__status" id="tea-bottomtabs-status">ACTIVE · BREW · 0%</p>
     </section>
 
+    <section class="panel panel--commandpalette" aria-labelledby="tea-commandpalette-heading">
+      <h2 id="tea-commandpalette-heading">Command palette</h2>
+      <p class="plain-label" id="tea-commandpalette-label">Jump around the note</p>
+      <button type="button" id="tea-palette-trigger" data-water="commandpalette" aria-controls="tea-palette" aria-haspopup="dialog" aria-expanded="false">Open command palette</button>
+      <dialog class="wf-palette" id="tea-palette" aria-labelledby="tea-palette-heading">
+        <div class="wf-palette__bar">
+          <h3 class="wf-palette__title" id="tea-palette-heading">Jump to</h3>
+          <button type="button" class="wf-palette__close" data-dialog-close>Esc</button>
+        </div>
+        <input class="wf-palette__input" id="tea-palette-input" type="search" placeholder="Search the note" aria-label="Search the note" autocomplete="off">
+        <ul class="wf-palette__list" id="tea-palette-list" role="listbox" aria-label="Matching sections">
+          <li><a class="wf-palette__option" id="tea-palette-opt-1" role="option" href="#brew-button" data-water-keywords="brew start">Brew the pot</a></li>
+          <li><a class="wf-palette__option" id="tea-palette-opt-2" role="option" href="#strength-range" data-water-keywords="strength slider">Strength channel</a></li>
+          <li><a class="wf-palette__option" id="tea-palette-opt-3" role="option" href="#tea-tabs" data-water-keywords="notes tabs">Brewing notes</a></li>
+          <li><a class="wf-palette__option" id="tea-palette-opt-4" role="option" href="#tea-tree" data-water-keywords="tea tree">Tea shelf</a></li>
+        </ul>
+        <p class="wf-palette__empty" hidden>No section matches that search.</p>
+      </dialog>
+      <p class="panel__status" id="tea-commandpalette-status">CLOSED · 4 COMMANDS</p>
+    </section>
+
+    <section class="panel panel--toc" aria-labelledby="tea-toc-heading">
+      <h2 id="tea-toc-heading">Table of contents</h2>
+      <p class="plain-label" id="tea-toc-label">Jump within the note</p>
+      <nav class="wf-toc" id="tea-toc" data-water="toc" aria-label="Sections of this note">
+        <a href="#strength-range" aria-current="location">Strength channel</a>
+        <a href="#tea-tabs">Tasting tabs</a>
+        <a href="#tea-tree">Tea shelf</a>
+        <a href="#tea-bottomtabs">Shortcuts</a>
+      </nav>
+      <p class="panel__status" id="tea-toc-status">ACTIVE · STRENGTH CHANNEL · 1 / 4</p>
+    </section>
+
+    <section class="panel panel--notifications" aria-labelledby="tea-notifications-heading">
+      <h2 id="tea-notifications-heading">Notification centre</h2>
+      <p class="plain-label" id="tea-notifications-label">Kitchen alerts</p>
+      <div class="wf-notif" id="tea-notifications" data-water="notifications" data-water-empty="You are all caught up.">
+        <button type="button" class="wf-notif__bell" id="tea-notif-bell" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9a6 6 0 0 1 12 0c0 4 1.5 5.5 2.5 6.5H3.5C4.5 14.5 6 13 6 9Z"></path><path d="M10 19a2 2 0 0 0 4 0"></path></svg>
+        </button>
+        <ul class="wf-notif__source" id="tea-notif-source">
+          <li data-water-notification data-water-id="tea-note-1" data-water-title="Kettle boiled" data-water-time="09:40" data-water-level="info" data-water-unread>Kettle boiled</li>
+          <li data-water-notification data-water-id="tea-note-2" data-water-title="Timer finished" data-water-time="08:15" data-water-level="warning" data-water-unread>Timer finished</li>
+          <li data-water-notification data-water-id="tea-note-3" data-water-title="Leaves weighed" data-water-time="Yesterday" data-water-level="success">Leaves weighed</li>
+        </ul>
+      </div>
+      <p class="panel__status" id="tea-notifications-status">2 UNREAD · 3 NOTIFICATIONS</p>
+    </section>
+
+    <section class="panel panel--drawer" aria-labelledby="tea-drawer-heading">
+      <h2 id="tea-drawer-heading">Drawer</h2>
+      <p>A sheet that slides in from the edge of the screen on a native modal dialog.</p>
+      <button type="button" id="tea-drawer-trigger" data-water="drawer" aria-controls="tea-drawer" aria-haspopup="dialog" aria-expanded="false">Open brewing checklist</button>
+      <dialog class="wf-drawer" id="tea-drawer" data-water-side="right" aria-labelledby="tea-drawer-title">
+        <h3 id="tea-drawer-title">Brewing checklist</h3>
+        <p>Warm the pot, weigh the leaves, and keep the water just off the boil.</p>
+        <button type="button" data-drawer-close>Close checklist</button>
+      </dialog>
+      <p class="panel__status" id="tea-drawer-status">CLOSED · RIGHT EDGE</p>
+    </section>
+
+    <section class="panel panel--popover" aria-labelledby="tea-popover-heading">
+      <h2 id="tea-popover-heading">Popover</h2>
+      <p>Short contextual notes anchored to one trigger and opened in a water portal.</p>
+      <button type="button" id="tea-popover-trigger" data-water="popover" aria-controls="tea-popover-panel" data-water-align="start" aria-haspopup="dialog" aria-expanded="false">Steeping time</button>
+      <div class="wf-popover__panel" id="tea-popover-panel" role="dialog" aria-labelledby="tea-popover-title">
+        <h3 id="tea-popover-title">Steeping time</h3>
+        <p>Green tea wants two minutes; black tea wants three to four. Taste at two and decide.</p>
+        <a href="#tea-tabs">Back to the notes</a>
+      </div>
+      <p class="panel__status" id="tea-popover-status">CLOSED · ALIGN START</p>
+    </section>
+
+    <section class="panel panel--alert" aria-labelledby="tea-alert-heading">
+      <h2 id="tea-alert-heading">Alert banner</h2>
+      <p class="plain-label" id="tea-alert-label">Brewing advisory</p>
+      <div class="wf-alert" id="tea-alert" data-water="alert" data-water-level="warning" role="status" aria-live="polite">
+        <span class="wf-alert__icon" aria-hidden="true">!</span>
+        <p class="wf-alert__body" id="tea-alert-body">The water is a touch too hot for green tea. Give it a minute.</p>
+        <button type="button" class="wf-alert__dismiss" data-water-dismiss aria-label="Dismiss brewing advisory">Dismiss</button>
+      </div>
+      <p class="panel__status" id="tea-alert-status">WARNING · 60%</p>
+    </section>
+
+    <section class="panel panel--skeleton" aria-labelledby="tea-skeleton-heading">
+      <h2 id="tea-skeleton-heading">Skeleton loader</h2>
+      <p class="plain-label" id="tea-skeleton-label">Loading the tea list</p>
+      <div class="wf-skeleton" id="tea-skeleton" data-water="skeleton" data-water-lines="4" aria-busy="true" aria-label="Loading the tea list"></div>
+      <p class="panel__status" id="tea-skeleton-status">LOADING · 4 LINES · 40%</p>
+    </section>
+
+    <section class="panel panel--spinner" aria-labelledby="tea-spinner-heading">
+      <h2 id="tea-spinner-heading">Spinner</h2>
+      <p class="plain-label" id="tea-spinner-label">Warming the kettle</p>
+      <div class="wf-spinner" id="tea-spinner" data-water="spinner" role="progressbar" aria-label="Warming the kettle">
+        <span class="wf-spinner__ring" aria-hidden="true"></span>
+      </div>
+      <p class="panel__status" id="tea-spinner-status">SPINNING · 56% FILL</p>
+    </section>
+
     <p>
       When the cup is empty, tip the leaves out and let the pot dry upside down. The next
       brew starts clean, and the water on this page settles back to stillness.
@@ -1092,7 +1224,9 @@
       disclosure, meter, checkbox, select, toggle group, textarea, menu, dialog, tooltip, badge,
       card, table, combobox, number stepper, one-time code, search, date picker, time picker,
       colour picker, file drop, dual-thumb range, rating, tag input, password field, calendar,
-      breadcrumb, pagination, stepper, tree view and bottom tab bar, nothing else.
+      breadcrumb, pagination, stepper, tree view, bottom tab bar, command palette, table of
+      contents, notification centre, drawer, popover, alert banner, skeleton loader and spinner,
+      nothing else.
     </p>
   </article>
 
@@ -1407,6 +1541,58 @@
       var labelEl = active ? active.querySelector('.wf-bottomtabs__label') : null;
       var label = labelEl ? labelEl.textContent.replace(/\s+/g, ' ').trim() : '';
       teaBottomtabsStatus.textContent = 'ACTIVE · ' + (label ? label.toUpperCase() : 'NONE') + ' · ' + Math.round((typeof d.percent === 'number' ? d.percent : 0) * 100) + '%';
+    });
+
+    var teaPalette = document.getElementById('tea-palette-trigger');
+    var teaPaletteStatus = document.getElementById('tea-commandpalette-status');
+    teaPalette.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaPaletteStatus.textContent = (d.state === 'selected' ? 'SELECTED · ' + String(d.label || '').toUpperCase() : (d.open ? 'OPEN' : 'CLOSED')) + ' · ' + (d.query ? String(d.query).toUpperCase() : 'ALL');
+    });
+    teaPalette.addEventListener('waterflow:input', function (event) {
+      var d = event.detail;
+      teaPaletteStatus.textContent = 'OPEN · ' + d.results + ' / ' + d.total + ' COMMANDS' + (d.query ? ' · ' + String(d.query).toUpperCase() : '');
+    });
+
+    var teaToc = document.getElementById('tea-toc');
+    var teaTocStatus = document.getElementById('tea-toc-status');
+    teaToc.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaTocStatus.textContent = 'ACTIVE · ' + String(d.label || '').toUpperCase() + ' · ' + (d.index + 1) + ' / ' + d.total;
+    });
+
+    var teaNotifications = document.getElementById('tea-notifications');
+    var teaNotificationsStatus = document.getElementById('tea-notifications-status');
+    teaNotifications.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaNotificationsStatus.textContent = (d.open ? 'OPEN' : 'CLOSED') + ' · ' + d.unread + ' UNREAD · ' + d.total + ' NOTIFICATIONS';
+    });
+
+    var teaDrawer = document.getElementById('tea-drawer-trigger');
+    var teaDrawerStatus = document.getElementById('tea-drawer-status');
+    teaDrawer.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaDrawerStatus.textContent = (d.open ? 'OPEN' : 'CLOSED') + ' · ' + String(d.side || 'right').toUpperCase() + ' EDGE';
+    });
+
+    var teaPopover = document.getElementById('tea-popover-trigger');
+    var teaPopoverStatus = document.getElementById('tea-popover-status');
+    teaPopover.addEventListener('waterflow:state', function (event) {
+      teaPopoverStatus.textContent = (event.detail.open ? 'OPEN' : 'CLOSED') + ' · ALIGN START';
+    });
+
+    var teaAlert = document.getElementById('tea-alert');
+    var teaAlertStatus = document.getElementById('tea-alert-status');
+    teaAlert.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaAlertStatus.textContent = String(d.state || '').toUpperCase() + ' · ' + Math.round((typeof d.percent === 'number' ? d.percent : 0) * 100) + '%';
+    });
+
+    var teaSkeleton = document.getElementById('tea-skeleton');
+    var teaSkeletonStatus = document.getElementById('tea-skeleton-status');
+    teaSkeleton.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaSkeletonStatus.textContent = String(d.state || '').toUpperCase() + ' · ' + d.lines + ' LINES · 40%';
     });
   </script>
   <script type="module" src="../dist/waterflow.min.js"></script>

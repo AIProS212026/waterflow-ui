@@ -15,7 +15,7 @@ export const SITE = {
   license: 'MIT',
 };
 
-/** The thirty-eight controls, in documentation order (numbers 01–38). */
+/** The forty-six controls, in documentation order (numbers 01–46). */
 export const COMPONENTS = [
   {
     slug: 'button',
@@ -245,17 +245,65 @@ export const COMPONENTS = [
     name: 'Bottom tab bar',
     summary: 'A fixed thumb-reach tab bar with a sliding water lens and an active indicator under the selected destination.',
   },
+  {
+    slug: 'command-palette',
+    num: '39',
+    name: 'Command palette',
+    summary: 'A modal command palette on a native dialog: a real search field filters real links, arrows move the active row and Enter follows it.',
+  },
+  {
+    slug: 'table-of-contents',
+    num: '40',
+    name: 'Table of contents',
+    summary: 'An in-page nav of real anchors over one water pool, with a sliding lens and scroll-tracked active section.',
+  },
+  {
+    slug: 'notification-centre',
+    num: '41',
+    name: 'Notification centre',
+    summary: 'A bell button with an unread badge and a portalled inbox of notifications that can be marked read or dismissed.',
+  },
+  {
+    slug: 'drawer',
+    num: '42',
+    name: 'Drawer',
+    summary: 'An edge sheet on a native modal dialog with a themed scrim, focus trap, Escape close and return focus.',
+  },
+  {
+    slug: 'popover',
+    num: '43',
+    name: 'Popover',
+    summary: 'A trigger button paired with an authored panel that opens in a fixed water portal and returns to its original place on close.',
+  },
+  {
+    slug: 'alert-banner',
+    num: '44',
+    name: 'Alert banner',
+    summary: 'A live-region banner over a level-tinted pool with a real dismiss button and four fill levels.',
+  },
+  {
+    slug: 'skeleton',
+    num: '45',
+    name: 'Skeleton loader',
+    summary: 'A 40% pool carrying shimmering placeholder bars while content loads, with aria-busy and reduced-motion support.',
+  },
+  {
+    slug: 'spinner',
+    num: '46',
+    name: 'Spinner',
+    summary: 'An always-turning circular water pool with a rotating accent arc and a labelled progressbar host.',
+  },
 ];
 
-/** The launch screen — page 39, documented beside the components. */
+/** The launch screen — page 47, documented beside the components. */
 export const LAUNCH = {
   slug: 'launch',
-  num: '39',
+  num: '47',
   name: 'Launch',
   summary: 'A full-viewport water launch screen — the Button spills for 500 ms before melting — that drains in uneven fingers to reveal the page.',
 };
 
-/** Components 01–39 in pager order. */
+/** Components 01–47 in pager order. */
 export const COMPONENT_PAGES = [...COMPONENTS, LAUNCH];
 
 /** The four guide pages (Getting started is /docs/). */
@@ -302,12 +350,16 @@ const KIND_SLUGS = {
   password: 'password-field',
   tree: 'tree-view',
   bottomtabs: 'bottom-tab-bar',
+  commandpalette: 'command-palette',
+  toc: 'table-of-contents',
+  notifications: 'notification-centre',
+  alert: 'alert-banner',
 };
 export const slugOfKind = (kind) => KIND_SLUGS[kind] || kind;
 export const componentHref = (slug) => `/docs/${slug}/`;
 export const pageUrl = (slug) => (slug === 'getting-started' ? '/docs/' : `/docs/${slug}/`);
 
-/** Sidebar: 44 links in three groups. */
+/** Sidebar: 52 links in three groups. */
 export const SIDEBAR = [
   {
     title: 'Demo',

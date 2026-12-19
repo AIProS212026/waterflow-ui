@@ -109,6 +109,14 @@ const KIND_INDEX = Object.freeze({
   stepper: 36,
   tree: 37,
   bottomtabs: 38,
+  commandpalette: 39,
+  toc: 40,
+  notifications: 41,
+  drawer: 42,
+  popover: 43,
+  alert: 44,
+  skeleton: 45,
+  spinner: 46,
 });
 
 function compileShader(gl, type, source) {
