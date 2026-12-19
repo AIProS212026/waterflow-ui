@@ -1,10 +1,10 @@
 export default {
-  lede: 'Waterflow UI is a small, zero-dependency component library where water is the interface material: thirteen real, accessible HTML controls sitting in shallow pools that bend a live snapshot of the page, plus a full-viewport launch screen that drains away to reveal it.',
+  lede: 'Waterflow UI is a small, zero-dependency component library where water is the interface material: twenty-one real, accessible HTML controls sitting in shallow pools that bend a live snapshot of the page, plus a full-viewport launch screen that drains away to reveal it.',
 
   blocks: [
     { h2: 'What you get', id: 'what-you-get' },
     {
-      p: 'Every component is a native control — <code>&lt;button&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, <code>&lt;progress&gt;</code>, <code>&lt;meter&gt;</code>, <code>&lt;output&gt;</code> or an ARIA widget — wrapped in a pool the library mounts around it. Keyboard, form and screen-reader behaviour stay native; the water is the surface, not a replacement for the element.',
+      p: 'Every component is a native control — <code>&lt;button&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code>, <code>&lt;select&gt;</code>, <code>&lt;progress&gt;</code>, <code>&lt;meter&gt;</code>, <code>&lt;output&gt;</code>, <code>&lt;dialog&gt;</code>, <code>&lt;table&gt;</code> or an ARIA widget — wrapped in a pool the library mounts around it. Keyboard, form and screen-reader behaviour stay native; the water is the surface, not a replacement for the element.',
     },
     {
       list: [
@@ -17,7 +17,7 @@ export default {
 
     { h2: 'Add it to a page', id: 'install' },
     {
-      p: 'The package is <strong>not yet published to the public npm registry</strong> (version 0.1.0). Use the <code>dist/</code> files directly, or install the tarball you build from the repository with <code>npm pack</code>.',
+      p: 'The package is <strong>not yet published to the public npm registry</strong> (version 0.1.1). Use the <code>dist/</code> files directly, or install the tarball you build from the repository with <code>npm pack</code>.',
     },
     { h3: 'ES module (no bundler)', id: 'es-module' },
     {
@@ -51,7 +51,7 @@ export default {
         label: 'Terminal',
         code: `npm install waterflow-ui
 # not on the public registry yet — install the packed tarball instead:
-npm pack && npm install ./waterflow-ui-0.1.0.tgz`,
+npm pack && npm install ./waterflow-ui-0.1.1.tgz`,
       },
     },
     {
@@ -99,7 +99,7 @@ Waterflow.init({ root: '#page' });`,
           ['<a href="/docs/themes/">Themes</a>', 'The eight presets, custom colours, tokens and contrast notes.'],
           ['<a href="/docs/api/">API reference</a>', 'Every <code>init()</code> option, instance member, state helper, event and styling hook.'],
           ['<a href="/docs/browser-support/">Browser support</a>', 'Engines tested, the CSS fallback modes, reduced motion and snapshot limits.'],
-          ['Components 01–14', 'One page per control and the launch screen — a live sample, what it does, options, code, API and accessibility notes.'],
+          ['Components 01–22', 'One page per control and the launch screen — a live sample, what it does, options, code, API and accessibility notes.'],
         ],
       },
     },

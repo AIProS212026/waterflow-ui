@@ -366,6 +366,70 @@
     }
     .panel--toggle h2 { color: var(--wf-w-accent, #9cefe3); }
     .panel--toggle .panel__status { color: var(--wf-w-accent, #9cefe3); }
+    .panel--textarea {
+      background:
+        radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+        linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
+      color: #f7f0df;
+    }
+    .panel--textarea h2 { color: var(--wf-w-accent, #9cefe3); }
+    .panel--textarea label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 22px;
+      font-style: italic;
+      line-height: 1.15;
+    }
+    .panel--textarea .panel__status { color: var(--wf-w-accent, #9cefe3); }
+    .panel--menu,
+    .panel--dialog,
+    .panel--tooltip {
+      background:
+        radial-gradient(circle at 12px 12px, rgba(33, 48, 45, 0.12) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+        linear-gradient(135deg, #f7efe1 0%, #f1e5d1 60%, #ffd166 130%);
+    }
+    .panel--menu p,
+    .panel--dialog p,
+    .panel--tooltip p { margin: 8px 0 12px; font-size: 15px; line-height: 1.5; }
+    .plain-tip-source { display: inline-block; margin-top: 10px; font-size: 14px; color: var(--soft); }
+    .panel--dialog dialog h3 { margin: 0 0 8px; font-size: 22px; }
+    .panel--dialog dialog p { margin: 0 0 16px; font-size: 15px; line-height: 1.5; }
+    .panel--badge {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 14px;
+      background:
+        repeating-linear-gradient(115deg, rgba(33, 48, 45, 0.08) 0 10px, rgba(33, 48, 45, 0) 10px 24px),
+        linear-gradient(118deg, #c8f3ee 0%, #ffd166 100%);
+    }
+    .panel--badge h2 { flex-basis: 100%; }
+    .panel--card {
+      background: linear-gradient(135deg, #ffd166 0%, #ff9a62 48%, #52d8cb 100%);
+    }
+    .panel--table {
+      background:
+        radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+        linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
+      color: #f7f0df;
+    }
+    .panel--table h2 { color: var(--wf-w-accent, #9cefe3); }
+    .panel--table > p { margin: 8px 0 10px; font-size: 15px; line-height: 1.5; }
+    .panel--table .panel__status { color: var(--wf-w-accent, #9cefe3); }
+    .panel--combobox {
+      background:
+        repeating-linear-gradient(115deg, rgba(33, 48, 45, 0.1) 0 10px, rgba(33, 48, 45, 0) 10px 24px),
+        linear-gradient(120deg, #c8f3ee 0%, #ffd166 100%);
+    }
+    .panel--combobox h2 { color: #21302d; }
+    .panel--combobox label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 22px;
+      font-style: italic;
+      line-height: 1.15;
+    }
+    .panel--combobox .panel__status { color: #21302d; }
     .post__foot {
       margin-top: 34px;
       padding-top: 16px;
@@ -437,11 +501,12 @@
     <p class="post__lede">
       This page is an ordinary article: hand-written HTML and CSS, no bundler, no framework,
       no JavaScript of its own beyond a handful of small listeners. Waterflow UI is dropped in with
-      one stylesheet and one module script, and it finds the thirteen ordinary form elements below by
+      one stylesheet and one module script, and it finds the twenty-one ordinary form elements below by
       itself. All of them are real controls — a button, a range, a checkbox switch, a checkbox, a
-      select, a toggle group, a tablist, a progress element, a text field, a radio group, a
-      disclosure button, a meter and a polite live region — and the water is drawn in a single
-      canvas laid over a snapshot of this article.
+      select, a toggle group, a tablist, a progress element, a text field, a textarea, a radio group,
+      a disclosure button, a meter, a menu trigger, a dialog trigger, a tooltip trigger, a badge, a
+      card, a sortable table, a combobox and a polite live region — and the water is drawn in a
+      single canvas laid over a snapshot of this article.
     </p>
 
     <section class="panel panel--brew" aria-labelledby="brew-heading">
@@ -605,6 +670,97 @@
       <p class="panel__status" id="brew-addons-status">Added: Honey</p>
     </section>
 
+    <section class="panel panel--textarea" aria-labelledby="brew-notes-heading">
+      <h2 id="brew-notes-heading">Textarea</h2>
+      <label for="brew-notes">Brewing log</label>
+      <textarea id="brew-notes" data-water="textarea" rows="3" placeholder="Write the brew log…" aria-describedby="brew-notes-status"></textarea>
+      <p class="panel__status" id="brew-notes-status">EMPTY · 0 LINES · 20%</p>
+    </section>
+
+    <section class="panel panel--menu" aria-labelledby="tea-menu-heading">
+      <h2 id="tea-menu-heading">Menu</h2>
+      <p>The tea actions open in a water panel over the page — links stay links, disabled rows stay disabled.</p>
+      <button type="button" id="tea-menu-trigger" data-water="menu" aria-controls="tea-menu-list" aria-describedby="tea-menu-hint">Tea actions</button>
+      <ul id="tea-menu-list" role="menu" aria-labelledby="tea-menu-trigger">
+        <li role="none"><a role="menuitem" href="#brew-notes">Brewing log</a></li>
+        <li role="none"><a role="menuitem" href="#brew-panel">Brewing notes</a></li>
+        <li role="none"><button type="button" role="menuitem" disabled>Order more tea</button></li>
+      </ul>
+      <p class="panel__status" id="tea-menu-hint">CLICK OR PRESS DOWN · ARROWS MOVE · ESC CLOSES</p>
+    </section>
+
+    <section class="panel panel--dialog" aria-labelledby="tea-dialog-heading">
+      <h2 id="tea-dialog-heading">Dialog</h2>
+      <p>A real modal on the browser's top layer: the page behind goes inert until it closes.</p>
+      <button type="button" id="tea-dialog-trigger" data-water="dialog" aria-controls="tea-dialog" aria-describedby="tea-dialog-hint">Open brewing notes</button>
+      <dialog id="tea-dialog" aria-labelledby="tea-dialog-title" aria-describedby="tea-dialog-body">
+        <h3 id="tea-dialog-title">Brewing notes</h3>
+        <p id="tea-dialog-body">Water first, leaves second. Pour all the water over the leaves, wait, then pour out every last drop.</p>
+        <button type="button" class="plain-btn" data-dialog-close>Close</button>
+      </dialog>
+      <p class="panel__status" id="tea-dialog-hint">NATIVE MODAL · ESC OR BACKDROP CLOSES</p>
+    </section>
+
+    <section class="panel panel--tooltip" aria-labelledby="tea-tip-heading">
+      <h2 id="tea-tip-heading">Tooltip</h2>
+      <p>Hover, focus or tap the button for one short line of help.</p>
+      <button type="button" id="tea-tip-trigger" data-water="tooltip" aria-describedby="tea-tip-source">Spring depth</button>
+      <span class="plain-tip-source" id="tea-tip-source" role="tooltip">Depth is measured at low tide.</span>
+      <p class="panel__status">HOVER OR FOCUS · ESC HIDES</p>
+    </section>
+
+    <section class="panel panel--badge" aria-labelledby="tea-badge-heading">
+      <h2 id="tea-badge-heading">Badge</h2>
+      <span id="tea-badge" data-water="badge" data-water-level="high">Spring tide</span>
+      <button type="button" class="plain-btn" id="tea-badge-btn">Cycle level</button>
+    </section>
+
+    <section class="panel panel--card" aria-labelledby="tea-card-panel-heading">
+      <h2 id="tea-card-panel-heading">Card</h2>
+      <article id="tea-card" data-water="card" aria-labelledby="tea-card-heading">
+        <h3 id="tea-card-heading">Spring tide window</h3>
+        <p>The lower reef clears at dawn. Best window: 06:10 to 08:40, swell under one metre.</p>
+        <a href="#brew-notes">Back to the log</a>
+      </article>
+    </section>
+
+    <section class="panel panel--table" aria-labelledby="tea-table-heading">
+      <h2 id="tea-table-heading">Table</h2>
+      <p>Tap a header to sort — the rows really reorder, and the water lens follows the row under your finger.</p>
+      <table id="tea-table" data-water="table">
+        <caption>Tide heights by day</caption>
+        <thead>
+          <tr>
+            <th scope="col" aria-sort="none"><button type="button" data-water-sort="text">Day</button></th>
+            <th scope="col" aria-sort="none"><button type="button" data-water-sort="date">Date</button></th>
+            <th scope="col" aria-sort="none"><button type="button" data-water-sort="number">Height (m)</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Mon</td><td>2026-12-21</td><td>2.8</td></tr>
+          <tr><td>Thu</td><td>2026-12-24</td><td>1.9</td></tr>
+          <tr><td>Tue</td><td>2026-12-22</td><td>2.4</td></tr>
+          <tr><td>Fri</td><td>2026-12-25</td><td>1.6</td></tr>
+          <tr><td>Wed</td><td>2026-12-23</td><td>2.1</td></tr>
+        </tbody>
+      </table>
+      <p class="panel__status" id="tea-table-status">5 ROWS · NOT SORTED</p>
+    </section>
+
+    <section class="panel panel--combobox" aria-labelledby="tea-spot-heading">
+      <h2 id="tea-spot-heading">Combobox</h2>
+      <label for="tea-spot">Anchorage</label>
+      <input type="text" id="tea-spot" data-water="combobox" list="tea-spots" placeholder="Start typing a bay…" autocomplete="off" aria-describedby="tea-spot-status" />
+      <datalist id="tea-spots">
+        <option value="Kyusu Bay"></option>
+        <option value="Oolong Point"></option>
+        <option value="Gaiwan Cove"></option>
+        <option value="Jasmine Shoal"></option>
+        <option value="Kettle Inlet"></option>
+      </datalist>
+      <p class="panel__status" id="tea-spot-status">TYPE TO FILTER · ARROWS MOVE · ENTER SELECTS</p>
+    </section>
+
     <p>
       When the cup is empty, tip the leaves out and let the pot dry upside down. The next
       brew starts clean, and the water on this page settles back to stillness.
@@ -620,7 +776,8 @@
 
     <p class="post__foot">
       Built with waterflow-ui — button, slider, switch, tabs, progress, toast, field, radios,
-      disclosure, meter, checkbox, select and toggle group, nothing else.
+      disclosure, meter, checkbox, select, toggle group, textarea, menu, dialog, tooltip, badge,
+      card, table and combobox, nothing else.
     </p>
   </article>
 
@@ -763,6 +920,32 @@
     brewAddons.addEventListener('click', renderBrewAddons);
     brewAddons.addEventListener('waterflow:state', renderBrewAddons);
     renderBrewAddons();
+
+    var brewNotes = document.getElementById('brew-notes');
+    var brewNotesStatus = document.getElementById('brew-notes-status');
+    function renderBrewNotes(length, lines, percent) {
+      brewNotesStatus.textContent = length > 0
+        ? lines + (lines === 1 ? ' LINE' : ' LINES') + ' · ' + Math.round(percent) + '%'
+        : 'EMPTY · 0 LINES · 20%';
+    }
+    brewNotes.addEventListener('waterflow:input', function (event) {
+      renderBrewNotes(event.detail.length, event.detail.lines, event.detail.percent * 100);
+    });
+
+    var teaBadge = document.getElementById('tea-badge');
+    var teaBadgeBtn = document.getElementById('tea-badge-btn');
+    var teaBadgeLevels = ['high', 'mid', 'low'];
+    teaBadgeBtn.addEventListener('click', function () {
+      var cur = teaBadge.getAttribute('data-water-level') || 'mid';
+      var next = teaBadgeLevels[(teaBadgeLevels.indexOf(cur) + 1) % teaBadgeLevels.length];
+      teaBadge.setAttribute('data-water-level', next);
+    });
+
+    var teaTable = document.getElementById('tea-table');
+    var teaTableStatus = document.getElementById('tea-table-status');
+    teaTable.addEventListener('waterflow:sort', function (event) {
+      teaTableStatus.textContent = 'SORTED · ' + String(event.detail.direction || '').toUpperCase();
+    });
   </script>
   <script type="module" src="../dist/waterflow.min.js"></script>
 </body>

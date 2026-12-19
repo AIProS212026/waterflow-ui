@@ -1,6 +1,6 @@
 /**
- * Component page template: /docs/<slug>/ for the thirteen controls and the
- * launch screen (page 14). Order: breadcrumb → kicker + h1 + lede → live
+ * Component page template: /docs/<slug>/ for the twenty-one controls and the
+ * launch screen (page 22). Order: breadcrumb → kicker + h1 + lede → live
  * sample (also the page's Waterflow capture root, #page) → what it does →
  * use it for / not for → options → markup & examples → API → accessibility →
  * related → previous/next pager, with an "On this page" rail on desktop.

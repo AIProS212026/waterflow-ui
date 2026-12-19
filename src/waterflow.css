@@ -171,7 +171,15 @@
 .wf-pool--toast::before,
 .wf-pool--select::before,
 .wf-pool--toggle::before,
-.wf-pool--selectmenu::before {
+.wf-pool--selectmenu::before,
+.wf-pool--textarea::before,
+.wf-pool--menu::before,
+.wf-pool--dialog::before,
+.wf-pool--tooltip::before,
+.wf-pool--badge::before,
+.wf-pool--card::before,
+.wf-pool--table::before,
+.wf-pool--combobox::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -182,7 +190,7 @@
   pointer-events: none;
 }
 
-.wf-pool--button::before { --wf-scrim: 60%; }
+.wf-pool--button::before { --wf-scrim: 66%; }
 .wf-pool--disclosure::before { --wf-scrim: 66%; }
 .wf-pool--field::before { --wf-scrim: 66%; }
 .wf-pool--tabs::before { --wf-scrim: 57%; }
@@ -194,6 +202,23 @@
   border-radius: 24px;
   --wf-scrim: 66%;
 }
+.wf-pool--textarea::before {
+  border-radius: 26px;
+  --wf-scrim: 66%;
+}
+.wf-pool--menu::before { --wf-scrim: 68%; }
+.wf-pool--dialog::before { --wf-scrim: 66%; }
+.wf-pool--tooltip::before { --wf-scrim: 68%; }
+.wf-pool--badge::before { --wf-scrim: 64%; }
+.wf-pool--card::before {
+  border-radius: 26px;
+  --wf-scrim: 62%;
+}
+.wf-pool--table::before {
+  border-radius: 24px;
+  --wf-scrim: 62%;
+}
+.wf-pool--combobox::before { --wf-scrim: 66%; }
 
 .wf-pool--field:has(> textarea)::before {
   border-radius: 26px;
@@ -586,7 +611,15 @@
 .wf-css-surface--field,
 .wf-css-surface--disclosure,
 .wf-css-surface--checkbox,
-.wf-css-surface--select {
+.wf-css-surface--select,
+.wf-css-surface--textarea,
+.wf-css-surface--menu,
+.wf-css-surface--dialog,
+.wf-css-surface--tooltip,
+.wf-css-surface--badge,
+.wf-css-surface--card,
+.wf-css-surface--table,
+.wf-css-surface--combobox {
   background:
     radial-gradient(80% 90% at 20% 0%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 50%),
     linear-gradient(180deg, rgba(216, 245, 240, 0.18) 0%, rgba(12, 92, 104, 0.36) 42%, rgba(3, 44, 56, 0.6) 100%);
@@ -784,7 +817,9 @@
     linear-gradient(180deg, rgba(255, 170, 138, 0.9) 0%, rgba(216, 88, 56, 0.92) 48%, rgba(120, 34, 22, 0.95) 100%);
 }
 
-.wf-pool--field[data-water-state="invalid"] .wf-css-fill {
+.wf-pool--field[data-water-state="invalid"] .wf-css-fill,
+.wf-pool--textarea[data-water-state="invalid"] .wf-css-fill,
+.wf-pool--combobox[data-water-state="invalid"] .wf-css-fill {
   background:
     radial-gradient(90% 70% at 24% 0%, rgba(255, 236, 224, 0.6) 0%, rgba(255, 236, 224, 0) 46%),
     linear-gradient(180deg, rgba(255, 170, 138, 0.9) 0%, rgba(216, 88, 56, 0.92) 48%, rgba(120, 34, 22, 0.95) 100%);
@@ -793,7 +828,15 @@
 /* Text sits inside the field pool, so its fill keeps only a quiet top edge. */
 .wf-pool--field .wf-css-fill,
 .wf-pool--select .wf-css-fill,
-.wf-pool--toggle .wf-css-fill {
+.wf-pool--toggle .wf-css-fill,
+.wf-pool--textarea .wf-css-fill,
+.wf-pool--menu .wf-css-fill,
+.wf-pool--dialog .wf-css-fill,
+.wf-pool--tooltip .wf-css-fill,
+.wf-pool--badge .wf-css-fill,
+.wf-pool--card .wf-css-fill,
+.wf-pool--table .wf-css-fill,
+.wf-pool--combobox .wf-css-fill {
   background:
     radial-gradient(90% 70% at 24% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 46%),
     linear-gradient(180deg, rgba(158, 244, 232, 0.58) 0%, rgba(42, 174, 174, 0.72) 40%, rgba(6, 96, 112, 0.92) 100%);
@@ -1935,6 +1978,492 @@
   outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
   outline-offset: 2px;
   box-shadow: 0 0 0 5px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+/* --------------------------------------------------------------------------
+   Batch 1 controls — Textarea, Menu trigger, Dialog trigger, Tooltip trigger,
+   Badge, Card, Table and Combobox
+   -------------------------------------------------------------------------- */
+
+.wf-pool--textarea,
+.wf-pool--combobox {
+  display: block;
+  width: 100%;
+}
+
+.wf-pool--menu,
+.wf-pool--dialog,
+.wf-pool--tooltip {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.wf-pool--badge {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.wf-pool--card {
+  display: block;
+  width: 100%;
+}
+
+.wf-pool--table {
+  display: block;
+  width: 100%;
+}
+
+:where(.wf-pool--textarea) > [data-water],
+:where(.wf-pool--combobox) > [data-water] {
+  --wf-placeholder: #ffffff;
+  position: relative;
+  z-index: 2;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  margin: 0;
+  padding: 15px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fffdf6;
+  caret-color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.005em;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 12px rgba(2, 41, 50, 0.45);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.wf-pool--textarea) > [data-water] {
+  min-height: 92px;
+  padding: 15px 20px;
+  border-radius: 26px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+:where(.wf-pool--textarea) > [data-water]::placeholder,
+:where(.wf-pool--combobox) > [data-water]::placeholder {
+  color: var(--wf-placeholder, #ffffff);
+  opacity: 1;
+}
+
+.wf-pool--textarea .wf-css-surface,
+.wf-pool--card .wf-css-surface {
+  border-radius: 26px;
+}
+
+.wf-pool--table .wf-css-surface {
+  border-radius: 24px;
+}
+
+.wf-pool--textarea[data-water-state="invalid"] > [data-water],
+.wf-pool--combobox[data-water-state="invalid"] > [data-water] {
+  color: #fff1e8;
+}
+
+:where(.wf-pool--menu) > [data-water],
+:where(.wf-pool--dialog) > [data-water],
+:where(.wf-pool--tooltip) > [data-water] {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 54px;
+  margin: 0;
+  padding: 0 1.45em;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-decoration: none;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 14px rgba(2, 41, 50, 0.5);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:where(.wf-pool--tooltip) > a[data-water] {
+  text-decoration: none;
+}
+
+:where(.wf-pool--textarea) > [data-water]:focus-visible,
+:where(.wf-pool--menu) > [data-water]:focus-visible,
+:where(.wf-pool--dialog) > [data-water]:focus-visible,
+:where(.wf-pool--tooltip) > [data-water]:focus-visible,
+:where(.wf-pool--combobox) > [data-water]:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+:where(.wf-pool--badge) > [data-water] {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  margin: 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.75),
+    0 0 12px rgba(2, 41, 50, 0.5);
+}
+
+.wf-pool--badge .wf-css-surface {
+  border-radius: 999px;
+}
+
+:where(.wf-pool--card) > [data-water] {
+  position: relative;
+  z-index: 2;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 24px;
+  border-radius: 26px;
+  background: transparent;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 15px;
+  line-height: 1.55;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 12px rgba(2, 41, 50, 0.45);
+}
+
+:where(.wf-pool--card) > [data-water] h2,
+:where(.wf-pool--card) > [data-water] h3,
+:where(.wf-pool--card) > [data-water] h4 {
+  margin: 0 0 0.45em;
+  color: #ffffff;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+}
+
+:where(.wf-pool--card) > [data-water] p {
+  margin: 0 0 0.85em;
+  color: #fffdf6;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+:where(.wf-pool--card) > [data-water] p:last-child {
+  margin-bottom: 0;
+}
+
+:where(.wf-pool--card) > [data-water] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border-radius: 10px;
+}
+
+:where(.wf-pool--card) > [data-water] a:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+.wf-table__scroller {
+  position: relative;
+  z-index: 3;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  border-radius: 24px;
+  padding: 6px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wf-pool--table .wf-table__scroller:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+:where(.wf-pool--table) > .wf-table__scroller > table[data-water] {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-width: 460px;
+  margin: 0;
+  border-collapse: collapse;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 10px rgba(2, 41, 50, 0.42);
+}
+
+:where(.wf-pool--table) > .wf-table__scroller > table[data-water] caption {
+  padding: 14px 12px 8px;
+  color: #f2fbf9;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+:where(.wf-pool--table) > .wf-table__scroller > table[data-water] thead th {
+  padding: 4px 6px;
+  border-bottom: 1px solid rgba(231, 244, 241, 0.3);
+  color: #f2fbf9;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+:where(.wf-pool--table) > .wf-table__scroller > table[data-water] thead th button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  text-shadow: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.wf-pool--table thead th button:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+:where(.wf-pool--table) > .wf-table__scroller > table[data-water] th[aria-sort="ascending"] button::after {
+  content: "▲";
+  font-size: 9px;
+  line-height: 1;
+}
+
+:where(.wf-pool--table) > .wf-table__scroller > table[data-water] th[aria-sort="descending"] button::after {
+  content: "▼";
+  font-size: 9px;
+  line-height: 1;
+}
+
+:where(.wf-pool--table) > .wf-table__scroller > table[data-water] th[aria-sort="none"] button::after {
+  content: "↕";
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0.7;
+}
+
+:where(.wf-pool--table) > .wf-table__scroller > table[data-water] tbody td {
+  padding: 12px 12px;
+  border-top: 1px solid rgba(231, 244, 241, 0.16);
+  color: #fffdf6;
+  font-size: 14px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+:where(.wf-pool--table) > .wf-table__scroller > table[data-water] tbody th[scope="row"] {
+  padding: 12px 12px;
+  border-top: 1px solid rgba(231, 244, 241, 0.16);
+  color: #fffdf6;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.wf-pool--combobox .wf-css-surface {
+  border-radius: 999px;
+}
+
+.wf-menu a.wf-selectmenu__option {
+  text-decoration: none;
+}
+
+.wf-menu button.wf-selectmenu__option {
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+}
+
+.wf-pool--selectmenu.wf-tooltip {
+  padding: 8px 14px;
+  border-radius: 18px;
+  max-width: min(280px, calc(100vw - 16px));
+  pointer-events: none;
+}
+
+.wf-pool--selectmenu.wf-tooltip .wf-css-surface {
+  border-radius: 18px;
+}
+
+.wf-pool--selectmenu.wf-tooltip .wf-css-fill {
+  border-radius: 14px;
+  opacity: 0.88;
+}
+
+.wf-tooltip__text {
+  position: relative;
+  z-index: 3;
+  display: block;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.005em;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.78),
+    0 0 10px rgba(2, 41, 50, 0.45);
+}
+
+dialog[data-water-dialog] {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  margin: auto;
+  padding: 28px 24px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 26px;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  background:
+    radial-gradient(92% 78% at 20% 0%, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 36%, transparent) 0%, transparent 56%),
+    radial-gradient(80% 90% at 86% 104%, color-mix(in srgb, var(--wf-w-mid, #27b0b3) 42%, transparent) 0%, transparent 58%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--wf-w-mid, #27b0b3) 50%, var(--wf-w-ink, #072a31)) 0%,
+      color-mix(in srgb, var(--wf-w-deep, #04505f) 76%, var(--wf-w-ink, #072a31)) 52%,
+      color-mix(in srgb, var(--wf-w-ink, #072a31) 88%, var(--wf-w-deep, #04505f)) 100%
+    );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -5px 12px rgba(2, 24, 32, 0.55),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--wf-w-hi, #b8fff4) 52%, transparent),
+    0 24px 60px color-mix(in srgb, var(--wf-w-ink, #072a31) 62%, transparent);
+}
+
+dialog[data-water-dialog]::backdrop {
+  background: color-mix(in srgb, var(--wf-w-ink, #072a31) 72%, transparent);
+}
+
+dialog[data-water-dialog] h2 {
+  margin: 0 0 0.45em;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 12px rgba(2, 41, 50, 0.45);
+}
+
+dialog[data-water-dialog] p {
+  margin: 0 0 1em;
+  color: #fffdf6;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+  text-shadow:
+    0 1px 2px rgba(2, 26, 34, 0.72),
+    0 0 10px rgba(2, 41, 50, 0.42);
+}
+
+dialog[data-water-dialog] [data-dialog-close] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0.35em 0 0;
+  padding: 0 1.25em;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--wf-w-ink, #072a31) 80%, transparent),
+    color-mix(in srgb, var(--wf-w-ink, #072a31) 66%, transparent)
+  );
+  color: #ffffff;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+dialog[data-water-dialog] [data-dialog-close]:focus-visible,
+dialog[data-water-dialog] button:focus-visible,
+dialog[data-water-dialog] a:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--wf-ink, var(--wf-w-ink, #072a31));
 }
 
 @media (prefers-reduced-motion: reduce) {

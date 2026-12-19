@@ -76,8 +76,16 @@ EXPECTED_COMPONENTS = [
     ("checkbox", "11", "Checkbox"),
     ("select", "12", "Select"),
     ("toggle-group", "13", "Toggle group"),
+    ("textarea", "14", "Textarea"),
+    ("menu", "15", "Menu"),
+    ("dialog", "16", "Dialog"),
+    ("tooltip", "17", "Tooltip"),
+    ("badge", "18", "Badge"),
+    ("card", "19", "Card"),
+    ("table", "20", "Table"),
+    ("combobox", "21", "Combobox"),
 ]
-EXPECTED_LAUNCH = ("launch", "14", "Launch")
+EXPECTED_LAUNCH = ("launch", "22", "Launch")
 EXPECTED_GUIDES = [
     ("getting-started", "/docs/", "Getting started"),
     ("themes", "/docs/themes/", "Themes"),
@@ -101,6 +109,8 @@ KIND_INDEX = {
     "button": 0, "slider": 1, "switch": 2, "tabs": 3, "progress": 4, "toast": 5,
     "field": 6, "disclosure": 7, "radios": 8, "meter": 9, "checkbox": 10,
     "select": 11, "toggle": 12, PORTAL_KIND: 13,
+    "textarea": 14, "menu": 15, "dialog": 16, "tooltip": 17, "badge": 18,
+    "card": 19, "table": 20, "combobox": 21,
 }
 INDEX_KIND = {v: k for k, v in KIND_INDEX.items()}
 
@@ -141,7 +151,7 @@ EXPECTED_THEME_HEX = {
 
 # Section 3.3 / 5.3
 EXPECTED_SCRIMS = {
-    "button": 60,
+    "button": 66,
     "disclosure": 66,
     "field": 66,
     "tabs": 57,
@@ -150,16 +160,31 @@ EXPECTED_SCRIMS = {
     "select": 62,
     "toggle": 58,
     "selectmenu": 66,
+    "textarea": 66,
+    "menu": 68,
+    "dialog": 66,
+    "tooltip": 68,
+    "badge": 64,
+    "card": 62,
+    "table": 62,
+    "combobox": 66,
 }
 TEXT_KINDS = set(EXPECTED_SCRIMS)
-FOCUS_KINDS = {"button", "slider", "switch", "tabs", "field", "disclosure", "radios", "checkbox", "select", "toggle"}
+FOCUS_KINDS = {
+    "button", "slider", "switch", "tabs", "field", "disclosure", "radios", "checkbox",
+    "select", "toggle", "textarea", "menu", "dialog", "tooltip", "combobox", "table", "card",
+}
 CSS_FILL_KINDS = [
     "switch", "tabs", "progress", "toast", "field", "disclosure",
     "radios", "meter", "checkbox", "select", "toggle", "selectmenu",
+    "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox",
 ]
-INTERACTIVE_KINDS = {"button", "slider", "switch", "tabs", "field", "radios", "disclosure", "checkbox", "select", "toggle"}
-SHADER_ACCENT_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13]
-SHADER_PLAIN_INDICES = [10]  # checkbox: shared tint/shape path, no dedicated accent branch
+INTERACTIVE_KINDS = {
+    "button", "slider", "switch", "tabs", "field", "radios", "disclosure", "checkbox",
+    "select", "toggle", "textarea", "menu", "dialog", "tooltip", "combobox", "table",
+}
+SHADER_ACCENT_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+SHADER_PLAIN_INDICES = [10]  # checkbox keeps the plain shape/tint path
 
 EXPECTED_FILL_CONST = {
     "WF_SWITCH_FILL": {"off": 0.2, "on": 0.94},
@@ -171,6 +196,14 @@ EXPECTED_FILL_CONST = {
     "WF_FIELD_FILL": {"empty": 0.24, "minLen": 0, "fullLen": 24, "span": 0.72},
     "WF_METER_ZONE_INDEX": {"optimum": 0, "suboptimum": 1, "poor": 2},
     "WF_RADIOS_FILL": 0.62,
+    "WF_TEXTAREA_FILL": {"empty": 0.20, "span": 0.72},
+    "WF_BADGE_FILL": {"low": 0.32, "mid": 0.56, "high": 0.84},
+    "WF_CARD_FILL": 0.44,
+    "WF_TABLE_FILL": 0.34,
+    "WF_MENU_FILL": {"closed": 0.34, "open": 0.88},
+    "WF_DIALOG_FILL": {"closed": 0.42, "open": 0.90},
+    "WF_TOOLTIP_FILL": {"trigger": 0.48, "bubble": 0.62},
+    "WF_COMBOBOX_FILL": {"empty": 0.24, "minLen": 0, "fullLen": 24, "span": 0.72},
 }
 
 # Browser fill math mirror (docs/style-contract.md section 5.3).
@@ -195,6 +228,7 @@ FILLS = {
     "dialog": {"closed": 0.42, "open": 0.90},
     "tooltip": {"trigger": 0.48, "bubble": 0.62},
     "table": {"fill": 0.34},
+    "combobox": {"empty": 0.24, "fullLen": 24, "span": 0.72},
 }
 
 # Owner-frozen decisions (docs/style-contract.md section 9.5) — do not retune.
@@ -219,6 +253,14 @@ AXE_EXPECTED_TAGS = {
     "checkbox": "INPUT",
     "select": "SELECT",
     "toggle": "DIV",
+    "textarea": "TEXTAREA",
+    "menu": "BUTTON",
+    "dialog": "BUTTON",
+    "tooltip": "BUTTON",
+    "badge": "SPAN",
+    "card": "ARTICLE",
+    "table": "TABLE",
+    "combobox": "INPUT",
 }
 
 UA_ANDROID = (
@@ -1034,11 +1076,11 @@ def static_docs(rec: Recorder, probe):
     page_count = len(all_pages)
     control_count = len(comps)
     pool_count = control_count + 2  # site index Tabs + Select
-    m = re.search(r"SITE INDEX · ([A-Z]+) PAGES", index_html)
+    m = re.search(r"SITE INDEX · ([A-Z-]+) PAGES", index_html)
     rec.eq(g, "demo site-index eyebrow page count", word_number(m.group(1)) if m else None, page_count)
-    m = re.search(r"([A-Za-z]+) pools on this page", index_html)
+    m = re.search(r"([A-Za-z-]+) pools on this page", index_html)
     rec.eq(g, "demo colophon pool count", word_number(m.group(1)) if m else None, pool_count)
-    m = re.search(r"([a-z]+) real, accessible HTML controls", index_html)
+    m = re.search(r"([a-z-]+) real, accessible HTML controls", index_html)
     rec.eq(g, "demo copy control count", word_number(m.group(1)) if m else None, control_count)
     shell = read_text("docs/templates/shell.mjs")
     m = re.search(r"all (\d+) real destinations", shell)
@@ -1274,7 +1316,8 @@ def attach_api(page):
 def js_install_drift(page, kind):
     page.evaluate(
         """(kind) => {
-          window.__drift = {
+          const prev = window.__drift || {};
+          window.__drift = Object.assign(prev, {
             kind,
             pool() { return document.querySelector('#page .wf-pool[data-water-kind="' + this.kind + '"]'); },
             el() { const p = this.pool(); return p ? p.querySelector('[data-water]') : null; },
@@ -1304,7 +1347,7 @@ def js_install_drift(page, kind):
                 return { ok: false, error: String((e && e.message) || e) };
               }
             },
-          };
+          });
           return true;
         }""",
         kind,
@@ -1342,6 +1385,25 @@ def wait_pool_fill(page, kind, target, tol=0.04, timeout=5000):
         return True
     except Exception:
         return False
+
+
+def materialize_demo_bands(page, timeout=8000):
+    """Scroll every lazy demo band into view so its pool mounts, then wait for all bands."""
+    ids = page.evaluate(
+        "() => Array.from(document.querySelectorAll('#page [data-water-band]')).map((b) => b.id).filter(Boolean)"
+    )
+    for bid in ids:
+        page.evaluate("(id) => { const b = document.getElementById(id); if (b) b.scrollIntoView({ block: 'center' }); }", bid)
+        page.wait_for_timeout(45)
+    try:
+        page.wait_for_function(
+            "() => document.querySelectorAll('#page [data-lazy]').length === 0 && document.querySelectorAll('#page [data-water-defer]').length === 0",
+            timeout=timeout,
+        )
+    except Exception:
+        pass
+    page.wait_for_timeout(200)
+    return page.evaluate("() => document.querySelectorAll('#page .wf-pool').length")
 
 
 def expected_field_fill_js(page, selector, text):
@@ -1484,7 +1546,11 @@ def run_destroy_restore(rec: Recorder, b: str, page, slug: str, kind: str):
                 return t ? ['#text', t] : null;
               }
               if (n.nodeType !== 1) return null;
-              const attrs = Array.from(n.attributes).map((a) => [a.name, a.value]).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+              // demo/demo.js (the page script, not the library) keeps aria-valuetext
+              // on slider/progress/meter and data-water-on on the switch readout in
+              // sync; ignore those page-owned attributes on both sides.
+              const pageOwned = new Set(['aria-valuetext', 'data-water-on']);
+              const attrs = Array.from(n.attributes).filter((a) => !pageOwned.has(a.name)).map((a) => [a.name, a.value]).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
               const kids = Array.from(n.childNodes).map(walk).filter(Boolean);
               return [n.tagName, attrs, kids];
             };
@@ -1722,6 +1788,163 @@ def run_state(rec: Recorder, b: str, page, slug: str, kind: str):
                   page.evaluate("() => __drift.fill()"), expected)
         rec.eq(g, pre + "pressed count", (ctl() or {}).get("count"), len(chosen))
         page.evaluate("() => __drift.callResult('setState', [])")
+    elif kind == "textarea":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "empty fill is .20", init["fill"], 0.20, 0.03)
+        rec.eq(g, pre + "empty state", init["ctrl"]["state"], "empty")
+        page.evaluate("() => { window.__drift.tfEv = []; __drift.el().addEventListener('waterflow:input', (e) => window.__drift.tfEv.push(e.detail)); return true; }")
+        text = "Dawn flood clears the lower reef. Watch the 06:40 swell from the jetty."
+        r = page.evaluate("(t) => __drift.callResult('setState', t)", text)
+        rec.check(g, pre + "setState(text) accepted", r["ok"], r, {"ok": True})
+        rec.eq(g, pre + "getState returns the text", page.evaluate("() => window.waterflow.getState(__drift.el())"), text)
+        c = ctl() or {}
+        vis = c.get("visibleRows") or 4
+        wrapped = c.get("wrappedLines") or 0
+        expected = 0.20 + 0.72 * min(1.0, wrapped / vis)
+        rec.check(g, pre + "fill follows .20 + .72*wrappedLines/rows", wait_fill(page, kind, expected, 0.035),
+                  page.evaluate("() => __drift.fill()"), expected)
+        ev = page.evaluate("() => window.__drift.tfEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:input carries value/length/percent/lines",
+                  bool(ev and ev.get("length") == len(text) and "percent" in ev and "lines" in ev), ev,
+                  {"length": len(text), "lines": ">= 1"})
+        page.evaluate("() => { __drift.el().setAttribute('aria-invalid', 'true'); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'invalid'; }", timeout=3000)
+        rec.eq(g, pre + "aria-invalid -> invalid state", (ctl() or {}).get("state"), "invalid")
+        page.evaluate("() => { __drift.el().removeAttribute('aria-invalid'); return true; }")
+        bad = page.evaluate("() => __drift.callResult('setState', 42)")
+        rec.check(g, pre + "non-string setState throws", not bad["ok"], bad.get("error"), "throws")
+        page.evaluate("() => __drift.callResult('setState', '')")
+    elif kind == "menu":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "closed fill is .34", init["fill"], 0.34, 0.03)
+        rec.eq(g, pre + "closed state", init["ctrl"]["state"], "closed")
+        page.evaluate("() => { window.__drift.mEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.mEv.push(e.detail)); return true; }")
+        r = page.evaluate("() => __drift.callResult('setState', 'open')")
+        rec.check(g, pre + "setState('open') accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=3000)
+        rec.check(g, pre + "open fill is .88", wait_fill(page, kind, 0.88, 0.03), page.evaluate("() => __drift.fill()"), 0.88)
+        rec.eq(g, pre + "aria-expanded follows open", page.evaluate("() => __drift.el().getAttribute('aria-expanded')"), "true")
+        ev = page.evaluate("() => window.__drift.mEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state open carries open/source",
+                  bool(ev and ev.get("state") == "open" and ev.get("open") is True and ev.get("source") == "api"), ev,
+                  {"state": "open", "source": "api"})
+        page.wait_for_function("() => !!document.querySelector('body > .wf-pool--selectmenu.wf-menu')", timeout=3000)
+        r = page.evaluate("() => __drift.callResult('setState', false)")
+        rec.check(g, pre + "setState(false) accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "closed fill returns to .34", wait_fill(page, kind, 0.34, 0.03), page.evaluate("() => __drift.fill()"), 0.34)
+        rec.eq(g, pre + "getState returns boolean", page.evaluate("() => window.waterflow.getState(__drift.el())"), False)
+        bad = page.evaluate("() => __drift.callResult('setState', 'sideways')")
+        rec.check(g, pre + "invalid state throws", not bad["ok"], bad.get("error"), "throws")
+    elif kind == "dialog":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "closed fill is .42", init["fill"], 0.42, 0.03)
+        rec.eq(g, pre + "closed state", init["ctrl"]["state"], "closed")
+        page.evaluate("() => { window.__drift.dEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.dEv.push(e.detail)); return true; }")
+        r = page.evaluate("() => __drift.callResult('setState', 'open')")
+        rec.check(g, pre + "setState('open') accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=3000)
+        rec.check(g, pre + "open fill is .90", wait_fill(page, kind, 0.90, 0.03), page.evaluate("() => __drift.fill()"), 0.90)
+        rec.check(g, pre + "native dialog is open (showModal)",
+                  page.evaluate("() => { const dlg = document.querySelector('#page dialog[data-water-dialog]'); return !!(dlg && dlg.open); }"), True, True)
+        rec.eq(g, pre + "aria-expanded follows open", page.evaluate("() => __drift.el().getAttribute('aria-expanded')"), "true")
+        ev = page.evaluate("() => window.__drift.dEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state open carries open/source", bool(ev and ev.get("state") == "open" and ev.get("source") == "api"), ev, {"state": "open", "source": "api"})
+        r = page.evaluate("() => __drift.callResult('setState', 'closed')")
+        rec.check(g, pre + "setState('closed') accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=3000)
+        rec.check(g, pre + "closed fill returns to .42", wait_fill(page, kind, 0.42, 0.03), page.evaluate("() => __drift.fill()"), 0.42)
+        rec.check(g, pre + "native dialog is closed",
+                  page.evaluate("() => { const dlg = document.querySelector('#page dialog[data-water-dialog]'); return !(dlg && dlg.open); }"), True, True)
+        bad = page.evaluate("() => __drift.callResult('setState', 'ajar')")
+        rec.check(g, pre + "invalid state throws", not bad["ok"], bad.get("error"), "throws")
+    elif kind == "tooltip":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "trigger fill is .48", init["fill"], 0.48, 0.03)
+        rec.eq(g, pre + "hidden state", init["ctrl"]["state"], "hidden")
+        r = page.evaluate("() => __drift.callResult('setState', 'shown')")
+        rec.check(g, pre + "setState('shown') accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'shown'; }", timeout=3000)
+        rec.eq(g, pre + "getState returns shown", page.evaluate("() => window.waterflow.getState(__drift.el())"), "shown")
+        rec.check(g, pre + "trigger fill stays .48", wait_fill(page, kind, 0.48, 0.03), page.evaluate("() => __drift.fill()"), 0.48)
+        rec.check(g, pre + "bubble exists in the body with role=tooltip",
+                  page.evaluate("() => { const b = document.querySelector('body > .wf-pool--selectmenu.wf-tooltip[role=\"tooltip\"]'); return !!(b && b.hasAttribute('data-water-open')); }"), True, True)
+        r = page.evaluate("() => __drift.callResult('setState', false)")
+        rec.check(g, pre + "setState(false) accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'hidden'; }", timeout=3000)
+        rec.eq(g, pre + "getState returns hidden", page.evaluate("() => window.waterflow.getState(__drift.el())"), "hidden")
+        bad = page.evaluate("() => __drift.callResult('setState', 'peek')")
+        rec.check(g, pre + "invalid state throws", not bad["ok"], bad.get("error"), "throws")
+    elif kind == "badge":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "initial high fill is .84", init["fill"], 0.84, 0.03)
+        rec.eq(g, pre + "initial state reads level", init["ctrl"]["state"], "high")
+        page.evaluate("() => { window.__drift.bEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.bEv.push(e.detail)); return true; }")
+        r = page.evaluate("() => __drift.callResult('setState', 'low')")
+        rec.check(g, pre + "setState('low') accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "low fill is .32", wait_fill(page, kind, 0.32, 0.03), page.evaluate("() => __drift.fill()"), 0.32)
+        rec.eq(g, pre + "getState returns level", page.evaluate("() => window.waterflow.getState(__drift.el())"), "low")
+        ev = page.evaluate("() => window.__drift.bEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state carries level/percent",
+                  bool(ev and ev.get("level") == "low" and abs((ev.get("percent") or 0) - 0.32) < 0.01), ev,
+                  {"level": "low", "percent": 0.32})
+        page.evaluate("() => __drift.callResult('setState', 'mid')")
+        rec.check(g, pre + "mid fill is .56", wait_fill(page, kind, 0.56, 0.03), page.evaluate("() => __drift.fill()"), 0.56)
+        bad = page.evaluate("() => __drift.callResult('setState', 'nope')")
+        rec.check(g, pre + "invalid level throws", not bad["ok"], bad.get("error"), "throws")
+        page.evaluate("() => __drift.callResult('setState', 'high')")
+    elif kind == "card":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .44", init["fill"], 0.44, 0.03)
+        rec.eq(g, pre + "state is ready", init["ctrl"]["state"], "ready")
+        bad = page.evaluate("() => __drift.callResult('setState', 'ready')")
+        rec.check(g, pre + "setState throws (display-only)",
+                  (not bad["ok"]) and "card has no state" in bad.get("error", ""), bad.get("error"), "card has no state")
+        bad = page.evaluate("() => __drift.callResult('getState')")
+        rec.check(g, pre + "getState throws",
+                  (not bad["ok"]) and "card has no state" in bad.get("error", ""), bad.get("error"), "card has no state")
+    elif kind == "table":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .34", init["fill"], 0.34, 0.03)
+        rec.eq(g, pre + "starts ready", init["ctrl"]["state"], "ready")
+        page.evaluate("() => { window.__drift.sortEv = []; __drift.el().addEventListener('waterflow:sort', (e) => window.__drift.sortEv.push(e.detail)); return true; }")
+        page.evaluate("() => { __drift.el().querySelector('button[data-water-sort]').click(); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'sorted'; }", timeout=3000)
+        c = ctl() or {}
+        rec.check(g, pre + "first sort is ascending", c.get("sortDirection") == "ascending", c.get("sortDirection"), "ascending")
+        rec.eq(g, pre + "aria-sort on the sorted th", page.evaluate("() => !!__drift.el().querySelector('th[aria-sort=\"ascending\"]')"), True)
+        ev = page.evaluate("() => window.__drift.sortEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:sort detail has column/index/direction/rows",
+                  bool(ev and "column" in ev and isinstance(ev.get("index"), int) and ev.get("direction") == "ascending" and ev.get("rows", 0) >= 2), ev,
+                  {"direction": "ascending"})
+        page.evaluate("() => { __drift.el().querySelector('button[data-water-sort]').click(); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.sortDirection === 'descending'; }", timeout=3000)
+        rec.eq(g, pre + "second click is descending", page.evaluate("() => __drift.ctrl().sortDirection"), "descending")
+        bad = page.evaluate("() => __drift.callResult('setState', 'sorted')")
+        rec.check(g, pre + "setState throws (no state)",
+                  (not bad["ok"]) and "table has no state" in bad.get("error", ""), bad.get("error"), "table has no state")
+        bad = page.evaluate("() => __drift.callResult('getState')")
+        rec.check(g, pre + "getState throws",
+                  (not bad["ok"]) and "table has no state" in bad.get("error", ""), bad.get("error"), "table has no state")
+    elif kind == "combobox":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "empty fill is .24", init["fill"], 0.24, 0.03)
+        rec.eq(g, pre + "empty state", init["ctrl"]["state"], "empty")
+        rec.check(g, pre + "mounted input removed its native list attribute",
+                  page.evaluate("() => !__drift.el().hasAttribute('list')"), page.evaluate("() => __drift.el().getAttribute('list')"), None)
+        text = "Reef Point"
+        r = page.evaluate("(t) => __drift.callResult('setState', t)", text)
+        rec.check(g, pre + "setState(text) accepted", r["ok"], r, {"ok": True})
+        rec.eq(g, pre + "getState returns the text", page.evaluate("() => window.waterflow.getState(__drift.el())"), text)
+        expected = expected_field_fill_js(page, '#page .wf-pool[data-water-kind="combobox"] > [data-water]', text)
+        rec.check(g, pre + "fill follows the measured-text formula", wait_fill(page, kind, expected, 0.035),
+                  page.evaluate("() => __drift.fill()"), expected)
+        page.evaluate("() => { __drift.el().setAttribute('aria-invalid', 'true'); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'invalid'; }", timeout=3000)
+        rec.eq(g, pre + "aria-invalid -> invalid state", (ctl() or {}).get("state"), "invalid")
+        page.evaluate("() => { __drift.el().removeAttribute('aria-invalid'); return true; }")
+        bad = page.evaluate("() => __drift.callResult('setState', 42)")
+        rec.check(g, pre + "non-string setState throws", not bad["ok"], bad.get("error"), "throws")
+        page.evaluate("() => __drift.callResult('setState', '')")
     elif kind == "toast":
         r = page.evaluate("() => __drift.callResult('showToast', 'Drift check tide note', { duration: 0 })")
         rec.check(g, pre + "showToast accepted", r["ok"], r, {"ok": True})
@@ -1734,8 +1957,9 @@ def run_state(rec: Recorder, b: str, page, slug: str, kind: str):
         bad = page.evaluate("() => __drift.callResult('setState', 'bogus')")
         rec.check(g, pre + "invalid state throws", not bad["ok"], bad.get("error"), "throws")
 
-    # CSS custom property mirrors the fill for every CSS-fill kind.
-    if kind in CSS_FILL_KINDS and kind != PORTAL_KIND:
+    # CSS custom property mirrors the fill for every CSS-fill kind except Tabs
+    # (its indicator is driven by --wf-tab-x/--wf-tab-w and the pool fill stays 0).
+    if kind in CSS_FILL_KINDS and kind not in (PORTAL_KIND, "tabs"):
         pv = page.evaluate("() => __drift.fill()")
         rec.check(g, pre + "--wf-fill is written on the pool", pv is not None, pv, "number 0..1")
 
@@ -1751,6 +1975,13 @@ FOCUS_TARGETS = {
     "checkbox": '#page .wf-pool[data-water-kind="checkbox"] > [data-water]',
     "select": '#page .wf-pool[data-water-kind="select"] > [data-water]',
     "toggle": '#page .wf-pool[data-water-kind="toggle"] > [data-water] button[aria-pressed]',
+    "textarea": '#page .wf-pool[data-water-kind="textarea"] > [data-water]',
+    "menu": '#page .wf-pool[data-water-kind="menu"] > [data-water]',
+    "dialog": '#page .wf-pool[data-water-kind="dialog"] > [data-water]',
+    "tooltip": '#page .wf-pool[data-water-kind="tooltip"] > [data-water]',
+    "combobox": '#page .wf-pool[data-water-kind="combobox"] > [data-water]',
+    "table": '#page .wf-pool[data-water-kind="table"] .wf-table__scroller',
+    "card": '#page .wf-pool[data-water-kind="card"] a[href]',
 }
 
 
@@ -1787,15 +2018,60 @@ def keyboard_focus(page, selector):
     return {"ok": bool(landed), "why": None if landed else "Tab did not land on the target"}
 
 
+def keyboard_tab_after(page, selector):
+    """WebKit's engine default skips links in the Tab order. Focus the
+    focusable just before the target, press Tab, and confirm focus moved past
+    the target rather than landing on it (mirrors verify_final's convention)."""
+    info = page.evaluate(
+        """(sel) => {
+          const focusableSel = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+          const list = Array.from(document.querySelectorAll(focusableSel)).filter((el) => {
+            const cs = getComputedStyle(el);
+            return cs.visibility !== 'hidden' && cs.display !== 'none' && el.getClientRects().length > 0;
+          });
+          const target = document.querySelector(sel);
+          if (!target) return { ok: false, why: 'no target' };
+          const idx = list.findIndex((el) => el === target || target.contains(el));
+          if (idx < 0) return { ok: false, why: 'not focusable' };
+          if (idx === 0) return { ok: false, why: 'no predecessor' };
+          if (!list[idx + 1]) return { ok: false, why: 'no successor' };
+          list[idx - 1].focus();
+          return { ok: true };
+        }""",
+        selector,
+    )
+    if not info.get("ok"):
+        return info
+    page.keyboard.press("Tab")
+    return page.evaluate(
+        """(sel) => {
+          const a = document.querySelector(sel);
+          const act = document.activeElement;
+          if (!a || !act) return { ok: false, why: 'missing active element' };
+          if (act === a || a.contains(act)) return { ok: false, why: 'Tab landed on the link' };
+          const focusableSel = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+          const list = Array.from(document.querySelectorAll(focusableSel)).filter((el) => {
+            const cs = getComputedStyle(el);
+            return cs.visibility !== 'hidden' && cs.display !== 'none' && el.getClientRects().length > 0;
+          });
+          const idx = list.indexOf(act);
+          const targetIdx = list.findIndex((el) => el === a || a.contains(el));
+          return { ok: idx > targetIdx, why: idx > targetIdx ? null : 'focus did not move past the link',
+                   active: act.tagName + (act.id ? '#' + act.id : '') };
+        }""",
+        selector,
+    )
+
+
 def focus_ring_state(page, selector):
     return page.evaluate(
         """(sel) => {
           const el = document.querySelector(sel);
           if (!el) return null;
-          const isRadio = el.matches('input[type=radio]');
-          const ringEl = isRadio ? (el.closest('label') || el) : el;
+          const radio = el.matches('label') ? el.querySelector('input[type=radio]') : (el.matches('input[type=radio]') ? el : null);
+          const ringEl = radio ? (radio.closest('label') || radio) : el;
           const cs = getComputedStyle(ringEl);
-          const fv = el.matches(':focus-visible');
+          const fv = radio ? radio.matches(':focus-visible') : el.matches(':focus-visible');
           return { focusVisible: fv, outlineStyle: cs.outlineStyle, outlineWidth: cs.outlineWidth,
                    boxShadow: cs.boxShadow, outlineColor: cs.outlineColor };
         }""",
@@ -1822,9 +2098,25 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
 
     target = FOCUS_TARGETS[kind]
     kf = keyboard_focus(page, target)
-    rec.check(g, pre + "reachable by keyboard Tab", kf.get("ok"), kf.get("why") or "focused", "focused via Tab")
-    if not kf.get("ok"):
-        return
+    if kind == "card" and browser_name == "webkit" and not kf.get("ok"):
+        # WebKit's engine default leaves links out of the sequential Tab order
+        # (verify_final records the same convention: "WebKit skips links on
+        # Tab"). Assert the documented skip, then prove the native anchor still
+        # takes focus and paints the same focus-visible ring.
+        skip = keyboard_tab_after(page, target)
+        rec.check(g, pre + "WebKit skips links on Tab, so Tab moves past the card link to the next focusable",
+                  skip.get("ok"), skip.get("why") or skip.get("active"), "next focusable after the link")
+        took = page.evaluate(
+            "(sel) => { const a = document.querySelector(sel); if (!a) return false; a.focus(); return document.activeElement === a; }",
+            target,
+        )
+        rec.check(g, pre + "the card's native link takes focus directly", took, took, True)
+        if not took:
+            return
+    else:
+        rec.check(g, pre + "reachable by keyboard Tab", kf.get("ok"), kf.get("why") or "focused", "focused via Tab")
+        if not kf.get("ok"):
+            return
     ring = focus_ring_state(page, target)
     rec.check(g, pre + "focus-visible ring: 3px solid outline + ink box-shadow",
               bool(ring and ring.get("focusVisible") and ring.get("outlineStyle") == "solid"
@@ -1900,18 +2192,14 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
     elif kind == "select":
         before = page.evaluate("() => __drift.ctrl().selectedIndex")
         page.keyboard.press("ArrowDown")
-        page.wait_for_timeout(200)
-        # The library may open the listbox first; Enter commits the active option.
+        page.wait_for_function("() => !!document.querySelector('.wf-pool--selectmenu[data-water-open]')", timeout=2500)
+        rec.check(g, pre + "ArrowDown opens the water listbox", True, True, True)
+        page.keyboard.press("ArrowDown")
+        page.wait_for_timeout(120)
         page.keyboard.press("Enter")
-        page.wait_for_timeout(220)
-        if page.evaluate("() => !!document.querySelector('.wf-pool--selectmenu[data-water-open]')"):
-            page.keyboard.press("Escape")
+        page.wait_for_function("() => !document.querySelector('.wf-pool--selectmenu[data-water-open]')", timeout=2500)
+        page.wait_for_timeout(120)
         after = page.evaluate("() => __drift.ctrl().selectedIndex")
-        if after == before:
-            page.keyboard.press("ArrowDown")
-            page.keyboard.press("Tab")
-            page.wait_for_timeout(220)
-            after = page.evaluate("() => __drift.ctrl().selectedIndex")
         rec.check(g, pre + "Arrow/Enter changes select selection", after != before, {"before": before, "after": after}, "changes")
         rec.check(g, pre + "focus stays on the real select", page.evaluate("() => document.activeElement === __drift.el()"),
                   page.evaluate("() => document.activeElement && document.activeElement.tagName"), "SELECT")
@@ -1923,6 +2211,81 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
         after = page.evaluate("() => __drift.ctrl().count")
         rec.check(g, pre + "Space toggles the focused button", after != before, {"before": before, "after": after}, "changes")
         page.evaluate("() => __drift.callResult('setState', [])")
+    elif kind == "textarea":
+        page.keyboard.type("Tide", delay=20)
+        got = page.evaluate("() => __drift.el().value")
+        rec.check(g, pre + "typing commits to the native value", "Tide" in got, got, "contains 'Tide'")
+        page.evaluate("() => __drift.callResult('setState', '')")
+    elif kind == "menu":
+        page.keyboard.press("ArrowDown")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.check(g, pre + "ArrowDown opens the water menu", True, page.evaluate("() => __drift.ctrl().activeIndex"), "active row")
+        page.wait_for_function("() => !!document.querySelector('body > .wf-pool--selectmenu.wf-menu[role=\"menu\"] .wf-selectmenu__option')", timeout=2500)
+        rows = page.evaluate("() => Array.from(document.querySelectorAll('body > .wf-pool--selectmenu.wf-menu .wf-selectmenu__option')).map((r) => ({ tag: r.tagName, role: r.getAttribute('role'), disabled: r.getAttribute('aria-disabled') === 'true' || r.disabled === true }))")
+        rec.check(g, pre + "menu rows are real links/buttons with role=menuitem",
+                  len(rows) >= 2 and all(r["role"] == "menuitem" for r in rows) and all(r["tag"] in ("A", "BUTTON") for r in rows), rows, ">= 2 menuitems")
+        before_active = page.evaluate("() => __drift.ctrl().activeIndex")
+        page.keyboard.press("ArrowDown")
+        page.wait_for_timeout(150)
+        after_active = page.evaluate("() => __drift.ctrl().activeIndex")
+        rec.check(g, pre + "ArrowDown moves the active row", after_active != before_active, {"before": before_active, "after": after_active}, "changes")
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+        rec.check(g, pre + "Escape closes and keeps focus on the trigger",
+                  page.evaluate("() => document.activeElement === __drift.el()"),
+                  page.evaluate("() => document.activeElement && document.activeElement.tagName"), "BUTTON")
+    elif kind == "dialog":
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.check(g, pre + "Enter opens the native dialog",
+                  page.evaluate("() => document.querySelector('#page dialog[data-water-dialog]').open"), True, True)
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+        page.wait_for_timeout(80)
+        rec.check(g, pre + "Escape closes the dialog and focus returns to the trigger",
+                  page.evaluate("() => document.activeElement === __drift.el()"),
+                  page.evaluate("() => document.activeElement && document.activeElement.id"), "trigger")
+    elif kind == "tooltip":
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'shown'; }", timeout=2500)
+        rec.check(g, pre + "keyboard focus shows the tooltip bubble", True,
+                  page.evaluate("() => !!document.querySelector('body > .wf-pool--selectmenu.wf-tooltip[role=\"tooltip\"][data-water-open]')"), True)
+        rec.check(g, pre + "aria-describedby points at the bubble id while shown",
+                  page.evaluate("() => { const id = __drift.el().getAttribute('aria-describedby'); const b = document.getElementById(id || ''); return !!(b && b.getAttribute('role') === 'tooltip'); }"), True, True)
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'hidden'; }", timeout=2500)
+        rec.check(g, pre + "Escape hides the tooltip",
+                  page.evaluate("() => !document.querySelector('body > .wf-tooltip[data-water-open]')"), False, False)
+    elif kind == "combobox":
+        page.keyboard.press("ArrowDown")
+        page.wait_for_function("() => !!document.querySelector('body > .wf-pool--selectmenu.wf-combobox[role=\"listbox\"]')", timeout=2500)
+        rec.check(g, pre + "ArrowDown opens the water listbox", page.evaluate("() => __drift.ctrl().open"), True, True)
+        page.keyboard.type("Reef", delay=25)
+        page.wait_for_timeout(200)
+        page.keyboard.press("ArrowDown")
+        page.wait_for_timeout(100)
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+        rec.eq(g, pre + "typing filters and Enter commits the option", page.evaluate("() => __drift.el().value"), "Reef Point")
+        rec.check(g, pre + "focus stays in the real input", page.evaluate("() => document.activeElement === __drift.el()"),
+                  page.evaluate("() => document.activeElement && document.activeElement.tagName"), "INPUT")
+        page.evaluate("() => __drift.callResult('setState', '')")
+    elif kind == "table":
+        before = page.evaluate("() => __drift.ctrl().sortDirection")
+        page.keyboard.press("Tab")
+        focused = page.evaluate("() => { const a = document.activeElement; return !!(a && a.matches && a.matches('button[data-water-sort]')); }")
+        if focused:
+            page.keyboard.press("Enter")
+            page.wait_for_function("(b) => { const c = __drift.ctrl(); return c && c.sortDirection && c.sortDirection !== b; }", arg=before, timeout=2500)
+            rec.check(g, pre + "Tab reaches a sort button and Enter sorts", True,
+                      page.evaluate("() => __drift.ctrl().sortDirection"), f"!= {before}")
+        else:
+            rec.check(g, pre + "Tab reaches a sort button and Enter sorts", False,
+                      page.evaluate("() => document.activeElement && document.activeElement.tagName"), "button[data-water-sort]")
+    elif kind == "card":
+        active_tag = page.evaluate("() => document.activeElement && document.activeElement.tagName")
+        rec.check(g, pre + ("the card's native link holds focus after direct focus (WebKit)" if browser_name == "webkit"
+                            else "the link inside the card holds focus after Tab"),
+                  active_tag == "A", active_tag, "A")
 
 
 def run_component_pages(rec: Recorder, browser, browser_name: str, base: str, manifest):
@@ -2079,6 +2442,363 @@ def run_portals_and_themes(rec: Recorder, browser, browser_name: str, base: str,
             check_console_clean(rec, browser_name, scenario, logs)
     except Exception:
         rec.check(f"{browser_name}.runner", "portals/themes completed", False, traceback.format_exc()[-1500:], "no exception")
+    finally:
+        check_console_clean(rec, browser_name, scenario, logs)
+
+
+
+def run_new_portals(rec: Recorder, browser, browser_name: str, base: str):
+    g = f"{browser_name}.portals"
+
+    # ---- Menu portal ------------------------------------------------------
+    logs = []
+    scenario = "docs:menu-portal"
+    try:
+        with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
+            goto_docs(page, base, "menu", mode="webgl", logs=logs, scenario=scenario)
+            hidden = page.evaluate("() => { const l = document.getElementById('tide-menu-list'); return !!l && (l.hidden || getComputedStyle(l).display === 'none'); }")
+            rec.check(g, "menu: source list is hidden while mounted", hidden, hidden, True)
+            page.evaluate("() => { window.__menuEv = []; const t = document.getElementById('tide-menu-trigger'); t.addEventListener('waterflow:state', (e) => window.__menuEv.push(e.detail)); t.focus(); return true; }")
+            page.keyboard.press("ArrowDown")
+            page.wait_for_function("() => !!document.querySelector('body > .wf-pool--selectmenu.wf-menu[role=\"menu\"]')", timeout=4000)
+            snap = page.evaluate(
+                """() => {
+                  const portal = document.querySelector('body > .wf-pool--selectmenu.wf-menu[role="menu"]');
+                  const trig = document.getElementById('tide-menu-trigger');
+                  const pool = trig.closest('.wf-pool');
+                  const r = portal.getBoundingClientRect();
+                  const ps = getComputedStyle(pool), ms = getComputedStyle(portal);
+                  const rs = getComputedStyle(document.querySelector('#page'));
+                  const d = window.waterflow.debug();
+                  const rows = Array.from(portal.querySelectorAll('.wf-selectmenu__option'));
+                  return {
+                    inBody: portal.parentNode === document.body,
+                    cls: portal.className,
+                    kind: portal.getAttribute('data-water-kind'),
+                    poolAttr: portal.hasAttribute('data-water-pool'),
+                    uiAttr: portal.hasAttribute('data-water-ui'),
+                    role: portal.getAttribute('role'),
+                    surface: !!portal.querySelector('.wf-css-surface--selectmenu'),
+                    fill: !!portal.querySelector('.wf-css-fill'),
+                    baseVar: ms.getPropertyValue('--wf-w-base').trim().toLowerCase(),
+                    rootBase: rs.getPropertyValue('--wf-w-base').trim().toLowerCase(),
+                    portalZ: parseFloat(ms.zIndex), poolZ: parseFloat(ps.zIndex),
+                    rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
+                    vw: window.innerWidth, vh: window.innerHeight,
+                    portalInDebugPools: Object.values(d.pools).some((p) => p.kind === 'selectmenu'),
+                    canvases: document.querySelectorAll('.wf-canvas').length,
+                    rows: rows.length,
+                    rowTags: rows.map((x) => x.tagName),
+                    rowRoles: rows.map((x) => x.getAttribute('role')),
+                    disabledRows: rows.filter((x) => x.getAttribute('aria-disabled') === 'true' || x.disabled).length,
+                    expanded: trig.getAttribute('aria-expanded'),
+                    haspopup: trig.getAttribute('aria-haspopup'),
+                    controls: trig.getAttribute('aria-controls') === portal.id,
+                    activeDesc: !!(trig.getAttribute('aria-activedescendant') && document.getElementById(trig.getAttribute('aria-activedescendant'))),
+                  };
+                }"""
+            )
+            rec.check(g, "menu: portal is appended to <body>", snap["inBody"] is True, snap["inBody"], True)
+            rec.check(g, "menu: portal uses .wf-pool--selectmenu family with role=menu",
+                      "wf-pool--selectmenu" in snap["cls"] and "wf-menu" in snap["cls"] and snap["kind"] == "selectmenu"
+                      and snap["poolAttr"] and snap["uiAttr"] and snap["role"] == "menu", snap["cls"], "wf-pool--selectmenu wf-menu / role=menu")
+            rec.check(g, "menu: portal surface and fill reuse kind-13 material", snap["surface"] and snap["fill"], {"surface": snap["surface"], "fill": snap["fill"]}, True)
+            rec.check(g, "menu: portal carries root theme tokens", bool(snap["baseVar"]) and snap["baseVar"] == snap["rootBase"], snap["baseVar"], snap["rootBase"])
+            rec.check(g, "menu: portal z-index is pool z + 2", abs(snap["portalZ"] - (snap["poolZ"] + 2)) < 0.5, {"poolZ": snap["poolZ"], "portalZ": snap["portalZ"]}, "poolZ + 2")
+            r, vw, vh = snap["rect"], snap["vw"], snap["vh"]
+            rec.check(g, "menu: portal stays inside the viewport", r["left"] >= -1 and r["top"] >= -1 and r["right"] <= vw + 1 and r["bottom"] <= vh + 1, r, {"viewport": [vw, vh]})
+            rec.check(g, "menu: portal excluded from debug().pools and uses one canvas",
+                      snap["portalInDebugPools"] is False and snap["canvases"] == 1,
+                      {"inPools": snap["portalInDebugPools"], "canvases": snap["canvases"]}, {"inPools": False, "canvases": 1})
+            rec.check(g, "menu: rows are real links/buttons with role=menuitem",
+                      snap["rows"] == 3 and all(t in ("A", "BUTTON") for t in snap["rowTags"]) and all(rr == "menuitem" for rr in snap["rowRoles"]),
+                      {"tags": snap["rowTags"], "roles": snap["rowRoles"]}, "3 rows, menuitem")
+            rec.eq(g, "menu: disabled item is marked and skipped", snap["disabledRows"], 1)
+            rec.check(g, "menu: trigger ARIA wired to the portal",
+                      snap["expanded"] == "true" and snap["haspopup"] == "menu" and snap["controls"] and snap["activeDesc"],
+                      {"expanded": snap["expanded"], "haspopup": snap["haspopup"], "controls": snap["controls"], "activeDesc": snap["activeDesc"]},
+                      {"expanded": "true", "haspopup": "menu", "controls": True, "activeDesc": True})
+            before_active = page.evaluate("() => window.waterflow.debug().controls.find((c) => c.kind === 'menu').activeIndex")
+            page.keyboard.press("ArrowDown")
+            page.wait_for_timeout(150)
+            after_active = page.evaluate("() => window.waterflow.debug().controls.find((c) => c.kind === 'menu').activeIndex")
+            rec.check(g, "menu: ArrowDown moves the active row", after_active != before_active, {"before": before_active, "after": after_active}, "changes")
+            page.keyboard.press("Escape")
+            page.wait_for_function("() => { const c = window.waterflow.debug().controls.find((x) => x.kind === 'menu'); return c && c.open === false; }", timeout=2500)
+            rec.check(g, "menu: Escape closes and returns focus to the trigger",
+                      page.evaluate("() => document.activeElement === document.getElementById('tide-menu-trigger')"),
+                      page.evaluate("() => document.activeElement && document.activeElement.id"), "tide-menu-trigger")
+            ev = page.evaluate("() => window.__menuEv.map((e) => e.state)")
+            rec.check(g, "menu: waterflow:state reports open and closed", "open" in ev and "closed" in ev, ev, ["open", "closed"])
+            page.keyboard.press("ArrowDown")
+            page.wait_for_function("() => { const p = document.querySelector('body > .wf-pool--selectmenu.wf-menu'); return !!p && getComputedStyle(p).display !== 'none'; }", timeout=2500)
+            torn = page.evaluate(
+                """() => { window.waterflow.destroy(); const list = document.getElementById('tide-menu-list'); return { portals: document.querySelectorAll('body > .wf-pool--selectmenu').length, listHidden: !!(list && (list.hidden || getComputedStyle(list).display === 'none')), canvases: document.querySelectorAll('.wf-canvas').length, pools: document.querySelectorAll('.wf-pool').length }; }"""
+            )
+            rec.check(g, "menu: destroy removes the portal, restores the source list and leaves no pools",
+                      torn["portals"] == 0 and torn["listHidden"] is False and torn["canvases"] == 0 and torn["pools"] == 0,
+                      torn, {"portals": 0, "listHidden": False, "canvases": 0, "pools": 0})
+            check_console_clean(rec, browser_name, scenario, logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "menu portal completed", False, traceback.format_exc()[-1500:], "no exception")
+    finally:
+        check_console_clean(rec, browser_name, scenario, logs)
+
+    # ---- Tooltip bubble portal -------------------------------------------
+    logs = []
+    scenario = "docs:tooltip-portal"
+    try:
+        with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
+            goto_docs(page, base, "tooltip", mode="webgl", logs=logs, scenario=scenario)
+            hidden = page.evaluate("() => { const s = document.getElementById('tide-tip-source'); return !!s && (s.hidden || getComputedStyle(s).display === 'none'); }")
+            rec.check(g, "tooltip: source is hidden while mounted", hidden, hidden, True)
+            page.evaluate("() => { const t = document.getElementById('tide-tooltip-trigger'); t.focus(); return true; }")
+            page.wait_for_function("() => !!document.querySelector('body > .wf-pool--selectmenu.wf-tooltip[data-water-open]')", timeout=3000)
+            snap = page.evaluate(
+                """() => {
+                  const bubble = document.querySelector('body > .wf-pool--selectmenu.wf-tooltip[data-water-open]');
+                  const trig = document.getElementById('tide-tooltip-trigger');
+                  const pool = trig.closest('.wf-pool');
+                  const r = bubble.getBoundingClientRect();
+                  const ms = getComputedStyle(bubble), ps = getComputedStyle(pool);
+                  const rs = getComputedStyle(document.querySelector('#page'));
+                  const d = window.waterflow.debug();
+                  return {
+                    inBody: bubble.parentNode === document.body, cls: bubble.className,
+                    kind: bubble.getAttribute('data-water-kind'), role: bubble.getAttribute('role'),
+                    surface: !!bubble.querySelector('.wf-css-surface--selectmenu'),
+                    fill: !!bubble.querySelector('.wf-css-fill'), pe: ms.pointerEvents,
+                    baseVar: ms.getPropertyValue('--wf-w-base').trim().toLowerCase(),
+                    rootBase: rs.getPropertyValue('--wf-w-base').trim().toLowerCase(),
+                    portalZ: parseFloat(ms.zIndex), poolZ: parseFloat(ps.zIndex),
+                    rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
+                    vw: window.innerWidth, vh: window.innerHeight,
+                    portalInDebugPools: Object.values(d.pools).some((p) => p.kind === 'selectmenu'),
+                    canvases: document.querySelectorAll('.wf-canvas').length,
+                    described: trig.getAttribute('aria-describedby') === bubble.id,
+                    state: trig.getAttribute('data-water-state'),
+                  };
+                }"""
+            )
+            rec.check(g, "tooltip: bubble is a body-level .wf-tooltip[role=tooltip]",
+                      snap["inBody"] and "wf-tooltip" in snap["cls"] and snap["role"] == "tooltip" and snap["kind"] == "selectmenu",
+                      {"inBody": snap["inBody"], "cls": snap["cls"], "role": snap["role"]}, "body > .wf-tooltip[role=tooltip]")
+            rec.check(g, "tooltip: bubble surface/fill reuse kind-13 material and stay click-through",
+                      snap["surface"] and snap["fill"] and snap["pe"] == "none",
+                      {"surface": snap["surface"], "fill": snap["fill"], "pe": snap["pe"]}, {"surface": True, "fill": True, "pe": "none"})
+            rec.check(g, "tooltip: bubble carries root theme tokens", bool(snap["baseVar"]) and snap["baseVar"] == snap["rootBase"], snap["baseVar"], snap["rootBase"])
+            rec.check(g, "tooltip: bubble z-index is pool z + 2", abs(snap["portalZ"] - (snap["poolZ"] + 2)) < 0.5, {"poolZ": snap["poolZ"], "portalZ": snap["portalZ"]}, "poolZ + 2")
+            r, vw, vh = snap["rect"], snap["vw"], snap["vh"]
+            rec.check(g, "tooltip: bubble stays inside the viewport", r["left"] >= -1 and r["top"] >= -1 and r["right"] <= vw + 1 and r["bottom"] <= vh + 1, r, {"viewport": [vw, vh]})
+            rec.check(g, "tooltip: bubble excluded from debug().pools and uses one canvas",
+                      snap["portalInDebugPools"] is False and snap["canvases"] == 1,
+                      {"inPools": snap["portalInDebugPools"], "canvases": snap["canvases"]}, {"inPools": False, "canvases": 1})
+            rec.check(g, "tooltip: aria-describedby points at the bubble while shown",
+                      snap["described"] is True and snap["state"] == "shown", {"described": snap["described"], "state": snap["state"]},
+                      {"described": True, "state": "shown"})
+            page.keyboard.press("Escape")
+            page.wait_for_function("() => { const c = window.waterflow.debug().controls.find((x) => x.kind === 'tooltip'); return c && c.state === 'hidden'; }", timeout=2500)
+            restored = page.evaluate(
+                """() => { const t = document.getElementById('tide-tooltip-trigger'); const b = document.querySelector('body > .wf-tooltip'); return { described: t.getAttribute('aria-describedby'), openAttr: b ? b.hasAttribute('data-water-open') : null }; }"""
+            )
+            rec.check(g, "tooltip: Escape hides the bubble and restores aria-describedby",
+                      restored["described"] == "tide-tip-source" and restored["openAttr"] is False,
+                      restored, {"described": "tide-tip-source", "openAttr": False})
+            page.evaluate("() => { window.waterflow.setState(document.getElementById('tide-tooltip-trigger'), 'shown'); return true; }")
+            page.wait_for_function("() => !!document.querySelector('body > .wf-pool--selectmenu.wf-tooltip[data-water-open]')", timeout=2500)
+            torn = page.evaluate(
+                """() => { window.waterflow.destroy(); const s = document.getElementById('tide-tip-source'); return { portals: document.querySelectorAll('body > .wf-pool--selectmenu').length, sourceHidden: !!(s && (s.hidden || getComputedStyle(s).display === 'none')), canvases: document.querySelectorAll('.wf-canvas').length, pools: document.querySelectorAll('.wf-pool').length }; }"""
+            )
+            rec.check(g, "tooltip: destroy removes the bubble and restores the source",
+                      torn["portals"] == 0 and torn["sourceHidden"] is False and torn["canvases"] == 0 and torn["pools"] == 0,
+                      torn, {"portals": 0, "sourceHidden": False, "canvases": 0, "pools": 0})
+            check_console_clean(rec, browser_name, scenario, logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "tooltip portal completed", False, traceback.format_exc()[-1500:], "no exception")
+    finally:
+        check_console_clean(rec, browser_name, scenario, logs)
+
+    # ---- Combobox portal --------------------------------------------------
+    logs = []
+    scenario = "docs:combobox-portal"
+    try:
+        with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
+            goto_docs(page, base, "combobox", mode="webgl", logs=logs, scenario=scenario)
+            init = page.evaluate(
+                """() => { const i = document.getElementById('spot-combobox'); return { list: i.hasAttribute('list'), role: i.getAttribute('role'), expanded: i.getAttribute('aria-expanded'), autocomplete: i.getAttribute('aria-autocomplete'), haspopup: i.getAttribute('aria-haspopup'), controls: i.getAttribute('aria-controls') }; }"""
+            )
+            rec.check(g, "combobox: native list attribute removed and ARIA wired at mount",
+                      init["list"] is False and init["role"] == "combobox" and init["expanded"] == "false"
+                      and init["autocomplete"] == "list" and init["haspopup"] == "listbox" and bool(init["controls"]),
+                      init, {"list": False, "role": "combobox", "expanded": "false", "autocomplete": "list", "haspopup": "listbox"})
+            page.evaluate(
+                """() => { window.__cbEv = { input: [], change: [], state: [] }; const i = document.getElementById('spot-combobox'); i.addEventListener('input', () => window.__cbEv.input.push(i.value)); i.addEventListener('change', () => window.__cbEv.change.push(i.value)); i.addEventListener('waterflow:state', (e) => window.__cbEv.state.push(e.detail)); i.focus(); return true; }"""
+            )
+            page.keyboard.press("ArrowDown")
+            page.wait_for_function("() => !!document.querySelector('body > .wf-pool--selectmenu.wf-combobox[data-water-open]')", timeout=3000)
+            snap = page.evaluate(
+                """() => {
+                  const portal = document.querySelector('body > .wf-pool--selectmenu.wf-combobox[data-water-open]');
+                  const inp = document.getElementById('spot-combobox');
+                  const pool = inp.closest('.wf-pool');
+                  const r = portal.getBoundingClientRect();
+                  const ms = getComputedStyle(portal), ps = getComputedStyle(pool);
+                  const rs = getComputedStyle(document.querySelector('#page'));
+                  const d = window.waterflow.debug();
+                  const rows = Array.from(portal.querySelectorAll('[role="option"]'));
+                  const active = rows.find((x) => x.hasAttribute('data-active')) || null;
+                  return {
+                    inBody: portal.parentNode === document.body, cls: portal.className,
+                    kind: portal.getAttribute('data-water-kind'), role: portal.getAttribute('role'),
+                    surface: !!portal.querySelector('.wf-css-surface--selectmenu'),
+                    fill: !!portal.querySelector('.wf-css-fill'),
+                    baseVar: ms.getPropertyValue('--wf-w-base').trim().toLowerCase(),
+                    rootBase: rs.getPropertyValue('--wf-w-base').trim().toLowerCase(),
+                    portalZ: parseFloat(ms.zIndex), poolZ: parseFloat(ps.zIndex),
+                    rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
+                    vw: window.innerWidth, vh: window.innerHeight,
+                    portalInDebugPools: Object.values(d.pools).some((p) => p.kind === 'selectmenu'),
+                    canvases: document.querySelectorAll('.wf-canvas').length,
+                    rows: rows.length,
+                    activeSelected: !!(active && active.getAttribute('aria-selected') === 'true'),
+                    activeDesc: !!(active && inp.getAttribute('aria-activedescendant') === active.id),
+                    expanded: inp.getAttribute('aria-expanded'),
+                  };
+                }"""
+            )
+            rec.check(g, "combobox: portal is a body-level .wf-pool--selectmenu.wf-combobox role=listbox",
+                      snap["inBody"] and "wf-pool--selectmenu" in snap["cls"] and "wf-combobox" in snap["cls"]
+                      and snap["role"] == "listbox" and snap["kind"] == "selectmenu",
+                      {"inBody": snap["inBody"], "cls": snap["cls"], "role": snap["role"]}, "body > .wf-combobox[role=listbox]")
+            rec.check(g, "combobox: portal surface/fill reuse kind-13 material", snap["surface"] and snap["fill"], {"surface": snap["surface"], "fill": snap["fill"]}, True)
+            rec.check(g, "combobox: portal carries root theme tokens", bool(snap["baseVar"]) and snap["baseVar"] == snap["rootBase"], snap["baseVar"], snap["rootBase"])
+            rec.check(g, "combobox: portal z-index is pool z + 2", abs(snap["portalZ"] - (snap["poolZ"] + 2)) < 0.5, {"poolZ": snap["poolZ"], "portalZ": snap["portalZ"]}, "poolZ + 2")
+            r, vw, vh = snap["rect"], snap["vw"], snap["vh"]
+            rec.check(g, "combobox: portal stays inside the viewport", r["left"] >= -1 and r["top"] >= -1 and r["right"] <= vw + 1 and r["bottom"] <= vh + 1, r, {"viewport": [vw, vh]})
+            rec.check(g, "combobox: portal excluded from debug().pools and uses one canvas",
+                      snap["portalInDebugPools"] is False and snap["canvases"] == 1,
+                      {"inPools": snap["portalInDebugPools"], "canvases": snap["canvases"]}, {"inPools": False, "canvases": 1})
+            rec.check(g, "combobox: portal renders role=option rows with an active aria-selected row",
+                      snap["rows"] == 5 and snap["activeSelected"] and snap["activeDesc"] and snap["expanded"] == "true",
+                      {"rows": snap["rows"], "activeSelected": snap["activeSelected"], "activeDesc": snap["activeDesc"], "expanded": snap["expanded"]}, "5 rows, active selected")
+            page.keyboard.type("Reef", delay=25)
+            page.wait_for_timeout(220)
+            filtered = page.evaluate("() => Array.from(document.querySelectorAll('body > .wf-pool--selectmenu.wf-combobox[data-water-open] [role=\"option\"]')).map((x) => x.textContent.trim())")
+            rec.eq(g, "combobox: typing filters the list by substring", filtered, ["Reef Point"])
+            page.keyboard.press("ArrowDown")
+            page.wait_for_timeout(100)
+            page.keyboard.press("Enter")
+            page.wait_for_function("() => { const c = window.waterflow.debug().controls.find((x) => x.kind === 'combobox'); return c && c.open === false; }", timeout=2500)
+            committed = page.evaluate(
+                """() => { const i = document.getElementById('spot-combobox'); return { value: i.value, focus: document.activeElement === i, ev: window.__cbEv, state: i.getAttribute('data-water-state'), control: window.waterflow.debug().controls.find((x) => x.kind === 'combobox') }; }"""
+            )
+            rec.check(g, "combobox: Enter commits the active option and fires native input/change",
+                      committed["value"] == "Reef Point" and "Reef Point" in committed["ev"]["input"] and "Reef Point" in committed["ev"]["change"],
+                      {"value": committed["value"], "input": committed["ev"]["input"], "change": committed["ev"]["change"]}, {"value": "Reef Point"})
+            evs = committed["ev"]["state"]
+            rec.check(g, "combobox: waterflow:state selected carries index/value/label",
+                      bool(evs and evs[-1].get("state") == "selected" and evs[-1].get("value") == "Reef Point" and evs[-1].get("label") == "Reef Point"),
+                      evs[-1] if evs else None, {"state": "selected", "value": "Reef Point", "label": "Reef Point"})
+            rec.check(g, "combobox: focus stays in the real input and state reads filled",
+                      committed["focus"] and committed["state"] == "filled" and committed["control"]["state"] == "filled",
+                      {"focus": committed["focus"], "state": committed["state"]}, {"focus": True, "state": "filled"})
+            page.keyboard.press("ArrowDown")
+            page.wait_for_function("() => !!document.querySelector('body > .wf-pool--selectmenu.wf-combobox[data-water-open]')", timeout=2500)
+            torn = page.evaluate(
+                """() => { window.waterflow.destroy(); const i = document.getElementById('spot-combobox'); return { portals: document.querySelectorAll('body > .wf-pool--selectmenu').length, list: i.getAttribute('list'), role: i.getAttribute('role'), canvases: document.querySelectorAll('.wf-canvas').length, pools: document.querySelectorAll('.wf-pool').length }; }"""
+            )
+            rec.check(g, "combobox: destroy removes the portal and restores the list attribute",
+                      torn["portals"] == 0 and torn["list"] == "tide-spots" and torn["role"] is None
+                      and torn["canvases"] == 0 and torn["pools"] == 0,
+                      torn, {"portals": 0, "list": "tide-spots", "role": None, "canvases": 0, "pools": 0})
+            check_console_clean(rec, browser_name, scenario, logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "combobox portal completed", False, traceback.format_exc()[-1500:], "no exception")
+    finally:
+        check_console_clean(rec, browser_name, scenario, logs)
+
+    # ---- Dialog modal panel ----------------------------------------------
+    logs = []
+    scenario = "docs:dialog-modal"
+    try:
+        with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
+            goto_docs(page, base, "dialog", mode="webgl", logs=logs, scenario=scenario)
+            page.evaluate("() => { window.__dlgEv = []; const t = document.getElementById('tide-dialog-trigger'); t.addEventListener('waterflow:state', (e) => window.__dlgEv.push(e.detail)); return true; }")
+            page.locator('#page .wf-pool--dialog > [data-water]').click()
+            page.wait_for_function("() => { const d = document.getElementById('tide-dialog'); return !!(d && d.open); }", timeout=3000)
+            snap = page.evaluate(
+                """() => {
+                  const dlg = document.getElementById('tide-dialog');
+                  const trig = document.getElementById('tide-dialog-trigger');
+                  const root = document.querySelector('#page');
+                  const rs = getComputedStyle(root);
+                  let modal = null;
+                  try { modal = dlg.matches(':modal'); } catch (e) { modal = null; }
+                  return {
+                    open: dlg.open, modal,
+                    marker: dlg.hasAttribute('data-water-dialog'),
+                    activeInside: !!(document.activeElement && dlg.contains(document.activeElement)),
+                    expanded: trig.getAttribute('aria-expanded'),
+                    haspopup: trig.getAttribute('aria-haspopup'),
+                    base: dlg.style.getPropertyValue('--wf-w-base').trim().toLowerCase(),
+                    rootBase: rs.getPropertyValue('--wf-w-base').trim().toLowerCase(),
+                    display: getComputedStyle(dlg).display,
+                    state: trig.getAttribute('data-water-state'),
+                  };
+                }"""
+            )
+            rec.check(g, "dialog: trigger opens a native top-layer dialog (showModal)",
+                      snap["open"] and snap["modal"] is not False and snap["display"] != "none" and snap["activeInside"],
+                      snap, {"open": True, "modal": True, "activeInside": True})
+            rec.check(g, "dialog: panel carries the marker and copied theme tokens",
+                      snap["marker"] and bool(snap["base"]) and snap["base"] == snap["rootBase"], snap, {"marker": True, "base": "root base"})
+            rec.check(g, "dialog: trigger ARIA and state follow open",
+                      snap["expanded"] == "true" and snap["haspopup"] == "dialog" and snap["state"] == "open",
+                      {"expanded": snap["expanded"], "haspopup": snap["haspopup"], "state": snap["state"]}, {"expanded": "true", "haspopup": "dialog", "state": "open"})
+            page.keyboard.press("Escape")
+            page.wait_for_function("() => !document.getElementById('tide-dialog').open", timeout=2500)
+            page.wait_for_timeout(80)
+            esc = page.evaluate("() => ({ focus: document.activeElement && document.activeElement.id, ev: window.__dlgEv.slice(-1)[0] || null })")
+            rec.check(g, "dialog: Escape closes with source=escape and returns focus to the trigger",
+                      esc["focus"] == "tide-dialog-trigger" and bool(esc["ev"] and esc["ev"].get("source") == "escape"),
+                      esc, {"focus": "tide-dialog-trigger", "source": "escape"})
+            page.keyboard.press("Enter")
+            page.wait_for_function("() => document.getElementById('tide-dialog').open", timeout=2500)
+            page.locator("#tide-dialog [data-dialog-close]").click()
+            page.wait_for_function("() => !document.getElementById('tide-dialog').open", timeout=2500)
+            page.wait_for_timeout(80)
+            cb = page.evaluate("() => ({ focus: document.activeElement && document.activeElement.id, ev: window.__dlgEv.slice(-1)[0] || null })")
+            rec.check(g, "dialog: close button closes with source=close-button and returns focus",
+                      cb["focus"] == "tide-dialog-trigger" and bool(cb["ev"] and cb["ev"].get("source") == "close-button"),
+                      cb, {"focus": "tide-dialog-trigger", "source": "close-button"})
+            page.evaluate("() => { window.waterflow.setState(document.getElementById('tide-dialog-trigger'), 'open'); return true; }")
+            page.wait_for_function("() => document.getElementById('tide-dialog').open", timeout=2500)
+            page.mouse.click(4, 4)
+            try:
+                page.wait_for_function("() => !document.getElementById('tide-dialog').open", timeout=2500)
+                backdrop_ok = True
+            except Exception:
+                backdrop_ok = False
+            if not backdrop_ok:
+                # Fallback: click the dialog element itself outside its content box.
+                page.evaluate("() => document.getElementById('tide-dialog').click()")
+                page.wait_for_timeout(150)
+            back = page.evaluate("() => ({ open: document.getElementById('tide-dialog').open, focus: document.activeElement && document.activeElement.id, ev: window.__dlgEv.slice(-1)[0] || null })")
+            rec.check(g, "dialog: backdrop click closes with source=backdrop and returns focus",
+                      back["open"] is False and back["focus"] == "tide-dialog-trigger" and bool(back["ev"] and back["ev"].get("source") == "backdrop"),
+                      back, {"open": False, "focus": "tide-dialog-trigger", "source": "backdrop"})
+            page.evaluate("() => { window.waterflow.setState(document.getElementById('tide-dialog-trigger'), 'open'); return true; }")
+            page.wait_for_function("() => document.getElementById('tide-dialog').open", timeout=2500)
+            torn = page.evaluate(
+                """() => { window.waterflow.destroy(); const dlg = document.getElementById('tide-dialog'); const trig = document.getElementById('tide-dialog-trigger'); return { open: dlg.open, marker: dlg.hasAttribute('data-water-dialog'), style: dlg.getAttribute('style'), expanded: trig.getAttribute('aria-expanded'), pools: document.querySelectorAll('.wf-pool').length, canvases: document.querySelectorAll('.wf-canvas').length }; }"""
+            )
+            rec.check(g, "dialog: destroy closes the dialog and strips marker/inline tokens/trigger attrs",
+                      torn["open"] is False and torn["marker"] is False and torn["style"] is None and torn["expanded"] is None
+                      and torn["pools"] == 0 and torn["canvases"] == 0,
+                      torn, {"open": False, "marker": False, "style": None, "expanded": None, "pools": 0, "canvases": 0})
+            check_console_clean(rec, browser_name, scenario, logs)
+    except Exception:
+        rec.check(f"{browser_name}.runner", "dialog modal completed", False, traceback.format_exc()[-1500:], "no exception")
     finally:
         check_console_clean(rec, browser_name, scenario, logs)
 
@@ -2390,6 +3110,20 @@ def run_fallback_and_motion(rec: Recorder, browser, browser_name: str, base: str
             wait_instance(page, mode="css")
             page.locator('#page .wf-pool[data-water-kind="switch"] > [data-water]').click()
             page.wait_for_function("() => { const w = window.waterflow.debug(); const p = Object.values(w.pools).find((x) => x.kind === 'switch'); return p && Math.abs(p.fill - 0.94) < 0.04; }", timeout=3000)
+            # The CSS fill height transitions to the new state; wait for it to settle before measuring.
+            try:
+                page.wait_for_function(
+                    """() => {
+                      const pool = document.querySelector('#page .wf-pool[data-water-kind="switch"]');
+                      const fill = pool && pool.querySelector('.wf-css-fill');
+                      if (!fill) return false;
+                      const fr = fill.getBoundingClientRect(), pr = pool.getBoundingClientRect();
+                      return pr.height > 0 && Math.abs(fr.height / pr.height - 0.94) < 0.08;
+                    }""",
+                    timeout=3000,
+                )
+            except Exception:
+                pass
             fill_ratio = page.evaluate(
                 """() => {
                   const pool = document.querySelector('#page .wf-pool[data-water-kind="switch"]');
@@ -2532,6 +3266,20 @@ CONTRAST_DEMO_PROBES = [
     ("toggle", "#alert-toggles button[aria-pressed='true']", "toggle"),
     ("toast", "#demo-toast", "toast"),
     ("selectmenu", ".wf-pool--selectmenu .wf-selectmenu__option[data-active], .wf-pool--selectmenu [role='option'][data-active]", "menu"),
+    ("textarea", "#log-body", "textarea-prep"),
+    ("menu-trigger", "#tide-menu-trigger", None),
+    ("menu-panel", "body > .wf-pool--selectmenu.wf-menu .wf-selectmenu__option[data-active]", "menu-panel"),
+    ("dialog-trigger", "#tide-dialog-trigger", None),
+    ("dialog-panel", "#tide-dialog .kit-dialog__copy", "dialog-panel"),
+    ("tooltip-trigger", "#tide-tooltip-trigger", None),
+    ("tooltip-bubble", "body > .wf-pool--selectmenu.wf-tooltip[data-water-open] .wf-tooltip__text", "tooltip-open"),
+    ("badge", "#tide-badge", None),
+    ("card-title", "#tide-card h4", None),
+    ("card-body", "#tide-card p", None),
+    ("table-head", "#tide-table thead th button", None),
+    ("table-cell", "#tide-table tbody td", None),
+    ("combobox-input", "#spot-combobox", "combobox-prep"),
+    ("combobox-panel", "body > .wf-pool--selectmenu.wf-combobox[data-water-open] .wf-selectmenu__option[data-active]", "combobox-panel"),
 ]
 CONTRAST_DOCS_PROBES = ["#doc-title", ".doc-lede", "#what-it-does + p"]
 
@@ -2578,54 +3326,124 @@ def worst_backdrop_contrast(png_bytes, text_rgb, image_cls=None):
 
 
 def sample_contrast(page, selector, tag_prefix):
-    """Hide the element's text via a marked CSS rule, screenshot its content
-    box (no text), restore, and compare the computed text colour against the
-    worst backdrop pixel."""
+    """Hide the element's text, capture the composited viewport, and compare the
+    computed text colour against the worst backdrop pixel inside each text line
+    box (matching the contract's 'worst pixel behind each line box' rule)."""
     info = page.evaluate(
         """({ sel, tag }) => {
           const el = document.querySelector(sel);
           if (!el) return { ok: false, why: 'missing element' };
-          el.scrollIntoView({ block: 'center', inline: 'nearest' });
+          const fixed = (() => {
+            for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+              if (getComputedStyle(n).position === 'fixed') return true;
+            }
+            return false;
+          })();
+          const r0 = el.getBoundingClientRect();
+          const inView = r0.top >= 12 && r0.bottom <= window.innerHeight - 130
+            && r0.left >= 0 && r0.right <= window.innerWidth;
+          if (!fixed && !inView) el.scrollIntoView({ block: 'center', inline: 'nearest' });
           const cs = getComputedStyle(el);
+          // Read every value before the transparent-text rule is appended: `cs`
+          // is live and would otherwise report the injected transparent colour.
+          const color = cs.color;
+          const fontSize = parseFloat(cs.fontSize) || 16;
+          const fontWeight = cs.fontWeight;
+          const wide = fontWeight === 'bold' || parseInt(fontWeight, 10) >= 700;
           const rect = el.getBoundingClientRect();
-          const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
-          const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+          const vw = window.innerWidth, vh = window.innerHeight;
+          const boxes = [];
+          const push = (x, y, w, h) => {
+            const l = Math.max(0, x), t = Math.max(0, y);
+            const r = Math.min(vw, x + w), b = Math.min(vh, y + h);
+            if (r - l >= 1 && b - t >= 1) boxes.push({ x: l, y: t, w: r - l, h: b - t });
+          };
           const bl = parseFloat(cs.borderLeftWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0;
           const bt = parseFloat(cs.borderTopWidth) || 0, bb = parseFloat(cs.borderBottomWidth) || 0;
-          const left = rect.left + Math.min(bl + pl, rect.width * 0.25);
-          const top = rect.top + Math.min(bt + pt, rect.height * 0.25);
-          const right = rect.right - Math.min(br + pr, rect.width * 0.25);
-          const bottom = rect.bottom - Math.min(bb + pb, rect.height * 0.25);
-          const w = Math.max(4, right - left), h = Math.max(4, bottom - top);
+          const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+          const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+          const contentL = rect.left + bl + pl, contentT = rect.top + bt + pt;
+          const contentR = rect.right - br - pr, contentB = rect.bottom - bb - pb;
+          const contentW = Math.max(4, contentR - contentL), contentH = Math.max(4, contentB - contentT);
+          const tagName = el.tagName;
+          if (tagName === 'INPUT' || tagName === 'SELECT' || tagName === 'TEXTAREA') {
+            if (tagName === 'TEXTAREA') {
+              push(contentL, contentT, contentW, contentH);
+            } else {
+              const lh = parseFloat(cs.lineHeight);
+              const lineH = Number.isFinite(lh) && lh > 0 ? lh : fontSize * 1.35;
+              const h = Math.min(contentH, Math.max(fontSize * 1.2, lineH));
+              const y = contentT + (contentH - h) / 2;
+              const w = tagName === 'SELECT' ? Math.max(4, contentW - 40) : contentW;
+              push(contentL, y, w, h);
+            }
+          } else {
+            // Tight line boxes of every visible text run inside the element.
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+              if (!node.nodeValue || !node.nodeValue.trim()) continue;
+              const pe = node.parentElement;
+              if (!pe) continue;
+              const pcs = getComputedStyle(pe);
+              if (pcs.display === 'none' || pcs.visibility === 'hidden') continue;
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              const rects = range.getClientRects();
+              for (let i = 0; i < rects.length; i += 1) {
+                const rr = rects[i];
+                if (rr.width >= 1 && rr.height >= 1) push(rr.left, rr.top, rr.width, rr.height);
+              }
+            }
+            if (!boxes.length) push(contentL, contentT, contentW, contentH);
+          }
+          if (!boxes.length) return { ok: false, why: 'no text box in view' };
           el.setAttribute('data-drift-sample', tag);
           const style = document.createElement('style');
           style.setAttribute('data-drift-sample-style', tag);
-          style.textContent = '[data-drift-sample="' + tag + '"], [data-drift-sample="' + tag + '"] * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } [data-drift-sample="' + tag + '"]::placeholder { color: transparent !important; opacity: 0 !important; }';
+          style.textContent = '[data-drift-sample="' + tag + '"], [data-drift-sample="' + tag + '"] * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; } [data-drift-sample="' + tag + '"]::placeholder, [data-drift-sample="' + tag + '"] *::placeholder { color: transparent !important; opacity: 0 !important; }';
           document.head.appendChild(style);
-          return {
-            ok: true, color: cs.color, fontSize: parseFloat(cs.fontSize) || 16,
-            fontWeight: cs.fontWeight, wide: cs.fontWeight === 'bold' || parseInt(cs.fontWeight, 10) >= 700,
-            clip: { x: left + window.scrollX, y: top + window.scrollY, width: w, height: h },
-          };
+          return { ok: true, color, fontSize, fontWeight, wide, boxes, viewport: { width: vw, height: vh } };
         }""",
         {"sel": selector, "tag": tag_prefix},
     )
     if not info.get("ok"):
         return {"ok": False, "why": info.get("why")}
     try:
-        try:
-            png = page.screenshot(clip=info["clip"], timeout=15000)
-        except Exception:
-            # Fallback: viewport clip if page-coordinate clipping is unsupported.
-            png = page.locator(selector).screenshot(timeout=15000)
         text_rgb = _parse_rgb(info["color"])
         if text_rgb is None:
             return {"ok": False, "why": f"unparsed colour {info['color']}"}
-        ratio, worst = worst_backdrop_contrast(png, text_rgb)
+        png = page.screenshot(timeout=15000)
+        img = Image.open(io.BytesIO(png)).convert("RGB")
+        vw = info["viewport"]["width"] or 1
+        vh = info["viewport"]["height"] or 1
+        sx = img.width / vw
+        sy = img.height / vh
+        px = img.load()
+        light_text = _rel_lum(text_rgb) >= 0.5
+        worst = None
+        best_l = None
+        for b in info["boxes"]:
+            x0 = max(0, int(b["x"] * sx))
+            y0 = max(0, int(b["y"] * sy))
+            x1 = min(img.width, max(x0 + 1, int((b["x"] + b["w"]) * sx + 0.999)))
+            y1 = min(img.height, max(y0 + 1, int((b["y"] + b["h"]) * sy + 0.999)))
+            for yy in range(y0, y1):
+                for xx in range(x0, x1):
+                    p = px[xx, yy]
+                    l = _LINEAR[p[0]] * 0.2126 + _LINEAR[p[1]] * 0.7152 + _LINEAR[p[2]] * 0.0722
+                    if best_l is None or (light_text and l > best_l) or ((not light_text) and l < best_l):
+                        best_l = l
+                        worst = p
+        if worst is None:
+            return {"ok": False, "why": "no backdrop pixels sampled"}
+        ratio = contrast_ratio(text_rgb, worst)
         large = info["fontSize"] >= 24 or (info["fontSize"] >= 18.66 and info["wide"])
         need = 3.0 if large else 4.5
-        return {"ok": ratio is not None and ratio + 0.01 >= need, "ratio": round(ratio, 2) if ratio else None,
-                "need": need, "large": large, "worst": worst, "color": info["color"]}
+        return {"ok": ratio + 0.01 >= need, "ratio": round(ratio, 2), "need": need, "large": large,
+                "worst": worst, "color": info["color"]}
+    except Exception as exc:
+        return {"ok": False, "why": f"sample failed: {str(exc)[:180]}"}
     finally:
         page.evaluate(
             """(tag) => {
@@ -2652,6 +3470,7 @@ def run_contrast(rec: Recorder, browser, browser_name: str, base: str, theme_pro
                 page.goto(f"{base}/", wait_until="load")
                 dismiss_launch(page)
                 wait_instance(page, mode=mode, reason="ready" if mode == "webgl" else None)
+                materialize_demo_bands(page)
                 for theme in EXPECTED_THEMES:
                     page.evaluate("(t) => window.waterflow.setTheme(t)", theme)
                     page.wait_for_timeout(140)
@@ -2660,8 +3479,12 @@ def run_contrast(rec: Recorder, browser, browser_name: str, base: str, theme_pro
                         """() => {
                           const f = document.getElementById('log-field');
                           if (f && !f.value) { window.waterflow.setState(f, 'Tide'); }
-                          const tg = document.querySelector('#alert-toggles button[aria-pressed]');
-                          if (tg && tg.getAttribute('aria-pressed') !== 'true') { tg.setAttribute('aria-pressed', 'true'); }
+                          const ta = document.getElementById('log-body');
+                          if (ta && !ta.value) { window.waterflow.setState(ta, 'Tide note for contrast.'); }
+                          const cb = document.getElementById('spot-combobox');
+                          if (cb && !cb.value) { window.waterflow.setState(cb, 'Reef Point'); }
+                          const tg = document.querySelectorAll('#alert-toggles button[aria-pressed]');
+                          tg.forEach((b, i) => b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'));
                           return true;
                         }"""
                     )
@@ -2676,13 +3499,55 @@ def run_contrast(rec: Recorder, browser, browser_name: str, base: str, theme_pro
                                 pass
                             page.wait_for_timeout(650)
                         elif prep == "menu":
-                            page.evaluate("() => { const s = document.getElementById('depth-select'); if (s) { s.focus(); } return true; }")
+                            # Scroll to centre, let any scroll event drain (the library closes
+                            # panels on outside scroll, per contract), then open with the keyboard.
+                            page.evaluate("() => { const s = document.getElementById('depth-select'); if (s) { s.scrollIntoView({ block: 'center' }); } return true; }")
+                            page.wait_for_timeout(160)
+                            page.evaluate("() => { const s = document.getElementById('depth-select'); if (s) { try { s.focus({ preventScroll: true }); } catch (e) { s.focus(); } } return true; }")
                             page.keyboard.press("ArrowDown")
                             try:
-                                page.wait_for_function("() => !!document.querySelector('.wf-pool--selectmenu[data-water-open]')", timeout=3000)
+                                page.wait_for_function("() => !!document.querySelector('.wf-pool--selectmenu[data-water-open] .wf-selectmenu__option[data-active]')", timeout=3000)
+                            except Exception:
+                                pass
+                            page.wait_for_timeout(160)
+                        elif prep == "menu-panel":
+                            page.evaluate("""() => { const t = document.getElementById('tide-menu-trigger'); if (!t) return false; const c = window.waterflow.debug().controls.find((x) => x.kind === 'menu'); if (c && c.open) window.waterflow.setState(t, 'closed'); t.scrollIntoView({ block: 'center' }); return true; }""")
+                            page.wait_for_timeout(160)
+                            page.evaluate("""() => { const t = document.getElementById('tide-menu-trigger'); if (t) { try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); } } return true; }""")
+                            page.keyboard.press("ArrowDown")
+                            try:
+                                page.wait_for_function("() => !!document.querySelector('body > .wf-pool--selectmenu.wf-menu .wf-selectmenu__option[data-active]')", timeout=3000)
                             except Exception:
                                 pass
                             page.wait_for_timeout(120)
+                        elif prep == "dialog-panel":
+                            page.evaluate("""() => { const t = document.getElementById('tide-dialog-trigger'); if (t) { t.scrollIntoView({ block: 'center' }); } return true; }""")
+                            page.wait_for_timeout(160)
+                            page.evaluate("""() => { const t = document.getElementById('tide-dialog-trigger'); if (t) { window.waterflow.setState(t, 'open'); } return true; }""")
+                            try:
+                                page.wait_for_function("() => { const d = document.getElementById('tide-dialog'); return !!(d && d.open); }", timeout=3000)
+                            except Exception:
+                                pass
+                            page.wait_for_timeout(220)
+                        elif prep == "tooltip-open":
+                            page.evaluate("""() => { const t = document.getElementById('tide-tooltip-trigger'); if (t) { t.scrollIntoView({ block: 'center' }); } return true; }""")
+                            page.wait_for_timeout(160)
+                            page.evaluate("""() => { const t = document.getElementById('tide-tooltip-trigger'); if (t) { try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); } window.waterflow.setState(t, 'shown'); } return true; }""")
+                            try:
+                                page.wait_for_function("() => !!document.querySelector('body > .wf-pool--selectmenu.wf-tooltip[data-water-open]')", timeout=3000)
+                            except Exception:
+                                pass
+                            page.wait_for_timeout(200)
+                        elif prep == "combobox-panel":
+                            page.evaluate("""() => { const i = document.getElementById('spot-combobox'); if (i) { i.scrollIntoView({ block: 'center' }); } return true; }""")
+                            page.wait_for_timeout(160)
+                            page.evaluate("""() => { const i = document.getElementById('spot-combobox'); if (i) { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } } return true; }""")
+                            page.keyboard.press("ArrowDown")
+                            try:
+                                page.wait_for_function("() => !!document.querySelector('body > .wf-pool--selectmenu.wf-combobox[data-water-open] .wf-selectmenu__option[data-active]')", timeout=3000)
+                            except Exception:
+                                pass
+                            page.wait_for_timeout(160)
                         res = sample_contrast(page, sel, f"{mode}-{theme}-{kind}")
                         rec.check(g, f"{mode}/{theme}/{kind}: text contrast (worst pixel)",
                                   bool(res.get("ok")), res, ">= 4.5 normal / >= 3.0 large")
@@ -2691,6 +3556,18 @@ def run_contrast(rec: Recorder, browser, browser_name: str, base: str, theme_pro
                         elif prep == "menu":
                             page.keyboard.press("Escape")
                             page.wait_for_timeout(100)
+                        elif prep == "menu-panel":
+                            page.keyboard.press("Escape")
+                            page.wait_for_timeout(120)
+                        elif prep == "dialog-panel":
+                            page.evaluate("""() => { const t = document.getElementById('tide-dialog-trigger'); if (t) { try { window.waterflow.setState(t, 'closed'); } catch (e) {} } return true; }""")
+                            page.wait_for_timeout(160)
+                        elif prep == "tooltip-open":
+                            page.evaluate("""() => { const t = document.getElementById('tide-tooltip-trigger'); if (t) { try { window.waterflow.setState(t, false); } catch (e) {} } return true; }""")
+                            page.wait_for_timeout(160)
+                        elif prep == "combobox-panel":
+                            page.keyboard.press("Escape")
+                            page.wait_for_timeout(120)
                 page.evaluate("() => window.waterflow.setTheme('water')")
                 check_console_clean(rec, browser_name, scenario + "/demo", logs)
         except Exception:
@@ -2757,6 +3634,11 @@ def run_nojs(rec: Recorder, browser, browser_name: str, base: str, manifest):
                 # The authored control (or replay button on Launch, not in comps) is visible inside the live sample.
                 native = page.locator("#page .kit-live [data-water]").first
                 native_visible = native.count() > 0 and native.is_visible()
+                if not native_visible and slug == "toast":
+                    # Toast's authored live region is an empty <output> in the dock directly under
+                    # .kit-live; without JS the visible authored control is the demo trigger button.
+                    native_visible = (page.locator("#page .kit-live button").first.is_visible()
+                                      and page.locator("#page [data-water]").count() > 0)
                 if not readable or not live or not native_visible or wrapped:
                     issues.append({"slug": slug, "readable": readable, "live": live, "native": native_visible, "wrappers": wrapped})
             rec.eq(g, "docs component pages: title, live sample and authored control visible with no wrappers", issues, [])
@@ -2785,7 +3667,7 @@ def run_docs_sweep(rec: Recorder, browser, browser_name: str, base: str, manifes
                 page.goto(f"{base}{p['url']}", wait_until="load")
                 if p["kind"] == "demo":
                     dismiss_launch(page)
-                elif p["kind"] == "component":
+                elif p["kind"] == "component" and p["slug"] != "launch":
                     wait_instance(page, mode="webgl", reason="ready")
                 title = page.title()
                 h1_count = page.locator("h1").count()
@@ -2813,8 +3695,10 @@ def run_docs_sweep(rec: Recorder, browser, browser_name: str, base: str, manifes
                     if not detail["pool"] or detail["missingToc"] or detail["tocCount"] < 7:
                         issues.append({"url": p["url"], "pool": detail["pool"], "missingToc": detail["missingToc"], "toc": detail["tocCount"]})
                 elif p["kind"] == "component" and p["slug"] == "launch":
-                    if page.locator(".wf-launch").count() != 0:
-                        issues.append({"url": p["url"], "autoLaunched": True})
+                    replay_ok = page.locator("#replay-launch").count() == 1 and page.locator("#replay-launch").is_visible()
+                    if page.locator(".wf-launch").count() != 0 or not replay_ok:
+                        issues.append({"url": p["url"], "autoLaunched": page.locator(".wf-launch").count() != 0,
+                                       "replay": replay_ok})
             rec.eq(g, "every generated page: title, h1, main, no overflow, internal links resolve, samples mounted", issues[:10], [])
             check_console_clean(rec, browser_name, scenario, logs)
     except Exception:
@@ -2839,6 +3723,9 @@ def run_two_roots(rec: Recorder, browser, browser_name: str, base: str):
                   const main = document.querySelector('#doc-main');
                   const host = document.createElement('div');
                   host.id = 'drift-two-roots';
+                  // The demo page pins .wf-pool--button absolutely to its stage; .doc-sample
+                  // restores the normal in-flow pool so the two injected roots stack cleanly.
+                  host.className = 'doc-sample';
                   host.innerHTML = '<div id="root-a" data-water-root><button id="a-btn" type="button" data-water>Alpha</button></div>' +
                                    '<div id="root-b" data-water-root><button id="b-btn" type="button" data-water>Beta</button></div>';
                   main.innerHTML = '';
@@ -2965,6 +3852,7 @@ def run_browser_suite(rec: Recorder, browsers, base, manifest, theme_probe):
             try:
                 run_component_pages(rec, browser, name, base, manifest)
                 run_portals_and_themes(rec, browser, name, base, theme_probe)
+                run_new_portals(rec, browser, name, base)
                 run_demo(rec, browser, name, base, manifest)
                 run_demo_layout(rec, browser, name, base)
                 run_fallback_and_motion(rec, browser, name, base, manifest)

@@ -29,7 +29,7 @@ export const SPILL_MARGIN = Object.freeze({ x: 112, top: 146, bottom: 138 });
 const POOL_UNIFORMS = [
   'uCanvasSize', 'uCenter', 'uQuadMin', 'uQuadSize', 'uPoolSize', 'uGrid',
   'uKind', 'uTime', 'uFlowPhase', 'uCurrent', 'uFill', 'uEnergy', 'uDpr',
-  'uFocus', 'uIndeterminate', 'uZone', 'uAlpha', 'uTint', 'uDeep', 'uBase',
+  'uFocus', 'uFocusY', 'uIndeterminate', 'uZone', 'uAlpha', 'uTint', 'uDeep', 'uBase',
   'uMid', 'uHi', 'uHover', 'uBackdrop', 'uHeight', 'uWindowOrigin', 'uWindowSize',
 ];
 
@@ -84,6 +84,14 @@ const KIND_INDEX = Object.freeze({
   select: 11,
   toggle: 12,
   selectmenu: 13,
+  textarea: 14,
+  menu: 15,
+  dialog: 16,
+  tooltip: 17,
+  badge: 18,
+  card: 19,
+  table: 20,
+  combobox: 21,
 });
 
 function compileShader(gl, type, source) {
@@ -299,6 +307,7 @@ export class WaterRenderer {
     gl.uniform1f(L.uEnergy, pool.energy);
     gl.uniform1f(L.uDpr, this.dpr);
     gl.uniform1f(L.uFocus, pool.focus || 0);
+    gl.uniform1f(L.uFocusY, pool.focusY === undefined ? 0.5 : pool.focusY);
     gl.uniform1f(L.uIndeterminate, pool.indeterminate ? 1 : 0);
     gl.uniform1f(L.uZone, pool.zone || 0);
     gl.uniform1f(L.uAlpha, pool.alpha === undefined ? 1 : pool.alpha);

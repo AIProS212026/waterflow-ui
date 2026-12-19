@@ -212,6 +212,46 @@ body[data-page="demo"] .hero-fact span {
   color: var(--coral);
 }
 
+/* Cross-link from the hero to the Button docs page. It must be positioned
+   (z-index 2) so it paints above the absolutely positioned .hero-paper
+   texture, matching the hero copy and fact lines. */
+body[data-page="demo"] .hero-docs {
+  position: relative;
+  z-index: 2;
+  margin: clamp(8px, 1.8vw, 14px) var(--d-gutter) 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(10px, 2.5vw, 12.5px);
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--d-ink-mono);
+}
+
+body[data-page="demo"] .hero-docs__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -11px 0;
+  padding: 0 2px;
+  border-radius: 4px;
+  color: var(--cobalt);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+body[data-page="demo"] .hero-docs__link:hover {
+  color: var(--ink);
+}
+
+body[data-page="demo"] .hero-docs__link:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 4px;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
 /* A bold ink/cream striped band sits behind the hero water button (same
    diagonal-stripe language as the Refractive Pill mark) so the refraction is
    obvious on first sight instead of bending faint cream dots. It is a real
@@ -605,6 +645,32 @@ body[data-page="demo"] .stage--current .stage__lead {
   font-size: clamp(16px, 4.1vw, 19px);
   line-height: 1.55;
   color: #e6efeb;
+}
+
+body[data-page="demo"] .stage--current .stage__docs-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -10px 0;
+  padding: 0 2px;
+  border-radius: 6px;
+  color: var(--wf-w-accent, var(--aqua));
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+body[data-page="demo"] .stage--current .stage__docs-link:hover {
+  color: #fffdf4;
+}
+
+body[data-page="demo"] .stage--current .stage__docs-link:focus-visible {
+  outline: 3px solid #fffdf4;
+  outline-offset: 3px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 6px var(--ink);
 }
 
 body[data-page="demo"] .current-frame {

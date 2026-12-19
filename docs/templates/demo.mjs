@@ -6,6 +6,12 @@
  * readout and hint) underneath. Navigation is the shared component-built site
  * index (Waterflow Tabs + Select, real links inside the panels) as a full
  * band after the hero — never a side rail. No code blocks, no card grid.
+ *
+ * Every component band is lazy: the authored controls stay plain real HTML in
+ * the document (so they are visible and usable without JavaScript), while
+ * demo.js excludes them from the first Waterflow mount until the band scrolls
+ * into view, then refreshes the same instance. The site index and toast dock
+ * stay eager so the single instance always has something to boot with.
  */
 
 import { siteIndex, themeDock } from './shell.mjs';
@@ -25,6 +31,14 @@ import meterMod from '../pages/meter.mjs';
 import checkboxMod from '../pages/checkbox.mjs';
 import selectMod from '../pages/select.mjs';
 import toggleGroupMod from '../pages/toggle-group.mjs';
+import textareaMod from '../pages/textarea.mjs';
+import menuMod from '../pages/menu.mjs';
+import dialogMod from '../pages/dialog.mjs';
+import tooltipMod from '../pages/tooltip.mjs';
+import badgeMod from '../pages/badge.mjs';
+import cardMod from '../pages/card.mjs';
+import tableMod from '../pages/table.mjs';
+import comboboxMod from '../pages/combobox.mjs';
 
 const MODULES = {
   button: buttonMod,
@@ -40,6 +54,14 @@ const MODULES = {
   checkbox: checkboxMod,
   select: selectMod,
   'toggle-group': toggleGroupMod,
+  textarea: textareaMod,
+  menu: menuMod,
+  dialog: dialogMod,
+  tooltip: tooltipMod,
+  badge: badgeMod,
+  card: cardMod,
+  table: tableMod,
+  combobox: comboboxMod,
 };
 
 const cssKind = (slug) => (slug === 'toggle-group' ? 'toggle' : slug);
@@ -68,9 +90,25 @@ const INTROS = {
     'A native single-select. The pool level follows the chosen depth band, with a ripple across the water when the choice changes — and its options open in a water listbox below the trigger.',
   'toggle-group':
     'Pressed-state buttons in a group. Any number can be on, and each press raises the pool a step and settles a lens under the button.',
+  textarea:
+    'A real textarea that counts its wrapped lines. Type a paragraph, press Enter or let it soft-wrap — the pool rises toward the visible rows while the caret lens follows every line.',
+  menu:
+    'A real trigger button and a real role="menu" list. Open it to pour the water menu below the trigger; arrows, type-ahead and Escape drive real menuitem rows.',
+  dialog:
+    'A trigger that opens a native modal dialog as a themed water panel. The trigger pool fills while the top-layer dialog holds the page inert.',
+  tooltip:
+    'A focusable trigger with a short description. Hover, focus or tap to raise the water bubble; Escape, blur or scroll lets it settle away.',
+  badge:
+    'A level-settled label in a small water pill. Cycle the level through low, mid and high and watch the water find its mark.',
+  card:
+    'A display-only reading panel floating in a 44% pool. Headings, paragraphs and a link keep their real semantics.',
+  table:
+    'A real table in a focusable scroller. Press a header button to sort the rows ascending or descending — aria-sort, the arrow glyph and the readout follow.',
+  combobox:
+    'A text input backed by a datalist. Type to filter the water listbox, arrow through options, Enter to commit — or leave your own free text in the field.',
 };
 
-/** Full-width bands 03–13, in document order (one control each). */
+/** Full-width bands 03–21, in document order (one control each). */
 const POOLS = [
   { slug: 'switch', kind: 'switch', num: '03', label: 'SWITCH', labelledby: 'switch-label', titleId: 'kit-switch-title', ink: false },
   { slug: 'tabs', kind: 'tabs', num: '04', label: 'TABS', labelledby: 'kit-tabs-title', titleId: 'kit-tabs-title', ink: true },
@@ -83,6 +121,14 @@ const POOLS = [
   { slug: 'checkbox', kind: 'checkbox', num: '11', label: 'CHECKBOX', labelledby: 'checkbox-card-title', titleId: 'checkbox-card-title', ink: false },
   { slug: 'select', kind: 'select', num: '12', label: 'SELECT', labelledby: 'select-card-title', titleId: 'select-card-title', ink: true },
   { slug: 'toggle-group', kind: 'toggle', num: '13', label: 'TOGGLE GROUP', labelledby: 'toggle-card-title', titleId: 'toggle-card-title', ink: false },
+  { slug: 'textarea', kind: 'textarea', num: '14', label: 'TEXTAREA', labelledby: 'textarea-label', titleId: 'textarea-card-title', ink: true },
+  { slug: 'menu', kind: 'menu', num: '15', label: 'MENU', labelledby: 'menu-card-title', titleId: 'menu-card-title', ink: false },
+  { slug: 'dialog', kind: 'dialog', num: '16', label: 'DIALOG', labelledby: 'dialog-card-title', titleId: 'dialog-card-title', ink: true },
+  { slug: 'tooltip', kind: 'tooltip', num: '17', label: 'TOOLTIP', labelledby: 'tooltip-card-title', titleId: 'tooltip-card-title', ink: false },
+  { slug: 'badge', kind: 'badge', num: '18', label: 'BADGE', labelledby: 'badge-card-title', titleId: 'badge-card-title', ink: true },
+  { slug: 'card', kind: 'card', num: '19', label: 'CARD', labelledby: 'card-card-title', titleId: 'card-card-title', ink: false },
+  { slug: 'table', kind: 'table', num: '20', label: 'TABLE', labelledby: 'table-card-title', titleId: 'table-card-title', ink: true },
+  { slug: 'combobox', kind: 'combobox', num: '21', label: 'COMBOBOX', labelledby: 'combobox-label', titleId: 'combobox-card-title', ink: false },
 ];
 
 /**
@@ -118,7 +164,7 @@ function kitSection(cfg) {
   return `  <!-- ============================================================
        STAGE ${cfg.num} — ${cfg.label} (one full-width band)
        ============================================================ -->
-  <section class="${cls}" id="pool-${cfg.slug}" aria-labelledby="${cfg.titleId}">
+  <section class="${cls}" id="pool-${cfg.slug}" aria-labelledby="${cfg.titleId}" data-water-band="lazy" data-lazy>
     <div class="stage__inner">
       <p class="kit-eyebrow" aria-hidden="true">${cfg.num} / ${cfg.label}</p>
       <div class="kit-card kit-card--${cssKind(cfg.slug)}" aria-labelledby="${cfg.labelledby}">
@@ -131,11 +177,11 @@ ${indent(live, 10)}
 }
 
 export function renderDemo() {
-  return `<main class="page" id="page" tabindex="-1">
+  return `<main class="page" id="page" tabindex="-1" data-water-root>
   <!-- ============================================================
        STAGE 01 — WATER BUTTON (first screen: headline, copy, one pool)
        ============================================================ -->
-  <section class="stage stage--hero" id="pool-button" aria-labelledby="hero-title">
+  <section class="stage stage--hero" id="pool-button" aria-labelledby="hero-title" data-water-band="lazy" data-lazy>
     <div class="hero-frame">
 ${HERO_FRAME_INNER}    </div>
   </section>
@@ -149,7 +195,7 @@ ${HERO_FRAME_INNER}    </div>
        ============================================================ -->
   <section class="stage stage--index" id="site-index" aria-labelledby="site-index-title">
     <div class="stage__inner">
-      <p class="kit-eyebrow" aria-hidden="true">SITE INDEX · NINETEEN PAGES</p>
+      <p class="kit-eyebrow" aria-hidden="true">SITE INDEX · TWENTY-SEVEN PAGES</p>
       <h2 class="kit-title" id="site-index-title">Find your way</h2>
       <p class="kit-intro">Switch the tabs to browse every page as real links, or use the jump list to go straight there. The same index sits in the docs sidebar and phone drawer.</p>
       <nav class="site-index-nav" aria-label="Site index">
@@ -165,7 +211,7 @@ ${indent(siteIndex({ prefix: 'site', currentHref: '/', live: true, context: 'dem
     <div class="stage__inner">
       <p class="intro-eyebrow" aria-hidden="true">DOCUMENTATION · A NOTE ON THE MATERIAL</p>
       <h2 class="intro-title" id="intro-title">The material is water.</h2>
-      <p class="intro-lead">A small component library where water is the interface material: thirteen real, accessible HTML controls sit in shallow pools that bend a live snapshot of the page, and a launch screen drains to reveal it. The site index above is built from the library's own Tabs and Select — with real links inside.</p>
+      <p class="intro-lead">A small component library where water is the interface material: twenty-one real, accessible HTML controls sit in shallow pools that bend a live snapshot of the page, and a launch screen drains to reveal it. The site index above is built from the library's own Tabs and Select — with real links inside.</p>
       <ul class="intro-points">
         <li><strong>Real controls.</strong> Native HTML, keys, screen readers.</li>
         <li><strong>Never stuck.</strong> CSS still water without WebGL2.</li>
@@ -178,7 +224,7 @@ ${indent(siteIndex({ prefix: 'site', currentHref: '/', live: true, context: 'dem
   <!-- ============================================================
        STAGE 04 — WATER SLIDER
        ============================================================ -->
-  <section class="stage stage--current" id="current" aria-labelledby="current-title">
+  <section class="stage stage--current" id="current" aria-labelledby="current-title" data-water-band="lazy" data-lazy>
     <div class="stage__inner">
       <p class="current-eyebrow" aria-hidden="true">02 / SLIDER — A CHANNEL WITH A CURRENT</p>
       <h2 class="current-title" id="current-title" aria-label="Ride the current">
@@ -186,7 +232,7 @@ ${indent(siteIndex({ prefix: 'site', currentHref: '/', live: true, context: 'dem
         <span class="current-title__big" aria-hidden="true">CURRENT</span>
         ${anchorHandle('current', 'Slider', 'kit-anchor--headline')}
       </h2>
-      <p class="stage__lead">A native range input lying in a shallow channel. Drag the thumb, tap the track or swipe across the water — the readout below follows the tide from slack to rip.</p>
+      <p class="stage__lead">A native range input lying in a shallow channel. Drag the thumb, tap the track or swipe across the water — the readout below follows the tide from slack to rip. <a class="stage__docs-link" href="/docs/slider/">Slider page →</a></p>
       <div class="current-frame">
 ${CURRENT_FRAME_INNER}      </div>
     </div>
@@ -195,14 +241,14 @@ ${CURRENT_FRAME_INNER}      </div>
 ${POOLS.map(kitSection).join('\n\n')}
 
   <!-- ============================================================
-       STAGE 16 — THE LAUNCH SCREEN
+       STAGE 24 — THE LAUNCH SCREEN
        The welcome screen is part of the library: Waterflow.launch()
        runs it on load (demo.js) with the library's own Button component
        as its start control, and the button below runs it again.
        ============================================================ -->
   <section class="stage stage--launch" id="launch" aria-labelledby="launch-stage-title">
     <div class="stage__inner">
-      <p class="kit-eyebrow" aria-hidden="true">14 / THE LAUNCH SCREEN</p>
+      <p class="kit-eyebrow" aria-hidden="true">22 / THE LAUNCH SCREEN</p>
       <h2 class="kit-title" id="launch-stage-title">Drain to reveal${anchorHandle('launch', 'Launch')}</h2>
       <p class="kit-intro">The welcome screen you just passed through is part of the library: one call, the library's own Button component over a sheet of water that tears into uneven fingers and falls off the bottom edge.</p>
       <div class="launch-replay-row">
@@ -215,8 +261,8 @@ ${POOLS.map(kitSection).join('\n\n')}
 
   <footer class="colophon">
     <div class="colophon__brand">Waterflow<sup>°</sup></div>
-    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. Fifteen pools on this page — the thirteen controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
-    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Launch</div>
+    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. Twenty-three pools on this page — the twenty-one controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
+    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Textarea<br />Menu · Dialog · Tooltip<br />Badge · Card · Table<br />Combobox · Launch</div>
   </footer>
 
   <div class="toast-dock" data-water-ui>

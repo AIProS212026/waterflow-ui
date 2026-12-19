@@ -9,13 +9,13 @@
 export const SITE = {
   name: 'Waterflow UI',
   url: 'https://waterflowui.loc.cc',
-  version: '0.1.0',
+  version: '0.1.1',
   tagline: 'Water as interface material',
   credit: { label: 'LiquidGlass', href: 'https://liquidglass.onemorethink.dev/' },
   license: 'MIT',
 };
 
-/** The thirteen controls, in documentation order (numbers 01–13). */
+/** The twenty-one controls, in documentation order (numbers 01–21). */
 export const COMPONENTS = [
   {
     slug: 'button',
@@ -95,17 +95,65 @@ export const COMPONENTS = [
     name: 'Toggle group',
     summary: 'A group of aria-pressed buttons that each raise the pool a step when pressed.',
   },
+  {
+    slug: 'textarea',
+    num: '14',
+    name: 'Textarea',
+    summary: 'A real textarea whose pool rises with its wrapped lines while a lens tracks the caret across lines and scrolling.',
+  },
+  {
+    slug: 'menu',
+    num: '15',
+    name: 'Menu',
+    summary: 'A real trigger button whose authored menu list opens in a portalled water menu with full keyboard support.',
+  },
+  {
+    slug: 'dialog',
+    num: '16',
+    name: 'Dialog',
+    summary: 'A trigger button that opens a native modal dialog as a themed CSS-water panel, with backdrop, Escape and close-button handling.',
+  },
+  {
+    slug: 'tooltip',
+    num: '17',
+    name: 'Tooltip',
+    summary: 'A focusable trigger whose short description appears in a portalled water bubble on hover, focus or tap.',
+  },
+  {
+    slug: 'badge',
+    num: '18',
+    name: 'Badge',
+    summary: 'A small level-settled label in a water pill — low, mid or high sets the pool between 32% and 84%.',
+  },
+  {
+    slug: 'card',
+    num: '19',
+    name: 'Card',
+    summary: 'A display-only rounded reading panel floating in a 44% pool, keeping real headings, paragraphs and links.',
+  },
+  {
+    slug: 'table',
+    num: '20',
+    name: 'Table',
+    summary: 'A real table in a focusable horizontal scroller whose header buttons sort rows stably with aria-sort and announcements.',
+  },
+  {
+    slug: 'combobox',
+    num: '21',
+    name: 'Combobox',
+    summary: 'A real text input backed by a datalist whose suggestions open in a filterable portalled water listbox, with free text allowed.',
+  },
 ];
 
-/** The launch screen — page 14, documented beside the components. */
+/** The launch screen — page 22, documented beside the components. */
 export const LAUNCH = {
   slug: 'launch',
-  num: '14',
+  num: '22',
   name: 'Launch',
   summary: 'A full-viewport water launch screen — the Button spills for 500 ms before melting — that drains in uneven fingers to reveal the page.',
 };
 
-/** Components 01–14 in pager order. */
+/** Components 01–22 in pager order. */
 export const COMPONENT_PAGES = [...COMPONENTS, LAUNCH];
 
 /** The four guide pages (Getting started is /docs/). */
@@ -144,7 +192,7 @@ export const slugOfKind = (kind) => (kind === 'toggle' ? 'toggle-group' : kind);
 export const componentHref = (slug) => `/docs/${slug}/`;
 export const pageUrl = (slug) => (slug === 'getting-started' ? '/docs/' : `/docs/${slug}/`);
 
-/** Sidebar: 19 links in three groups. */
+/** Sidebar: 27 links in three groups. */
 export const SIDEBAR = [
   {
     title: 'Demo',

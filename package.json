@@ -1,7 +1,7 @@
 {
   "name": "waterflow-ui",
   "version": "0.1.1",
-  "description": "Zero-dependency water-surface UI components: button, slider, switch, tabs, progress, toast, field, radios, disclosure, meter, checkbox, select and toggle group as real accessible controls whose pools refract a snapshot of the page behind them (WebGL2, with a CSS still-water fallback, eight juice-and-water themes, ESM + plain script builds).",
+  "description": "Zero-dependency water-surface UI components: button, slider, switch, tabs, progress, toast, field, radios, disclosure, meter, checkbox, select, toggle group, textarea, menu, dialog, tooltip, badge, card, table and combobox as real accessible controls whose pools refract a snapshot of the page behind them (WebGL2, with a CSS still-water fallback, eight juice-and-water themes, ESM + plain script builds).",
   "type": "module",
   "homepage": "https://waterflowui.loc.cc",
   "repository": {
@@ -52,6 +52,7 @@
     "check:site": "node scripts/build-docs.mjs --check",
     "verify:package": "node scripts/verify-package.mjs",
     "test": "python tests/verify_final.py all",
+    "test:contract": "python tests/verify_style_contract.py",
     "prepack": "node scripts/build.mjs"
   },
   "keywords": [
@@ -71,6 +72,14 @@
     "checkbox",
     "select",
     "toggle-group",
+    "textarea",
+    "menu",
+    "dialog",
+    "tooltip",
+    "badge",
+    "card",
+    "table",
+    "combobox",
     "refraction",
     "component",
     "zero-dependency"

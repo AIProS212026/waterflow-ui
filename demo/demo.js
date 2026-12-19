@@ -67,6 +67,28 @@ const selectReadoutEl = document.getElementById('select-readout');
 const togglesEl = document.getElementById('alert-toggles');
 const toggleReadoutEl = document.getElementById('toggle-readout');
 
+const textareaEl = document.getElementById('log-body');
+const textareaReadoutEl = document.getElementById('textarea-readout');
+
+const menuTriggerEl = document.getElementById('tide-menu-trigger');
+const menuReadoutEl = document.getElementById('menu-readout');
+
+const dialogTriggerEl = document.getElementById('tide-dialog-trigger');
+const dialogReadoutEl = document.getElementById('dialog-readout');
+
+const tooltipTriggerEl = document.getElementById('tide-tooltip-trigger');
+const tooltipReadoutEl = document.getElementById('tooltip-readout');
+
+const badgeEl = document.getElementById('tide-badge');
+const badgeReadoutEl = document.getElementById('badge-readout');
+const badgeButtonEl = document.getElementById('badge-button');
+
+const tableEl = document.getElementById('tide-table');
+const tableReadoutEl = document.getElementById('table-readout');
+
+const comboboxEl = document.getElementById('spot-combobox');
+const comboboxReadoutEl = document.getElementById('combobox-readout');
+
 const themeDockEl = document.getElementById('theme-dock');
 const themeButtons = themeDockEl ? Array.from(themeDockEl.querySelectorAll('[data-theme]')) : [];
 
@@ -257,6 +279,98 @@ function renderToggleReadout(detail) {
     : `NONE · 0 OF ${total}`;
 }
 
+function renderTextareaReadout(detail) {
+  if (!textareaReadoutEl || !textareaEl) return;
+  const value = String(textareaEl.value || '');
+  const length = detail && typeof detail.length === 'number' ? detail.length : value.length;
+  const lines =
+    detail && typeof detail.lines === 'number'
+      ? detail.lines
+      : value
+        ? value.split(/\r?\n|\r/).length
+        : 0;
+  const percent = detail && typeof detail.percent === 'number' ? detail.percent : 0.2;
+  textareaReadoutEl.textContent = length > 0
+    ? `${length} ${length === 1 ? 'CHAR' : 'CHARS'} · ${lines} ${lines === 1 ? 'LINE' : 'LINES'} · ${Math.round(percent * 100)}%`
+    : 'EMPTY · 0 LINES · 20%';
+}
+
+function renderMenuReadout(detail) {
+  if (!menuReadoutEl) return;
+  const open = !!(detail && detail.open);
+  menuReadoutEl.textContent = open ? 'OPEN · 88% · ARROWS MOVE' : 'CLOSED · 34% · NO ACTIVE ROW';
+}
+
+function renderDialogReadout(detail) {
+  if (!dialogReadoutEl) return;
+  const open = !!(detail && detail.open);
+  dialogReadoutEl.textContent = open ? 'OPEN · 90% · MODAL' : 'CLOSED · 42%';
+}
+
+function renderTooltipReadout(detail) {
+  if (!tooltipReadoutEl) return;
+  const shown = !!(detail && (detail.open || detail.state === 'shown'));
+  tooltipReadoutEl.textContent = shown ? 'SHOWN · 48% · BUBBLE 62%' : 'HIDDEN · 48%';
+}
+
+const BADGE_PERCENT = { low: 0.32, mid: 0.56, high: 0.84 };
+
+function renderBadgeReadout(detail) {
+  if (!badgeReadoutEl || !badgeEl) return;
+  const level =
+    detail && typeof detail.level === 'string'
+      ? detail.level
+      : badgeEl.getAttribute('data-water-level') || 'mid';
+  const percent = detail && typeof detail.percent === 'number' ? detail.percent : BADGE_PERCENT[level] || 0.56;
+  badgeReadoutEl.textContent = `${level.toUpperCase()} · ${Math.round(percent * 100)}% · LEVEL SETTABLE`;
+}
+
+function renderTableReadout(detail) {
+  if (!tableReadoutEl) return;
+  if (!detail) {
+    const rows = tableEl && tableEl.tBodies[0] ? tableEl.tBodies[0].rows.length : 0;
+    tableReadoutEl.textContent = `${rows} ROWS · NOT SORTED`;
+    return;
+  }
+  const rows = typeof detail.rows === 'number' ? detail.rows : 0;
+  const column = String(detail.column || '').toUpperCase();
+  const direction = String(detail.direction || '').toUpperCase();
+  tableReadoutEl.textContent = `${rows} ROWS · ${column} · ${direction}`;
+}
+
+function renderComboboxReadout(detail) {
+  if (!comboboxReadoutEl || !comboboxEl) return;
+  if (detail && detail.state === 'selected' && typeof detail.label === 'string') {
+    comboboxReadoutEl.textContent = `${detail.label.toUpperCase()} · SELECTED`;
+    return;
+  }
+  const options = document.querySelectorAll('#tide-spots option').length;
+  const value = String(comboboxEl.value || '');
+  const length = detail && typeof detail.length === 'number' ? detail.length : value.length;
+  if (!length) {
+    comboboxReadoutEl.textContent = `EMPTY · ${options} OPTIONS · 24%`;
+    return;
+  }
+  const percent = detail && typeof detail.percent === 'number' ? detail.percent : 0.24;
+  comboboxReadoutEl.textContent = `${length} ${length === 1 ? 'CHAR' : 'CHARS'} · FILL ${Math.round(percent * 100)}%`;
+}
+
+/* --------------------------------------------------------------------------
+   Lazy demo bands — on the demo page every component band starts deferred:
+   its authored controls stay plain real HTML (visible and usable without
+   JavaScript) but are excluded from the first Waterflow mount by the
+   selector below. When a band scrolls into view the defer marker is removed
+   and the same instance refreshes, mounting just those controls. The site
+   index and toast dock are never deferred, so the instance always boots.
+   -------------------------------------------------------------------------- */
+
+const lazyBands = pageKind === 'demo' && pageEl
+  ? Array.from(pageEl.querySelectorAll('[data-water-band="lazy"]'))
+  : [];
+for (const band of lazyBands) {
+  for (const el of band.querySelectorAll('[data-water]')) el.setAttribute('data-water-defer', '');
+}
+
 /* --------------------------------------------------------------------------
    Water instance — mounted only where the page actually has a live sample.
    Guide pages have no [data-water] controls and never call init().
@@ -266,11 +380,43 @@ const hasWater = !!(pageEl && pageEl.querySelector('[data-water]'));
 const instance = hasWater
   ? Waterflow.init({
       root: '#page',
+      selector: '[data-water]:not([data-water-defer])',
       onModeChange: renderStatus,
     })
   : null;
 
 window.waterflow = instance;
+
+function materializeBand(band) {
+  if (!band || band.dataset.waterBand === 'mounted') return false;
+  let enabled = 0;
+  for (const el of band.querySelectorAll('[data-water-defer]')) {
+    el.removeAttribute('data-water-defer');
+    enabled += 1;
+  }
+  band.dataset.waterBand = 'mounted';
+  band.removeAttribute('data-lazy');
+  if (enabled && instance) void instance.refresh();
+  return enabled > 0;
+}
+
+if (lazyBands.length) {
+  if (typeof IntersectionObserver === 'function') {
+    const bandObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          bandObserver.unobserve(entry.target);
+          materializeBand(entry.target);
+        }
+      },
+      { rootMargin: '96px 0px' }
+    );
+    for (const band of lazyBands) bandObserver.observe(band);
+  } else {
+    for (const band of lazyBands) materializeBand(band);
+  }
+}
 
 /* --------------------------------------------------------------------------
    Site index — the shared navigation (Tabs + Select with real links).
@@ -763,4 +909,60 @@ if (selectEl) {
 if (togglesEl) {
   renderToggleReadout();
   togglesEl.addEventListener('waterflow:state', (event) => renderToggleReadout(event.detail));
+}
+
+if (textareaEl) {
+  renderTextareaReadout();
+  textareaEl.addEventListener('waterflow:input', (event) => renderTextareaReadout(event.detail));
+}
+
+if (menuTriggerEl) {
+  renderMenuReadout({ open: false });
+  menuTriggerEl.addEventListener('waterflow:state', (event) => renderMenuReadout(event.detail));
+}
+
+if (dialogTriggerEl) {
+  renderDialogReadout({ open: false });
+  dialogTriggerEl.addEventListener('waterflow:state', (event) => renderDialogReadout(event.detail));
+}
+
+if (tooltipTriggerEl) {
+  renderTooltipReadout({ open: false });
+  tooltipTriggerEl.addEventListener('waterflow:state', (event) => renderTooltipReadout(event.detail));
+}
+
+if (badgeEl) {
+  const badgeLevels = ['low', 'mid', 'high'];
+  renderBadgeReadout();
+  badgeEl.addEventListener('waterflow:state', (event) => renderBadgeReadout(event.detail));
+  if (badgeButtonEl) {
+    badgeButtonEl.addEventListener('click', () => {
+      const current = badgeEl.getAttribute('data-water-level') || 'mid';
+      const next = badgeLevels[(badgeLevels.indexOf(current) + 1) % badgeLevels.length];
+      let applied = false;
+      if (instance) {
+        try {
+          instance.setState(badgeEl, next);
+          applied = true;
+        } catch (err) {
+          applied = false;
+        }
+      }
+      if (!applied) {
+        badgeEl.setAttribute('data-water-level', next);
+        renderBadgeReadout();
+      }
+    });
+  }
+}
+
+if (tableEl) {
+  renderTableReadout();
+  tableEl.addEventListener('waterflow:sort', (event) => renderTableReadout(event.detail));
+}
+
+if (comboboxEl) {
+  renderComboboxReadout();
+  comboboxEl.addEventListener('waterflow:input', (event) => renderComboboxReadout(event.detail));
+  comboboxEl.addEventListener('waterflow:state', (event) => renderComboboxReadout(event.detail));
 }

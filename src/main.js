@@ -745,7 +745,7 @@ boot();
 
 /* Debug / verification surface (read-only; no app logic depends on it). */
 window.Waterflow = {
-  version: '0.1.0',
+  version: '0.1.1',
   debug() {
     const b = state.button;
     const sl = state.slider;

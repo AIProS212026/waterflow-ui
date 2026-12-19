@@ -15,7 +15,15 @@ export type WaterControlKind =
   | 'meter'
   | 'checkbox'
   | 'select'
-  | 'toggle';
+  | 'toggle'
+  | 'textarea'
+  | 'menu'
+  | 'dialog'
+  | 'tooltip'
+  | 'badge'
+  | 'card'
+  | 'table'
+  | 'combobox';
 export type WaterButtonState = 'idle' | 'loading' | 'success';
 export type WaterToastState = 'shown' | 'hidden';
 export type WaterDisclosureState = 'open' | 'closed';
@@ -23,6 +31,10 @@ export type WaterMeterZone = 'optimum' | 'suboptimum' | 'poor';
 export type WaterFieldState = 'empty' | 'filled' | 'invalid';
 export type WaterCheckboxState = 'off' | 'mixed' | 'on';
 export type WaterToggleState = 'on' | 'off';
+export type WaterBadgeLevel = 'low' | 'mid' | 'high';
+export type WaterMenuState = 'open' | 'closed';
+export type WaterTooltipState = 'shown' | 'hidden';
+export type WaterSortDirection = 'ascending' | 'descending';
 export type WaterMode = 'webgl' | 'css';
 export type WaterThemePreset = 'water' | 'orange' | 'grape' | 'apple' | 'berry' | 'matcha' | 'rose' | 'midnight';
 /** A preset name, a hex colour ("#ff7a00"), or a token object. */
@@ -147,6 +159,8 @@ export interface WaterflowPoolDebug {
   flowPhase: number;
   time: number;
   focus: number;
+  /** Vertical focus position in pool uv, 0..1 (0.5 for centred pools). */
+  focusY: number;
   /** Button hover lens strength, 0..1 (0 for other kinds). */
   hover: number;
   /** Button hover pointer position in pool uv, 0..1. */
@@ -182,6 +196,11 @@ export interface WaterflowControlDebug {
     | WaterFieldState
     | WaterDisclosureState
     | WaterMeterZone
+    | WaterMenuState
+    | WaterTooltipState
+    | WaterBadgeLevel
+    | 'ready'
+    | 'sorted'
     | null;
   /** button */
   progress?: number;
@@ -220,6 +239,35 @@ export interface WaterflowControlDebug {
   /** toggle group */
   pressed?: string[];
   count?: number;
+  /** menu, dialog, tooltip, combobox */
+  open?: boolean;
+  /** menu, combobox */
+  activeIndex?: number;
+  /** menu */
+  items?: number;
+  /** dialog */
+  dialogId?: string | null;
+  /** tooltip */
+  source?: string | null;
+  bubbleId?: string | null;
+  /** badge */
+  level?: WaterBadgeLevel;
+  /** textarea, combobox */
+  invalid?: boolean;
+  /** textarea */
+  lines?: number;
+  wrappedLines?: number;
+  visibleRows?: number;
+  caretX?: number;
+  caretY?: number;
+  /** table */
+  rows?: number;
+  headers?: number;
+  activeRow?: number;
+  sortColumn?: string | null;
+  sortDirection?: WaterSortDirection | null;
+  /** combobox: options currently shown, total options available */
+  total?: number;
 }
 
 export interface WaterflowDebug {
@@ -275,9 +323,26 @@ export interface WaterflowDebug {
 }
 
 export interface WaterflowStateEventDetail {
-  state: WaterButtonState | 'selected' | 'on' | 'off' | 'mixed' | WaterToastState | WaterDisclosureState;
+  state:
+    | WaterButtonState
+    | 'selected'
+    | 'on'
+    | 'off'
+    | 'mixed'
+    | WaterToastState
+    | WaterDisclosureState
+    | WaterMenuState
+    | WaterTooltipState
+    | WaterBadgeLevel;
   progress?: number;
   index?: number;
+  /** menu, dialog, tooltip */
+  open?: boolean;
+  /** menu, dialog, tooltip: trigger | api | escape | backdrop | close-button | native | resize | outside | blur | pointer */
+  source?: string;
+  /** badge */
+  level?: WaterBadgeLevel;
+  percent?: number;
   tabId?: string | null;
   panelId?: string | null;
   checked?: boolean;
@@ -296,6 +361,13 @@ export interface WaterflowStateEventDetail {
   active?: boolean;
   pressed?: string[];
   count?: number;
+}
+
+export interface WaterflowSortEventDetail {
+  column: string;
+  index: number;
+  direction: WaterSortDirection;
+  rows: number;
 }
 
 export interface WaterflowInputEventDetail {
@@ -350,10 +422,13 @@ export interface WaterflowInstance {
    * progress number or `null` (indeterminate); toast `'shown' | 'hidden'`;
    * field string; radios index/value/id/element; disclosure boolean or `'open' | 'closed'`;
    * meter number; checkbox boolean or `'mixed'`; select index/value/label/id/element;
-   * toggle group array of values, boolean (all / none), or one value/index/id/button.
+   * toggle group array of values, boolean (all / none), or one value/index/id/button;
+   * textarea string; menu and dialog boolean or `'open' | 'closed'`; tooltip boolean or
+   * `'shown' | 'hidden'`; badge `'low' | 'mid' | 'high'`; combobox string. Card and table
+   * have no state and throw.
    */
   setState(target: Element | string, state: WaterStateValue): WaterflowInstance;
-  /** Read a control's state: button/string, switch boolean, tabs index, progress value/null, toast string, field string, radios value/null, disclosure boolean, meter number, checkbox boolean or 'mixed', select value/null, toggle group array of pressed values. */
+  /** Read a control's state: button/string, switch boolean, tabs index, progress value/null, toast string, field string, radios value/null, disclosure boolean, meter number, checkbox boolean or 'mixed', select value/null, toggle group array of pressed values, textarea string, menu boolean, dialog boolean, tooltip 'shown' | 'hidden', badge level, combobox string. Card and table throw. */
   getState(target: Element | string): WaterButtonState | WaterToastState | boolean | number | string | string[] | null;
   /**
    * Show a toast with a message (announced by its live region). Optional

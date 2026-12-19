@@ -1,12 +1,12 @@
 # Waterflow UI style contract
 
-**Status:** working contract for the shipped baseline (`waterflow-ui@0.1.0`) and the gate every future batch must pass.
-**Scope:** the thirteen shipped controls (Button, Slider, Switch, Tabs, Progress, Toast, Field, Radios, Disclosure, Meter, Checkbox, Select, Toggle group) and the Launch screen, plus the rules new components must inherit.
+**Status:** working contract for the shipped tree (`waterflow-ui@0.1.1`): the thirteen baseline controls plus Batch 1's eight (Textarea, Menu, Dialog, Tooltip, Badge, Card, Table, Combobox, kinds 14–21), and the gate every future batch must pass.
+**Scope:** the twenty-one shipped controls (Button, Slider, Switch, Tabs, Progress, Toast, Field, Radios, Disclosure, Meter, Checkbox, Select, Toggle group, Textarea, Menu, Dialog, Tooltip, Badge, Card, Table, Combobox) and the Launch screen, plus the rules new components must inherit. Kinds 0–13 are the shipped baseline; the §12 batch-1 plan was implemented in kind indices 14–21 with lazy demo mounting (§9.4) and the drift script (§11).
 **Relationship to `docs/roadmap.md`:** the roadmap is the build plan. It is not evidence that a component is shipped. A component counts as shipped only when every required layer exists in the same tree and the browser suite has recorded evidence for it.
 
 Normative words (**MUST**, **SHOULD**, **MAY**) are deliberate requirements for new work unless an owner-frozen decision says otherwise.
 
-**Audit basis.** This contract was derived from the current 13-kind source and docs tree. The last saved full browser report, `verification/final/report.json`, was generated `2026-12-18T07:45:22Z` (3788 passed, 0 failed, 4 skipped, 66 sections, 2720.6 s) and predates concurrent cleanup/rebuild work; it is cited as the last recorded baseline, not as a fresh pass of the current tree. No browser tests or screenshots were produced for this read-only round.
+**Audit basis.** This contract was derived from the shipped 21-kind source and docs tree (the 13 baseline controls plus Batch 1's eight, kinds 14–21). The last saved full browser report, `verification/final/report.json`, was generated `2026-12-19T00:36:18Z` from a full `python tests/verify_final.py all` run on this tree: **4162 passed, 0 failed, 4 skipped, 66 sections, 3074.6 s**. The drift suite `tests/verify_style_contract.py` ran on the same built tree at `2026-12-19T00:49:10Z`: **3969 checks · 3969 passed · 0 failed · 0 skipped**. Batch 1 was checked with 32 screenshots at 390 and 1280 px in Water and Apple; no deployment, npm publish or package version change was made.
 
 ---
 
@@ -27,7 +27,7 @@ When two files disagree, the contract follows this order:
 
 ## 2. Shipped baseline
 
-### 2.1 Controls (pages 01–13)
+### 2.1 Controls (pages 01–21)
 
 | Page | Slug | Kind id | Real element and detection (after `[data-water]`) | Pool wrapper |
 |---|---|---|---|---|
@@ -44,12 +44,20 @@ When two files disagree, the contract follows this order:
 | 11 | `checkbox` | `checkbox` | `<input type="checkbox" data-water="checkbox">` | `.wf-pool--checkbox` |
 | 12 | `select` | `select` | single `<select>` (not `multiple`, `size` ≤ 1) | `.wf-pool--select` + lazy portal `.wf-pool--selectmenu` |
 | 13 | `toggle-group` | `toggle` | `[role="group"]` containing `button[aria-pressed]` | `.wf-pool--toggle` |
+| 14 | `textarea` | `textarea` | `<textarea data-water="textarea">`; plain `<textarea data-water>` stays Field | `.wf-pool--textarea` |
+| 15 | `menu` | `menu` | `<button data-water="menu">` + real `role="menu"` source list | `.wf-pool--menu` + portal `.wf-pool--selectmenu` |
+| 16 | `dialog` | `dialog` | `<button data-water="dialog">` + real `<dialog>` | `.wf-pool--dialog` + CSS-water `dialog[data-water-dialog]` |
+| 17 | `tooltip` | `tooltip` | `<button>`/`<a>` `data-water="tooltip"` with `aria-describedby` or `title` | `.wf-pool--tooltip` + portal `.wf-pool--selectmenu.wf-tooltip` |
+| 18 | `badge` | `badge` | Any element `data-water="badge"` with `data-water-level="low|mid|high"` | `.wf-pool--badge` |
+| 19 | `card` | `card` | `<article data-water="card">` (or any block container) | `.wf-pool--card` |
+| 20 | `table` | `table` | `<table data-water="table">` + header sort buttons `[data-water-sort]` | `.wf-pool--table` + library `.wf-table__scroller` |
+| 21 | `combobox` | `combobox` | `<input data-water="combobox" list="…">` + real `<datalist>` | `.wf-pool--combobox` + portal `.wf-pool--selectmenu` |
 
 The slug and kind differ only for Toggle group (`toggle-group` vs `toggle`); `slugOfKind`/`cssKind` handle that mapping.
 
 ### 2.2 Launch
 
-- Launch is **page 14 in the current docs**, not a control in `debug().controls` and not a user mount; `Waterflow.launch(options)` builds a self-contained modal overlay with a private Button instance as its start control.
+- Launch is **page 22 in the current docs**, not a control in `debug().controls` and not a user mount; `Waterflow.launch(options)` builds a self-contained modal overlay with a private Button instance as its start control.
 - Current demo call (`demo/demo.js`) uses `duration: 3300`, `once: false`, `theme: 'water'`, automatic on the demo page only; every docs page launches only from its own replay button.
 - Launch overlay is `role="dialog"`, `aria-modal="true"`, makes the rest of `<body>` inert/`aria-hidden`, focuses the real start button, traps Tab on it, supports Escape skip, and restores focus and inert state. Under reduced motion it is skipped (`reduced-motion`); without JS no overlay is created.
 - Launch owns its own fixed canvas/overlay; it is not part of the root pool renderer. Its CSS fallback and drain geometry are documented in `docs/pages/launch.mjs` and `src/waterflow.css`.
@@ -130,7 +138,7 @@ Rules:
 | `--wf-ink` | Focus-ring ink / scrim base; falls back to `--wf-w-ink` |
 | `--wf-teal-deep` | Slider grip lines; falls back to `--wf-w-deep` |
 | `--wf-placeholder` | Field placeholder, default `#ffffff` |
-| `--wf-scrim` | Per-kind quiet ink scrim over text-bearing pools; 56–66% (`button 60, tabs 57, toast 58, disclosure 66, field 66, select 62, toggle 58, radios 56, selectmenu 66`) |
+| `--wf-scrim` | Per-kind quiet ink scrim over text-bearing pools; 56–68% (`button 66, tabs 57, toast 58, disclosure 66, field 66, select 62, toggle 58, radios 56, selectmenu 66, textarea 66, combobox 66, menu 68, dialog 66, tooltip 68, badge 64, card 62, table 62`) |
 | `--wf-fill` | `0..1` fill written by the library on every fill-capable pool; CSS fallback reads it |
 | `--wf-on` | Switch/checkbox on amount |
 | `--p` | Slider thumb position `0..1` |
@@ -282,9 +290,17 @@ Existing detection MUST stay backward compatible. `data-water="<kind>"` is the o
 | `checkbox` | off `.20`, mixed `.50`, on `.94`; tick/mixed bar | state `off/mixed/on`; set/get boolean or `'mixed'` (aliases `'on'/'off'/'indeterminate'` accepted on set); `waterflow:state {state, checked, indeterminate}`; Space toggles; native checkbox |
 | `select` | base `.28 + .62 × index/(n−1)` for n>1 (no selection `.28`; single option `.55`); chevron lens | state `selected`; setState index/value/label/id/element; get option value or `null`; `waterflow:state {state:'selected', index, value, optionId, label}`; real select stays focused; Arrow/Home/End/Enter/Space/Escape/Tab/type-ahead drive portalled `role=listbox` |
 | `toggle` | base `.26 + .68 × pressedCount/totalCount`; lens moves to last pressed button | state `on/off`; setState array of values/indices/ids, boolean all/none, or one value/index/id; get pressed values array; `waterflow:state {state, index, active, value, pressed, count}`; native button activation |
-| `selectmenu` (portal) | base `.26 + .68 × activeIndex/(n−1)` for n>1 (no active `.26`, single `.55`); `uFocus` = active row y-fraction; `--wf-menu-focus` | not a separate control; driven by Select; `role=listbox`, `role=option` rows, optgroups; excluded from `debug().pools`; theme tokens copied |
+| `selectmenu` (portal) | base `.26 + .68 × activeIndex/(n−1)` for n>1 (no active `.26`, single `.55`); `uFocus` = active row y-fraction; `--wf-menu-focus` | not a separate control; driven by Select, Menu, Combobox and Tooltip materials; `role=listbox`/`menu`/`tooltip`; excluded from `debug().pools`; theme tokens copied |
+| `textarea` | `0.20 + 0.72 × clamp(wrappedLines / visibleRows, 0, 1)`; caret lens at caret x and line y (`uFocusY`), ripple at caret; invalid coral fill | states `empty/filled/invalid`; set/get string value; `waterflow:input {value, length, percent, lines}`; `aria-invalid`/`data-water-invalid` watched; logical `lines` in debug |
+| `menu` | trigger closed `.34`, open `.88`; panel row lens uses selectmenu fill `.26 + .68 × active/(n−1)`, single `.55`, none `.26` | states `closed/open`; set/get boolean (`'open'/'closed'` accepted); `waterflow:state {state, open}`; source list hidden while mounted and restored on destroy |
+| `dialog` | trigger closed `.42`, open `.90`; panel is CSS water tokens (`dialog[data-water-dialog]`) with ink `::backdrop`, no WebGL above the top layer | states `closed/open`; set/get boolean; `waterflow:state {state, open, source}`; native `showModal()`/`close()`, Escape, backdrop, `[data-dialog-close]` |
+| `tooltip` | trigger constant `.48`; bubble constant `.62` with presence/alpha show-hide and show ring | states `hidden/shown`; set/get `'shown'|'hidden'` (setState also boolean); `waterflow:state {state, open, source}`; bubble portal `role=tooltip`, trigger `aria-describedby` wired while shown |
+| `badge` | low `.32`, mid `.56`, high `.84`; missing/invalid level falls back to `mid` | level state; `setState('low'|'mid'|'high')` validates, `getState` returns level; `waterflow:state {state, level, percent}` on non-initial change; `data-water-level` mutation watched |
+| `card` | constant `.44`; rounded-rect pool, pointerdown ripple, display-only | state `ready`; `setState`/`getState` throw `card has no state`; no events |
+| `table` | constant `.34`; row lens follows hover/focus (`uFocusY`); sort click/focus ripple | state `ready/sorted`; `setState`/`getState` throw `table has no state`; `waterflow:sort {column, index, direction, rows}`; `aria-sort` + stable actual row reorder; `aria-sort`/row order restored on destroy |
+| `combobox` | `0.24 + 0.72 × clamp(widest line width / content width, 0, 1)`; length/24 fallback; caret lens; listbox portal uses selectmenu row fill | states `empty/filled/invalid`; set/get string value; `waterflow:input {value, length, percent}`; `waterflow:state {state:'selected', index, value, label}` on commit; `aria-activedescendant` + native input/change on commit |
 
-### 5.4 Per-kind shader accents (existing 13)
+### 5.4 Per-kind shader accents (kinds 0–21)
 
 `POOL_FRAG` already carries per-kind accents that new components should match in subtlety rather than amplify:
 
@@ -300,6 +316,7 @@ Existing detection MUST stay backward compatible. `data-water="<kind>"` is the o
 - Meter (9): zone-tinted crest (optimum hi, suboptimum amber, poor coral).
 - Select (11): chevron lens, text-quiet.
 - Selectmenu (13): horizontal row band (Y lens), rounded-corner shape, text-quiet and deep mix.
+- Batch 1 (14–21): textarea caret x/y lens; menu horizontal swell; dialog opening ring; tooltip soft bead; badge level glint; card diagonal wash/sheen; table row band at `uFocusY`; combobox caret lens + quiet sheen; rounded-rect shape for textarea/card/table.
 
 ### 5.5 CSS fallback and recovery
 
@@ -431,7 +448,7 @@ Default export MUST provide all fields (non-empty unless explicitly noted):
   </section>
   ```
   `linkTitle()` converts `h3.kit-card__title` into `<h2 class="kit-card__title"><a class="kit-card__link" href="/docs/<slug>/">Title</a> + anchor handle</h2>` and inserts `<p class="kit-intro">` directly after it. Every band has a `kit-anchor` copy-link handle for its section id (44px, accessible label “Copy link to … demo”).
-- **Page order (current):** hero stage 01 → site index stage 02 → material intro stage 03 → Slider stage 04 (`02 / SLIDER`) → POOLS bands 03–13 (Switch, Tabs, Progress, Toast, Field, Radios, Disclosure, Meter, Checkbox, Select, Toggle group) → Launch replay band (`14 / THE LAUNCH SCREEN`) → colophon footer → toast dock → theme dock. Batch 1 appends bands `14 / TEXTAREA` … `21 / COMBOBOX` before Launch, and updates Launch label to `22 / THE LAUNCH SCREEN`.
+- **Page order (current):** hero stage 01 → site index stage 02 → material intro stage 03 → Slider stage 04 (`02 / SLIDER`) → POOLS bands 03–21 (Switch, Tabs, Progress, Toast, Field, Radios, Disclosure, Meter, Checkbox, Select, Toggle group, Textarea, Menu, Dialog, Tooltip, Badge, Card, Table, Combobox) → Launch replay band (`22 / THE LAUNCH SCREEN`) → colophon footer → toast dock → theme dock. Every component band (`#pool-button`, `#current` and the nineteen POOLS bands) is a lazily mounted band (§9.4).
 - **Demo copy:** each band gets a short plain-text intro in `INTROS`; headings link to the docs page; full code/API/accessibility docs live on the docs page. Do not add code-doc blocks into bands; any owner decision about a demo-page code snippet is outside this contract (§9.5).
 - **Theme dock:** `themeDock()` is a fixed bottom `role="group" aria-label="Water colour theme"` with 8 real buttons (`aria-pressed`), swatch `aria-hidden`, labels; wired in `demo/demo.js` to call `instance.setTheme` or set `body[data-water-theme]` on docs pages. Mobile layout must respect the dock strip (toast dock is lifted by dock height + 12px).
 
@@ -441,22 +458,21 @@ Default export MUST provide all fields (non-empty unless explicitly noted):
   - a real `<select data-water>` (“Jump to a page”) with all destinations grouped by Get started / Components, plus real `<a href>` links; on the demo it carries `[data-water]` and is mounted by Waterflow; in docs shell it is static markup wired by `demo.js` to navigate on change;
   - a real `role="tablist"` (`Get started` / `Components`) with roving tabs and real `<a href>` links inside panels; live on the demo, wired by `demo.js` in docs;
   - every destination is a real anchor; `<noscript>` CSS reveals all panels and hides dead tab/select controls.
-- Do not replace this navigation with a plain link list or a hand-made dropdown. On the demo all live controls inside `#page` are mounted in document order, so the site index's own Select and Tabs count as the first two controls (currently “all fifteen controls”: 2 site-index + 13 kit controls).
+- Do not replace this navigation with a plain link list or a hand-made dropdown. On the demo the site index's Select and Tabs are eager (never deferred), so they mount first alongside the toast dock and the in-view hero Button; once the bands scroll in, all twenty-three controls share one instance and canvas (2 site-index + 21 kit controls).
 
 ### 9.3 Demo script
 
-`demo/demo.js` imports `dist/waterflow.min.js`, calls `Waterflow.init({ root: '#page', onModeChange })` only when `[data-water]` exists, exposes `window.waterflow`, wires site-index select/tabs, theme dock, drawer focus trap (docs only, not demo), scrollspy/hash anchors, readouts from `waterflow:state`, copy buttons, anchor copy links and Launch replay. Readout wiring keys off element presence so the same script drives component docs samples.
+`demo/demo.js` imports `dist/waterflow.min.js`, calls `Waterflow.init({ root: '#page', selector: '[data-water]:not([data-water-defer])', onModeChange })` only when `[data-water]` exists, exposes `window.waterflow`, marks every control inside a lazy band with `data-water-defer` before init and mounts bands on scroll (§9.4), wires site-index select/tabs, theme dock, drawer focus trap (docs only, not demo), scrollspy/hash anchors, readouts from `waterflow:state`, copy buttons, anchor copy links and Launch replay. Readout wiring keys off element presence so the same script drives component docs samples.
 
 ### 9.4 Lazy section mounting — required pattern
 
-The demo pattern REQUIRES **component sections to be mounted only when they scroll into view**:
+The demo pattern REQUIRES **component sections to be mounted only when they scroll into view**. It is shipped for every band (the original thirteen included):
 
-- Server/static output contains the band shell (heading, eyebrow, title link, intro, docs link, anchor) plus a `<template>` (or equivalent inert payload) for the live sample; the live control markup is NOT active in the DOM at initial load.
-- An `IntersectionObserver` (rootMargin at least `96px 0px`, matching the pool freeze margin) observes each band placeholder. On first intersection, clone/materialize the live sample into `.kit-live`, mark the band mounted, call `instance.refresh()` so `Waterflow` scans and mounts the new control in the same instance/canvas, and disconnect that band's observer. Mount once; scrolling away and back must not duplicate markup or controls.
+- **Authored controls stay real, visible HTML.** There is no `<template>` clone: every band renders its live sample (heading link, intro, real control, readout, hint) in the static HTML, and `demo/demo.js` marks each `[data-water]` inside `[data-water-band="lazy"]` with `data-water-defer` before the instance boots (19 deferred controls at rest: the Slider range and one control in each of the eighteen non-toast POOLS bands; the hero Button is already in view and the toast band's trigger is not a water control). The authored controls remain visible and native-usable without JavaScript; docs pages carry live samples as before.
+- **Initial mount excludes deferred controls.** `Waterflow.init({ root: '#page', selector: '[data-water]:not([data-water-defer])', onModeChange })` boots with only the site index's live Select and Tabs plus the toast dock (3 eager controls). No below-fold band has a `.wf-pool` at load.
+- **IntersectionObserver mounts on first view.** `demo/demo.js` observes all 21 `data-water-band="lazy"` sections with `rootMargin: '96px 0px'`. On first intersection it removes the band's `data-water-defer` markers, sets `data-water-band="mounted"`, removes `data-lazy`, and calls `instance.refresh()` on the same instance so Waterflow scans and wraps the newly enabled control(s) into the same instance/canvas. The hero band intersects at load and mounts immediately (4 pools at rest); scrolling a band into view mounts it once; scrolling away and back is a no-op (no duplicate pools or controls). Without `IntersectionObserver` every band materialises immediately as a fallback.
 - Pool visibility freezing (`rootMargin: '96px 0px'`) still pauses offscreen simulations after mount. Lazy DOM mounting and offscreen pool freezing are separate layers.
-- Without JS, band shells and docs links remain readable; docs pages carry the live sample. If a live sample is omitted on the demo, its band still links to the component page.
-
-**Current baseline gap:** the shipped demo is still eager: `demo.mjs` renders all 13 band controls directly in the HTML, and `WaterflowInstance._mountControls()` wraps every `[data-water]` at init. `IntersectionObserver` currently only freezes offscreen pools — it does not lazily mount DOM sections. This is a required pattern for new work and the drift check must report the baseline gap until the existing bands are migrated (batch 1 should add lazy mounting and convert the existing bands while touching the demo template).
+- **Recorded state (batch 1):** at load `elements == 4` (`button`, `select`, `tabs`, `toast`), `bands == 21`, `mountedBands == 1`, `lazyBands == 20`, `defer == 19`, no pool inside a lazy band, one canvas; scrolling `#pool-textarea` mounts only that band's `wf-pool--textarea` (same instance id); scrolling every band ends with `elements == 23`, `poolCount == 23`, `mountedBands == 21`, `lazyBands == 0`, `defer == 0`, 20 pools in bands + 2 site-index pools + 1 toast dock pool on one canvas. `verify_final.py` checks this in the `library` section (`demo lazy` scenario) and `tests/verify_style_contract.py` checks it in the `demo` section.
 
 ### 9.5 Owner-frozen decisions (do not change in this contract round)
 
@@ -472,8 +488,8 @@ The demo pattern REQUIRES **component sections to be mounted only when they scro
 
 - Single Python Playwright suite; runs against a local preview server (default `http://127.0.0.1:8100/`, override with `WATERFLOW_URL` or `--base-url` for another address); writes `verification/final/report.json` and screenshots under `verification/final/<browser>/<target>/`.
 - Browsers: `chromium`, `firefox`, `webkit` (headless Chromium uses SwiftShader WebGL2; frame numbers are lower bounds, not phone GPU measurements).
-- Targets: `demo` (`/index.html`, root `#page`, 13 kit controls + 2 site-index controls) and `plain` (`/examples/plain.html`, root `body`).
-- Default viewport: phone `390×844`, DPR 2, touch; layout tests sweep 320/390/768/1280/1440 and resize. Existing docs/pages tests also run 1280. (Do not create new phone-width screenshots during this read-only contract round.)
+- Targets: `demo` (`/index.html`, root `#page`, 21 kit controls + 2 site-index controls + the eager toast dock = 23 controls; `load()` materialises every lazy band unless a scenario opts out) and `plain` (`/examples/plain.html`, root `body`, 21 controls).
+- Default viewport: phone `390×844`, DPR 2, touch; layout tests sweep 320/390/768/1280/1440 and resize. Existing docs/pages tests also run 1280.
 - Sections: `flow, touch, keyboard, extras, fallback, layout, contrast, progress, perf, docs, pages, gate, library`.
   - `flow/touch/keyboard/extras/fallback/layout/contrast/progress/perf` run for every browser × target.
   - `docs` and `pages` run for `demo` only (once per browser); `gate` (Launch) and `library` (bare fixture/init/destroy/re-init/two roots/global build) run once per browser.
@@ -492,34 +508,35 @@ The demo pattern REQUIRES **component sections to be mounted only when they scro
   - `docs`: demo structure, live site index built from Tabs + Select, linked kit cards, docs drawer/sidebar, no-JS static fallback, theme dock.
   - `pages`: sweeps all generated pages at 390 and 1280 for metadata, links, live samples, interactions, static site index, copy buttons, launch replay, pixel-sampled docs contrast.
   - `gate`: Launch overlay role/inert/focus/Escape, live water sheet, Button spill, 3300ms drain/520ms fill, CSS fallback, reduced motion, skip/once/standalone/global builds and launch event.
-  - `library`: auto-mount bare fixture, exact destroy/restore, re-init, two roots, refresh, snapshot window, events/state API errors, global build/package checks.
+  - `library`: auto-mount bare fixture, exact destroy/restore, re-init, two roots, refresh, snapshot window, events/state API errors, global build/package checks; demo destroy/restore across all 23 controls (including Batch 1's textarea/menu/dialog/tooltip/badge/card/table/combobox state, portals, scroller, row order and re-init), and the demo lazy-mounting scenario (initial eager-only mount, per-band mount on scroll on the same instance, mount-once re-scroll, full 23-control convergence).
 - **Per-batch additions:** every batch MUST extend `tests/verify_final.py` with the eight roadmap categories (mount/state, interaction, CSS fallback, reduced motion, theme/contrast, destroy/restore, no-JS, docs/demo) for the new components, plus the component-specific checks in §12. Keep console clean; do not mark a batch shipped without a recorded run.
 
-### 10.2 Last recorded full run (saved baseline, not a fresh run)
+### 10.2 Last recorded full run (fresh on the Batch 1 tree)
 
-`verification/final/report.json` (generated `2026-12-18T07:45:22Z`): **3788 passed, 0 failed, 4 skipped, 66 sections, 2720.6 s (~45.3 min)**, `failedSections: []`.
+`verification/final/report.json` (generated `2026-12-19T00:36:18Z`): **4162 passed, 0 failed, 4 skipped, 66 sections, 3074.6 s (~51.2 min)**, `failedSections: []`.
 
 | Browser | Passed | Failed | Skipped | Sections |
 |---|---:|---:|---:|---:|
-| chromium | 1263 | 0 | 0 | 22 |
-| firefox | 1263 | 0 | 2 | 22 |
-| webkit | 1262 | 0 | 2 | 22 |
+| chromium | 1388 | 0 | 0 | 22 |
+| firefox | 1388 | 0 | 2 | 22 |
+| webkit | 1386 | 0 | 2 | 22 |
 
-This report predates the concurrent source cleanup/rebuild observed during this audit; do not claim the current cleaned tree has been re-verified by it. No test suite was run for this read-only contract round.
+All 66 sections passed in all three engines. The per-browser totals are `library` 138 + `gate` 43 + the 11 demo sections + the 9 plain sections: chromium demo 836 / plain 371, firefox demo 836 + 1 skipped / plain 371 + 1 skipped, webkit demo 834 + 1 skipped / plain 371 + 1 skipped (the 4 skips are one slider swipe-drag per target in Firefox and WebKit; WebKit's demo `keyboard` section also has two fewer checks because Safari's default Tab order skips links, so the two hero link Tab-stop checks are not asserted there). The drift suite was re-run on the same built tree (`verification/contract/report.json`, generated `2026-12-19T00:49:10Z`): **3969 checks · 3969 passed · 0 failed · 0 skipped** — static 137, chromium 1277, firefox 1277, webkit 1278.
 
 ---
 
 ## 11. Drift-check design
 
-**Location (future):** `tests/verify_style_contract.py`, a standalone Python 3 Playwright script alongside `tests/verify_final.py` (no new runtime dependency). Suggested invocation:
+**Location (implemented in batch 1):** `tests/verify_style_contract.py`, a standalone Python 3 Playwright script alongside `tests/verify_final.py` (no new runtime dependency). Invocation:
 
 ```text
 python tests/verify_style_contract.py [--browsers chromium,firefox,webkit] [--base-url http://127.0.0.1:8100]
+python tests/verify_style_contract.py --static-only
 ```
 
 - Exit non-zero on any mismatch; write `verification/contract/report.json` with each assertion, observed value, expected value and pass/fail.
 - Hold `EXPECTED_KINDS`, `EXPECTED_THEMES`, `EXPECTED_DOCS_FIELDS`, fill constants/selectors in the script as a literal mirror of this contract; a deliberate contract change must update **this file and the script** in the same change. The script must not auto-fix source.
-- Wire as `npm run test:contract` and run it after the full `verify_final.py` suite in CI/release; a batch cannot be declared shipped while either fails. It should reuse `verify_final.py`’s browser/launch/harness conventions (Playwright sync API, base server, console capture) rather than introduce a second test framework.
+- Wired as `npm run test:contract` and run after the full `verify_final.py` suite in CI/release; a batch cannot be declared shipped while either fails. It reuses `verify_final.py`’s browser/launch/harness conventions (Playwright sync API, base server, console capture) rather than introduce a second test framework.
 
 ### 11.1 Static/source assertions
 
@@ -528,9 +545,9 @@ python tests/verify_style_contract.py [--browsers chromium,firefox,webkit] [--ba
    - Parse `src/instance.js`, `src/water-renderer.js`, `src/shaders.js`:
      - every expected kind has exactly one entry in `WF_POOL_SIMS`, `WF_KIND_INDEX`, renderer `KIND_INDEX`, `WF_CONTROL_ATTRS`;
      - a setup dispatch branch and method exist for every kind; expected per-kind fill constants/state branches exist;
-     - every `POOL_FRAG` kind index 0..13 has a branch/usage and shape handling; no duplicate indices;
+     - every `POOL_FRAG` kind index 0..21 has a branch/usage and shape handling (kind 10 stays the plain checkbox path); no duplicate indices;
      - `WF_KIND_INDEX` and renderer `KIND_INDEX` are identical maps for component kinds; `selectmenu` is the only portal kind and maps to 13;
-     - **no unregistered kinds:** scan for `kind === '<name>'` / dictionary keys in production `src` and ensure each kind is in the expected set or an explicit portal/non-control allowlist. This catches partial branches left in source/builds before a component is shipped. (After the concurrent cleanup the current source is clean at 13 kinds; the check must stay strict for future WIP.)
+     - **no unregistered kinds:** scan for `kind === '<name>'` / dictionary keys in production `src` and ensure each kind is in the expected set or an explicit portal/non-control allowlist. This catches partial branches left in source/builds before a component is shipped. (The source is clean at 21 kinds; the check stays strict for future WIP.)
    - Docs parity: each slug has `docs/pages/<slug>.mjs`; export fields are all present, non-empty and correct types (live HTML includes `h3.kit-card__title` with id; code blocks 1–3 with label+code; api pairs; code/API strings safe); `docs/templates/demo.mjs` has a band/intro entry for every component slug; `docs/templates/component.mjs` section order/ids unchanged; `scripts/build-docs.mjs --check` exits 0; generated site contains each page and no stale component pages; site index/eyebrow count strings match manifest.
    - `docs/style-contract.md` required tables/rows: every shipped kind has a row in the baseline inventory, fill table, geometry/accessibility/test docs (or fail on missing contract row). Contract change without drift-script update is flagged by comparing `EXPECTED_*` to parsed contract kind names.
    - Roadmap consistency (advisory or failing — decide once roadmap is corrected): stated candidate total equals sum of batch table rows; each batch heading count matches table rows; no batch status says “built/shipped” unless manifest + source + docs + tests contain it; password rule stays in batch 3 and contains “never mask with dots or asterisks/no value in page text/attrs/ARIA/live/console/debug”; display-only wording matches actual per-component setter behavior.
@@ -543,7 +560,7 @@ python tests/verify_style_contract.py [--browsers chromium,firefox,webkit] [--ba
 ### 11.2 Browser assertions (Playwright, 390×844 phone + 1280 desktop where noted)
 
 1. **Mount/markup** — for every live docs sample and demo band: real tag/role/name present via Playwright roles; original element inside `.wf-pool--<kind>`; attributes `data-water-pool/kind/mode/state` as specified; generated layers `aria-hidden`; `data-water-ui` readouts never mounted; exactly one `.wf-canvas` per root; wrapper/mode state sync; `debug().controls` entry shape and `debug().pools` entry (portal excluded); 44px hit areas; no horizontal overflow.
-2. **State and water behavior** — drive each state transition (pointer + API where applicable): assert `--wf-fill`, `debug().pools[...].fill`/`current`/`focus` convergence within tolerance, `data-water-state`, ARIA state sync, event name/detail and bubbling; assert invalid `setState` throws descriptive errors; assert Slider/display-only throw where contract says; assert offscreen pool snapshot values freeze; assert Button is the only spill (`debug().pools` spillTime only on button); assert fill math table values for all 13 kinds (e.g. switch .20/.94, checkbox .20/.50/.94, disclosure .30/.96, select .28+.62·i/(n−1), toggle .26+.68·count/total, field formula, portal .26+.68·i/(n−1)).
+2. **State and water behavior** — drive each state transition (pointer + API where applicable): assert `--wf-fill`, `debug().pools[...].fill`/`current`/`focus` convergence within tolerance, `data-water-state`, ARIA state sync, event name/detail and bubbling; assert invalid `setState` throws descriptive errors; assert Slider/display-only throw where contract says; assert offscreen pool snapshot values freeze; assert Button is the only spill (`debug().pools` spillTime only on button); assert fill math table values for all 21 kinds (e.g. switch .20/.94, checkbox .20/.50/.94, disclosure .30/.96, select .28+.62·i/(n−1), toggle .26+.68·count/total, field formula, textarea .20+.72·lines/rows, menu .34/.88, dialog .42/.90, tooltip trigger .48 / bubble .62, badge .32/.56/.84, card .44, table .34, combobox .24+.72·width, portal .26+.68·i/(n−1)).
 3. **Interaction & keyboard** — click/tap/keyboard for each kind at phone and desktop; focus ring computed; roving tabs/radios; select listbox keys/typeahead/outside/Escape; modal Dialog top layer/focus/Escape/backdrop; menu/combobox/tooltip contracts per §12; focus return; no focus traps outside modals; disabled rows skipped.
 4. **Portals & themes** — portal exists under `body`, `.wf-pool--selectmenu` family/kind 13, `role=listbox/menu`, themed vars copied, positioned inside viewport and flips/clamps, not in `debug().pools`, torn down on destroy; theme loop over all 8 asserts CSS vars, shader palette (debug/config or rendered pixel probe), theme dock `aria-pressed`, contrast.
 5. **Fallback/motion** — block WebGL2: `.wf-css-surface` visible, `.wf-css-fill` tracks state, controls usable, zero console/page errors; context loss/recovery; reduced motion media: no transitions/animations, drops hidden, Launch skipped, state still changes; Launch fill/drain timing unchanged unless owner contract changed.
@@ -555,13 +572,14 @@ python tests/verify_style_contract.py [--browsers chromium,firefox,webkit] [--ba
 11. **Password guard (activates when a password kind exists; static guard now)** — assert `PRIVATE_INPUT_TYPES` still includes `password`; scan source for password components/roadmap rule; once built: type unique sentinel into real `input[type=password]`; assert overlay has one drop mask per character and no dot/bullet/asterisk text; assert sentinel appears nowhere in DOM text/any attribute/ARIA/live regions/console/`debug()`/state events/snapshot; assert reduced motion still renders static drops; assert paste/delete updates drop count and native value owns data.
 12. **Console cleanliness** — every browser assertion runs through `check_console()`; any error/pageerror fails.
 
-### 11.3 Expected failures on today’s tree (by inspection, not yet run)
+### 11.3 Resolved baseline status (Batch 1)
 
-A strict run of this design on the current baseline would fail at least:
+The baseline gaps this design predicted were fixed in Batch 1, and the script is implemented and green:
 
-- **Lazy demo mounting:** all 13 existing bands are eager; §9.4 requires mount-on-scroll. This is a baseline gap, not a false positive; fix during batch 1 or record an explicit migration entry until then.
-- **Roadmap consistency:** after re-counting, the table has 60 rows (Batch 3 has nine under an “(eight)” heading; Batch 8 has four under a “five” heading), so the stated 60 was correct; “up to eight” conflicts with Batch 3’s nine; Batch 1 heading says “(built this round)” while the shipped manifest/docs have only 13 controls; ground rule calls Badge/Card display-only without a setter while Badge’s row tests `setState`. These should be corrected in `docs/roadmap.md` by its owner; drift check flags them until fixed (the heading/total/status/wording corrections were applied to `docs/roadmap.md` in the following round).
-- Once the script exists and docs/roadmap are corrected and lazy mounting is migrated, baseline 13-kind checks should pass; do not weaken an assertion to make the baseline green. The script itself is **not implemented** in this round.
+- **Lazy demo mounting:** every component band (the original 13 included) now uses the §9.4 defer + IntersectionObserver loader. The `library` scenario and the drift demo checks verify the eager-only mount at load (4 pools, 21 bands, 1 mounted) and the 23-control convergence after scrolling, with no duplicate mounts on re-scroll.
+- **Roadmap consistency:** the 60 rows equal the stated total, Batch 3’s heading is “(nine)”, Batch 8’s is “(four)”, the stale Batch 1 “(built this round)” label is gone, and the ground rules mark Card display-only and Badge level-settable. The static roadmap checks pass.
+- **Drift script implemented:** `tests/verify_style_contract.py` holds the literal contract mirror and is wired as `npm run test:contract`. Recorded full run (`verification/contract/report.json`, generated `2026-12-19T00:49:10Z`): **3969 checks · 3969 passed · 0 failed · 0 skipped** — static 137, chromium 1277, firefox 1277, webkit 1278.
+- **Engine notes from that run:** WebKit’s engine default skips links in the Tab order (matching `verify_final.py`), so the Card check verifies Tab moves past the anchor to the next focusable and that direct focus paints the same `:focus-visible` ring. The Button’s `--wf-scrim` was raised from 60% to 66% after WebKit’s WebGL2 rendering of the light apple and matcha themes measured 4.25:1 and 4.42:1 on the hero button text; the token table above records the final value.
 
 ---
 
@@ -717,7 +735,7 @@ Each component below lists **Water behaviour**, **Markup**, **Accessibility**, *
 
 | Batch | Heading claim | Table rows | Finding |
 |---|---|---|---|
-| 1 — foundations for page-scale interfaces | 8 (Textarea, Menu, Dialog, Tooltip, Badge, Card, Table, Combobox) | 8 | Count matches; status text “(built this round)” is stale/false |
+| 1 — foundations for page-scale interfaces | 8 (Textarea, Menu, Dialog, Tooltip, Badge, Card, Table, Combobox) | 8 | Count matches; shipped in the Batch 1 implementation (kinds 14–21, docs pages, lazy bands, drift script); the stale “(built this round)” heading label was removed |
 | 2 — form and input, part two | 8 | 8 | Count matches; planned |
 | 3 — remaining inputs plus calendar and navigation basics | **eight** in heading | **9** (Rating, Tag input, Password field with strength, Calendar, Breadcrumb, Pagination, Stepper, Tree view, Bottom tab bar) | Heading/table mismatch; contains Password field with strength |
 | 4 — navigation and overlays | 8 | 8 | Count matches; planned |
@@ -733,10 +751,10 @@ Each component below lists **Water behaviour**, **Markup**, **Accessibility**, *
 
 ### 13.2 Statuses
 
-- **Batch 1 is not shipped.** Its heading says “(built this round)”, but the shipped manifest/docs/demo/tests cover only the 13 original controls + Launch (page 14), and the current released baseline has 13 kinds. The Batch 1 rows are a plan/spec, not evidence. The current source/dist were also cleaned during the audit (only the 13-kind baseline remains); no batch-1 pages/pages/demo bands/tests exist. Remove or correct the “(built this round)” label; mark Batch 1 as in-progress/not shipped in this round.
-- **Batches 2–8 have no explicit status label** (implicitly planned/not started). Mark them “planned/unbuilt” or leave unlabelled consistently.
-- **Ground-rule conflict:** line 30 says “Display-only kinds (Badge, Card) report state without a setter”, but Batch 1’s Badge row says “Display-only. Tests: Level fill + state, setState level…” and WIP conventions expect `setState` for levels. Decide one rule: this contract plans **Badge = level-settable (`setState` low/mid/high)** and **Card = display-only (no setter)**; Card and Table (sort driven by native clicks) throw on `setState`/`getState`. Correct the roadmap wording to match before marking Batch 1 shipped.
-- **Every batch ships complete:** sources, CSS fallback/reduced motion, TS declarations, plain-example specimen, README rows, docs page, lazily mounted demo band, tests across Chromium/Firefox/WebKit. The existing shipped baseline already has some demo lazy-mount work missing (§9.4), so Batch 1 must address demo lazy mounting rather than claiming the rule is already met.
+- **Batch 1 is shipped in this tree.** All eight controls exist in `src/` (kinds 14–21), `docs/pages/`, the lazily mounted demo bands, `examples/plain.html`, the TypeScript declarations, README rows and the browser suites. `docs/roadmap.md` no longer carries the stale “(built this round)” label; its heading is “Batch 1 — foundations for page-scale interfaces (eight)”.
+- **Batches 2–8 remain planned/unbuilt** with no status label (consistent with the roadmap’s build-order wording).
+- **Ground-rule wording resolved:** the roadmap now marks Card as display-only without a setter and Badge as level-settable. This matches the implementation: Badge accepts `setState('low'|'mid'|'high')`; Card and Table (sort driven by native clicks) throw on `setState`/`getState`.
+- **Every batch ships complete:** sources, CSS fallback/reduced motion, TS declarations, plain-example specimen, README rows, docs page, lazily mounted demo band, tests across Chromium/Firefox/WebKit. The baseline demo bands were migrated to lazy mounting in Batch 1 (§9.4), so the rule holds for the current tree.
 
 ### 13.3 Password field location and rule
 
@@ -749,11 +767,11 @@ Lines 141–152 require every shipped batch to extend `tests/verify_final.py` wi
 
 ---
 
-## 14. Known gaps and verification status (this read-only round)
+## 14. Known gaps and verification status (after Batch 1)
 
-1. **Lazy demo mounting is not implemented yet.** `demo/templates/demo.mjs` renders all bands eagerly and `WaterflowInstance._mountControls()` mounts all controls at init; `IntersectionObserver` only freezes offscreen pools. This contract records the required pattern; the drift check must report the baseline gap and Batch 1 should migrate the demo.
-2. **Roadmap inaccuracies:** Batch 3 heading “eight” vs 9 rows and Batch 8 heading “five” vs 4 rows (stated total 60 equals the 60 actual rows — an earlier draft of §13 miscounted 59); “up to eight” vs Batch 3’s nine rows; Batch 1 “(built this round)” stale; Badge setter wording conflicts with line 30. Details in §13.
-3. **Drift check is a design only.** `tests/verify_style_contract.py` has not been created or run. Expected baseline failures are listed in §11.3 by inspection, not measured.
-4. **Last saved test report predates concurrent source cleanup/rebuild.** The source/dist tree currently contains only the 13 shipped kinds; the saved report (`3788 passed, 0 failed, 4 skipped, 66 sections`, generated `2026-12-18T07:45:22Z`) is evidence of an earlier tree state, not a fresh run of the cleaned tree. No tests or screenshots were run in this round.
+1. **Lazy demo mounting is implemented.** `docs/templates/demo.mjs` marks every component band `data-water-band="lazy" data-lazy`; `demo/demo.js` adds `data-water-defer` before the first `Waterflow.init()` pass and an `IntersectionObserver` (`rootMargin: 96px 0px`) calls `materializeBand()` + `instance.refresh()` when a band approaches the viewport (§9.4). The demo `library` scenario and the drift script record the initial eager-only mount (4 pools, 21 bands, 1 mounted) and the full 23-control convergence after scrolling.
+2. **Roadmap inaccuracies resolved.** Batch 3 heading is “(nine)”, Batch 8 is “(four)”, the stated total of 60 equals the 60 rows (an earlier draft of §13 miscounted 59), “up to nine” replaces “up to eight”, the stale Batch 1 “(built this round)” label is gone and the ground rules mark Card as display-only and Badge as level-settable. Details in §13.
+3. **Drift check exists and is wired.** `tests/verify_style_contract.py` (`npm run test:contract`) holds the literal contract mirror, runs static assertions plus the Playwright browser sections and writes `verification/contract/report.json`; §11.3 records the resolved baseline status.
+4. **Last saved test report is fresh for the Batch 1 tree.** `verification/final/report.json` is regenerated by a full `python tests/verify_final.py all` run on this tree (numbers in §10.2); the earlier `3788 passed, 0 failed, 4 skipped` report (`2026-12-18T07:45:22Z`) described the 13-control baseline and is retained only as history.
 5. **Token-source caveat:** `docs/design-system/waterflow-ui/tokens.css|json` and `MASTER.md` remain generated indigo artifacts and are declined by `OVERRIDES.md`; this contract deliberately uses `src/theme.js` + `src/waterflow.css` + `styles.css` instead. Do not “fix” the library to match the generated palette.
-6. **Only file created in this round:** `docs/style-contract.md`. No existing repository file was edited. No deployment, npm publish, or phone-width screenshots were performed.
+6. **Batch 1 deliverables in this tree:** the eight new controls (kinds 14–21), eight docs pages, eight demo bands on the lazy loader, `examples/plain.html` specimens, TypeScript declarations, README rows, the extended `verify_final.py` sections and `tests/verify_style_contract.py`. No deployment, npm publish or `package.json` version change was performed (the version stays `0.1.1`).
