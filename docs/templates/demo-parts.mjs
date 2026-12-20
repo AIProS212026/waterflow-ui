@@ -88,7 +88,7 @@ export const HERO_FRAME_INNER = `    <header class="masthead" data-water-ui>
     <p class="hero-script" aria-hidden="true">flows.</p>
 
     <p class="hero-copy">Water is the material. Each control is a shallow pool, and the page behind bends wherever the surface moves.</p>
-    <p class="hero-fact">FIFTY-FOUR LIVE CONTROLS <span>·</span> EIGHT THEMES <span>·</span> ONE WEBGL2 CANVAS</p>
+    <p class="hero-fact">SIXTY-TWO LIVE CONTROLS <span>·</span> EIGHT THEMES <span>·</span> ONE WEBGL2 CANVAS</p>
     <p class="hero-docs"><a class="hero-docs__link" href="/docs/">Documentation →</a></p>
 
     <div class="hero-band" aria-hidden="true"></div>

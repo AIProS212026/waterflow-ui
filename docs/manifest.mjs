@@ -15,7 +15,7 @@ export const SITE = {
   license: 'MIT',
 };
 
-/** The fifty-four controls, in documentation order (numbers 01–54). */
+/** The sixty-two controls, in documentation order (numbers 01–62). */
 export const COMPONENTS = [
   {
     slug: 'button',
@@ -341,17 +341,65 @@ export const COMPONENTS = [
     name: 'Stat tile',
     summary: 'A KPI pool with a big value, a delta and a sparkline, tinted positive, negative or neutral.',
   },
+  {
+    slug: 'sparkline',
+    num: '55',
+    name: 'Sparkline',
+    summary: 'An accessible SVG line chart inside a water card — a polyline draws once, stays still under reduced motion and carries a text summary for screen readers.',
+  },
+  {
+    slug: 'code-block',
+    num: '56',
+    name: 'Code block',
+    summary: 'A real pre/code sample in a water card with a generated Copy button, optional line numbers and a focusable horizontal scroller on phones.',
+  },
+  {
+    slug: 'carousel',
+    num: '57',
+    name: 'Carousel',
+    summary: 'A scroll-snap track of real slides with prev/next buttons, dots and keyboard arrows — swipe with touch, jump instantly under reduced motion.',
+  },
+  {
+    slug: 'image-zoom',
+    num: '58',
+    name: 'Image with zoom',
+    summary: 'A real image trigger that opens a native modal viewer — zoom in and out, reset, double-click, wheel and Escape with focus returned.',
+  },
+  {
+    slug: 'divider',
+    num: '59',
+    name: 'Divider',
+    summary: 'A labelled separator in a shallow water pill — the pool itself is the rule, carrying role=separator and a readable label.',
+  },
+  {
+    slug: 'scroll-area',
+    num: '60',
+    name: 'Scroll area',
+    summary: 'A focusable native scroller with a styled scrollbar and water sheen at its top and bottom edges — no scroll hijack.',
+  },
+  {
+    slug: 'split-panels',
+    num: '61',
+    name: 'Resizable split panels',
+    summary: 'Two panels divided by a draggable separator handle — pointer drag, arrow keys, Home/End, double-click reset and live aria-valuenow.',
+  },
+  {
+    slug: 'back-to-top',
+    num: '62',
+    name: 'Back to top',
+    summary: 'A fixed circular water button that appears after a scroll threshold, fills with scroll progress and glides back to the top.',
+  },
 ];
 
-/** The launch screen — page 55, documented beside the components. */
+/** The launch screen — page 63, documented beside the components. */
 export const LAUNCH = {
   slug: 'launch',
-  num: '55',
+  num: '63',
   name: 'Launch',
   summary: 'A full-viewport water launch screen — the Button spills for 500 ms before melting — that drains in uneven fingers to reveal the page.',
 };
 
-/** Components 01–55 in pager order. */
+/** Components 01–63 in pager order. */
 export const COMPONENT_PAGES = [...COMPONENTS, LAUNCH];
 
 /** The four guide pages (the Introduction is /docs/). */
@@ -406,6 +454,11 @@ const KIND_SLUGS = {
   progressring: 'progress-ring',
   datagrid: 'data-grid',
   stat: 'stat-tile',
+  codeblock: 'code-block',
+  imagezoom: 'image-zoom',
+  scrollarea: 'scroll-area',
+  split: 'split-panels',
+  backtotop: 'back-to-top',
 };
 export const slugOfKind = (kind) => KIND_SLUGS[kind] || kind;
 export const componentHref = (slug) => `/docs/${slug}/`;
@@ -419,7 +472,7 @@ export const RESOURCES = [
   { label: 'Email', href: 'mailto:Maplemule10001@gmail.com', external: true },
 ];
 
-/** Sidebar: three groups — Get started, Components (55 pages), Resources. */
+/** Sidebar: three groups — Get started, Components (63 pages), Resources. */
 export const SIDEBAR = [
   {
     title: 'Get started',

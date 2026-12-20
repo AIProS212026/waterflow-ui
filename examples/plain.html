@@ -467,7 +467,15 @@
     .panel--accordion,
     .panel--list,
     .panel--timeline,
-    .panel--stat {
+    .panel--stat,
+    .panel--sparkline,
+    .panel--codeblock,
+    .panel--carousel,
+    .panel--imagezoom,
+    .panel--divider,
+    .panel--scrollarea,
+    .panel--split,
+    .panel--backtotop {
       background:
         radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
         linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
@@ -496,7 +504,15 @@
     .panel--accordion h2,
     .panel--list h2,
     .panel--timeline h2,
-    .panel--stat h2 { color: var(--wf-w-accent, #9cefe3); }
+    .panel--stat h2,
+    .panel--sparkline h2,
+    .panel--codeblock h2,
+    .panel--carousel h2,
+    .panel--imagezoom h2,
+    .panel--divider h2,
+    .panel--scrollarea h2,
+    .panel--split h2,
+    .panel--backtotop h2 { color: var(--wf-w-accent, #9cefe3); }
     .panel--date .panel__status,
     .panel--time .panel__status,
     .panel--filedrop .panel__status,
@@ -520,7 +536,15 @@
     .panel--accordion .panel__status,
     .panel--list .panel__status,
     .panel--timeline .panel__status,
-    .panel--stat .panel__status { color: var(--wf-w-accent, #9cefe3); }
+    .panel--stat .panel__status,
+    .panel--sparkline .panel__status,
+    .panel--codeblock .panel__status,
+    .panel--carousel .panel__status,
+    .panel--imagezoom .panel__status,
+    .panel--divider .panel__status,
+    .panel--scrollarea .panel__status,
+    .panel--split .panel__status,
+    .panel--backtotop .panel__status { color: var(--wf-w-accent, #9cefe3); }
     .panel--filedrop .plain-label,
     .panel--password .plain-label,
     .panel--calendar .plain-label,
@@ -1372,6 +1396,115 @@
       <p class="panel__status" id="tea-stat-status">POSITIVE · 60% FILL</p>
     </section>
 
+    <section class="panel panel--sparkline" aria-labelledby="tea-sparkline-heading">
+      <h2 id="tea-sparkline-heading">Sparkline</h2>
+      <figure class="wf-sparkline" id="tea-sparkline" data-water="sparkline" aria-labelledby="tea-sparkline-label">
+        <figcaption class="wf-sparkline__label" id="tea-sparkline-label">Pot temperature · last twelve infusions</figcaption>
+        <svg class="wf-sparkline__chart" viewBox="0 0 300 72" preserveAspectRatio="none" role="img" aria-label="Line chart of pot temperature falling from 98 to 76 degrees over twelve infusions">
+          <polyline class="wf-sparkline__line" vector-effect="non-scaling-stroke" pathLength="1" points="4,12 28,15 52,19 76,17 100,24 124,28 148,26 172,32 196,37 220,41 244,46 274,54 296,58"></polyline>
+        </svg>
+        <div class="wf-sparkline__meta">
+          <span class="wf-sparkline__value">76 °C</span>
+          <span class="wf-sparkline__delta">▼ 22° over the pot</span>
+        </div>
+        <p class="wf-sparkline__note">Readings, infusion one to twelve: 98, 97, 96, 96, 94, 93, 93, 91, 90, 89, 87, 84 °C before the final cool pour.</p>
+      </figure>
+      <p class="panel__status" id="tea-sparkline-status">READY · 46% FILL</p>
+    </section>
+
+    <section class="panel panel--codeblock" aria-labelledby="tea-codeblock-heading">
+      <h2 id="tea-codeblock-heading">Code block</h2>
+      <figure class="wf-codeblock" id="tea-codeblock" data-water="codeblock" data-water-numbers aria-labelledby="tea-codeblock-label">
+        <figcaption class="wf-codeblock__caption" id="tea-codeblock-label">Mount a calm pool</figcaption>
+<pre><code>const pot = document.querySelector('#tea-pot');
+const wf = Waterflow.init({ root: '#page', theme: 'matcha' });
+wf.refresh();
+pot.dataset.brew = 'ready';</code></pre>
+      </figure>
+      <p class="panel__status" id="tea-codeblock-status">READY · 46% FILL</p>
+    </section>
+
+    <section class="panel panel--carousel" aria-labelledby="tea-carousel-heading">
+      <h2 id="tea-carousel-heading">Carousel</h2>
+      <section class="wf-carousel" id="tea-carousel" data-water="carousel" role="region" aria-roledescription="carousel" aria-label="Tea service slides">
+        <div class="wf-carousel__slide">
+          <p class="wf-carousel__eyebrow">First pour · 80 °C</p>
+          <h3 class="wf-carousel__title">Green leaves open</h3>
+          <p class="wf-carousel__body">Dragon well in a warmed gaiwan. Pour out after two minutes so the cup stays sweet.</p>
+        </div>
+        <div class="wf-carousel__slide">
+          <p class="wf-carousel__eyebrow">Second pour · 90 °C</p>
+          <h3 class="wf-carousel__title">Oolong unfurls</h3>
+          <p class="wf-carousel__body">Rolled leaves open slowly; add ten seconds and the orchid scent comes through.</p>
+        </div>
+        <div class="wf-carousel__slide">
+          <p class="wf-carousel__eyebrow">Third pour · 98 °C</p>
+          <h3 class="wf-carousel__title">Black tea at full heat</h3>
+          <p class="wf-carousel__body">A short, brisk steep for the morning pot — malty and bright in the cup.</p>
+        </div>
+      </section>
+      <p class="panel__status" id="tea-carousel-status">SLIDE 1 OF 3 · 26% FILL</p>
+    </section>
+
+    <section class="panel panel--imagezoom" aria-labelledby="tea-imagezoom-heading">
+      <h2 id="tea-imagezoom-heading">Image with zoom</h2>
+      <figure class="wf-imagezoom" id="tea-imagezoom" data-water="imagezoom" aria-labelledby="tea-imagezoom-label">
+        <button type="button" class="wf-imagezoom__trigger" aria-label="Zoom image: stylised tea hills with a pale sun and a dotted path">
+          <img class="wf-imagezoom__thumb" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20640%20360'%3E%3Crect%20width='640'%20height='360'%20fill='%23c8f3ee'/%3E%3Cpath%20d='M0%20220%20Q160%20170%20320%20220%20T640%20220%20V360%20H0Z'%20fill='%232e6b4f'/%3E%3Cpath%20d='M0%20270%20Q160%20230%20320%20270%20T640%20270%20V360%20H0Z'%20fill='%231b4433'%20opacity='0.55'/%3E%3Ccircle%20cx='510'%20cy='90'%20r='42'%20fill='%23ffd166'/%3E%3Ccircle%20cx='150'%20cy='120'%20r='10'%20fill='%23ff8a4c'/%3E%3Ccircle%20cx='220'%20cy='150'%20r='7'%20fill='%23b8fff4'/%3E%3Ccircle%20cx='300'%20cy='110'%20r='12'%20fill='%23fff8ea'/%3E%3Cpath%20d='M120%20320%20L320%20260%20L520%20320'%20fill='none'%20stroke='%23fff8ea'%20stroke-width='4'%20stroke-dasharray='10%2012'/%3E%3C/svg%3E" alt="Stylised tea hills: pale sun over mint sky with three round leaves and a dotted path through the terrace">
+        </button>
+        <figcaption class="wf-imagezoom__caption" id="tea-imagezoom-label">Tea terrace — open the viewer to zoom from 100% to 300%</figcaption>
+      </figure>
+      <p class="panel__status" id="tea-imagezoom-status">CLOSED · 42% FILL</p>
+    </section>
+
+    <section class="panel panel--divider" aria-labelledby="tea-divider-heading">
+      <h2 id="tea-divider-heading">Divider</h2>
+      <div class="wf-divider" id="tea-divider" data-water="divider" role="separator" aria-orientation="horizontal" aria-label="Second infusion at 07:12"><span class="wf-divider__label">Second infusion · 07:12</span></div>
+      <p class="panel__status" id="tea-divider-status">READY · 56% FILL</p>
+    </section>
+
+    <section class="panel panel--scrollarea" aria-labelledby="tea-scrollarea-heading">
+      <h2 id="tea-scrollarea-heading">Scroll area</h2>
+      <div class="wf-scrollarea" id="tea-scrollarea" data-water="scrollarea" tabindex="0" role="region" aria-label="Tea house notes" aria-describedby="tea-scrollarea-status">
+        <h3 class="wf-scrollarea__title">Notes from the tea house</h3>
+        <p>The kettle is rinsed and set back on the brazier. Water for green tea comes off the boil and rests a minute before it meets the leaves.</p>
+        <ul class="wf-scrollarea__list">
+          <li>Dragon well — flat leaves, sweet and green.</li>
+          <li>Golden tips — downy buds, soft and malty.</li>
+          <li>Silver needle — pale liquor, honey finish.</li>
+          <li>Rougui oolong — roasted, stone fruit.</li>
+          <li>Lapsang — pine smoke, a winter cup.</li>
+        </ul>
+        <p>Keep the pot warm under a cloth between pours so the second infusion does not go flat. Rinse the cups with hot water first so the tea arrives at temperature.</p>
+        <p>When the leaves are spent, tip them onto the garden bed and let the pot dry upside down. The shelf is wiped, the tins are closed and the notes are dated.</p>
+      </div>
+      <p class="panel__status" id="tea-scrollarea-status">READY · 34% FILL</p>
+    </section>
+
+    <section class="panel panel--split" aria-labelledby="tea-split-heading">
+      <h2 id="tea-split-heading">Resizable split panels</h2>
+      <div class="wf-split" id="tea-split" data-water="split" data-water-min="80" data-water-handle-label="Resize tea notes and brewing log" role="group" aria-label="Tea notes and brewing log">
+        <section class="wf-split__panel" id="tea-split-notes" aria-label="Tea notes">
+          <h3 class="wf-split__title">Tea notes</h3>
+          <p>Green tea at seventy-five degrees, two minutes, then out into the cup. Oolong takes a little hotter water and a longer pour.</p>
+        </section>
+        <section class="wf-split__panel" id="tea-split-log" aria-label="Brewing log">
+          <h3 class="wf-split__title">Brewing log</h3>
+          <p>07:00 kettle on · 07:04 first pour · 07:12 second infusion · 07:30 pot rinsed and left to dry by the window.</p>
+        </section>
+      </div>
+      <p class="panel__status" id="tea-split-status">50 / 50 · 30% FILL</p>
+    </section>
+
+    <section class="panel panel--backtotop" aria-labelledby="tea-backtotop-heading">
+      <h2 id="tea-backtotop-heading">Back to top</h2>
+      <p>Scroll down past a screen or two and a 56 px button appears in the corner. Press it to glide back to the top; with motion reduced it jumps straight there.</p>
+      <button type="button" class="wf-backtotop" id="tea-backtotop" data-water="backtotop" aria-label="Back to top">
+        <svg class="wf-backtotop__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+      </button>
+      <p class="panel__status" id="tea-backtotop-status">HIDDEN · 0% FILL</p>
+    </section>
+
     <p>
       When the cup is empty, tip the leaves out and let the pot dry upside down. The next
       brew starts clean, and the water on this page settles back to stillness.
@@ -1392,8 +1525,9 @@
       colour picker, file drop, dual-thumb range, rating, tag input, password field, calendar,
       breadcrumb, pagination, stepper, tree view, bottom tab bar, command palette, table of
       contents, notification centre, drawer, popover, alert banner, skeleton loader, spinner,
-      empty state, avatar, progress ring, data grid, accordion, list, timeline and stat tile,
-      nothing else.
+      empty state, avatar, progress ring, data grid, accordion, list, timeline, stat tile,
+      sparkline, code block, carousel, image with zoom, divider, scroll area, resizable split
+      panels and back to top, nothing else.
     </p>
   </article>
 
@@ -1819,6 +1953,41 @@
     teaStat.addEventListener('waterflow:state', function (event) {
       var d = event.detail;
       teaStatStatus.textContent = String(d.level || d.state || '').toUpperCase() + ' · ' + Math.round((d.percent || 0) * 100) + '% FILL';
+    });
+
+    var teaCodeblock = document.getElementById('tea-codeblock');
+    var teaCodeblockStatus = document.getElementById('tea-codeblock-status');
+    teaCodeblock.addEventListener('waterflow:copy', function (event) {
+      var d = event.detail;
+      teaCodeblockStatus.textContent = 'COPIED · ' + d.lines + ' LINES · ' + Math.round((d.percent || 0) * 100) + '% FILL';
+    });
+
+    var teaCarousel = document.getElementById('tea-carousel');
+    var teaCarouselStatus = document.getElementById('tea-carousel-status');
+    teaCarousel.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaCarouselStatus.textContent = 'SLIDE ' + (d.index + 1) + ' OF ' + d.total + ' · ' + Math.round((d.percent || 0) * 100) + '% FILL';
+    });
+
+    var teaImagezoom = document.getElementById('tea-imagezoom');
+    var teaImagezoomStatus = document.getElementById('tea-imagezoom-status');
+    teaImagezoom.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaImagezoomStatus.textContent = (d.open ? 'OPEN' : 'CLOSED') + ' · ' + Math.round((d.percent || 0) * 100) + '% FILL';
+    });
+
+    var teaSplit = document.getElementById('tea-split');
+    var teaSplitStatus = document.getElementById('tea-split-status');
+    teaSplit.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaSplitStatus.textContent = d.size + ' / ' + (100 - d.size) + ' · ' + Math.round((d.percent || 0) * 100) + '% FILL';
+    });
+
+    var teaBacktotop = document.getElementById('tea-backtotop');
+    var teaBacktotopStatus = document.getElementById('tea-backtotop-status');
+    teaBacktotop.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaBacktotopStatus.textContent = String(d.state || '').toUpperCase() + ' · ' + Math.round((d.percent || 0) * 100) + '% FILL';
     });
   </script>
   <script type="module" src="../dist/waterflow.min.js"></script>

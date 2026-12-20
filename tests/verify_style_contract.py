@@ -117,8 +117,16 @@ EXPECTED_COMPONENTS = [
     ("list", "52", "List"),
     ("timeline", "53", "Timeline"),
     ("stat-tile", "54", "Stat tile"),
+    ("sparkline", "55", "Sparkline"),
+    ("code-block", "56", "Code block"),
+    ("carousel", "57", "Carousel"),
+    ("image-zoom", "58", "Image with zoom"),
+    ("divider", "59", "Divider"),
+    ("scroll-area", "60", "Scroll area"),
+    ("split-panels", "61", "Resizable split panels"),
+    ("back-to-top", "62", "Back to top"),
 ]
-EXPECTED_LAUNCH = ("launch", "55", "Launch")
+EXPECTED_LAUNCH = ("launch", "63", "Launch")
 EXPECTED_GUIDES = [
     ("getting-started", "/docs/", "Introduction"),
     ("themes", "/docs/themes/", "Themes"),
@@ -135,7 +143,7 @@ EXPECTED_RESOURCES = [
 # Kept demo template rendered by `node scripts/build-docs.mjs --fixture`.
 DEMO_FIXTURE = "/tests/fixtures/demo.html"
 # Display-only kinds that intentionally have no hover response (style-contract §9.6).
-EXPECTED_NO_HOVER_KINDS = ["progress", "meter", "toast", "badge", "skeleton", "spinner", "avatar", "progressring", "stat"]
+EXPECTED_NO_HOVER_KINDS = ["progress", "meter", "toast", "badge", "skeleton", "spinner", "avatar", "progressring", "stat", "sparkline", "divider"]
 SLUG_KIND = {
     "toggle-group": "toggle",
     "one-time-code": "code",
@@ -156,6 +164,11 @@ SLUG_KIND = {
     "progress-ring": "progressring",
     "data-grid": "datagrid",
     "stat-tile": "stat",
+    "code-block": "codeblock",
+    "image-zoom": "imagezoom",
+    "scroll-area": "scrollarea",
+    "split-panels": "split",
+    "back-to-top": "backtotop",
 }
 
 
@@ -182,6 +195,8 @@ KIND_INDEX = {
     "popover": 43, "alert": 44, "skeleton": 45, "spinner": 46,
     "empty": 47, "avatar": 48, "progressring": 49, "datagrid": 50,
     "accordion": 51, "list": 52, "timeline": 53, "stat": 54,
+    "sparkline": 55, "codeblock": 56, "carousel": 57, "imagezoom": 58,
+    "divider": 59, "scrollarea": 60, "split": 61, "backtotop": 62,
 }
 INDEX_KIND = {v: k for k, v in KIND_INDEX.items()}
 
@@ -266,6 +281,8 @@ EXPECTED_SCRIMS = {
     "spinner": 62,
     "empty": 64, "avatar": 60, "progressring": 62, "datagrid": 64,
     "accordion": 66, "list": 62, "timeline": 64, "stat": 66,
+    "sparkline": 64, "codeblock": 66, "carousel": 62, "imagezoom": 62,
+    "divider": 62, "scrollarea": 64, "split": 62, "backtotop": 62,
 }
 TEXT_KINDS = set(EXPECTED_SCRIMS)
 FOCUS_KINDS = {
@@ -275,6 +292,7 @@ FOCUS_KINDS = {
     "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs",
     "commandpalette", "toc", "notifications", "drawer", "popover", "alert",
     "empty", "datagrid", "accordion", "list", "timeline",
+    "codeblock", "carousel", "imagezoom", "scrollarea", "split", "backtotop",
 }
 CSS_FILL_KINDS = [
     "switch", "tabs", "progress", "toast", "field", "disclosure",
@@ -284,6 +302,7 @@ CSS_FILL_KINDS = [
     "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs",
     "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner",
     "empty", "avatar", "progressring", "datagrid", "accordion", "list", "timeline", "stat",
+    "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop",
 ]
 INTERACTIVE_KINDS = {
     "button", "slider", "switch", "tabs", "field", "radios", "disclosure", "checkbox",
@@ -292,8 +311,9 @@ INTERACTIVE_KINDS = {
     "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs",
     "commandpalette", "toc", "notifications", "drawer", "popover", "alert",
     "empty", "datagrid", "accordion", "list", "timeline",
+    "codeblock", "carousel", "imagezoom", "scrollarea", "split", "backtotop",
 }
-SHADER_ACCENT_INDICES = list(range(0, 10)) + list(range(11, 55))
+SHADER_ACCENT_INDICES = list(range(0, 10)) + list(range(11, 63))
 SHADER_PLAIN_INDICES = [10]  # checkbox keeps the plain shape/tint path
 
 EXPECTED_FILL_CONST = {
@@ -348,6 +368,14 @@ EXPECTED_FILL_CONST = {
     "WF_TIMELINE_FILL": {"base": 0.26, "span": 0.62},
     "WF_STAT_FILL": {"neutral": 0.54, "positive": 0.60, "negative": 0.58},
     "WF_STAT_ZONE": {"neutral": 0, "positive": 1, "negative": 2},
+    "WF_SPARKLINE_FILL": 0.46,
+    "WF_CODEBLOCK_FILL": 0.46,
+    "WF_CAROUSEL_FILL": {"base": 0.26, "span": 0.62},
+    "WF_IMAGEZOOM_FILL": {"closed": 0.42, "open": 0.88},
+    "WF_DIVIDER_FILL": 0.56,
+    "WF_SCROLLAREA_FILL": 0.34,
+    "WF_SPLIT_FILL": 0.30,
+    "WF_BACKTOTOP_FILL": {"base": 0.12, "span": 0.88},
 }
 
 # Browser fill math mirror (docs/style-contract.md section 5.3).
@@ -406,6 +434,14 @@ FILLS = {
     "list": 0.44,
     "timeline": {"base": 0.26, "span": 0.62},
     "stat": {"neutral": 0.54, "positive": 0.60, "negative": 0.58},
+    "sparkline": 0.46,
+    "codeblock": 0.46,
+    "carousel": {"base": 0.26, "span": 0.62},
+    "imagezoom": {"closed": 0.42, "open": 0.88},
+    "divider": 0.56,
+    "scrollarea": 0.34,
+    "split": 0.30,
+    "backtotop": {"base": 0.12, "span": 0.88},
 }
 
 # Owner-frozen decisions (docs/style-contract.md section 9.5) — do not retune.
@@ -470,6 +506,14 @@ AXE_EXPECTED_TAGS = {
     "list": "UL",
     "timeline": "OL",
     "stat": "ARTICLE",
+    "sparkline": "FIGURE",
+    "codeblock": "FIGURE",
+    "carousel": "SECTION",
+    "imagezoom": "FIGURE",
+    "divider": "DIV",
+    "scrollarea": "DIV",
+    "split": "DIV",
+    "backtotop": "BUTTON",
 }
 
 UA_ANDROID = (
@@ -1347,7 +1391,7 @@ def static_docs(rec: Recorder, probe):
                 issues.append("intro table")
             if 'id="install"' not in article:
                 issues.append("install anchor")
-            if "fifty-four real, accessible HTML controls" not in article:
+            if "sixty-two real, accessible HTML controls" not in article:
                 issues.append("intro copy")
         if issues:
             bad_guides.append((gd["slug"], issues))
@@ -3290,6 +3334,204 @@ def run_state(rec: Recorder, b: str, page, slug: str, kind: str):
         r = page.evaluate("() => __drift.callResult('setState', 'positive')")
         rec.check(g, pre + "restoring setState('positive') accepted", r["ok"] and wait_fill(page, kind, 0.60, 0.03), r, {"ok": True})
         rec.eq(g, pre + "getState returns the restored level", page.evaluate("() => window.waterflow.getState(__drift.el())"), "positive")
+    elif kind == "sparkline":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .46", init["fill"], 0.46, 0.02)
+        rec.eq(g, pre + "initial sparkline fields", [init["ctrl"]["state"], init["ctrl"]["points"], init["ctrl"]["percent"]], ["ready", 13, 0.46])
+        rec.eq(g, pre + "host is a figure with data-water-state ready mirrored on the pool",
+               page.evaluate("() => [__drift.el().tagName, __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state')]"),
+               ["FIGURE", "ready", "ready"])
+        bad = page.evaluate("() => __drift.callResult('setState', 'ready')")
+        rec.check(g, pre + "setState throws (display-only)", (not bad["ok"]) and "sparkline has no state" in bad.get("error", ""), bad.get("error"), "throws sparkline has no state")
+        bad = page.evaluate("() => __drift.callResult('getState')")
+        rec.check(g, pre + "getState throws (display-only)", (not bad["ok"]) and "sparkline has no state" in bad.get("error", ""), bad.get("error"), "throws sparkline has no state")
+    elif kind == "codeblock":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .46", init["fill"], 0.46, 0.03)
+        rec.eq(g, pre + "initial codeblock fields", [init["ctrl"]["state"], init["ctrl"]["copied"], init["ctrl"]["lines"], init["ctrl"]["percent"]], ["ready", False, 4, 0.46])
+        rec.eq(g, pre + "generated scroller is a named focusable region around pre and each line is wrapped",
+               page.evaluate("() => { const el = __drift.el(); const sc = el.querySelector('.wf-codeblock__scroller'); const pre = el.querySelector('pre'); return [sc ? [sc.getAttribute('role'), sc.getAttribute('tabindex'), sc.getAttribute('aria-label'), sc.contains(pre)] : null, el.querySelectorAll('.wf-codeblock__line').length, pre ? pre.textContent.split('\\n').length : 0]; }"),
+               [["region", "0", "Mount a calm pool \u2014 scrollable code", True], 4, 4])
+        rec.eq(g, pre + "generated Copy button is a real labelled button at the end of the figure",
+               page.evaluate("() => { const el = __drift.el(); const btn = el.querySelector('.wf-codeblock__copy'); return btn ? [btn.tagName, btn.type, btn.textContent, btn.getAttribute('aria-label'), btn.hasAttribute('data-water-ui'), el.lastElementChild === btn] : null; }"),
+               ["BUTTON", "button", "Copy", "Copy code", True, True])
+        page.evaluate("() => { window.__drift.cbEv = []; __drift.el().addEventListener('waterflow:copy', (e) => window.__drift.cbEv.push(e.detail)); return true; }")
+        page.locator('#page .wf-pool[data-water-kind="codeblock"] .wf-codeblock__copy').click()
+        page.wait_for_function("() => window.__drift.cbEv.length > 0", timeout=4000)
+        ev = page.evaluate("() => window.__drift.cbEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:copy carries text/lines/percent/source click", bool(ev and ev.get("lines") == 4 and abs(ev.get("percent", 0) - 0.46) < 0.001 and ev.get("source") == "click" and "const wf = init" in (ev.get("text") or "") and "wf.refresh();" in (ev.get("text") or "")), ev, {"lines": 4, "percent": 0.46, "source": "click"})
+        rec.eq(g, pre + "Copy button flips to Copied with data-water-copied and aria-label Code copied",
+               page.evaluate("() => { const b = document.querySelector('#page .wf-pool[data-water-kind=\"codeblock\"] .wf-codeblock__copy'); return [b.textContent, b.getAttribute('aria-label'), b.getAttribute('data-water-copied'), __drift.el().getAttribute('data-water-copied'), __drift.ctrl().copied]; }"),
+               ["Copied", "Code copied", "true", "true", True])
+        bad = page.evaluate("() => __drift.callResult('setState', 'copied')")
+        rec.check(g, pre + "setState throws (use its copy button)", (not bad["ok"]) and "code block has no state" in bad.get("error", ""), bad.get("error"), "throws code block has no state")
+        bad = page.evaluate("() => __drift.callResult('getState')")
+        rec.check(g, pre + "getState throws", (not bad["ok"]) and "code block has no state" in bad.get("error", ""), bad.get("error"), "throws code block has no state")
+    elif kind == "carousel":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "first-slide fill is .26", init["fill"], 0.26, 0.03)
+        rec.eq(g, pre + "initial carousel fields", [init["ctrl"]["state"], init["ctrl"]["index"], init["ctrl"]["total"], init["ctrl"]["label"], init["ctrl"]["percent"]], ["ready", 0, 3, "Slack high water", 0.26])
+        rec.eq(g, pre + "slides sit in a generated track as labelled groups with prev, next, three dots and a polite status",
+               page.evaluate("() => { const el = __drift.el(); const st = el.querySelector('.wf-carousel__status'); const dots = Array.from(el.querySelectorAll('.wf-carousel__dot')); return [el.querySelectorAll('.wf-carousel__track > .wf-carousel__slide').length, Array.from(el.querySelectorAll('.wf-carousel__slide')).map((s) => [s.getAttribute('role'), s.getAttribute('aria-roledescription'), s.getAttribute('aria-label')]), !!el.querySelector('.wf-carousel__prev'), !!el.querySelector('.wf-carousel__next'), dots.length, dots.map((d) => d.getAttribute('aria-label')), dots.map((d) => d.getAttribute('aria-current')), st ? [st.getAttribute('aria-live'), st.textContent] : null]; }"),
+               [3, [["group", "slide", "1 of 3"], ["group", "slide", "2 of 3"], ["group", "slide", "3 of 3"]], True, True, 3, ["Show slide 1 of 3", "Show slide 2 of 3", "Show slide 3 of 3"], ["true", None, None], ["polite", "Slide 1 of 3 \u00b7 Slack high water"]])
+        page.evaluate("() => { window.__drift.caEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.caEv.push(e.detail)); return true; }")
+        page.evaluate("() => __drift.el().querySelector('.wf-carousel__next').click()")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.index === 1; }", timeout=2500)
+        ev = page.evaluate("() => window.__drift.caEv.slice(-1)[0] || null")
+        rec.check(g, pre + "Next advances to slide 2 at .57 with dot 2 current",
+                  wait_fill(page, kind, 0.57, 0.03) and page.evaluate("() => [__drift.ctrl().label, __drift.el().querySelectorAll('.wf-carousel__dot')[1].getAttribute('aria-current'), __drift.el().querySelector('.wf-carousel__status').textContent, __drift.pool().getAttribute('data-water-state')]") == ["Strong ebb west", "true", "Slide 2 of 3 \u00b7 Strong ebb west", "ready"],
+                  page.evaluate("() => ({ fill: __drift.fill(), ctrl: __drift.ctrl() })"), {"index": 1, "fill": 0.57})
+        rec.check(g, pre + "waterflow:state carries selected/index/total/label/percent/source button", bool(ev and ev.get("state") == "selected" and ev.get("index") == 1 and ev.get("total") == 3 and ev.get("label") == "Strong ebb west" and abs(ev.get("percent", 0) - 0.57) < 0.001 and ev.get("source") == "button"), ev, {"state": "selected", "index": 1, "source": "button"})
+        page.wait_for_timeout(500)
+        r = page.evaluate("() => __drift.callResult('setState', 2)")
+        rec.check(g, pre + "setState(2) jumps to slide 3 at .88", r["ok"] and wait_fill(page, kind, 0.88, 0.03) and page.evaluate("() => [window.waterflow.getState(__drift.el()), __drift.ctrl().label, __drift.ctrl().index]") == [2, "Evening flood returns", 2],
+                  page.evaluate("() => ({ fill: __drift.fill(), ctrl: __drift.ctrl() })"), {"index": 2, "fill": 0.88})
+        ev = page.evaluate("() => window.__drift.caEv.slice(-1)[0] || null")
+        rec.check(g, pre + "API change reports source api", bool(ev and ev.get("index") == 2 and ev.get("source") == "api"), ev, {"index": 2, "source": "api"})
+        page.wait_for_timeout(500)
+        r = page.evaluate("() => __drift.callResult('setState', 'strong ebb west')")
+        rec.check(g, pre + "setState(label) selects by case-insensitive label", r["ok"] and page.evaluate("() => [window.waterflow.getState(__drift.el()), __drift.ctrl().label]") == [1, "Strong ebb west"], r, {"ok": True})
+        page.wait_for_timeout(500)
+        bad = page.evaluate("() => __drift.callResult('setState', 9)")
+        rec.check(g, pre + "out-of-range slide throws Waterflow.setState", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        bad = page.evaluate("() => __drift.callResult('setState', 'nope')")
+        rec.check(g, pre + "unknown slide throws Waterflow.setState", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        r = page.evaluate("() => __drift.callResult('setState', 0)")
+        rec.check(g, pre + "restoring setState(0) accepted", r["ok"] and page.evaluate("() => window.waterflow.getState(__drift.el()) === 0"), r, {"ok": True})
+        page.wait_for_timeout(500)
+    elif kind == "imagezoom":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "closed fill is .42", init["fill"], 0.42, 0.02)
+        rec.eq(g, pre + "initial imagezoom fields", [init["ctrl"]["state"], init["ctrl"]["open"], init["ctrl"]["percent"]], ["closed", False, 0.42])
+        rec.eq(g, pre + "trigger is a labelled button with aria-haspopup dialog and aria-expanded false",
+               page.evaluate("() => { const t = __drift.el().querySelector('.wf-imagezoom__trigger'); return t ? [t.tagName, t.type, t.getAttribute('aria-haspopup'), t.getAttribute('aria-expanded'), (t.getAttribute('aria-label') || '').startsWith('Zoom image:')] : null; }"),
+               ["BUTTON", "button", "dialog", "false", True])
+        page.evaluate("() => { window.__drift.izEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.izEv.push(e.detail)); return true; }")
+        page.evaluate("() => __drift.el().querySelector('.wf-imagezoom__trigger').click()")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.check(g, pre + "trigger click opens a native modal dialog at .88",
+                  wait_fill(page, kind, 0.88, 0.03) and page.evaluate("() => { const d = __drift.pool().querySelector('dialog.wf-imagezoom__dialog'); return [!!d && d.open, __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), __drift.el().querySelector('.wf-imagezoom__trigger').getAttribute('aria-expanded'), __drift.ctrl().state]; }") == [True, "open", "open", "true", "open"],
+                  page.evaluate("() => ({ fill: __drift.fill(), ctrl: __drift.ctrl() })"), {"open": True, "fill": 0.88})
+        rec.eq(g, pre + "focus moves to the close button inside the dialog",
+               page.evaluate("() => { const d = __drift.pool().querySelector('dialog.wf-imagezoom__dialog'); return [!!d && d.contains(document.activeElement), document.activeElement && document.activeElement.className]; }"),
+               [True, "wf-imagezoom__btn wf-imagezoom__close"])
+        page.evaluate("() => { const b = __drift.pool().querySelector('dialog.wf-imagezoom__dialog .wf-imagezoom__in'); b.click(); return true; }")
+        rec.eq(g, pre + "+ raises the zoom to 125% and updates the live scale label",
+               page.evaluate("() => { const d = __drift.pool().querySelector('dialog.wf-imagezoom__dialog'); return [d.querySelector('.wf-imagezoom__scale').textContent, d.querySelector('.wf-imagezoom__full').style.transform, d.querySelector('.wf-imagezoom__out').disabled]; }"),
+               ["125%", "scale(1.25)", False])
+        page.evaluate("() => { const b = __drift.pool().querySelector('dialog.wf-imagezoom__dialog .wf-imagezoom__reset'); b.click(); return true; }")
+        rec.eq(g, pre + "Reset returns the zoom to 100% and disables zoom out",
+               page.evaluate("() => { const d = __drift.pool().querySelector('dialog.wf-imagezoom__dialog'); return [d.querySelector('.wf-imagezoom__scale').textContent, d.querySelector('.wf-imagezoom__out').disabled]; }"),
+               ["100%", True])
+        ev = page.evaluate("() => window.__drift.izEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state carries open/state/percent/source click", bool(ev and ev.get("state") == "open" and ev.get("open") is True and abs(ev.get("percent", 0) - 0.88) < 0.001 and ev.get("source") == "click"), ev, {"state": "open", "open": True, "source": "click"})
+        r = page.evaluate("() => __drift.callResult('setState', false)")
+        rec.check(g, pre + "setState(false) closes the dialog, restores .42 and returns focus to the trigger",
+                  r["ok"] and wait_fill(page, kind, 0.42, 0.03) and page.evaluate("() => { const d = __drift.pool().querySelector('dialog.wf-imagezoom__dialog'); const a = document.activeElement; return [!!d && d.open, __drift.ctrl().open, window.waterflow.getState(__drift.el()), __drift.el().getAttribute('data-water-state'), !!(a && a.classList.contains('wf-imagezoom__trigger'))]; }") == [False, False, False, "closed", True],
+                  page.evaluate("() => ({ fill: __drift.fill(), ctrl: __drift.ctrl() })"), {"open": False, "fill": 0.42})
+        ev = page.evaluate("() => window.__drift.izEv.slice(-1)[0] || null")
+        rec.check(g, pre + "close event reports closed with source api", bool(ev and ev.get("state") == "closed" and ev.get("open") is False and abs(ev.get("percent", 0) - 0.42) < 0.001 and ev.get("source") == "api"), ev, {"state": "closed", "source": "api"})
+        r = page.evaluate("() => __drift.callResult('setState', 'open')")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.check(g, pre + "setState('open') reopens the viewer", r["ok"] and page.evaluate("() => { const d = __drift.pool().querySelector('dialog.wf-imagezoom__dialog'); return [!!d && d.open, __drift.ctrl().open]; }") == [True, True], r, {"ok": True})
+        bad = page.evaluate("() => __drift.callResult('setState', 'half')")
+        rec.check(g, pre + "invalid state throws Waterflow.setState", (not bad["ok"]) and "Waterflow.setState" in bad.get("error", ""), bad.get("error"), "throws Waterflow.setState")
+        r = page.evaluate("() => __drift.callResult('setState', false)")
+        rec.check(g, pre + "restoring setState(false) closes the viewer", r["ok"] and page.evaluate("() => __drift.ctrl().open === false && window.waterflow.getState(__drift.el()) === false"), r, {"ok": True})
+    elif kind == "divider":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .56", init["fill"], 0.56, 0.02)
+        rec.eq(g, pre + "initial divider fields", [init["ctrl"]["state"], init["ctrl"]["label"], init["ctrl"]["percent"]], ["ready", "Next high tide at 14:32", 0.56])
+        rec.eq(g, pre + "host keeps role separator and the label stays real text",
+               page.evaluate("() => [__drift.el().getAttribute('role'), __drift.el().getAttribute('aria-orientation'), __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), (__drift.el().querySelector('.wf-divider__label') || {}).textContent]"),
+               ["separator", "horizontal", "ready", "ready", "Next high tide \u00b7 14:32"])
+        bad = page.evaluate("() => __drift.callResult('setState', 'ready')")
+        rec.check(g, pre + "setState throws (display-only)", (not bad["ok"]) and "divider has no state" in bad.get("error", ""), bad.get("error"), "throws divider has no state")
+        bad = page.evaluate("() => __drift.callResult('getState')")
+        rec.check(g, pre + "getState throws", (not bad["ok"]) and "divider has no state" in bad.get("error", ""), bad.get("error"), "throws divider has no state")
+    elif kind == "scrollarea":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .34", init["fill"], 0.34, 0.02)
+        rec.eq(g, pre + "initial scrollarea fields", [init["ctrl"]["state"], init["ctrl"]["atTop"], init["ctrl"]["atBottom"], init["ctrl"]["percent"]], ["ready", True, False, 0.34])
+        rec.eq(g, pre + "two decorative sheens live on the pool and the host reports the top edge",
+               page.evaluate("() => { const p = __drift.pool(); const s = Array.from(p.querySelectorAll('.wf-scrollarea__sheen')); return [s.map((x) => x.getAttribute('aria-hidden')), s.map((x) => x.hasAttribute('data-water-ui')), p.querySelectorAll(':scope > .wf-scrollarea__sheen').length, __drift.el().getAttribute('data-water-at-top'), __drift.el().getAttribute('data-water-at-bottom'), __drift.el().tabIndex]; }"),
+               [["true", "true"], [True, True], 2, "true", None, 0])
+        page.evaluate("() => { const el = __drift.el(); const max = Math.max(1, el.scrollHeight - el.clientHeight); el.scrollTop = Math.max(1, Math.floor(max / 2)); return true; }")
+        page.wait_for_function("() => __drift.ctrl().atTop === false", timeout=2500)
+        rec.eq(g, pre + "scrolling to the middle clears at-top and keeps at-bottom false",
+               page.evaluate("() => [__drift.el().getAttribute('data-water-at-top'), __drift.ctrl().atTop, __drift.el().getAttribute('data-water-at-bottom'), __drift.ctrl().atBottom]"),
+               [None, False, None, False])
+        page.evaluate("() => { const el = __drift.el(); el.scrollTop = el.scrollHeight; return true; }")
+        page.wait_for_function("() => __drift.ctrl().atBottom === true", timeout=2500)
+        rec.eq(g, pre + "scrolling to the bottom marks data-water-at-bottom true",
+               page.evaluate("() => [__drift.el().getAttribute('data-water-at-bottom'), __drift.ctrl().atBottom, __drift.el().getAttribute('data-water-at-top')]"),
+               ["true", True, None])
+        page.evaluate("() => { const el = __drift.el(); el.scrollTop = 0; return true; }")
+        page.wait_for_function("() => __drift.ctrl().atTop === true", timeout=2500)
+        rec.eq(g, pre + "scrolling back restores at-top and clears at-bottom",
+               page.evaluate("() => [__drift.el().getAttribute('data-water-at-top'), __drift.el().getAttribute('data-water-at-bottom'), __drift.ctrl().atTop, __drift.ctrl().atBottom]"),
+               ["true", None, True, False])
+        bad = page.evaluate("() => __drift.callResult('setState', 'top')")
+        rec.check(g, pre + "setState throws (scroll it natively)", (not bad["ok"]) and "scroll area has no state" in bad.get("error", ""), bad.get("error"), "throws scroll area has no state")
+        bad = page.evaluate("() => __drift.callResult('getState')")
+        rec.check(g, pre + "getState throws", (not bad["ok"]) and "scroll area has no state" in bad.get("error", ""), bad.get("error"), "throws scroll area has no state")
+    elif kind == "split":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .30", init["fill"], 0.30, 0.02)
+        rec.eq(g, pre + "initial split fields", [init["ctrl"]["state"], init["ctrl"]["value"], init["ctrl"]["min"], init["ctrl"]["percent"]], ["ready", 50, 80, 0.30])
+        rec.eq(g, pre + "generated handle is a labelled focusable separator between the panels",
+               page.evaluate("() => { const el = __drift.el(); const h = el.querySelector('.wf-split__handle'); const panels = Array.from(el.querySelectorAll('.wf-split__panel')); return h ? [h.getAttribute('role'), h.getAttribute('tabindex'), h.getAttribute('aria-orientation'), h.getAttribute('aria-valuemin'), h.getAttribute('aria-valuemax'), h.getAttribute('aria-valuenow'), h.getAttribute('aria-valuetext'), h.getAttribute('aria-controls'), h.getAttribute('aria-label'), panels.map((p) => p.id), panels[1] && panels[1].previousElementSibling === h, el.style.getPropertyValue('--wf-split-ratio').trim()] : null; }"),
+               ["separator", "0", "vertical", "0", "100", "50", "50 percent", "tide-split-readings tide-split-log", "Resize tide readings and harbour log", ["tide-split-readings", "tide-split-log"], True, "50.00%"])
+        geo = page.evaluate("() => __drift.el().getBoundingClientRect().width")
+        exp_min = min(0.45, 80.0 / geo) if geo > 0 else 0.2
+        target_pct = int(50 + ((100 - exp_min * 100) - 50) * 0.6)
+        page.evaluate("() => { window.__drift.spEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.spEv.push(e.detail)); return true; }")
+        r = page.evaluate("(p) => __drift.callResult('setState', p)", target_pct)
+        rec.check(g, pre + "setState moves the seam inside the 80px bounds and marks resized",
+                  r["ok"] and page.evaluate("() => { const el = __drift.el(); const h = el.querySelector('.wf-split__handle'); const c = __drift.ctrl(); return [c.state, el.getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), h.getAttribute('aria-valuenow'), h.getAttribute('aria-valuetext'), el.style.getPropertyValue('--wf-split-ratio').trim(), window.waterflow.getState(el)]; }") == ["resized", "resized", "resized", str(target_pct), str(target_pct) + " percent", str(target_pct) + ".00%", target_pct],
+                  page.evaluate("() => __drift.ctrl()"), {"value": target_pct, "state": "resized"})
+        ev = page.evaluate("() => window.__drift.spEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state carries resized/ratio/value/size/min/percent/source api",
+                  bool(ev and ev.get("state") == "resized" and abs(ev.get("ratio", 0) - target_pct / 100.0) < 0.001 and abs(ev.get("value", 0) - target_pct / 100.0) < 0.001 and ev.get("size") == target_pct and ev.get("min") == 80 and abs(ev.get("percent", 0) - 0.30) < 0.001 and ev.get("source") == "api"), ev,
+                  {"state": "resized", "size": target_pct, "source": "api"})
+        bad = page.evaluate("() => __drift.callResult('setState', 'half')")
+        rec.check(g, pre + "non-numeric state throws Waterflow.setState", (not bad["ok"]) and "split state must be a number from 0 to 100" in bad.get("error", ""), bad.get("error"), "throws split state must be a number")
+        bad = page.evaluate("() => __drift.callResult('setState', true)")
+        rec.check(g, pre + "boolean state throws Waterflow.setState", (not bad["ok"]) and "split state must be a number from 0 to 100" in bad.get("error", ""), bad.get("error"), "throws split state must be a number")
+        page.evaluate("() => __drift.el().querySelector('.wf-split__handle').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.value === 50; }", timeout=2500)
+        ev = page.evaluate("() => window.__drift.spEv.slice(-1)[0] || null")
+        rec.check(g, pre + "double-click resets the seam to 50 with source reset", bool(ev and ev.get("size") == 50 and ev.get("source") == "reset") and page.evaluate("() => [__drift.el().querySelector('.wf-split__handle').getAttribute('aria-valuenow'), __drift.el().style.getPropertyValue('--wf-split-ratio').trim()]") == ["50", "50.00%"], ev, {"size": 50, "source": "reset"})
+        r = page.evaluate("() => __drift.callResult('setState', 50)")
+        rec.check(g, pre + "restoring setState(50) accepted", r["ok"] and page.evaluate("() => window.waterflow.getState(__drift.el()) === 50"), r, {"ok": True})
+    elif kind == "backtotop":
+        page.evaluate("() => { if (window.scrollY !== 0) window.scrollTo(0, 0); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.progress === 0; }", timeout=3000)
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "shown-at-top fill is .12", init["fill"], 0.12, 0.02)
+        rec.eq(g, pre + "initial backtotop fields", [init["ctrl"]["state"], init["ctrl"]["visible"], init["ctrl"]["progress"], init["ctrl"]["percent"]], ["shown", True, 0, 0.12])
+        rec.eq(g, pre + "threshold 0 keeps the fixed button visible at the top",
+               page.evaluate("() => [__drift.el().tagName, __drift.el().getAttribute('type'), __drift.el().getAttribute('aria-label'), __drift.el().getAttribute('data-water-threshold'), __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), getComputedStyle(__drift.pool()).visibility]"),
+               ["BUTTON", "button", "Back to top", "0", "shown", "shown", "visible"])
+        page.evaluate("() => { window.__drift.btEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.btEv.push(e.detail)); window.scrollTo(0, 400); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); const p = __drift.pool(); const f = parseFloat(getComputedStyle(p).getPropertyValue('--wf-fill')); return c && c.progress > 0.01 && Math.abs(f - c.percent) < 0.03; }", timeout=3500)
+        st = page.evaluate("() => ({ fill: __drift.fill(), ctrl: __drift.ctrl(), ev: window.__drift.btEv.slice(-1)[0] || null })")
+        rec.check(g, pre + "scrolling raises progress and fill above .12 while shown",
+                  st["ctrl"]["visible"] and st["ctrl"]["state"] == "shown" and st["ctrl"]["progress"] > 0.01 and abs(st["fill"] - (0.12 + 0.88 * st["ctrl"]["progress"])) < 0.03, st, "fill = 0.12 + 0.88 * progress")
+        ev = st["ev"]
+        rec.check(g, pre + "scroll event reports shown with progress/percent and source scroll",
+                  bool(ev and ev.get("state") == "shown" and ev.get("visible") is True and ev.get("progress", 0) > 0.01 and abs(ev.get("percent", 0) - (0.12 + 0.88 * ev.get("progress", 0))) < 0.01 and ev.get("source") == "scroll"), ev,
+                  {"state": "shown", "source": "scroll"})
+        page.evaluate("() => { window.__drift.btCalls = []; window.__drift.btOrig = window.scrollTo; window.scrollTo = function(o) { window.__drift.btCalls.push(o && typeof o === 'object' ? { top: o.top, behavior: o.behavior } : { y: o }); }; __drift.el().click(); window.scrollTo = window.__drift.btOrig; return true; }")
+        exp_beh = page.evaluate("() => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'")
+        rec.eq(g, pre + "click calls window.scrollTo to the top with the matching motion behavior", page.evaluate("() => window.__drift.btCalls"), [{"top": 0, "behavior": exp_beh}])
+        page.evaluate("() => window.scrollTo(0, 0)")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.progress === 0; }", timeout=3500)
+        rec.check(g, pre + "scrolling back to the top restores progress 0 and fill .12", wait_fill(page, kind, 0.12, 0.03) and page.evaluate("() => __drift.ctrl().percent === 0.12 && __drift.el().getAttribute('data-water-state') === 'shown'"), page.evaluate("() => __drift.fill()"), 0.12)
+        bad = page.evaluate("() => __drift.callResult('setState', 'shown')")
+        rec.check(g, pre + "setState throws (follows scroll)", (not bad["ok"]) and "back to top has no state" in bad.get("error", ""), bad.get("error"), "throws back to top has no state")
+        bad = page.evaluate("() => __drift.callResult('getState')")
+        rec.check(g, pre + "getState throws", (not bad["ok"]) and "back to top has no state" in bad.get("error", ""), bad.get("error"), "throws back to top has no state")
 
     # CSS custom property mirrors the fill for every CSS-fill kind except Tabs
     # (its indicator is driven by --wf-tab-x/--wf-tab-w and the pool fill stays 0).
@@ -3344,6 +3586,12 @@ FOCUS_TARGETS = {
     "accordion": '#page .wf-pool[data-water-kind="accordion"] > [data-water]',
     "list": '#page .wf-pool[data-water-kind="list"] a.wf-list__row',
     "timeline": '#page .wf-pool[data-water-kind="timeline"] a[href]',
+    "codeblock": '#page .wf-pool[data-water-kind="codeblock"] .wf-codeblock__copy',
+    "carousel": '#page .wf-pool[data-water-kind="carousel"] .wf-carousel__next',
+    "imagezoom": '#page .wf-pool[data-water-kind="imagezoom"] .wf-imagezoom__trigger',
+    "scrollarea": '#page .wf-pool[data-water-kind="scrollarea"] > [data-water]',
+    "split": '#page .wf-pool[data-water-kind="split"] .wf-split__handle',
+    "backtotop": '#page .wf-pool[data-water-kind="backtotop"] > [data-water]',
 }
 
 
@@ -4099,6 +4347,126 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
         page.keyboard.press("Enter")
         page.wait_for_function("() => location.hash === '#live-sample'", timeout=3000)
         rec.eq(g, pre + "Enter follows the event link (hash #live-sample)", page.evaluate("() => location.hash"), "#live-sample")
+    elif kind == "codeblock":
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.copied === false; }", timeout=4000)
+        rec.eq(g, pre + "the generated Copy button holds focus after Tab and has an accessible name",
+               page.evaluate("() => { const a = document.activeElement; return [a && a.className, a && a.getAttribute('aria-label'), a && a.textContent]; }"),
+               ["wf-codeblock__copy", "Copy code", "Copy"])
+        rec.eq(g, pre + "the scroller before it is a focusable named region",
+               page.evaluate("() => { const sc = __drift.el().querySelector('.wf-codeblock__scroller'); return sc ? [sc.tabIndex, sc.getAttribute('role'), sc.getAttribute('aria-label')] : null; }"),
+               [0, "region", "Mount a calm pool \u2014 scrollable code"])
+        page.evaluate("() => { window.__drift.cbKeyEv = []; __drift.el().addEventListener('waterflow:copy', (e) => window.__drift.cbKeyEv.push(e.detail)); return true; }")
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => window.__drift.cbKeyEv.length > 0", timeout=4000)
+        ev = page.evaluate("() => window.__drift.cbKeyEv.slice(-1)[0] || null")
+        rec.check(g, pre + "Enter activates Copy and emits waterflow:copy", bool(ev and ev.get("source") == "click" and ev.get("lines") == 4 and abs(ev.get("percent", 0) - 0.46) < 0.001), ev, {"source": "click", "lines": 4})
+    elif kind == "carousel":
+        active = page.evaluate("() => { const a = document.activeElement; return a ? [a.className, a.getAttribute('aria-label')] : null; }")
+        rec.eq(g, pre + "the Next button holds focus after Tab with an explicit label", active, ["wf-carousel__btn wf-carousel__next", "Next slide"])
+        page.evaluate("() => { window.__drift.caKeyEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.caKeyEv.push(e.detail)); return true; }")
+        page.wait_for_timeout(450)
+        page.keyboard.press("ArrowRight")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.index === 1; }", timeout=2500)
+        ev = page.evaluate("() => window.__drift.caKeyEv.slice(-1)[0] || null")
+        rec.check(g, pre + "ArrowRight moves to slide 2 with source keyboard", bool(ev and ev.get("index") == 1 and ev.get("source") == "keyboard") and page.evaluate("() => __drift.ctrl().label === 'Strong ebb west'"), ev, {"index": 1, "source": "keyboard"})
+        page.wait_for_timeout(500)
+        page.keyboard.press("End")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.index === 2; }", timeout=2500)
+        rec.eq(g, pre + "End jumps to the last slide", page.evaluate("() => [__drift.ctrl().index, __drift.ctrl().label]"), [2, "Evening flood returns"])
+        page.wait_for_timeout(500)
+        page.keyboard.press("Home")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.index === 0; }", timeout=2500)
+        rec.eq(g, pre + "Home returns to the first slide", page.evaluate("() => [__drift.ctrl().index, __drift.ctrl().label]"), [0, "Slack high water"])
+        page.wait_for_timeout(500)
+        page.keyboard.press("ArrowLeft")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.index === 2; }", timeout=2500)
+        ev = page.evaluate("() => window.__drift.caKeyEv.slice(-1)[0] || null")
+        rec.check(g, pre + "ArrowLeft loops from the first to the last slide", bool(ev and ev.get("index") == 2 and ev.get("source") == "keyboard"), ev, {"index": 2, "source": "keyboard"})
+        page.wait_for_timeout(500)
+        page.evaluate("() => { __drift.el().querySelectorAll('.wf-carousel__dot')[0].click(); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.index === 0; }", timeout=2500)
+        ev = page.evaluate("() => window.__drift.caKeyEv.slice(-1)[0] || null")
+        rec.check(g, pre + "clicking a dot selects its slide with source dot", bool(ev and ev.get("index") == 0 and ev.get("source") == "dot") and page.evaluate("() => __drift.el().querySelectorAll('.wf-carousel__dot')[0].getAttribute('aria-current') === 'true'"), ev, {"index": 0, "source": "dot"})
+        page.wait_for_timeout(500)
+    elif kind == "imagezoom":
+        rec.check(g, pre + "the trigger holds focus after Tab", page.evaluate("() => { const a = document.activeElement; return !!(a && a.classList.contains('wf-imagezoom__trigger')); }"), page.evaluate("() => document.activeElement && document.activeElement.className"), True)
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.eq(g, pre + "Enter opens the native dialog and moves focus to Close",
+               page.evaluate("() => { const d = __drift.pool().querySelector('dialog.wf-imagezoom__dialog'); return [!!d && d.open, !!d && d.contains(document.activeElement), document.activeElement && document.activeElement.className]; }"),
+               [True, True, "wf-imagezoom__btn wf-imagezoom__close"])
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+        page.wait_for_timeout(160)
+        rec.check(g, pre + "Escape closes the viewer and returns focus to the trigger",
+                  page.evaluate("() => { const d = __drift.pool().querySelector('dialog.wf-imagezoom__dialog'); const a = document.activeElement; return [!!d && d.open, !!(a && a.classList.contains('wf-imagezoom__trigger')), __drift.el().getAttribute('data-water-state')]; }") == [False, True, "closed"],
+                  page.evaluate("() => ({ active: document.activeElement && document.activeElement.className, ctrl: __drift.ctrl() })"), {"active": "wf-imagezoom__trigger", "state": "closed"})
+        page.keyboard.press("Space")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.eq(g, pre + "Space on the trigger reopens the viewer",
+               page.evaluate("() => { const d = __drift.pool().querySelector('dialog.wf-imagezoom__dialog'); return [__drift.ctrl().open, !!d && d.open]; }"),
+               [True, True])
+        page.evaluate("() => { __drift.pool().querySelector('dialog.wf-imagezoom__dialog .wf-imagezoom__close').click(); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+        rec.eq(g, pre + "the close button closes the viewer and returns focus to the trigger",
+               page.evaluate("() => [__drift.ctrl().open, document.activeElement && document.activeElement.className]"),
+               [False, "wf-imagezoom__trigger"])
+    elif kind == "scrollarea":
+        rec.eq(g, pre + "the scroll area host holds focus after Tab and is a described region",
+               page.evaluate("() => { const a = document.activeElement; return [a === __drift.el(), a.getAttribute('role'), a.getAttribute('aria-label'), a.getAttribute('aria-describedby')]; }"),
+               [True, "region", "Harbour notes", "scrollarea-hint"])
+        page.evaluate("() => { __drift.el().scrollTop = 0; return true; }")
+        overflow = page.evaluate("() => __drift.el().scrollHeight - __drift.el().clientHeight")
+        rec.check(g, pre + "content overflows the capped panel so the region truly scrolls", overflow > 40, overflow, "> 40")
+        page.evaluate("() => { __drift.el().focus(); return true; }")
+        page.keyboard.press("ArrowDown")
+        page.wait_for_function("() => __drift.el().scrollTop > 0", timeout=2500)
+        scrolled = page.evaluate("() => __drift.el().scrollTop")
+        rec.check(g, pre + "ArrowDown scrolls natively and clears data-water-at-top", scrolled > 0 and page.evaluate("() => __drift.el().getAttribute('data-water-at-top')") is None, scrolled, "> 0")
+        page.keyboard.press("End")
+        page.wait_for_function("() => __drift.ctrl().atBottom === true", timeout=2500)
+        rec.eq(g, pre + "End jumps to the bottom and marks data-water-at-bottom",
+               page.evaluate("() => [__drift.el().getAttribute('data-water-at-bottom'), __drift.ctrl().atBottom]"),
+               ["true", True])
+        page.keyboard.press("Home")
+        page.wait_for_function("() => __drift.ctrl().atTop === true", timeout=2500)
+        rec.eq(g, pre + "Home returns to the top and restores data-water-at-top",
+               page.evaluate("() => [__drift.el().getAttribute('data-water-at-top'), __drift.el().getAttribute('data-water-at-bottom')]"),
+               ["true", None])
+    elif kind == "split":
+        rec.eq(g, pre + "the separator handle holds focus after Tab with its label",
+               page.evaluate("() => { const a = document.activeElement; return [!!(a && a.classList.contains('wf-split__handle')), a && a.getAttribute('role'), a && a.getAttribute('aria-label')]; }"),
+               [True, "separator", "Resize tide readings and harbour log"])
+        page.evaluate("() => { window.__drift.spKeyEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.spKeyEv.push(e.detail)); return true; }")
+        page.keyboard.press("ArrowRight")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && Math.abs(c.ratio - 0.52) < 0.002; }", timeout=2500)
+        ev = page.evaluate("() => window.__drift.spKeyEv.slice(-1)[0] || null")
+        rec.check(g, pre + "ArrowRight nudges the seam by 2% with source keyboard", bool(ev and ev.get("state") == "resized" and abs(ev.get("ratio", 0) - 0.52) < 0.002 and ev.get("size") == 52 and ev.get("source") == "keyboard") and page.evaluate("() => __drift.el().querySelector('.wf-split__handle').getAttribute('aria-valuenow') === '52'"), ev, {"size": 52, "source": "keyboard"})
+        page.keyboard.press("Shift+ArrowRight")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && Math.abs(c.ratio - 0.62) < 0.002; }", timeout=2500)
+        rec.eq(g, pre + "Shift+ArrowRight steps 10% to 62", page.evaluate("() => [__drift.ctrl().value, __drift.el().style.getPropertyValue('--wf-split-ratio').trim()]"), [62, "62.00%"])
+        page.keyboard.press("Home")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.ratio < 0.5; }", timeout=2500)
+        home = page.evaluate("() => { const el = __drift.el(); const c = __drift.ctrl(); const h = el.querySelector('.wf-split__handle'); return [c.ratio, c.value, el.getBoundingClientRect().width, Number(h.getAttribute('aria-valuenow'))]; }")
+        exp_min_k = min(0.45, 80.0 / home[2]) if home[2] > 0 else 0.2
+        rec.check(g, pre + "Home jumps to the data-water-min bound", abs(home[0] - exp_min_k) < 0.01 and abs(home[3] - home[0] * 100) <= 1, {"ratio": home[0], "value": home[1], "width": home[2], "expectedRatio": round(exp_min_k, 4)}, "ratio at the 80px minimum")
+        page.keyboard.press("End")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.ratio > 0.5; }", timeout=2500)
+        end = page.evaluate("() => { const el = __drift.el(); const c = __drift.ctrl(); const h = el.querySelector('.wf-split__handle'); return [c.ratio, c.value, el.getBoundingClientRect().width, Number(h.getAttribute('aria-valuenow'))]; }")
+        exp_max_k = 1 - (min(0.45, 80.0 / end[2]) if end[2] > 0 else 0.2)
+        rec.check(g, pre + "End jumps to the mirrored maximum", abs(end[0] - exp_max_k) < 0.01 and abs(end[3] - end[0] * 100) <= 1, {"ratio": end[0], "value": end[1], "width": end[2], "expectedRatio": round(exp_max_k, 4)}, "ratio at the mirrored bound")
+        page.evaluate("() => __drift.el().querySelector('.wf-split__handle').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.value === 50; }", timeout=2500)
+        rec.eq(g, pre + "double-click resets the seam to 50/50",
+               page.evaluate("() => [__drift.ctrl().value, __drift.el().querySelector('.wf-split__handle').getAttribute('aria-valuenow'), __drift.el().style.getPropertyValue('--wf-split-ratio').trim()]"),
+               [50, "50", "50.00%"])
+    elif kind == "backtotop":
+        rec.eq(g, pre + "the fixed button holds focus after Tab and carries its label",
+               page.evaluate("() => { const a = document.activeElement; return [a === __drift.el(), a.tagName, a.getAttribute('aria-label'), a.type]; }"),
+               [True, "BUTTON", "Back to top", "button"])
+        page.evaluate("() => { window.__drift.btCalls = []; window.__drift.btOrig = window.scrollTo; window.scrollTo = function(o) { window.__drift.btCalls.push(o && typeof o === 'object' ? { top: o.top, behavior: o.behavior } : { y: o }); }; __drift.el().click(); window.scrollTo = window.__drift.btOrig; return true; }")
+        exp_beh_k = page.evaluate("() => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'")
+        rec.eq(g, pre + "Enter activates the button and scrolls to the top", page.evaluate("() => window.__drift.btCalls"), [{"top": 0, "behavior": exp_beh_k}])
 
 
 def run_component_pages(rec: Recorder, browser, browser_name: str, base: str, manifest):
@@ -4962,12 +5330,12 @@ def run_docs_layout(rec: Recorder, browser, browser_name: str, base: str):
             a, d, t = desk["article"] or {}, desk["dock"] or {}, desk["toggle"] or {}
             s, toc = desk["sidebar"] or {}, desk["toc"] or {}
             project = [(l["href"], l["h"], l["w"]) for l in desk["footerLinks"] if l["href"] in PROJECT_HREFS]
-            rec.check(g, "1280px docs: three-column grid — sticky grouped sidebar (Get started / Components / Resources, 63 links, Toast current), wider article, sticky 'On this page' rail with all 8 section links, drawer toggle hidden",
+            rec.check(g, "1280px docs: three-column grid — sticky grouped sidebar (Get started / Components / Resources, 71 links, Toast current), wider article, sticky 'On this page' rail with all 8 section links, drawer toggle hidden",
                       desk["overflow"] <= 1 and desk["padRight"] == "76px"
                       and desk["layoutDisplay"] == "grid"
                       and s.get("disp") not in (None, "none") and s.get("pos") == "sticky"
                       and 190 <= s.get("w", 0) <= 230
-                      and s.get("groups") == EXPECTED_SIDEBAR_GROUPS and s.get("links") == 63
+                      and s.get("groups") == EXPECTED_SIDEBAR_GROUPS and s.get("links") == 71
                       and s.get("current") == ["Toast"] and s.get("plain") is True
                       and len(s.get("externals") or []) == 3
                       and all("noopener" in (e.get("rel") or "") for e in s.get("externals") or [])
@@ -5091,15 +5459,15 @@ def run_docs_layout(rec: Recorder, browser, browser_name: str, base: str):
             page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'true'", timeout=4000)
             page.wait_for_timeout(300)
             opened = page.evaluate(DOCS_LAYOUT_JS)
-            rec.check(g, "390px docs: the topbar toggle opens the drawer — 3 groups (Get started / Components / Resources), 63 links, 3 tabs, current page marked; panel and scrim visible, toggle aria-expanded=true",
+            rec.check(g, "390px docs: the topbar toggle opens the drawer — 3 groups (Get started / Components / Resources), 71 links, 3 tabs, current page marked; panel and scrim visible, toggle aria-expanded=true",
                       opened["navOpen"] == "true" and opened["panelVis"] == "visible" and opened["scrimVis"] == "visible"
                       and (opened["toggle"] or {}).get("expanded") == "true"
-                      and opened["drawerGroups"] == 3 and opened["drawerLinks"] == 63 and opened["drawerTabs"] == 3
+                      and opened["drawerGroups"] == 3 and opened["drawerLinks"] == 71 and opened["drawerTabs"] == 3
                       and opened["drawerCurrent"] == ["/docs/toast/"],
                       {"open": opened["navOpen"], "panelVis": opened["panelVis"], "scrimVis": opened["scrimVis"],
                        "groups": opened["drawerGroups"], "links": opened["drawerLinks"], "tabs": opened["drawerTabs"],
                        "current": opened["drawerCurrent"]},
-                      "open, visible, 3 groups/63 links/3 tabs, current marked")
+                      "open, visible, 3 groups/71 links/3 tabs, current marked")
             page.keyboard.press("Escape")
             page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'false'", timeout=4000)
             try:
@@ -6381,6 +6749,12 @@ def run_hover(rec: Recorder, browser, browser_name: str, base: str):
                 ("accordion", "accordion", "#page .wf-pool--accordion", 0.5, 0.5),
                 ("list", "list", "#page .wf-pool--list", 0.5, 0.5),
                 ("timeline", "timeline", "#page .wf-pool--timeline", 0.5, 0.5),
+                ("code-block", "codeblock", "#page .wf-pool--codeblock", 0.5, 0.5),
+                ("carousel", "carousel", "#page .wf-pool--carousel", 0.5, 0.5),
+                ("image-zoom", "imagezoom", "#page .wf-pool--imagezoom", 0.5, 0.5),
+                ("scroll-area", "scrollarea", "#page .wf-pool--scrollarea", 0.5, 0.5),
+                ("split-panels", "split", "#page .wf-pool--split", 0.5, 0.5),
+                ("back-to-top", "backtotop", "#page .wf-pool--backtotop", 0.5, 0.5),
             ]:
                 page.goto(f"{base}/docs/{slug}/", wait_until="load")
                 wait_instance(page, mode="webgl", reason="ready")
@@ -6390,7 +6764,8 @@ def run_hover(rec: Recorder, browser, browser_name: str, base: str):
 
             # --- Display-only kinds stay without hover ------------------------
             for slug, kind in [("progress", "progress"), ("badge", "badge"), ("meter", "meter"),
-                               ("avatar", "avatar"), ("progress-ring", "progressring"), ("stat-tile", "stat")]:
+                               ("avatar", "avatar"), ("progress-ring", "progressring"), ("stat-tile", "stat"),
+                               ("sparkline", "sparkline"), ("divider", "divider")]:
                 page.goto(f"{base}/docs/{slug}/", wait_until="load")
                 wait_instance(page, mode="webgl", reason="ready")
                 loc = page.locator(f"#page .wf-pool--{kind}").first

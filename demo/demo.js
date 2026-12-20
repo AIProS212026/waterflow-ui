@@ -1648,3 +1648,49 @@ if (statEl && statReadoutEl) {
     statReadoutEl.textContent = `${String(d.level || d.state || '').toUpperCase()} · ${Math.round((d.percent || 0) * 100)}% FILL`;
   });
 }
+
+/* Batch 6 readouts — keep the demo cards reporting live state. */
+const codeblockEl = document.getElementById('tide-codeblock');
+const codeblockReadoutEl = document.getElementById('codeblock-readout');
+if (codeblockEl && codeblockReadoutEl) {
+  codeblockEl.addEventListener('waterflow:copy', (event) => {
+    const d = event.detail;
+    codeblockReadoutEl.textContent = `COPIED · ${d.lines} LINES · ${Math.round((d.percent || 0) * 100)}% FILL`;
+  });
+}
+
+const carouselEl = document.getElementById('tide-carousel');
+const carouselReadoutEl = document.getElementById('carousel-readout');
+if (carouselEl && carouselReadoutEl) {
+  carouselEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    carouselReadoutEl.textContent = `SLIDE ${d.index + 1} OF ${d.total} · ${Math.round((d.percent || 0) * 100)}% FILL`;
+  });
+}
+
+const imagezoomEl = document.getElementById('tide-imagezoom');
+const imagezoomReadoutEl = document.getElementById('imagezoom-readout');
+if (imagezoomEl && imagezoomReadoutEl) {
+  imagezoomEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    imagezoomReadoutEl.textContent = `${d.open ? 'OPEN' : 'CLOSED'} · ${Math.round((d.percent || 0) * 100)}% FILL`;
+  });
+}
+
+const splitEl = document.getElementById('tide-split');
+const splitReadoutEl = document.getElementById('split-readout');
+if (splitEl && splitReadoutEl) {
+  splitEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    splitReadoutEl.textContent = `${d.size} / ${100 - d.size} · ${Math.round((d.percent || 0) * 100)}% FILL`;
+  });
+}
+
+const backtotopEl = document.getElementById('tide-backtotop');
+const backtotopReadoutEl = document.getElementById('backtotop-readout');
+if (backtotopEl && backtotopReadoutEl) {
+  backtotopEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    backtotopReadoutEl.textContent = `${String(d.state || '').toUpperCase()} · ${Math.round((d.percent || 0) * 100)}% FILL`;
+  });
+}

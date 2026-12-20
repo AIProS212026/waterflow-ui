@@ -2358,6 +2358,14 @@ body {
   }
 }
 
+/* Back to top: the library's fixed 56 px button sits 14 px in from the
+   right edge and clears the phone theme bar (which is one 56 px row tall at
+   the bottom on phones and tablets). */
+.wf-pool--backtotop {
+  --wf-backtotop-right: 14px;
+  --wf-backtotop-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
 /* --------------------------------------------------------------------------
    Theme dock at desktop widths (>= 1000 px): the eight themes move to a
    vertical rail pinned to the right edge and the page reserves a matching
@@ -2422,6 +2430,13 @@ body {
      the full window height. */
   .toast-dock {
     bottom: max(18px, env(safe-area-inset-bottom));
+  }
+
+  /* At desktop widths the theme dock is a right-hand rail, so the fixed
+     back-to-top button moves left of the reserved gutter, near the bottom. */
+  .wf-pool--backtotop {
+    --wf-backtotop-right: calc(var(--dock-reserve, 76px) + 12px);
+    --wf-backtotop-bottom: 24px;
   }
 
   .docs-nav__panel {

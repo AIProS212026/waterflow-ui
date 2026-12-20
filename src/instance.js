@@ -87,6 +87,14 @@ const WF_ACCORDION_SIM = { cols: 112, rows: 28, damping: 0.9915, waveSpeed: 0.11
 const WF_LIST_SIM = { cols: 112, rows: 40, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_TIMELINE_SIM = { cols: 112, rows: 48, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_STAT_SIM = { cols: 112, rows: 40, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_SPARKLINE_SIM = { cols: 128, rows: 40, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_CODEBLOCK_SIM = { cols: 112, rows: 48, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_CAROUSEL_SIM = { cols: 128, rows: 64, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_IMAGEZOOM_SIM = { cols: 96, rows: 64, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_DIVIDER_SIM = { cols: 128, rows: 16, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_SCROLLAREA_SIM = { cols: 112, rows: 56, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_SPLIT_SIM = { cols: 128, rows: 48, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_BACKTOTOP_SIM = { cols: 56, rows: 56, damping: 0.991, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_POOL_SIMS = {
   button: WF_BUTTON_SIM,
   slider: WF_SLIDER_SIM,
@@ -143,6 +151,14 @@ const WF_POOL_SIMS = {
   list: WF_LIST_SIM,
   timeline: WF_TIMELINE_SIM,
   stat: WF_STAT_SIM,
+  sparkline: WF_SPARKLINE_SIM,
+  codeblock: WF_CODEBLOCK_SIM,
+  carousel: WF_CAROUSEL_SIM,
+  imagezoom: WF_IMAGEZOOM_SIM,
+  divider: WF_DIVIDER_SIM,
+  scrollarea: WF_SCROLLAREA_SIM,
+  split: WF_SPLIT_SIM,
+  backtotop: WF_BACKTOTOP_SIM,
 };
 const WF_KIND_INDEX = {
   button: 0,
@@ -200,6 +216,14 @@ const WF_KIND_INDEX = {
   list: 52,
   timeline: 53,
   stat: 54,
+  sparkline: 55,
+  codeblock: 56,
+  carousel: 57,
+  imagezoom: 58,
+  divider: 59,
+  scrollarea: 60,
+  split: 61,
+  backtotop: 62,
 };
 const WF_SWITCH_FILL = { off: 0.2, on: 0.94 };
 const WF_DISCLOSURE_FILL = { closed: 0.3, open: 0.96 };
@@ -253,15 +277,24 @@ const WF_LIST_FILL = 0.44;
 const WF_TIMELINE_FILL = { base: 0.26, span: 0.62 };
 const WF_STAT_FILL = { neutral: 0.54, positive: 0.60, negative: 0.58 };
 const WF_STAT_ZONE = { neutral: 0, positive: 1, negative: 2 };
+const WF_SPARKLINE_FILL = 0.46;
+const WF_CODEBLOCK_FILL = 0.46;
+const WF_CAROUSEL_FILL = { base: 0.26, span: 0.62 };
+const WF_IMAGEZOOM_FILL = { closed: 0.42, open: 0.88 };
+const WF_DIVIDER_FILL = 0.56;
+const WF_SCROLLAREA_FILL = 0.34;
+const WF_SPLIT_FILL = 0.30;
+const WF_BACKTOTOP_FILL = { base: 0.12, span: 0.88 };
 // Pointer hover lens. Every pool with something a pointer can rest on gets
 // the same hover response Button has (a dome, meniscus ring, glint and wake
 // under the cursor — WebGL uHover + the CSS :hover surface). Display-only
 // pools have no hoverable part of their own and stay still: the progress bar
 // and meter gauge show a value, the toast is a polite live region, the badge
 // is a static label, the skeleton/spinner are loading indicators, the avatar
-// shows presence, the progress ring shows a value, and the stat tile is a
-// display-only reading.
-const WF_NO_HOVER_KINDS = new Set(['progress', 'meter', 'toast', 'badge', 'skeleton', 'spinner', 'avatar', 'progressring', 'stat']);
+// shows presence, the progress ring shows a value, the stat tile is a
+// display-only reading, the sparkline is a static chart and the divider is a
+// static rule.
+const WF_NO_HOVER_KINDS = new Set(['progress', 'meter', 'toast', 'badge', 'skeleton', 'spinner', 'avatar', 'progressring', 'stat', 'sparkline', 'divider']);
 function wfHoverable(kind) {
   return !WF_NO_HOVER_KINDS.has(kind);
 }
@@ -471,6 +504,10 @@ function wfToastDropTable(count) {
   return { widths, lanes, merge, delays, durs };
 }
 
+function wfEscapeHtml(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function wfApproach(current, target, rate, dt) {
   if (dt <= 0) return current;
   const next = target + (current - target) * Math.exp(-rate * dt);
@@ -557,6 +594,14 @@ const WF_CONTROL_ATTRS = {
   list: ['data-water-state'],
   timeline: ['data-water-state'],
   stat: ['data-water-state', 'data-water-level'],
+  sparkline: ['data-water-state'],
+  codeblock: ['data-water-state', 'data-water-copied'],
+  carousel: ['data-water-state', 'role', 'aria-roledescription', 'aria-label'],
+  imagezoom: ['data-water-state'],
+  divider: ['data-water-state'],
+  scrollarea: ['data-water-state', 'tabindex', 'role', 'aria-label', 'data-water-at-top', 'data-water-at-bottom'],
+  split: ['data-water-state'],
+  backtotop: ['data-water-state'],
 };
 
 function wfApplyAttrs(el, attrs) {
@@ -623,6 +668,14 @@ function isWaterControl(el) {
   if (explicit === 'list') return 'list';
   if (explicit === 'timeline' && (tag === 'OL' || tag === 'UL')) return 'timeline';
   if (explicit === 'stat') return 'stat';
+  if (explicit === 'sparkline') return 'sparkline';
+  if (explicit === 'codeblock') return 'codeblock';
+  if (explicit === 'carousel') return 'carousel';
+  if (explicit === 'imagezoom') return 'imagezoom';
+  if (explicit === 'divider') return 'divider';
+  if (explicit === 'scrollarea') return 'scrollarea';
+  if (explicit === 'split') return 'split';
+  if (explicit === 'backtotop' && tag === 'BUTTON') return 'backtotop';
   if (tag === 'BUTTON') return el.hasAttribute('aria-expanded') ? 'disclosure' : 'button';
   if (tag === 'INPUT') {
     const type = String(el.type || '').toLowerCase();
@@ -1112,6 +1165,33 @@ export class WaterflowInstance {
       this._setStatLevel(control, state, { source: 'api' });
       return this;
     }
+    if (control.kind === 'sparkline') {
+      throw new Error('Waterflow.setState: sparkline has no state — it is display-only');
+    }
+    if (control.kind === 'codeblock') {
+      throw new Error('Waterflow.setState: code block has no state — use its copy button');
+    }
+    if (control.kind === 'carousel') {
+      this._setCarouselByApi(control, state);
+      return this;
+    }
+    if (control.kind === 'imagezoom') {
+      this._setImagezoomOpen(control, this._parseOpenState(state, 'image zoom'), { source: 'api' });
+      return this;
+    }
+    if (control.kind === 'divider') {
+      throw new Error('Waterflow.setState: divider has no state — it is display-only');
+    }
+    if (control.kind === 'scrollarea') {
+      throw new Error('Waterflow.setState: scroll area has no state — scroll it natively');
+    }
+    if (control.kind === 'split') {
+      this._setSplitByApi(control, state);
+      return this;
+    }
+    if (control.kind === 'backtotop') {
+      throw new Error('Waterflow.setState: back to top has no state — it follows scroll');
+    }
     throw new Error('Waterflow.setState: slider has no state — read or write its value natively');
   }
 
@@ -1221,6 +1301,24 @@ export class WaterflowInstance {
     if (control.kind === 'list') return control.list ? control.list.selected : -1;
     if (control.kind === 'timeline') return control.timeline ? control.timeline.revealedCount : 0;
     if (control.kind === 'stat') return control.stat ? control.stat.level : 'neutral';
+    if (control.kind === 'sparkline') {
+      throw new Error('Waterflow.getState: sparkline has no state — it is display-only');
+    }
+    if (control.kind === 'codeblock') {
+      throw new Error('Waterflow.getState: code block has no state — use its copy button');
+    }
+    if (control.kind === 'carousel') return control.carousel ? control.carousel.index : 0;
+    if (control.kind === 'imagezoom') return !!(control.imagezoom && control.imagezoom.open);
+    if (control.kind === 'divider') {
+      throw new Error('Waterflow.getState: divider has no state — it is display-only');
+    }
+    if (control.kind === 'scrollarea') {
+      throw new Error('Waterflow.getState: scroll area has no state — scroll it natively');
+    }
+    if (control.kind === 'split') return control.split ? Math.round(control.split.ratio * 100) : 50;
+    if (control.kind === 'backtotop') {
+      throw new Error('Waterflow.getState: back to top has no state — it follows scroll');
+    }
     throw new Error('Waterflow.getState: slider has no state — read its value natively');
   }
 
@@ -1837,6 +1935,57 @@ export class WaterflowInstance {
           entry.percent = wfRound(st ? st.percent : WF_STAT_FILL.neutral, 3);
           entry.zone = c.pool.zone || 0;
           entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'sparkline') {
+          const sp = c.sparkline;
+          entry.state = 'ready';
+          entry.points = sp ? sp.points : 0;
+          entry.percent = wfRound(sp ? sp.percent : WF_SPARKLINE_FILL, 3);
+        } else if (c.kind === 'codeblock') {
+          const cb = c.codeblock;
+          entry.state = 'ready';
+          entry.copied = !!(cb && cb.copied);
+          entry.lines = cb ? cb.lines : 0;
+          entry.percent = wfRound(cb ? cb.percent : WF_CODEBLOCK_FILL, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'carousel') {
+          const ca = c.carousel;
+          entry.state = 'ready';
+          entry.index = ca ? ca.index : 0;
+          entry.total = ca ? ca.slides.length : 0;
+          entry.label = ca ? ca.label : '';
+          entry.percent = wfRound(ca ? ca.percent : WF_CAROUSEL_FILL.base, 3);
+          entry.focus = wfRound(c.pool.focus === undefined ? 0.5 : c.pool.focus, 3);
+        } else if (c.kind === 'imagezoom') {
+          const iz = c.imagezoom;
+          entry.open = !!(iz && iz.open);
+          entry.state = entry.open ? 'open' : 'closed';
+          entry.percent = wfRound(iz ? iz.percent : WF_IMAGEZOOM_FILL.closed, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'divider') {
+          const dv = c.divider;
+          entry.state = 'ready';
+          entry.label = dv ? dv.label : '';
+          entry.percent = wfRound(dv ? dv.percent : WF_DIVIDER_FILL, 3);
+        } else if (c.kind === 'scrollarea') {
+          const sa = c.scrollarea;
+          entry.state = 'ready';
+          entry.percent = wfRound(sa ? sa.percent : WF_SCROLLAREA_FILL, 3);
+          entry.atTop = !!(sa && sa.atTop);
+          entry.atBottom = !!(sa && sa.atBottom);
+          entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'split') {
+          const sp = c.split;
+          entry.state = sp ? sp.state : 'ready';
+          entry.ratio = wfRound(sp ? sp.ratio : 0.5, 3);
+          entry.value = sp ? Math.round(sp.ratio * 100) : 50;
+          entry.min = sp ? sp.minPx : 120;
+          entry.percent = wfRound(WF_SPLIT_FILL, 3);
+        } else if (c.kind === 'backtotop') {
+          const bt = c.backtotop;
+          entry.visible = !!(bt && bt.visible);
+          entry.state = entry.visible ? 'shown' : 'hidden';
+          entry.progress = wfRound(bt ? bt.progress : 0, 3);
+          entry.percent = wfRound(bt ? bt.percent : 0, 3);
         }
         return entry;
       }),
@@ -2219,7 +2368,15 @@ export class WaterflowInstance {
       kind === 'accordion' ||
       kind === 'list' ||
       kind === 'timeline' ||
-      kind === 'stat'
+      kind === 'stat' ||
+      kind === 'sparkline' ||
+      kind === 'codeblock' ||
+      kind === 'carousel' ||
+      kind === 'imagezoom' ||
+      kind === 'divider' ||
+      kind === 'scrollarea' ||
+      kind === 'split' ||
+      kind === 'backtotop'
     ) {
       fillEl = document.createElement('span');
       fillEl.className = 'wf-css-fill';
@@ -2482,6 +2639,14 @@ export class WaterflowInstance {
       list: null,
       timeline: null,
       stat: null,
+      sparkline: null,
+      codeblock: null,
+      carousel: null,
+      imagezoom: null,
+      divider: null,
+      scrollarea: null,
+      split: null,
+      backtotop: null,
       pool: {
         name: this._nextPoolName(kind),
         el: poolEl,
@@ -2564,6 +2729,14 @@ export class WaterflowInstance {
     else if (kind === 'list') this._setupList(control);
     else if (kind === 'timeline') this._setupTimeline(control);
     else if (kind === 'stat') this._setupStat(control);
+    else if (kind === 'sparkline') this._setupSparkline(control);
+    else if (kind === 'codeblock') this._setupCodeblock(control);
+    else if (kind === 'carousel') this._setupCarousel(control);
+    else if (kind === 'imagezoom') this._setupImagezoom(control);
+    else if (kind === 'divider') this._setupDivider(control);
+    else if (kind === 'scrollarea') this._setupScrollarea(control);
+    else if (kind === 'split') this._setupSplit(control);
+    else if (kind === 'backtotop') this._setupBacktotop(control);
     if (kind !== 'badge') this._attachPointer(control);
     return control;
   }
@@ -16356,6 +16529,845 @@ export class WaterflowInstance {
     this._applyStatLevel(control, level, opts);
   }
 
+  /* ---- Sparkline — a display-only SVG chart in a still pool ---- */
+
+  _setupSparkline(control) {
+    const el = control.el;
+    const chart = el.querySelector('.wf-sparkline__chart, svg');
+    let points = 0;
+    if (chart) {
+      const line = chart.querySelector('polyline, path');
+      if (line) {
+        if (line.tagName.toLowerCase() === 'polyline') {
+          const raw = (line.getAttribute('points') || '').trim();
+          points = raw ? raw.split(/\s+/).filter((pair) => pair.indexOf(',') > 0).length : 0;
+        } else {
+          const d = (line.getAttribute('d') || '').trim();
+          const marks = d.match(/[ML]/g);
+          points = marks ? marks.length : d ? 2 : 0;
+        }
+      }
+    }
+    if (!points) points = 2;
+    control.sparkline = { points, percent: WF_SPARKLINE_FILL };
+    el.setAttribute('data-water-state', 'ready');
+    control.poolEl.setAttribute('data-water-state', 'ready');
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, WF_SPARKLINE_FILL, { initial: true });
+  }
+
+  /* ---- Code block — focusable scroller, generated copy button ---- */
+
+  _setupCodeblock(control) {
+    const el = control.el;
+    const pre = el.querySelector('pre');
+    const code = pre ? pre.querySelector('code') || pre : null;
+    const scroller = document.createElement('div');
+    scroller.className = 'wf-codeblock__scroller';
+    scroller.setAttribute('data-water-ui', '');
+    scroller.setAttribute('tabindex', '0');
+    scroller.setAttribute('role', 'region');
+    const caption = el.querySelector('.wf-codeblock__caption, figcaption');
+    const baseLabel = String(el.getAttribute('aria-label') || (caption ? caption.textContent : '') || 'Code sample')
+      .replace(/\s+/g, ' ')
+      .trim();
+    scroller.setAttribute('aria-label', `${baseLabel || 'Code sample'} — scrollable code`);
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'wf-codeblock__copy';
+    copyBtn.setAttribute('data-water-ui', '');
+    copyBtn.setAttribute('data-water-copy', '');
+    copyBtn.setAttribute('aria-label', 'Copy code');
+    copyBtn.textContent = 'Copy';
+    const text = code ? String(code.textContent || '') : '';
+    const lines = text ? text.split('\n').length : 1;
+    let originalCodeHtml = null;
+    if (code && el.hasAttribute('data-water-numbers')) {
+      originalCodeHtml = code.innerHTML;
+      const rows = text.split('\n');
+      code.innerHTML = rows.map((row) => `<span class="wf-codeblock__line">${wfEscapeHtml(row || ' ')}</span>`).join('\n');
+    }
+    if (pre) {
+      pre.parentNode.insertBefore(scroller, pre);
+      scroller.appendChild(pre);
+    }
+    el.appendChild(copyBtn);
+    control.codeblock = {
+      lines,
+      copied: false,
+      percent: WF_CODEBLOCK_FILL,
+      scroller,
+      copyBtn,
+      pre,
+      code,
+      originalCodeHtml,
+      copyTimer: 0,
+    };
+    el.setAttribute('data-water-state', 'ready');
+    control.poolEl.setAttribute('data-water-state', 'ready');
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, WF_CODEBLOCK_FILL, { initial: true });
+    this._on(copyBtn, 'click', () => this._copyCodeblock(control));
+  }
+
+  _copyCodeblock(control) {
+    const cb = control.codeblock;
+    if (!cb) return;
+    const text = cb.code ? String(cb.code.textContent || '') : '';
+    const done = () => {
+      if (this.state.destroyed || control.codeblock !== cb) return;
+      cb.copied = true;
+      cb.copyBtn.textContent = 'Copied';
+      cb.copyBtn.setAttribute('aria-label', 'Code copied');
+      cb.copyBtn.setAttribute('data-water-copied', 'true');
+      control.el.setAttribute('data-water-copied', 'true');
+      if (cb.copyTimer) window.clearTimeout(cb.copyTimer);
+      cb.copyTimer = window.setTimeout(() => {
+        cb.copyTimer = 0;
+        if (this.state.destroyed || control.codeblock !== cb) return;
+        cb.copied = false;
+        cb.copyBtn.textContent = 'Copy';
+        cb.copyBtn.setAttribute('aria-label', 'Copy code');
+        cb.copyBtn.removeAttribute('data-water-copied');
+        control.el.removeAttribute('data-water-copied');
+      }, 1600);
+      dispatchWaterEvent(control.el, 'waterflow:copy', {
+        text,
+        lines: cb.lines,
+        percent: WF_CODEBLOCK_FILL,
+        source: 'click',
+      });
+    };
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(done, done);
+        return;
+      }
+    } catch {
+      /* fall through to the synchronous mark */
+    }
+    done();
+  }
+
+  /* ---- Carousel — slides in a scroll-snap track with real controls ---- */
+
+  _normalizeCarouselIndex(control, index) {
+    const ca = control.carousel;
+    if (!ca || !ca.slides.length) return 0;
+    const n = ca.slides.length;
+    if (ca.loop) return ((index % n) + n) % n;
+    return wfClamp(index, 0, n - 1);
+  }
+
+  _setupCarousel(control) {
+    const el = control.el;
+    const slides = Array.from(el.querySelectorAll('.wf-carousel__slide, [data-water-slide]'));
+    const track = document.createElement('div');
+    track.className = 'wf-carousel__track';
+    track.setAttribute('data-water-ui', '');
+    const firstSlide = slides[0] || null;
+    if (firstSlide && firstSlide.parentNode) firstSlide.parentNode.insertBefore(track, firstSlide);
+    else el.appendChild(track);
+    const slideItems = slides.map((slideEl, i) => {
+      const originalAttrs = captureAttrs(slideEl, ['role', 'aria-roledescription', 'aria-label']);
+      if (!slideEl.getAttribute('role')) slideEl.setAttribute('role', 'group');
+      if (!slideEl.getAttribute('aria-roledescription')) slideEl.setAttribute('aria-roledescription', 'slide');
+      if (!slideEl.getAttribute('aria-label')) slideEl.setAttribute('aria-label', `${i + 1} of ${slides.length}`);
+      track.appendChild(slideEl);
+      const titleEl = slideEl.querySelector('.wf-carousel__title, h3, h4, h5, strong');
+      const label = String(
+        (titleEl ? titleEl.textContent : '') || slideEl.textContent || ''
+      )
+        .replace(/\s+/g, ' ')
+        .trim();
+      return { el: slideEl, originalAttrs, label };
+    });
+    const controls = document.createElement('div');
+    controls.className = 'wf-carousel__controls';
+    controls.setAttribute('data-water-ui', '');
+    const prev = document.createElement('button');
+    prev.type = 'button';
+    prev.className = 'wf-carousel__btn wf-carousel__prev';
+    prev.setAttribute('data-water-ui', '');
+    prev.setAttribute('aria-label', 'Previous slide');
+    prev.innerHTML = '<span aria-hidden="true">\u2039</span>';
+    const dots = document.createElement('div');
+    dots.className = 'wf-carousel__dots';
+    dots.setAttribute('data-water-ui', '');
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'wf-carousel__btn wf-carousel__next';
+    next.setAttribute('data-water-ui', '');
+    next.setAttribute('aria-label', 'Next slide');
+    next.innerHTML = '<span aria-hidden="true">\u203a</span>';
+    const dotEls = slideItems.map((item, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'wf-carousel__dot';
+      dot.setAttribute('data-water-ui', '');
+      dot.setAttribute('aria-label', `Show slide ${i + 1} of ${slideItems.length}`);
+      dots.appendChild(dot);
+      return dot;
+    });
+    controls.appendChild(prev);
+    controls.appendChild(dots);
+    controls.appendChild(next);
+    const status = document.createElement('p');
+    status.className = 'wf-carousel__status';
+    status.setAttribute('data-water-ui', '');
+    status.setAttribute('aria-live', 'polite');
+    el.appendChild(controls);
+    el.appendChild(status);
+    const loop = el.getAttribute('data-water-loop') !== 'false';
+    const ca = (control.carousel = {
+      slides: slideItems,
+      track,
+      controls,
+      prev,
+      next,
+      dots: dotEls,
+      status,
+      loop,
+      index: -1,
+      percent: WF_CAROUSEL_FILL.base,
+      label: '',
+      raf: 0,
+      scrolling: false,
+      syncTimer: 0,
+    });
+    if (!el.getAttribute('aria-roledescription')) el.setAttribute('aria-roledescription', 'carousel');
+    if (!el.getAttribute('role')) el.setAttribute('role', 'region');
+    el.setAttribute('data-water-state', 'ready');
+    control.poolEl.setAttribute('data-water-state', 'ready');
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, WF_CAROUSEL_FILL.base, { initial: true });
+    const authored = parseInt(el.getAttribute('data-water-index') || '0', 10);
+    const start = Number.isFinite(authored) ? wfClamp(authored, 0, Math.max(0, slideItems.length - 1)) : 0;
+    this._applyCarousel(control, start, { initial: true });
+    this._on(prev, 'click', () => this._setCarouselIndex(control, ca.index - 1, { source: 'button' }));
+    this._on(next, 'click', () => this._setCarouselIndex(control, ca.index + 1, { source: 'button' }));
+    ca.dots.forEach((dot, i) => this._on(dot, 'click', () => this._setCarouselIndex(control, i, { source: 'dot' })));
+    this._on(el, 'keydown', (event) => {
+      if (this.state.destroyed) return;
+      const key = event.key;
+      if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      if (key === 'ArrowLeft') this._setCarouselIndex(control, ca.index - 1, { source: 'keyboard' });
+      else if (key === 'ArrowRight') this._setCarouselIndex(control, ca.index + 1, { source: 'keyboard' });
+      else if (key === 'Home') this._setCarouselIndex(control, 0, { source: 'keyboard' });
+      else this._setCarouselIndex(control, ca.slides.length - 1, { source: 'keyboard' });
+    });
+    this._on(track, 'scroll', () => {
+      if (this.state.destroyed || ca.scrolling || ca.raf) return;
+      ca.raf = window.requestAnimationFrame(() => {
+        ca.raf = 0;
+        if (this.state.destroyed || ca.scrolling) return;
+        const w = track.clientWidth || 1;
+        const idx = wfClamp(Math.round(track.scrollLeft / w), 0, Math.max(0, ca.slides.length - 1));
+        if (idx !== ca.index) this._setCarouselIndex(control, idx, { source: 'scroll', noScroll: true });
+      });
+    });
+  }
+
+  _applyCarousel(control, index, opts = {}) {
+    const ca = control.carousel;
+    if (!ca || !ca.slides.length) return;
+    const n = ca.slides.length;
+    const prev = ca.index;
+    const idx = this._normalizeCarouselIndex(control, index);
+    ca.index = idx;
+    const frac = n > 1 ? idx / (n - 1) : 0;
+    ca.percent = WF_CAROUSEL_FILL.base + WF_CAROUSEL_FILL.span * frac;
+    ca.label = ca.slides[idx].label;
+    this._applyFillTarget(control, ca.percent, { initial: !!opts.initial });
+    control.pool.focus = wfClamp((idx + 0.5) / n, 0.05, 0.95);
+    control.pool.focusY = 0.5;
+    ca.dots.forEach((dot, i) => {
+      if (i === idx) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
+    ca.status.textContent = `Slide ${idx + 1} of ${n} · ${ca.label}`;
+    if (!opts.noScroll) {
+      const w = ca.track.clientWidth || 0;
+      ca.scrolling = true;
+      try {
+        ca.track.scrollTo({ left: w * idx, behavior: opts.initial || this.state.reducedMotion ? 'auto' : 'smooth' });
+      } catch {
+        ca.track.scrollLeft = w * idx;
+      }
+      if (ca.syncTimer) window.clearTimeout(ca.syncTimer);
+      ca.syncTimer = window.setTimeout(() => {
+        ca.syncTimer = 0;
+        ca.scrolling = false;
+      }, opts.initial || this.state.reducedMotion ? 0 : 380);
+    }
+    if (!opts.initial && prev !== idx) {
+      control.current = Math.max(control.current, 0.5);
+      control.surgeDir = idx > prev ? 1 : -1;
+      control.pool.flowPhase += control.surgeDir * 0.8;
+      if (this.state.mode === 'webgl') {
+        this._stampControlCenter(control, -0.42, 8);
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+      if (!opts.silent) {
+        dispatchWaterEvent(control.el, 'waterflow:state', {
+          state: 'selected',
+          index: idx,
+          total: n,
+          label: ca.label,
+          percent: ca.percent,
+          source: opts.source || 'api',
+        });
+      }
+    }
+  }
+
+  _setCarouselIndex(control, index, opts = {}) {
+    this._applyCarousel(control, index, opts);
+  }
+
+  _setCarouselByApi(control, state) {
+    const ca = control.carousel;
+    if (!ca) return;
+    let index = -1;
+    if (typeof state === 'number') {
+      if (Number.isInteger(state) && state >= 0 && state < ca.slides.length) index = state;
+    } else if (state && typeof state === 'object' && state.nodeType === 1) {
+      index = ca.slides.findIndex((s) => s.el === state || s.el.contains(state));
+    } else if (typeof state === 'string') {
+      const s = state.trim();
+      if (/^\d+$/.test(s)) {
+        const n = parseInt(s, 10);
+        if (n >= 0 && n < ca.slides.length) index = n;
+      }
+      if (index < 0 && s) index = ca.slides.findIndex((sl) => sl.el.id && sl.el.id === s);
+      if (index < 0 && s) index = ca.slides.findIndex((sl) => sl.label.toLowerCase() === s.toLowerCase());
+    }
+    if (index < 0) {
+      throw new Error('Waterflow.setState: carousel state must be a slide index, digit, label, slide id or element');
+    }
+    this._applyCarousel(control, index, { source: 'api' });
+  }
+
+  /* ---- Image with zoom — a real trigger opening a native modal viewer ---- */
+
+  _setupImagezoom(control) {
+    const el = control.el;
+    let trigger = el.querySelector('.wf-imagezoom__trigger, button');
+    let generatedTrigger = false;
+    let img = trigger ? trigger.querySelector('img') : null;
+    if (!trigger) {
+      img = el.querySelector('img');
+      if (img) {
+        trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'wf-imagezoom__trigger';
+        trigger.setAttribute('aria-label', `Zoom image: ${img.getAttribute('alt') || 'image'}`);
+        img.parentNode.insertBefore(trigger, img);
+        trigger.appendChild(img);
+        generatedTrigger = true;
+      }
+    }
+    if (!trigger) trigger = el;
+    if (!img) img = el.querySelector('img');
+    const caption = el.querySelector('figcaption, .wf-imagezoom__caption');
+    const label = String((caption ? caption.textContent : '') || (img ? img.getAttribute('alt') : '') || 'Image viewer')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const triggerAttrs = captureAttrs(trigger, ['aria-haspopup', 'aria-expanded']);
+    const iz = (control.imagezoom = {
+      trigger,
+      triggerAttrs,
+      generatedTrigger,
+      img,
+      open: false,
+      percent: WF_IMAGEZOOM_FILL.closed,
+      dialog: null,
+      fullImg: null,
+      zoom: 1,
+      label,
+    });
+    if (!trigger.hasAttribute('aria-haspopup')) trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-expanded', 'false');
+    el.setAttribute('data-water-state', 'closed');
+    control.poolEl.setAttribute('data-water-state', 'closed');
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, WF_IMAGEZOOM_FILL.closed, { initial: true });
+    this._on(trigger, 'click', () => {
+      if (this.state.destroyed) return;
+      this._setImagezoomOpen(control, true, { source: 'click' });
+    });
+  }
+
+  _ensureImagezoomDialog(control) {
+    const iz = control.imagezoom;
+    if (!iz) return null;
+    if (iz.dialog) return iz.dialog;
+    const dlg = document.createElement('dialog');
+    dlg.className = 'wf-imagezoom__dialog';
+    dlg.setAttribute('data-water-dialog', '');
+    dlg.setAttribute('data-water-ui', '');
+    dlg.setAttribute('aria-label', iz.label || 'Image viewer');
+    const toolbar = document.createElement('div');
+    toolbar.className = 'wf-imagezoom__toolbar';
+    const mkBtn = (cls, text, label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `wf-imagezoom__btn ${cls}`;
+      b.textContent = text;
+      b.setAttribute('aria-label', label);
+      return b;
+    };
+    const closeBtn = mkBtn('wf-imagezoom__close', '\u00d7', 'Close image viewer');
+    const zoomOut = mkBtn('wf-imagezoom__out', '\u2212', 'Zoom out');
+    const zoomReset = mkBtn('wf-imagezoom__reset', 'Reset', 'Reset zoom');
+    const zoomIn = mkBtn('wf-imagezoom__in', '+', 'Zoom in');
+    const scaleLabel = document.createElement('span');
+    scaleLabel.className = 'wf-imagezoom__scale';
+    scaleLabel.setAttribute('aria-live', 'polite');
+    scaleLabel.textContent = '100%';
+    toolbar.appendChild(closeBtn);
+    toolbar.appendChild(zoomOut);
+    toolbar.appendChild(zoomReset);
+    toolbar.appendChild(zoomIn);
+    toolbar.appendChild(scaleLabel);
+    const stage = document.createElement('div');
+    stage.className = 'wf-imagezoom__stage';
+    const full = document.createElement('img');
+    full.className = 'wf-imagezoom__full';
+    full.alt = iz.img ? iz.img.getAttribute('alt') || '' : '';
+    full.src = iz.img ? iz.img.getAttribute('src') || '' : '';
+    stage.appendChild(full);
+    dlg.appendChild(toolbar);
+    dlg.appendChild(stage);
+    control.poolEl.appendChild(dlg);
+    iz.dialog = dlg;
+    iz.fullImg = full;
+    iz.zoomOut = zoomOut;
+    iz.zoomReset = zoomReset;
+    iz.zoomIn = zoomIn;
+    iz.scaleLabel = scaleLabel;
+    iz.closeBtn = closeBtn;
+    const setZoom = (next) => {
+      if (this.state.destroyed || control.imagezoom !== iz) return;
+      iz.zoom = wfClamp(Math.round(next * 4) / 4, 1, 3);
+      scaleLabel.textContent = `${Math.round(iz.zoom * 100)}%`;
+      full.style.transform = `scale(${iz.zoom})`;
+      zoomOut.disabled = iz.zoom <= 1;
+      zoomIn.disabled = iz.zoom >= 3;
+    };
+    setZoom(1);
+    this._on(closeBtn, 'click', () => this._setImagezoomOpen(control, false, { source: 'close' }));
+    this._on(zoomOut, 'click', () => setZoom(iz.zoom - 0.25));
+    this._on(zoomIn, 'click', () => setZoom(iz.zoom + 0.25));
+    this._on(zoomReset, 'click', () => setZoom(1));
+    this._on(stage, 'dblclick', () => setZoom(iz.zoom > 1 ? 1 : 2));
+    this._on(stage, 'wheel', (event) => {
+      if (!iz.open) return;
+      event.preventDefault();
+      setZoom(iz.zoom + (event.deltaY < 0 ? 0.25 : -0.25));
+    }, { passive: false });
+    this._on(dlg, 'close', () => {
+      if (this.state.destroyed) return;
+      if (iz.open) this._setImagezoomOpen(control, false, { source: 'close' });
+    });
+    return dlg;
+  }
+
+  _setImagezoomOpen(control, open, opts = {}) {
+    const iz = control.imagezoom;
+    if (!iz) return;
+    const dlg = open ? this._ensureImagezoomDialog(control) : iz.dialog;
+    const prev = iz.open;
+    if (open) {
+      iz.open = true;
+      if (dlg && !dlg.open) {
+        try {
+          dlg.showModal();
+        } catch {
+          dlg.setAttribute('open', '');
+        }
+      }
+      const focusTarget = iz.closeBtn || (dlg ? dlg.querySelector('.wf-imagezoom__close') : null);
+      if (focusTarget) {
+        try {
+          focusTarget.focus({ preventScroll: true });
+        } catch {
+          /* focus is best effort */
+        }
+      }
+    } else {
+      iz.open = false;
+      if (dlg && dlg.open) {
+        try {
+          dlg.close();
+        } catch {
+          dlg.removeAttribute('open');
+        }
+      }
+      if (iz.trigger && typeof iz.trigger.focus === 'function') {
+        try {
+          iz.trigger.focus({ preventScroll: true });
+        } catch {
+          /* focus is best effort */
+        }
+      }
+    }
+    const state = iz.open ? 'open' : 'closed';
+    iz.percent = WF_IMAGEZOOM_FILL[state];
+    control.el.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    if (iz.trigger) iz.trigger.setAttribute('aria-expanded', state === 'open' ? 'true' : 'false');
+    this._applyFillTarget(control, iz.percent, { initial: !!opts.initial });
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    if (!opts.initial && prev !== iz.open) {
+      control.current = Math.max(control.current, 0.5);
+      control.pool.flowPhase += iz.open ? 1.0 : -1.0;
+      if (this.state.mode === 'webgl') {
+        this._stampControlCenter(control, -0.42, 8);
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+      dispatchWaterEvent(control.el, 'waterflow:state', {
+        state,
+        open: iz.open,
+        percent: iz.percent,
+        source: opts.source || 'api',
+      });
+    }
+  }
+
+  /* ---- Divider — a labelled separator in a shallow pool ---- */
+
+  _setupDivider(control) {
+    const el = control.el;
+    const labelEl = el.querySelector('.wf-divider__label');
+    const label = String(el.getAttribute('aria-label') || (labelEl ? labelEl.textContent : '') || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    control.divider = { percent: WF_DIVIDER_FILL, label };
+    el.setAttribute('data-water-state', 'ready');
+    control.poolEl.setAttribute('data-water-state', 'ready');
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, WF_DIVIDER_FILL, { initial: true });
+  }
+
+  /* ---- Scroll area — a focusable native scroller with edge sheens ---- */
+
+  _setupScrollarea(control) {
+    const el = control.el;
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    if (!el.getAttribute('role')) el.setAttribute('role', 'region');
+    if (!el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby')) el.setAttribute('aria-label', 'Scrollable content');
+    const topEl = document.createElement('span');
+    topEl.className = 'wf-scrollarea__sheen wf-scrollarea__sheen--top';
+    topEl.setAttribute('aria-hidden', 'true');
+    topEl.setAttribute('data-water-ui', '');
+    const bottomEl = document.createElement('span');
+    bottomEl.className = 'wf-scrollarea__sheen wf-scrollarea__sheen--bottom';
+    bottomEl.setAttribute('aria-hidden', 'true');
+    bottomEl.setAttribute('data-water-ui', '');
+    control.poolEl.appendChild(topEl);
+    control.poolEl.appendChild(bottomEl);
+    const sa = (control.scrollarea = {
+      percent: WF_SCROLLAREA_FILL,
+      topEl,
+      bottomEl,
+      raf: 0,
+      atTop: true,
+      atBottom: false,
+    });
+    el.setAttribute('data-water-state', 'ready');
+    control.poolEl.setAttribute('data-water-state', 'ready');
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, WF_SCROLLAREA_FILL, { initial: true });
+    const sync = () => {
+      if (this.state.destroyed || control.scrollarea !== sa) return;
+      const top = el.scrollTop <= 1;
+      const bottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+      sa.atTop = top;
+      sa.atBottom = bottom;
+      if (top) el.setAttribute('data-water-at-top', 'true');
+      else el.removeAttribute('data-water-at-top');
+      if (bottom) el.setAttribute('data-water-at-bottom', 'true');
+      else el.removeAttribute('data-water-at-bottom');
+    };
+    sa.sync = sync;
+    sync();
+    this._on(el, 'scroll', () => {
+      if (this.state.destroyed || sa.raf) return;
+      sa.raf = window.requestAnimationFrame(() => {
+        sa.raf = 0;
+        sync();
+      });
+    }, { passive: true });
+  }
+
+  /* ---- Resizable split panels — a real focusable separator handle ---- */
+
+  _setupSplit(control) {
+    const el = control.el;
+    let panels = Array.from(el.querySelectorAll(':scope > .wf-split__panel, :scope > [data-water-panel]'));
+    if (!panels.length) panels = Array.from(el.children);
+    const minAttr = parseFloat(el.getAttribute('data-water-min'));
+    const minPx = Number.isFinite(minAttr) && minAttr >= 0 ? minAttr : 120;
+    const panelInfo = panels.map((panelEl, i) => {
+      const originalId = panelEl.hasAttribute('id') ? panelEl.getAttribute('id') : null;
+      let generatedId = false;
+      if (!originalId) {
+        panelEl.id = `wf-split-${this.id}-${control.id}-panel-${i + 1}`;
+        generatedId = true;
+      }
+      return { el: panelEl, originalId, generatedId, id: panelEl.id };
+    });
+    const handle = document.createElement('div');
+    handle.className = 'wf-split__handle';
+    handle.setAttribute('role', 'separator');
+    handle.setAttribute('tabindex', '0');
+    handle.setAttribute('aria-orientation', 'vertical');
+    handle.setAttribute('aria-label', el.getAttribute('data-water-handle-label') || 'Resize panels');
+    handle.setAttribute('aria-valuemin', '0');
+    handle.setAttribute('aria-valuemax', '100');
+    handle.setAttribute('aria-valuenow', '50');
+    handle.setAttribute('aria-controls', panelInfo.map((p) => p.id).join(' '));
+    handle.setAttribute('data-water-ui', '');
+    if (panels.length >= 2) panelInfo[0].el.parentNode.insertBefore(handle, panelInfo[1].el);
+    else el.appendChild(handle);
+    const sp = (control.split = {
+      panels: panelInfo,
+      handle,
+      ratio: 0.5,
+      minPx,
+      dragging: false,
+      pointerId: null,
+      startX: 0,
+      startRatio: 0.5,
+      state: 'ready',
+      observer: null,
+    });
+    el.setAttribute('data-water-state', 'ready');
+    control.poolEl.setAttribute('data-water-state', 'ready');
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, WF_SPLIT_FILL, { initial: true });
+    this._applySplitRatio(control, 0.5, { initial: true });
+    this._on(handle, 'keydown', (event) => {
+      if (this.state.destroyed) return;
+      const key = event.key;
+      let next = sp.ratio;
+      const step = event.shiftKey ? 0.1 : 0.02;
+      if (key === 'ArrowLeft') next = sp.ratio - step;
+      else if (key === 'ArrowRight') next = sp.ratio + step;
+      else if (key === 'Home') next = 0;
+      else if (key === 'End') next = 1;
+      else return;
+      event.preventDefault();
+      this._applySplitRatio(control, next, { source: 'keyboard' });
+    });
+    this._on(handle, 'dblclick', () => this._applySplitRatio(control, 0.5, { source: 'reset' }));
+    this._on(handle, 'pointerdown', (event) => {
+      if (this.state.destroyed) return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      sp.dragging = true;
+      sp.pointerId = event.pointerId;
+      sp.startX = event.clientX;
+      sp.startRatio = sp.ratio;
+      try {
+        handle.setPointerCapture(event.pointerId);
+      } catch {
+        /* pointer capture is best effort */
+      }
+      event.preventDefault();
+    });
+    this._on(window, 'pointermove', (event) => {
+      if (this.state.destroyed || !sp.dragging) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 2) return;
+      const dx = (event.clientX - sp.startX) / rect.width;
+      this._applySplitRatio(control, sp.startRatio + dx, { source: 'drag' });
+    });
+    const endDrag = (event) => {
+      if (!sp.dragging) return;
+      if (sp.pointerId !== null && event && event.pointerId !== undefined && event.pointerId !== sp.pointerId) return;
+      sp.dragging = false;
+      sp.pointerId = null;
+      try {
+        if (handle.hasPointerCapture && event && handle.hasPointerCapture(event.pointerId)) {
+          handle.releasePointerCapture(event.pointerId);
+        }
+      } catch {
+        /* ignore */
+      }
+    };
+    this._on(window, 'pointerup', endDrag);
+    this._on(window, 'pointercancel', endDrag);
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(() => {
+        if (this.state.destroyed) return;
+        this._applySplitRatio(control, sp.ratio, { source: 'resize', silent: true, force: true });
+      });
+      ro.observe(el);
+      this._extraObservers.push(ro);
+      this.state.observers += 1;
+      sp.observer = ro;
+    }
+  }
+
+  _applySplitRatio(control, ratio, opts = {}) {
+    const sp = control.split;
+    if (!sp) return;
+    const rect = control.el.getBoundingClientRect();
+    const width = rect.width > 0 ? rect.width : 0;
+    const minRatio = Math.min(0.45, width > 0 ? sp.minPx / width : 0.2);
+    const next = wfClamp(Number.isFinite(ratio) ? ratio : 0.5, minRatio, 1 - minRatio);
+    const prev = sp.ratio;
+    sp.ratio = next;
+    const size = Math.round(next * 100);
+    control.el.style.setProperty('--wf-split-ratio', `${(next * 100).toFixed(2)}%`);
+    sp.handle.setAttribute('aria-valuenow', String(size));
+    sp.handle.setAttribute('aria-valuetext', `${size} percent`);
+    control.pool.focus = next;
+    control.pool.focusY = 0.5;
+    const changed = Math.abs(next - prev) > 0.0005;
+    if (changed && sp.state !== 'resized') {
+      sp.state = 'resized';
+      control.el.setAttribute('data-water-state', 'resized');
+      control.poolEl.setAttribute('data-water-state', 'resized');
+    }
+    if (!opts.initial && !opts.silent && (changed || opts.force)) {
+      if (changed) {
+        control.current = Math.max(control.current, 0.45);
+        control.pool.flowPhase += next >= prev ? 0.7 : -0.7;
+        if (this.state.mode === 'webgl') {
+          control.pool.sim.stamp(wfClamp(next, 0.1, 0.9), 0.5, {
+            amp: -0.4,
+            sigmaPx: 8,
+            ring: 0.2,
+            ringRadiusPx: 12,
+            prevFactor: 0.62,
+            poolW: Math.max(2, width),
+            poolH: Math.max(2, rect.height),
+          });
+          this.state.needsRender = true;
+          this._ensureLoop();
+        }
+      }
+      dispatchWaterEvent(control.el, 'waterflow:state', {
+        state: 'resized',
+        ratio: wfRound(next, 3),
+        value: wfRound(next, 3),
+        size,
+        min: sp.minPx,
+        percent: WF_SPLIT_FILL,
+        source: opts.source || 'api',
+      });
+    }
+  }
+
+  _setSplitByApi(control, state) {
+    const n = typeof state === 'number' ? state : typeof state === 'string' && state.trim() !== '' ? Number(state.trim()) : NaN;
+    if (!Number.isFinite(n)) throw new Error('Waterflow.setState: split state must be a number from 0 to 100');
+    this._applySplitRatio(control, wfClamp(n, 0, 100) / 100, { source: 'api' });
+  }
+
+  /* ---- Back to top — a fixed circular button that follows scroll ---- */
+
+  _setupBacktotop(control) {
+    const el = control.el;
+    const thresholdAttr = parseFloat(el.getAttribute('data-water-threshold'));
+    const threshold = Number.isFinite(thresholdAttr) && thresholdAttr >= 0 ? thresholdAttr : 240;
+    let target = null;
+    const targetSel = (el.getAttribute('data-water-target') || '').trim();
+    if (targetSel) {
+      try {
+        target = document.querySelector(targetSel);
+      } catch {
+        target = null;
+      }
+    }
+    const bt = (control.backtotop = {
+      threshold,
+      target,
+      visible: false,
+      progress: 0,
+      percent: 0,
+      state: 'hidden',
+      raf: 0,
+    });
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    const read = () => {
+      if (bt.target) {
+        return {
+          top: bt.target.scrollTop || 0,
+          max: Math.max(1, (bt.target.scrollHeight || 0) - (bt.target.clientHeight || 0)),
+        };
+      }
+      const doc = document.documentElement;
+      const body = document.body;
+      const top = window.scrollY || window.pageYOffset || (doc ? doc.scrollTop : 0) || (body ? body.scrollTop : 0) || 0;
+      const scrollH = Math.max(doc ? doc.scrollHeight : 0, body ? body.scrollHeight : 0);
+      const clientH = window.innerHeight || (doc ? doc.clientHeight : 0) || 1;
+      return { top, max: Math.max(1, scrollH - clientH) };
+    };
+    const apply = (opts = {}) => {
+      if (this.state.destroyed || control.backtotop !== bt) return;
+      const m = read();
+      const visible = m.top >= bt.threshold;
+      const progress = wfClamp(m.top / m.max, 0, 1);
+      const percent = visible ? WF_BACKTOTOP_FILL.base + WF_BACKTOTOP_FILL.span * progress : 0;
+      const prevState = bt.state;
+      const prevProgress = bt.progress;
+      bt.visible = visible;
+      bt.progress = progress;
+      bt.percent = percent;
+      bt.state = visible ? 'shown' : 'hidden';
+      el.setAttribute('data-water-state', bt.state);
+      control.poolEl.setAttribute('data-water-state', bt.state);
+      this._applyFillTarget(control, percent, { initial: !!opts.initial });
+      if (!opts.initial && !opts.silent && (prevState !== bt.state || Math.abs(prevProgress - progress) > 0.004)) {
+        dispatchWaterEvent(control.el, 'waterflow:state', {
+          state: bt.state,
+          visible,
+          progress: wfRound(progress, 3),
+          percent: wfRound(percent, 3),
+          source: opts.source || 'scroll',
+        });
+      }
+    };
+    bt.apply = apply;
+    apply({ initial: true });
+    const onScroll = () => {
+      if (this.state.destroyed || bt.raf) return;
+      bt.raf = window.requestAnimationFrame(() => {
+        bt.raf = 0;
+        apply({ source: 'scroll' });
+      });
+    };
+    if (bt.target) this._on(bt.target, 'scroll', onScroll, { passive: true });
+    else this._on(window, 'scroll', onScroll, { passive: true });
+    this._on(window, 'resize', onScroll, { passive: true });
+    this._on(el, 'click', () => {
+      if (this.state.destroyed) return;
+      const behavior = this.state.reducedMotion ? 'auto' : 'smooth';
+      if (bt.target) {
+        if (typeof bt.target.scrollTo === 'function') bt.target.scrollTo({ top: 0, behavior });
+        else bt.target.scrollTop = 0;
+      } else if (typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior });
+      }
+    });
+  }
+
   _restoreControl(control) {
     const { el, parent, poolEl, labelEl } = control;
     if (control.kind === 'button') {
@@ -16877,6 +17889,93 @@ export class WaterflowInstance {
         }
         if (tl.lensEl && tl.lensEl.parentNode) tl.lensEl.parentNode.removeChild(tl.lensEl);
         tl.lensEl = null;
+      }
+    } else if (control.kind === 'codeblock') {
+      const cb = control.codeblock;
+      if (cb) {
+        if (cb.copyTimer) {
+          window.clearTimeout(cb.copyTimer);
+          cb.copyTimer = 0;
+        }
+        if (cb.pre && cb.scroller && cb.scroller.parentNode) {
+          if (cb.pre.parentNode === cb.scroller) cb.scroller.parentNode.insertBefore(cb.pre, cb.scroller);
+          cb.scroller.parentNode.removeChild(cb.scroller);
+        }
+        if (cb.copyBtn && cb.copyBtn.parentNode) cb.copyBtn.parentNode.removeChild(cb.copyBtn);
+        if (cb.code && cb.originalCodeHtml !== null) cb.code.innerHTML = cb.originalCodeHtml;
+      }
+    } else if (control.kind === 'carousel') {
+      const ca = control.carousel;
+      if (ca) {
+        if (ca.raf) {
+          window.cancelAnimationFrame(ca.raf);
+          ca.raf = 0;
+        }
+        if (ca.syncTimer) {
+          window.clearTimeout(ca.syncTimer);
+          ca.syncTimer = 0;
+        }
+        if (ca.track && ca.track.parentNode) {
+          for (const item of ca.slides) {
+            if (item.el.parentNode === ca.track) ca.track.parentNode.insertBefore(item.el, ca.track);
+            restoreAttrs(item.el, item.originalAttrs);
+          }
+          ca.track.parentNode.removeChild(ca.track);
+        }
+        if (ca.controls && ca.controls.parentNode) ca.controls.parentNode.removeChild(ca.controls);
+        if (ca.status && ca.status.parentNode) ca.status.parentNode.removeChild(ca.status);
+      }
+    } else if (control.kind === 'imagezoom') {
+      const iz = control.imagezoom;
+      if (iz) {
+        iz.open = false;
+        if (iz.dialog) {
+          if (iz.dialog.open) {
+            try {
+              iz.dialog.close();
+            } catch {
+              iz.dialog.removeAttribute('open');
+            }
+          }
+          if (iz.dialog.parentNode) iz.dialog.parentNode.removeChild(iz.dialog);
+          iz.dialog = null;
+        }
+        if (iz.triggerAttrs) restoreAttrs(iz.trigger, iz.triggerAttrs);
+        if (iz.generatedTrigger && iz.trigger && iz.trigger.parentNode && iz.img) {
+          iz.trigger.parentNode.insertBefore(iz.img, iz.trigger);
+          iz.trigger.parentNode.removeChild(iz.trigger);
+        }
+      }
+    } else if (control.kind === 'scrollarea') {
+      const sa = control.scrollarea;
+      if (sa && sa.raf) {
+        window.cancelAnimationFrame(sa.raf);
+        sa.raf = 0;
+      }
+    } else if (control.kind === 'split') {
+      const sp = control.split;
+      if (sp) {
+        sp.dragging = false;
+        sp.pointerId = null;
+        if (sp.observer) {
+          try {
+            sp.observer.disconnect();
+          } catch {
+            /* ignore */
+          }
+          sp.observer = null;
+        }
+        for (const p of sp.panels) {
+          if (p.generatedId) p.el.removeAttribute('id');
+          else if (p.originalId !== null) p.el.setAttribute('id', p.originalId);
+        }
+        if (sp.handle && sp.handle.parentNode) sp.handle.parentNode.removeChild(sp.handle);
+      }
+    } else if (control.kind === 'backtotop') {
+      const bt = control.backtotop;
+      if (bt && bt.raf) {
+        window.cancelAnimationFrame(bt.raf);
+        bt.raf = 0;
       }
     }
     restoreAttrs(el, control.originalAttrs);
@@ -18890,6 +19989,81 @@ export class WaterflowInstance {
           !pool.sim.still ||
           control.current > 0.012 ||
           Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'sparkline') {
+        pool.fill = WF_SPARKLINE_FILL;
+        pool.current = 0;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating = !pool.sim.still;
+      } else if (control.kind === 'divider') {
+        pool.fill = WF_DIVIDER_FILL;
+        pool.current = 0;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating = !pool.sim.still;
+      } else if (control.kind === 'codeblock' || control.kind === 'scrollarea' || control.kind === 'imagezoom' || control.kind === 'backtotop') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.3);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'carousel') {
+        const ca = control.carousel;
+        const carTarget = ca ? wfClamp((ca.index + 0.5) / Math.max(1, ca.slides.length), 0.05, 0.95) : 0.5;
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.3);
+          if (control.current < 0.012) control.current = 0;
+          pool.focus = wfApproach(pool.focus === undefined ? 0.5 : pool.focus, carTarget, 10, dt);
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002 ||
+          Math.abs((pool.focus === undefined ? 0.5 : pool.focus) - carTarget) > 0.002;
+      } else if (control.kind === 'split') {
+        const sp = control.split;
+        const splitTarget = sp ? wfClamp(sp.ratio, 0.04, 0.96) : 0.5;
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.3);
+          if (control.current < 0.012) control.current = 0;
+          pool.focus = wfApproach(pool.focus === undefined ? 0.5 : pool.focus, splitTarget, 14, dt);
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002 ||
+          Math.abs((pool.focus === undefined ? 0.5 : pool.focus) - splitTarget) > 0.002;
       }
       if (hoverable && control.kind !== 'button' && hoverBusy) pool.animating = true;
       if (control.kind === 'menu' && control.menu.pool) {
@@ -19350,7 +20524,15 @@ export class WaterflowInstance {
           control.kind === 'accordion' ||
           control.kind === 'list' ||
           control.kind === 'timeline' ||
-          control.kind === 'stat'
+          control.kind === 'stat' ||
+          control.kind === 'sparkline' ||
+          control.kind === 'codeblock' ||
+          control.kind === 'carousel' ||
+          control.kind === 'imagezoom' ||
+          control.kind === 'divider' ||
+          control.kind === 'scrollarea' ||
+          control.kind === 'split' ||
+          control.kind === 'backtotop'
         ) {
           let settling = false;
           if (control.kind === 'table') {
@@ -19369,6 +20551,13 @@ export class WaterflowInstance {
           }
           if (control.kind === 'timeline' && control.timeline) {
             settling = settling || Math.abs((control.timeline.focusDisplay === undefined ? 0.5 : control.timeline.focusDisplay) - (control.timeline.focusTarget === undefined ? 0.5 : control.timeline.focusTarget)) > 0.002;
+          }
+          if (control.kind === 'carousel' && control.carousel) {
+            const carTarget = wfClamp((control.carousel.index + 0.5) / Math.max(1, control.carousel.slides.length), 0.05, 0.95);
+            settling = settling || Math.abs((pool.focus === undefined ? 0.5 : pool.focus) - carTarget) > 0.002;
+          }
+          if (control.kind === 'split' && control.split) {
+            settling = settling || Math.abs((pool.focus === undefined ? 0.5 : pool.focus) - wfClamp(control.split.ratio, 0.04, 0.96)) > 0.002;
           }
           if (control.kind === 'empty' && control.empty) {
             settling = settling || Math.abs((control.empty.focusDisplay === undefined ? 0.5 : control.empty.focusDisplay) - (control.empty.focusTarget === undefined ? 0.5 : control.empty.focusTarget)) > 0.002;

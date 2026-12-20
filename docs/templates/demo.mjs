@@ -72,6 +72,14 @@ import accordionMod from '../pages/accordion.mjs';
 import listMod from '../pages/list.mjs';
 import timelineMod from '../pages/timeline.mjs';
 import statTileMod from '../pages/stat-tile.mjs';
+import sparklineMod from '../pages/sparkline.mjs';
+import codeBlockMod from '../pages/code-block.mjs';
+import carouselMod from '../pages/carousel.mjs';
+import imageZoomMod from '../pages/image-zoom.mjs';
+import dividerMod from '../pages/divider.mjs';
+import scrollAreaMod from '../pages/scroll-area.mjs';
+import splitPanelsMod from '../pages/split-panels.mjs';
+import backToTopMod from '../pages/back-to-top.mjs';
 
 const MODULES = {
   button: buttonMod,
@@ -128,6 +136,14 @@ const MODULES = {
   list: listMod,
   timeline: timelineMod,
   'stat-tile': statTileMod,
+  sparkline: sparklineMod,
+  'code-block': codeBlockMod,
+  carousel: carouselMod,
+  'image-zoom': imageZoomMod,
+  divider: dividerMod,
+  'scroll-area': scrollAreaMod,
+  'split-panels': splitPanelsMod,
+  'back-to-top': backToTopMod,
 };
 
 const CSS_KINDS = {
@@ -150,6 +166,11 @@ const CSS_KINDS = {
   'progress-ring': 'progressring',
   'data-grid': 'datagrid',
   'stat-tile': 'stat',
+  'code-block': 'codeblock',
+  'image-zoom': 'imagezoom',
+  'scroll-area': 'scrollarea',
+  'split-panels': 'split',
+  'back-to-top': 'backtotop',
 };
 const cssKind = (slug) => CSS_KINDS[slug] || slug;
 
@@ -259,6 +280,22 @@ const INTROS = {
     'Ordered events along a vertical channel. Each event fills as it scrolls into view and the pool climbs with the revealed count — 26% to 88%.',
   'stat-tile':
     'A KPI pool with a big value, a delta and a sparkline. Positive, negative or neutral tints the delta, the line and the fill.',
+  sparkline:
+    'An SVG line chart inside a water card. The line draws itself once — and under reduced motion it is already drawn — while the note repeats every reading as text.',
+  'code-block':
+    'A real code sample in a water card. The generated Copy button copies the exact lines, flips to "Copied" for a moment and numbers every line when asked.',
+  carousel:
+    'A scroll-snap track of real slides. Prev, Next, the dots, the arrow keys and a touch swipe all move the same water; the pool climbs from 26% to 88%.',
+  'image-zoom':
+    'A real image in a water frame. Open the native modal viewer to zoom from 100% to 300% with the buttons, double-click or the wheel — Escape returns focus.',
+  divider:
+    'A shallow water pill that acts as a labelled separator. The label reads on a dark tint between two fading highlight lines, and the pool stays still.',
+  'scroll-area':
+    'A focusable native scroller capped at 230 px. The scrollbar is water-styled, edge sheens mark the top and bottom, and nothing hijacks your wheel or swipe.',
+  'split-panels':
+    'Two panels and a draggable water seam. Drag it, or focus the separator and use the arrow keys — 2% a step, Shift 10%, Home and End, double-click resets.',
+  'back-to-top':
+    'A fixed circular button that fades in past the threshold and fills with scroll progress from 12% to 100% — click it to glide back to the top.',
 };
 
 /** Full-width bands 03–38, in document order (one control each). */
@@ -315,6 +352,14 @@ const POOLS = [
   { slug: 'list', kind: 'list', num: '52', label: 'LIST', labelledby: 'list-label', titleId: 'list-card-title', ink: true },
   { slug: 'timeline', kind: 'timeline', num: '53', label: 'TIMELINE', labelledby: 'timeline-label', titleId: 'timeline-card-title', ink: true },
   { slug: 'stat-tile', kind: 'stat', num: '54', label: 'STAT TILE', labelledby: 'stat-label', titleId: 'stat-tile-card-title', ink: true },
+  { slug: 'sparkline', kind: 'sparkline', num: '55', label: 'SPARKLINE', labelledby: 'sparkline-label', titleId: 'sparkline-card-title', ink: false },
+  { slug: 'code-block', kind: 'codeblock', num: '56', label: 'CODE BLOCK', labelledby: 'codeblock-label', titleId: 'codeblock-card-title', ink: false },
+  { slug: 'carousel', kind: 'carousel', num: '57', label: 'CAROUSEL', labelledby: 'carousel-card-title', titleId: 'carousel-card-title', ink: true },
+  { slug: 'image-zoom', kind: 'imagezoom', num: '58', label: 'IMAGE WITH ZOOM', labelledby: 'imagezoom-label', titleId: 'imagezoom-card-title', ink: false },
+  { slug: 'divider', kind: 'divider', num: '59', label: 'DIVIDER', labelledby: 'divider-card-title', titleId: 'divider-card-title', ink: false },
+  { slug: 'scroll-area', kind: 'scrollarea', num: '60', label: 'SCROLL AREA', labelledby: 'scrollarea-card-title', titleId: 'scrollarea-card-title', ink: false },
+  { slug: 'split-panels', kind: 'split', num: '61', label: 'RESIZABLE SPLIT PANELS', labelledby: 'split-card-title', titleId: 'split-card-title', ink: true },
+  { slug: 'back-to-top', kind: 'backtotop', num: '62', label: 'BACK TO TOP', labelledby: 'backtotop-card-title', titleId: 'backtotop-card-title', ink: true },
 ];
 
 /**
@@ -402,7 +447,7 @@ ${HERO_FRAME_INNER}    </div>
        ============================================================ -->
   <section class="stage stage--index" id="site-index" aria-labelledby="site-index-title">
     <div class="stage__inner">
-      <p class="kit-eyebrow" aria-hidden="true">SITE INDEX · SIXTY PAGES</p>
+      <p class="kit-eyebrow" aria-hidden="true">SITE INDEX · SIXTY-EIGHT PAGES</p>
       <h2 class="kit-title" id="site-index-title">Find your way</h2>
       <p class="kit-intro">Switch the tabs to browse every page as real links, or use the jump list to go straight there. The same index sits in the docs sidebar and phone drawer.</p>
       <nav class="site-index-nav" aria-label="Site index">
@@ -418,7 +463,7 @@ ${indent(siteIndex({ prefix: 'site', currentHref: '/', live: true, context: 'dem
     <div class="stage__inner">
       <p class="intro-eyebrow" aria-hidden="true">DOCUMENTATION · A NOTE ON THE MATERIAL</p>
       <h2 class="intro-title" id="intro-title">The material is water.</h2>
-      <p class="intro-lead">A small component library where water is the interface material: fifty-four real, accessible HTML controls sit in shallow pools that bend a live snapshot of the page, and a launch screen drains to reveal it. The site index above is built from the library's own Tabs and Select — with real links inside.</p>
+      <p class="intro-lead">A small component library where water is the interface material: sixty-two real, accessible HTML controls sit in shallow pools that bend a live snapshot of the page, and a launch screen drains to reveal it. The site index above is built from the library's own Tabs and Select — with real links inside.</p>
       <ul class="intro-points">
         <li><strong>Real controls.</strong> Native HTML, keys, screen readers.</li>
         <li><strong>Never stuck.</strong> CSS still water without WebGL2.</li>
@@ -448,14 +493,14 @@ ${CURRENT_FRAME_INNER}      </div>
 ${POOLS.map(kitSection).join('\n\n')}
 
   <!-- ============================================================
-       STAGE 55 — THE LAUNCH SCREEN
+       STAGE 63 — THE LAUNCH SCREEN
        The welcome screen is part of the library: Waterflow.launch()
        runs it on load (demo.js) with the library's own Button component
        as its start control, and the button below runs it again.
        ============================================================ -->
   <section class="stage stage--launch" id="launch" aria-labelledby="launch-stage-title">
     <div class="stage__inner">
-      <p class="kit-eyebrow" aria-hidden="true">55 / THE LAUNCH SCREEN</p>
+      <p class="kit-eyebrow" aria-hidden="true">63 / THE LAUNCH SCREEN</p>
       <h2 class="kit-title" id="launch-stage-title">Drain to reveal${anchorHandle('launch', 'Launch')}</h2>
       <p class="kit-intro">The welcome screen you just passed through is part of the library: one call, the library's own Button component over a sheet of water that tears into uneven fingers and falls off the bottom edge.</p>
       <div class="launch-replay-row">
@@ -469,8 +514,8 @@ ${POOLS.map(kitSection).join('\n\n')}
   <footer class="colophon">
     <div class="colophon__brand">Waterflow<sup>°</sup></div>
     <p class="colophon__links colophon__links--project"><a class="colophon__link" href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer">Author <span aria-hidden="true">↗</span></a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="mailto:Maplemule10001@gmail.com">Email</a></p>
-    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. FIFTY-EIGHT pools on this page — the fifty-six controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
-    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Textarea<br />Menu · Dialog · Tooltip<br />Badge · Card · Table<br />Combobox · Number stepper<br />One-time code · Search<br />Date picker · Time picker<br />Colour picker · File drop<br />Dual-thumb range · Rating<br />Tag input · Password field<br />Calendar · Breadcrumb<br />Pagination · Stepper<br />Tree view · Bottom tab bar<br />Command palette · Table of contents<br />Notification centre · Drawer<br />Popover · Alert banner<br />Skeleton loader · Spinner<br />Empty state · Avatar · Progress ring<br />Data grid · Accordion · List<br />Timeline · Stat tile<br />Launch</div>
+    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. SIXTY-SIX pools on this page — the sixty-four controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
+    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Textarea<br />Menu · Dialog · Tooltip<br />Badge · Card · Table<br />Combobox · Number stepper<br />One-time code · Search<br />Date picker · Time picker<br />Colour picker · File drop<br />Dual-thumb range · Rating<br />Tag input · Password field<br />Calendar · Breadcrumb<br />Pagination · Stepper<br />Tree view · Bottom tab bar<br />Command palette · Table of contents<br />Notification centre · Drawer<br />Popover · Alert banner<br />Skeleton loader · Spinner<br />Empty state · Avatar · Progress ring<br />Data grid · Accordion · List<br />Timeline · Stat tile<br />Sparkline · Code block<br />Carousel · Image with zoom<br />Divider · Scroll area<br />Resizable split panels · Back to top<br />Launch</div>
     <p class="colophon__links colophon__links--site"><a class="colophon__link" href="/docs/">Documentation</a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="/examples/plain.html">Plain example</a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="#site-index">Site index</a></p>
   </footer>
 

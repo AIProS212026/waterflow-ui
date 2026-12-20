@@ -96,7 +96,7 @@ uniform vec2 uWindowOrigin;  // window top-left in canvas CSS px (root origin + 
 uniform vec2 uWindowSize;    // captured window size in CSS px
 uniform vec2 uPoolSize;
 uniform vec2 uGrid;
-uniform int uKind;          // 0 button, 1 slider, 2 switch, 3 tabs, 4 progress, 5 toast, 6 field, 7 disclosure, 8 radios, 9 meter, 10 checkbox, 11 select, 12 toggle, 13 select menu, 14 textarea, 15 menu, 16 dialog, 17 tooltip, 18 badge, 19 card, 20 table, 21 combobox, 22 number, 23 code, 24 search, 25 date, 26 time, 27 color, 28 filedrop, 29 range, 30 rating, 31 tag, 32 password, 33 calendar, 34 breadcrumb, 35 pagination, 36 stepper, 37 tree, 38 bottomtabs, 39 commandpalette, 40 toc, 41 notifications, 42 drawer, 43 popover, 44 alert, 45 skeleton, 46 spinner, 47 empty, 48 avatar, 49 progressring, 50 datagrid, 51 accordion, 52 list, 53 timeline, 54 stat
+uniform int uKind;          // 0 button, 1 slider, 2 switch, 3 tabs, 4 progress, 5 toast, 6 field, 7 disclosure, 8 radios, 9 meter, 10 checkbox, 11 select, 12 toggle, 13 select menu, 14 textarea, 15 menu, 16 dialog, 17 tooltip, 18 badge, 19 card, 20 table, 21 combobox, 22 number, 23 code, 24 search, 25 date, 26 time, 27 color, 28 filedrop, 29 range, 30 rating, 31 tag, 32 password, 33 calendar, 34 breadcrumb, 35 pagination, 36 stepper, 37 tree, 38 bottomtabs, 39 commandpalette, 40 toc, 41 notifications, 42 drawer, 43 popover, 44 alert, 45 skeleton, 46 spinner, 47 empty, 48 avatar, 49 progressring, 50 datagrid, 51 accordion, 52 list, 53 timeline, 54 stat, 55 sparkline, 56 codeblock, 57 carousel, 58 imagezoom, 59 divider, 60 scrollarea, 61 split, 62 backtotop
 uniform float uTime;        // advances only while this pool is active
 uniform float uFlowPhase;   // slider current advection (radians-ish)
 uniform float uCurrent;     // 0..1 recent interaction strength
@@ -123,21 +123,21 @@ vec3 hiSoft() { return uHi * vec3(0.933, 1.0, 0.99); }
 vec3 hiCaustic() { return uHi * vec3(0.87, 1.0, 0.97); }
 
 float shapeRadius(vec2 halfP) {
-  if (uKind == 48 || uKind == 49) return min(halfP.x, halfP.y);
+  if (uKind == 48 || uKind == 49 || uKind == 62) return min(halfP.x, halfP.y);
   if (uKind == 13 || uKind == 28) return min(24.0, min(halfP.x, halfP.y));
   if (uKind == 14 || uKind == 19) return min(26.0, min(halfP.x, halfP.y));
   if (uKind == 20) return min(24.0, min(halfP.x, halfP.y));
   if (uKind == 31 || uKind == 33 || uKind == 34 || uKind == 37) return min(24.0, min(halfP.x, halfP.y));
-  if (uKind == 47 || uKind == 50 || uKind == 51 || uKind == 52 || uKind == 53 || uKind == 54) return min(24.0, min(halfP.x, halfP.y));
+  if (uKind == 47 || uKind == 50 || uKind == 51 || uKind == 52 || uKind == 53 || uKind == 54 || uKind == 55 || uKind == 56 || uKind == 57 || uKind == 58 || uKind == 59 || uKind == 60 || uKind == 61) return min(24.0, min(halfP.x, halfP.y));
   if (uKind == 40 || uKind == 44 || uKind == 45) return min(24.0, min(halfP.x, halfP.y));
   return halfP.y;
 }
 
 float sdPoolShape(vec2 p, vec2 halfP) {
-  if (uKind == 48 || uKind == 49) {
+  if (uKind == 48 || uKind == 49 || uKind == 62) {
     return length(p) - min(halfP.x, halfP.y);
   }
-  if (uKind == 13 || uKind == 14 || uKind == 19 || uKind == 20 || uKind == 28 || uKind == 31 || uKind == 33 || uKind == 34 || uKind == 37 || uKind == 40 || uKind == 44 || uKind == 45 || uKind == 47 || uKind == 50 || uKind == 51 || uKind == 52 || uKind == 53 || uKind == 54) {
+  if (uKind == 13 || uKind == 14 || uKind == 19 || uKind == 20 || uKind == 28 || uKind == 31 || uKind == 33 || uKind == 34 || uKind == 37 || uKind == 40 || uKind == 44 || uKind == 45 || uKind == 47 || uKind == 50 || uKind == 51 || uKind == 52 || uKind == 53 || uKind == 54 || uKind == 55 || uKind == 56 || uKind == 57 || uKind == 58 || uKind == 59 || uKind == 60 || uKind == 61) {
     return sdRoundBox(p, halfP, shapeRadius(halfP));
   }
   return sdCapsule(p, halfP);
@@ -328,9 +328,17 @@ void main() {
   if (uKind == 52) deepAmt = max(deepAmt, 0.56);
   if (uKind == 53) deepAmt = max(deepAmt, 0.58);
   if (uKind == 54) deepAmt = max(deepAmt, 0.5);
+  if (uKind == 55) deepAmt = max(deepAmt, 0.46);
+  if (uKind == 56) deepAmt = max(deepAmt, 0.58);
+  if (uKind == 57) deepAmt = max(deepAmt, 0.54);
+  if (uKind == 58) deepAmt = max(deepAmt, 0.46);
+  if (uKind == 59) deepAmt = max(deepAmt, 0.5);
+  if (uKind == 60) deepAmt = max(deepAmt, 0.54);
+  if (uKind == 61) deepAmt = max(deepAmt, 0.52);
+  if (uKind == 62) deepAmt = max(deepAmt, 0.5);
   // Pools that carry text keep their highlights quieter so labels stay legible
   // under the scrim without draining the colour out of the water.
-  float textQuiet = (uKind == 0 || uKind == 3 || uKind == 5 || uKind == 6 || uKind == 7 || uKind == 8 || uKind == 11 || uKind == 12 || uKind == 13 || uKind == 14 || uKind == 15 || uKind == 16 || uKind == 17 || uKind == 18 || uKind == 19 || uKind == 20 || uKind == 21 || uKind == 22 || uKind == 23 || uKind == 24 || uKind == 25 || uKind == 26 || uKind == 27 || uKind == 28 || uKind == 30 || uKind == 31 || uKind == 32 || uKind == 33 || uKind == 34 || uKind == 35 || uKind == 36 || uKind == 37 || uKind == 38 || uKind == 39 || uKind == 40 || uKind == 41 || uKind == 42 || uKind == 43 || uKind == 44 || uKind == 47 || uKind == 48 || uKind == 49 || uKind == 50 || uKind == 51 || uKind == 52 || uKind == 53 || uKind == 54) ? 1.0 : 0.0;
+  float textQuiet = (uKind == 0 || uKind == 3 || uKind == 5 || uKind == 6 || uKind == 7 || uKind == 8 || uKind == 11 || uKind == 12 || uKind == 13 || uKind == 14 || uKind == 15 || uKind == 16 || uKind == 17 || uKind == 18 || uKind == 19 || uKind == 20 || uKind == 21 || uKind == 22 || uKind == 23 || uKind == 24 || uKind == 25 || uKind == 26 || uKind == 27 || uKind == 28 || uKind == 30 || uKind == 31 || uKind == 32 || uKind == 33 || uKind == 34 || uKind == 35 || uKind == 36 || uKind == 37 || uKind == 38 || uKind == 39 || uKind == 40 || uKind == 41 || uKind == 42 || uKind == 43 || uKind == 44 || uKind == 47 || uKind == 48 || uKind == 49 || uKind == 50 || uKind == 51 || uKind == 52 || uKind == 53 || uKind == 54 || uKind == 55 || uKind == 56 || uKind == 57 || uKind == 58 || uKind == 59 || uKind == 60 || uKind == 61 || uKind == 62) ? 1.0 : 0.0;
 
   vec3 col = refr;
   col *= mix(vec3(1.0), uTint, deepAmt * 0.66);
@@ -904,6 +912,70 @@ void main() {
     col += statTint * crest * (0.055 + 0.15 * uCurrent);
     float ax = (luv.x - 0.5) * aspect * 0.8;
     col += statTint * exp(-ax * ax) * (0.015 + 0.07 * uCurrent);
+  }
+
+  // --- sparkline: a bright pulsing crest that follows the authored line ------
+  if (uKind == 55) {
+    float sx = (luv.x - 0.5) * aspect;
+    col += hiSoft() * exp(-sx * sx * 1.2) * (0.02 + 0.07 * uCurrent);
+    float syv = (luv.y - (0.45 - 0.05 * sin(luv.x * 8.0 + uTime * 0.7))) * 9.0;
+    col += hiMix(0.4) * exp(-syv * syv) * (0.028 + 0.06 * uCurrent);
+  }
+
+  // --- codeblock: a soft scan sheen sweeping down the lines ----------------
+  if (uKind == 56) {
+    float band = sin((luv.y + uTime * 0.06) * 12.566) * 0.5 + 0.5;
+    col += hiSoft() * band * band * (0.012 + 0.045 * uCurrent);
+    float edgeX = (luv.x - 0.04) * aspect;
+    col += hiSoft() * exp(-edgeX * edgeX * 1.5) * 0.02;
+  }
+
+  // --- carousel: a lens under the active slide window -----------------------
+  if (uKind == 57) {
+    float cfx = (luv.x - uFocus) * aspect;
+    float lens = exp(-cfx * cfx * 3.2);
+    col += hiSoft() * lens * (0.04 + 0.12 * uCurrent);
+    float cty = (luv.y - 0.18) * 11.0;
+    col += hiSoft() * exp(-cty * cty) * (0.012 + 0.04 * uCurrent);
+  }
+
+  // --- image zoom: a focus ring around the centre frame ---------------------
+  if (uKind == 58) {
+    vec2 iq = (luv - vec2(0.5, 0.5)) * vec2(aspect, 1.0);
+    float irr = length(iq);
+    float ird = (irr - 0.32) * 8.0;
+    col += hiSoft() * exp(-ird * ird) * (0.035 + 0.12 * uCurrent + 0.04 * fill);
+  }
+
+  // --- divider: a meniscus highlight along the centre line ------------------
+  if (uKind == 59) {
+    float ly = luv.y - 0.5;
+    col += hiSoft() * exp(-ly * ly * 64.0) * (0.08 + 0.1 * fill);
+    float lx = (luv.x - 0.5) * aspect;
+    col += hiMix(0.3) * exp(-lx * lx * 1.6) * 0.03;
+  }
+
+  // --- scroll area: edge sheen at the top and bottom of the viewport ---------
+  if (uKind == 60) {
+    float stv = luv.y * 9.0;
+    float sbv = (1.0 - luv.y) * 9.0;
+    col += hiSoft() * (exp(-stv * stv * 1.4) + exp(-sbv * sbv * 1.4)) * (0.028 + 0.05 * uCurrent);
+  }
+
+  // --- split panels: a glowing seam at the draggable handle ------------------
+  if (uKind == 61) {
+    float spx = (luv.x - uFocus) * aspect;
+    col += hiMix(0.4) * exp(-spx * spx * 260.0) * (0.1 + 0.16 * uCurrent);
+    col += hiSoft() * exp(-spx * spx * 16.0) * (0.02 + 0.06 * uCurrent);
+  }
+
+  // --- back to top: a round progress ring around the button ------------------
+  if (uKind == 62) {
+    vec2 bq = (luv - vec2(0.5, 0.5)) * 2.0;
+    float brr = length(bq);
+    float brd = (brr - 0.78) * 10.0;
+    col += hiMix(0.35) * exp(-brd * brd) * (0.14 + 0.22 * fill);
+    col *= mix(0.92, 1.0, fill);
   }
 
   // --- hover lens: a meniscus ring, a soft centre and a small glint --------
