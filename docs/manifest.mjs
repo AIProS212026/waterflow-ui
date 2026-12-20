@@ -15,7 +15,7 @@ export const SITE = {
   license: 'MIT',
 };
 
-/** The forty-six controls, in documentation order (numbers 01–46). */
+/** The fifty-four controls, in documentation order (numbers 01–54). */
 export const COMPONENTS = [
   {
     slug: 'button',
@@ -293,17 +293,65 @@ export const COMPONENTS = [
     name: 'Spinner',
     summary: 'An always-turning circular water pool with a rotating accent arc and a labelled progressbar host.',
   },
+  {
+    slug: 'empty-state',
+    num: '47',
+    name: 'Empty state',
+    summary: 'An illustration-free water basin with a headline, one line of copy and a real action link or button at 24% fill.',
+  },
+  {
+    slug: 'avatar',
+    num: '48',
+    name: 'Avatar',
+    summary: 'Initials or an image inside a circular pool with a presence dot at online, away or offline water level.',
+  },
+  {
+    slug: 'progress-ring',
+    num: '49',
+    name: 'Progress ring',
+    summary: 'A native progress or progressbar drawn as a circular pool — CSS conic ring or WebGL arc — with an indeterminate spin.',
+  },
+  {
+    slug: 'data-grid',
+    num: '50',
+    name: 'Data grid',
+    summary: 'An editable, selectable grid over the Table sort engine with row checkboxes, a sticky header and roving cell focus.',
+  },
+  {
+    slug: 'accordion',
+    num: '51',
+    name: 'Accordion',
+    summary: 'A multi-open disclosure group where each header is its own pool, filling to 96% when open and draining to 30% when closed.',
+  },
+  {
+    slug: 'list',
+    num: '52',
+    name: 'List',
+    summary: 'Interactive rows inside one pool — a water lens tracks hover and focus, trailing meta stays put, and selection is marked.',
+  },
+  {
+    slug: 'timeline',
+    num: '53',
+    name: 'Timeline',
+    summary: 'Ordered events along a vertical water channel with date markers and per-event fill revealed as they scroll into view.',
+  },
+  {
+    slug: 'stat-tile',
+    num: '54',
+    name: 'Stat tile',
+    summary: 'A KPI pool with a big value, a delta and a sparkline, tinted positive, negative or neutral.',
+  },
 ];
 
-/** The launch screen — page 47, documented beside the components. */
+/** The launch screen — page 55, documented beside the components. */
 export const LAUNCH = {
   slug: 'launch',
-  num: '47',
+  num: '55',
   name: 'Launch',
   summary: 'A full-viewport water launch screen — the Button spills for 500 ms before melting — that drains in uneven fingers to reveal the page.',
 };
 
-/** Components 01–47 in pager order. */
+/** Components 01–55 in pager order. */
 export const COMPONENT_PAGES = [...COMPONENTS, LAUNCH];
 
 /** The four guide pages (the Introduction is /docs/). */
@@ -354,6 +402,10 @@ const KIND_SLUGS = {
   toc: 'table-of-contents',
   notifications: 'notification-centre',
   alert: 'alert-banner',
+  empty: 'empty-state',
+  progressring: 'progress-ring',
+  datagrid: 'data-grid',
+  stat: 'stat-tile',
 };
 export const slugOfKind = (kind) => KIND_SLUGS[kind] || kind;
 export const componentHref = (slug) => `/docs/${slug}/`;
@@ -367,7 +419,7 @@ export const RESOURCES = [
   { label: 'Email', href: 'mailto:Maplemule10001@gmail.com', external: true },
 ];
 
-/** Sidebar: three groups — Get started, Components (47 pages), Resources. */
+/** Sidebar: three groups — Get started, Components (55 pages), Resources. */
 export const SIDEBAR = [
   {
     title: 'Get started',

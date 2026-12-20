@@ -79,6 +79,14 @@ const WF_POPOVER_SIM = { cols: 112, rows: 40, damping: 0.9915, waveSpeed: 0.112,
 const WF_ALERT_SIM = { cols: 128, rows: 30, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_SKELETON_SIM = { cols: 128, rows: 34, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_SPINNER_SIM = { cols: 56, rows: 56, damping: 0.991, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_EMPTY_SIM = { cols: 128, rows: 40, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_AVATAR_SIM = { cols: 56, rows: 56, damping: 0.991, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_PROGRESSRING_SIM = { cols: 56, rows: 56, damping: 0.991, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_DATAGRID_SIM = { cols: 128, rows: 44, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_ACCORDION_SIM = { cols: 112, rows: 28, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_LIST_SIM = { cols: 112, rows: 40, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_TIMELINE_SIM = { cols: 112, rows: 48, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_STAT_SIM = { cols: 112, rows: 40, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_POOL_SIMS = {
   button: WF_BUTTON_SIM,
   slider: WF_SLIDER_SIM,
@@ -127,6 +135,14 @@ const WF_POOL_SIMS = {
   alert: WF_ALERT_SIM,
   skeleton: WF_SKELETON_SIM,
   spinner: WF_SPINNER_SIM,
+  empty: WF_EMPTY_SIM,
+  avatar: WF_AVATAR_SIM,
+  progressring: WF_PROGRESSRING_SIM,
+  datagrid: WF_DATAGRID_SIM,
+  accordion: WF_ACCORDION_SIM,
+  list: WF_LIST_SIM,
+  timeline: WF_TIMELINE_SIM,
+  stat: WF_STAT_SIM,
 };
 const WF_KIND_INDEX = {
   button: 0,
@@ -176,6 +192,14 @@ const WF_KIND_INDEX = {
   alert: 44,
   skeleton: 45,
   spinner: 46,
+  empty: 47,
+  avatar: 48,
+  progressring: 49,
+  datagrid: 50,
+  accordion: 51,
+  list: 52,
+  timeline: 53,
+  stat: 54,
 };
 const WF_SWITCH_FILL = { off: 0.2, on: 0.94 };
 const WF_DISCLOSURE_FILL = { closed: 0.3, open: 0.96 };
@@ -219,13 +243,25 @@ const WF_ALERT_FILL = { info: 0.46, success: 0.54, warning: 0.60, error: 0.68 };
 const WF_SKELETON_FILL = 0.40;
 const WF_SPINNER_FILL = 0.56;
 const WF_ALERT_ZONE = { info: 0, success: 1, warning: 2, error: 3 };
+const WF_EMPTY_FILL = 0.24;
+const WF_AVATAR_FILL = { online: 0.70, away: 0.48, offline: 0.28 };
+const WF_AVATAR_ZONE = { offline: 0, away: 1, online: 2 };
+const WF_PROGRESSRING_FILL = { min: 0.0, max: 1.0 };
+const WF_DATAGRID_FILL = 0.38;
+const WF_ACCORDION_FILL = { closed: 0.30, open: 0.96 };
+const WF_LIST_FILL = 0.44;
+const WF_TIMELINE_FILL = { base: 0.26, span: 0.62 };
+const WF_STAT_FILL = { neutral: 0.54, positive: 0.60, negative: 0.58 };
+const WF_STAT_ZONE = { neutral: 0, positive: 1, negative: 2 };
 // Pointer hover lens. Every pool with something a pointer can rest on gets
 // the same hover response Button has (a dome, meniscus ring, glint and wake
 // under the cursor — WebGL uHover + the CSS :hover surface). Display-only
 // pools have no hoverable part of their own and stay still: the progress bar
 // and meter gauge show a value, the toast is a polite live region, the badge
-// is a static label, and the skeleton/spinner are loading indicators.
-const WF_NO_HOVER_KINDS = new Set(['progress', 'meter', 'toast', 'badge', 'skeleton', 'spinner']);
+// is a static label, the skeleton/spinner are loading indicators, the avatar
+// shows presence, the progress ring shows a value, and the stat tile is a
+// display-only reading.
+const WF_NO_HOVER_KINDS = new Set(['progress', 'meter', 'toast', 'badge', 'skeleton', 'spinner', 'avatar', 'progressring', 'stat']);
 function wfHoverable(kind) {
   return !WF_NO_HOVER_KINDS.has(kind);
 }
@@ -498,6 +534,29 @@ const WF_CONTROL_ATTRS = {
   alert: ['data-water-state', 'data-water-level', 'hidden'],
   skeleton: ['data-water-state', 'aria-busy'],
   spinner: ['data-water-state'],
+  empty: ['data-water-state'],
+  avatar: ['data-water-state', 'data-water-level'],
+  progressring: [
+    'data-water-state',
+    'role',
+    'aria-valuetext',
+    'aria-valuenow',
+    'aria-valuemin',
+    'aria-valuemax',
+    'value',
+  ],
+  datagrid: [
+    'data-water-state',
+    'role',
+    'aria-multiselectable',
+    'aria-rowcount',
+    'aria-colcount',
+    'aria-label',
+  ],
+  accordion: ['data-water-state', 'aria-expanded'],
+  list: ['data-water-state'],
+  timeline: ['data-water-state'],
+  stat: ['data-water-state', 'data-water-level'],
 };
 
 function wfApplyAttrs(el, attrs) {
@@ -554,6 +613,16 @@ function isWaterControl(el) {
   if (explicit === 'alert') return 'alert';
   if (explicit === 'skeleton') return 'skeleton';
   if (explicit === 'spinner') return 'spinner';
+  if (explicit === 'empty') return 'empty';
+  if (explicit === 'avatar') return 'avatar';
+  if (explicit === 'progressring' && (tag === 'PROGRESS' || role === 'progressbar' || tag === 'DIV')) {
+    return 'progressring';
+  }
+  if (explicit === 'datagrid' && tag === 'TABLE') return 'datagrid';
+  if (explicit === 'accordion' && tag === 'BUTTON') return 'accordion';
+  if (explicit === 'list') return 'list';
+  if (explicit === 'timeline' && (tag === 'OL' || tag === 'UL')) return 'timeline';
+  if (explicit === 'stat') return 'stat';
   if (tag === 'BUTTON') return el.hasAttribute('aria-expanded') ? 'disclosure' : 'button';
   if (tag === 'INPUT') {
     const type = String(el.type || '').toLowerCase();
@@ -1003,6 +1072,46 @@ export class WaterflowInstance {
     if (control.kind === 'spinner') {
       throw new Error('Waterflow.setState: spinner has no state — it spins until removed');
     }
+    if (control.kind === 'empty') {
+      throw new Error('Waterflow.setState: empty state has no state — use its action');
+    }
+    if (control.kind === 'avatar') {
+      if (state !== 'online' && state !== 'away' && state !== 'offline') {
+        throw new Error(`Waterflow.setState: unknown avatar presence "${String(state)}"`);
+      }
+      this._setAvatarLevel(control, state, { source: 'api' });
+      return this;
+    }
+    if (control.kind === 'progressring') {
+      if (state !== null && !Number.isFinite(state)) {
+        throw new Error('Waterflow.setState: progress ring state must be a number or null');
+      }
+      this._setProgressRingValue(control, state);
+      return this;
+    }
+    if (control.kind === 'datagrid') {
+      this._setDatagridSelectionByApi(control, state);
+      return this;
+    }
+    if (control.kind === 'accordion') {
+      this._setAccordionExpanded(control, this._parseOpenState(state, 'accordion'), { source: 'api' });
+      return this;
+    }
+    if (control.kind === 'list') {
+      this._setListByApi(control, state);
+      return this;
+    }
+    if (control.kind === 'timeline') {
+      this._setTimelineByApi(control, state);
+      return this;
+    }
+    if (control.kind === 'stat') {
+      if (state !== 'positive' && state !== 'negative' && state !== 'neutral') {
+        throw new Error(`Waterflow.setState: unknown stat level "${String(state)}"`);
+      }
+      this._setStatLevel(control, state, { source: 'api' });
+      return this;
+    }
     throw new Error('Waterflow.setState: slider has no state — read or write its value natively');
   }
 
@@ -1098,6 +1207,20 @@ export class WaterflowInstance {
     if (control.kind === 'spinner') {
       throw new Error('Waterflow.getState: spinner has no state — it spins until removed');
     }
+    if (control.kind === 'empty') {
+      throw new Error('Waterflow.getState: empty state has no state — use its action');
+    }
+    if (control.kind === 'avatar') return control.avatar ? control.avatar.level : 'offline';
+    if (control.kind === 'progressring') {
+      return control.progressState.indeterminate ? null : control.progressState.value;
+    }
+    if (control.kind === 'datagrid') {
+      return control.datagrid ? control.datagrid.selected.slice() : [];
+    }
+    if (control.kind === 'accordion') return !!control.expanded;
+    if (control.kind === 'list') return control.list ? control.list.selected : -1;
+    if (control.kind === 'timeline') return control.timeline ? control.timeline.revealedCount : 0;
+    if (control.kind === 'stat') return control.stat ? control.stat.level : 'neutral';
     throw new Error('Waterflow.getState: slider has no state — read its value natively');
   }
 
@@ -1646,6 +1769,74 @@ export class WaterflowInstance {
           entry.spinning = true;
           entry.percent = wfRound(WF_SPINNER_FILL, 3);
           entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'empty') {
+          entry.state = 'ready';
+          entry.percent = wfRound(WF_EMPTY_FILL, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'avatar') {
+          const av = c.avatar;
+          entry.state = av ? av.level : 'offline';
+          entry.level = av ? av.level : 'offline';
+          entry.percent = wfRound(av ? av.percent : WF_AVATAR_FILL.offline, 3);
+          entry.zone = c.pool.zone || 0;
+          entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'progressring') {
+          const ps = c.progressState;
+          entry.indeterminate = !!ps.indeterminate;
+          entry.value = ps.value;
+          entry.min = ps.min;
+          entry.max = ps.max;
+          entry.percent = wfRound(ps.percent, 3);
+          entry.state = ps.indeterminate ? 'indeterminate' : ps.percent >= 1 ? 'full' : 'filling';
+        } else if (c.kind === 'datagrid') {
+          const dg = c.datagrid;
+          entry.state = dg && dg.sortDirection ? 'sorted' : dg && dg.selected.length ? 'selected' : 'ready';
+          entry.rows = dg ? dg.rows.length : 0;
+          entry.headers = dg ? dg.headers.length : 0;
+          entry.selectedRows = dg ? dg.selected.slice() : [];
+          entry.count = dg ? dg.selected.length : 0;
+          entry.activeRow = dg ? dg.activeRow : -1;
+          entry.activeCol = dg ? dg.activeCol : -1;
+          entry.editing = !!(dg && dg.editing);
+          entry.sortColumn = dg ? dg.sortColumn : null;
+          entry.sortDirection = dg ? dg.sortDirection : null;
+          entry.percent = wfRound(WF_DATAGRID_FILL, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
+          entry.focusY = wfRound(c.pool.focusY === undefined ? 0.5 : c.pool.focusY, 3);
+        } else if (c.kind === 'accordion') {
+          entry.state = c.expanded ? 'open' : 'closed';
+          entry.expanded = !!c.expanded;
+          entry.panelId = c.disclosurePanels[0] && c.disclosurePanels[0].el ? c.disclosurePanels[0].el.id || null : null;
+          entry.panels = c.disclosurePanels.length;
+          entry.percent = wfRound(c.fillTarget, 3);
+        } else if (c.kind === 'list') {
+          const li = c.list;
+          const cur = li && li.selected >= 0 && li.rows[li.selected] ? li.rows[li.selected] : null;
+          entry.state = cur ? 'selected' : 'ready';
+          entry.selectedIndex = li ? li.selected : -1;
+          entry.selectedLabel = cur ? cur.label : null;
+          entry.href = cur ? cur.href : null;
+          entry.rows = li ? li.rows.length : 0;
+          entry.activeRow = li ? li.activeRow : -1;
+          entry.percent = wfRound(WF_LIST_FILL, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
+          entry.focusY = wfRound(c.pool.focusY === undefined ? 0.5 : c.pool.focusY, 3);
+        } else if (c.kind === 'timeline') {
+          const tl = c.timeline;
+          entry.state = tl && tl.revealedCount > 0 ? 'revealed' : 'ready';
+          entry.revealed = tl ? tl.revealedCount : 0;
+          entry.total = tl ? tl.rows.length : 0;
+          entry.activeRow = tl ? tl.activeRow : -1;
+          entry.percent = wfRound(tl ? tl.percent : WF_TIMELINE_FILL.base, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
+          entry.focusY = wfRound(c.pool.focusY === undefined ? 0.5 : c.pool.focusY, 3);
+        } else if (c.kind === 'stat') {
+          const st = c.stat;
+          entry.state = st ? st.level : 'neutral';
+          entry.level = st ? st.level : 'neutral';
+          entry.percent = wfRound(st ? st.percent : WF_STAT_FILL.neutral, 3);
+          entry.zone = c.pool.zone || 0;
+          entry.focus = wfRound(c.focus || 0, 3);
         }
         return entry;
       }),
@@ -2020,7 +2211,15 @@ export class WaterflowInstance {
       kind === 'popover' ||
       kind === 'alert' ||
       kind === 'skeleton' ||
-      kind === 'spinner'
+      kind === 'spinner' ||
+      kind === 'empty' ||
+      kind === 'avatar' ||
+      kind === 'progressring' ||
+      kind === 'datagrid' ||
+      kind === 'accordion' ||
+      kind === 'list' ||
+      kind === 'timeline' ||
+      kind === 'stat'
     ) {
       fillEl = document.createElement('span');
       fillEl.className = 'wf-css-fill';
@@ -2276,6 +2475,13 @@ export class WaterflowInstance {
       alert: null,
       skeleton: null,
       spinner: null,
+      empty: null,
+      avatar: null,
+      progressring: null,
+      datagrid: null,
+      list: null,
+      timeline: null,
+      stat: null,
       pool: {
         name: this._nextPoolName(kind),
         el: poolEl,
@@ -2350,6 +2556,14 @@ export class WaterflowInstance {
     else if (kind === 'alert') this._setupAlert(control);
     else if (kind === 'skeleton') this._setupSkeleton(control);
     else if (kind === 'spinner') this._setupSpinner(control);
+    else if (kind === 'empty') this._setupEmpty(control);
+    else if (kind === 'avatar') this._setupAvatar(control);
+    else if (kind === 'progressring') this._setupProgressring(control);
+    else if (kind === 'datagrid') this._setupDatagrid(control);
+    else if (kind === 'accordion') this._setupAccordion(control);
+    else if (kind === 'list') this._setupList(control);
+    else if (kind === 'timeline') this._setupTimeline(control);
+    else if (kind === 'stat') this._setupStat(control);
     if (kind !== 'badge') this._attachPointer(control);
     return control;
   }
@@ -14805,6 +15019,1343 @@ export class WaterflowInstance {
     this._applyFillTarget(control, WF_SPINNER_FILL, { initial: true });
   }
 
+  /* ---- Batch 5 shared helpers ---- */
+
+  /** Move the pool's row lens over a real element inside the pool and record
+   *  its vertical centre in state.focusTarget (approached in _syncRendererUniforms). */
+  _trackPoolRow(control, state, rowEl, opts = {}) {
+    if (!rowEl) return;
+    const poolRect = control.poolEl.getBoundingClientRect();
+    const rect = rowEl.getBoundingClientRect();
+    if (poolRect.width < 2 || poolRect.height < 2 || rect.height < 1) return;
+    const fy = wfClamp((rect.top + rect.height / 2 - poolRect.top) / poolRect.height, 0.05, 0.95);
+    const fx = wfClamp((rect.left + rect.width / 2 - poolRect.left) / poolRect.width, 0.04, 0.96);
+    const changed = Math.abs(fy - (state.focusTarget === undefined ? 0.5 : state.focusTarget)) > 0.002;
+    state.focusTarget = fy;
+    control.focus = fx;
+    control.pool.focus = fx;
+    if (opts.lensEl) {
+      const x = rect.left - poolRect.left;
+      const y = rect.top - poolRect.top;
+      control.poolEl.style.setProperty('--wf-lens-x', `${wfRound(x, 1)}px`);
+      control.poolEl.style.setProperty('--wf-lens-y', `${wfRound(y, 1)}px`);
+      control.poolEl.style.setProperty('--wf-lens-w', `${wfRound(rect.width, 1)}px`);
+      control.poolEl.style.setProperty('--wf-lens-h', `${wfRound(rect.height, 1)}px`);
+      opts.lensEl.setAttribute('data-water-on', '');
+    }
+    if (this.state.mode !== 'webgl') {
+      state.focusDisplay = fy;
+      control.pool.focusY = fy;
+    }
+    if (changed || opts.force) {
+      control.current = Math.max(control.current, 0.42);
+      control.pool.flowPhase += 0.7;
+      if (this.state.mode === 'webgl') {
+        control.pool.sim.stamp(fx, fy, {
+          amp: -0.42,
+          sigmaPx: 9,
+          ring: 0.18,
+          ringRadiusPx: 14,
+          prevFactor: 0.62,
+          poolW: poolRect.width,
+          poolH: poolRect.height,
+        });
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+    }
+  }
+
+  /* ---- Empty state — an illustration-free basin with a real action ---- */
+
+  _setupEmpty(control) {
+    const el = control.el;
+    control.empty = { actionEl: el.querySelector('a[href], button, [role="button"]') || null };
+    el.setAttribute('data-water-state', 'ready');
+    control.poolEl.setAttribute('data-water-state', 'ready');
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, WF_EMPTY_FILL, { initial: true });
+    const track = (target) => {
+      if (this.state.destroyed) return;
+      const action = control.empty && control.empty.actionEl;
+      const node = target && target.closest ? target.closest('a[href], button, [role="button"]') : null;
+      if (!action || !node || (node !== action && !action.contains(node))) return;
+      this._trackPoolRow(control, control.empty, action);
+      if (this.state.mode === 'webgl') this._ensureLoop();
+    };
+    this._on(control.poolEl, 'pointerover', (event) => track(event.target));
+    this._on(control.poolEl, 'focusin', (event) => track(event.target));
+    this._on(control.poolEl, 'pointerleave', () => {
+      if (!control.empty) return;
+      control.pool.focus = 0.5;
+      control.pool.focusY = 0.5;
+      if (this.state.mode !== 'webgl') control.empty.focusDisplay = 0.5;
+      control.empty.focusTarget = 0.5;
+      if (this.state.mode === 'webgl') {
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+    });
+  }
+
+  /* ---- Avatar — initials or image inside a circular pool with presence ---- */
+
+  _normalizeAvatarLevel(raw) {
+    const level = String(raw == null ? '' : raw).trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(WF_AVATAR_FILL, level) ? level : 'offline';
+  }
+
+  _setupAvatar(control) {
+    const el = control.el;
+    const level = this._normalizeAvatarLevel(el.getAttribute('data-water-level'));
+    control.avatar = { level: null, percent: 0 };
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyAvatarLevel(control, level, { initial: true });
+    if (typeof MutationObserver === 'function') {
+      const observer = new MutationObserver(() => {
+        if (this.state.destroyed) return;
+        const next = this._normalizeAvatarLevel(el.getAttribute('data-water-level'));
+        this._applyAvatarLevel(control, next, { source: 'attribute' });
+      });
+      observer.observe(el, { attributes: true, attributeFilter: ['data-water-level'] });
+      this._extraObservers.push(observer);
+      this.state.observers += 1;
+    }
+  }
+
+  _applyAvatarLevel(control, level, opts = {}) {
+    const av = control.avatar;
+    if (!av) return;
+    const prev = av.level;
+    av.level = level;
+    av.percent = WF_AVATAR_FILL[level];
+    if (control.el.getAttribute('data-water-level') !== level) control.el.setAttribute('data-water-level', level);
+    control.el.setAttribute('data-water-state', level);
+    control.poolEl.setAttribute('data-water-state', level);
+    control.pool.zone = WF_AVATAR_ZONE[level] || 0;
+    this._applyFillTarget(control, av.percent, { initial: !!opts.initial });
+    if (!opts.initial && prev !== level) {
+      control.current = 1;
+      control.surgeDir = av.percent >= (WF_AVATAR_FILL[prev] || 0) ? 1 : -1;
+      control.pool.flowPhase += control.surgeDir * 1.1;
+      if (this.state.mode === 'webgl') {
+        this._stampControlCenter(control, -0.46, 8);
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+      dispatchWaterEvent(control.el, 'waterflow:state', {
+        state: level,
+        level,
+        percent: av.percent,
+        zone: control.pool.zone,
+        source: opts.source || 'api',
+      });
+    }
+  }
+
+  _setAvatarLevel(control, level, opts = {}) {
+    if (control.el.getAttribute('data-water-level') !== level) control.el.setAttribute('data-water-level', level);
+    this._applyAvatarLevel(control, level, opts);
+  }
+
+  /* ---- Progress ring — a native progress drawn as a circular pool ---- */
+
+  _setupProgressring(control) {
+    const el = control.el;
+    const tag = el.tagName;
+    const role = (el.getAttribute('role') || '').toLowerCase();
+    let valueEl = el.querySelector('.wf-progressring__value, [data-water-ring-value]');
+    let generatedValue = false;
+    if (!valueEl) {
+      valueEl = document.createElement('span');
+      valueEl.className = 'wf-progressring__value';
+      valueEl.setAttribute('aria-hidden', 'true');
+      valueEl.setAttribute('data-water-ui', '');
+      control.poolEl.appendChild(valueEl);
+      generatedValue = true;
+    }
+    if (tag !== 'PROGRESS' && role !== 'progressbar') el.setAttribute('role', 'progressbar');
+    if (tag !== 'PROGRESS') {
+      if (!el.hasAttribute('aria-valuemin')) el.setAttribute('aria-valuemin', '0');
+      if (!el.hasAttribute('aria-valuemax')) el.setAttribute('aria-valuemax', '1');
+    }
+    control.progressring = { valueEl, generatedValue };
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._syncProgressringFromElement(control, { initial: true });
+    if (typeof MutationObserver === 'function') {
+      const observer = new MutationObserver(() => {
+        if (!this.state.destroyed) this._syncProgressringFromElement(control, { external: true });
+      });
+      observer.observe(el, {
+        attributes: true,
+        attributeFilter: ['value', 'max', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax'],
+      });
+      this._extraObservers.push(observer);
+      this.state.observers += 1;
+    }
+  }
+
+  _syncProgressringFromElement(control, opts = {}) {
+    const next = this._readProgress(control.el);
+    const prev = control.progressState;
+    const changed =
+      !!opts.initial ||
+      next.indeterminate !== prev.indeterminate ||
+      Math.abs(next.value - prev.value) > 1e-6 ||
+      Math.abs(next.max - prev.max) > 1e-6 ||
+      Math.abs(next.percent - prev.percent) > 1e-6;
+    control.progressState = next;
+    const stateName = next.indeterminate ? 'indeterminate' : next.percent >= 1 ? 'full' : 'filling';
+    control.poolEl.setAttribute('data-water-state', stateName);
+    control.el.setAttribute('data-water-state', stateName);
+    const pct = Math.round(next.percent * 100);
+    if (next.indeterminate) control.el.setAttribute('aria-valuetext', 'Loading');
+    else control.el.setAttribute('aria-valuetext', `${pct}%`);
+    if (control.progressring && control.progressring.valueEl) {
+      control.progressring.valueEl.textContent = next.indeterminate ? '…' : `${pct}%`;
+    }
+    const pool = control.pool;
+    pool.indeterminate = next.indeterminate;
+    if (next.indeterminate) {
+      control.fillTarget = 1;
+      if (opts.initial || this.state.mode !== 'webgl') {
+        control.fillDisplay = 1;
+        pool.fill = 1;
+      }
+      control.poolEl.style.setProperty('--wf-fill', '1');
+    } else {
+      control.fillTarget = next.percent;
+      control.poolEl.style.setProperty('--wf-fill', next.percent.toFixed(4));
+      if (opts.initial || this.state.mode !== 'webgl') {
+        control.fillDisplay = next.percent;
+        pool.fill = next.percent;
+      }
+    }
+    if (opts.initial) return;
+    if (!changed) return;
+    if (this.state.mode === 'webgl') {
+      if (!next.indeterminate) {
+        const rect = control.poolEl.getBoundingClientRect();
+        if (rect.width > 10) {
+          const angle = Math.PI * 2 * wfClamp(next.percent, 0.02, 0.98);
+          const u = wfClamp(0.5 + Math.sin(angle) * 0.32, 0.1, 0.9);
+          const v = wfClamp(0.5 - Math.cos(angle) * 0.32, 0.1, 0.9);
+          const growing = next.percent >= prev.percent;
+          pool.sim.stamp(u, v, {
+            amp: growing ? -0.56 : 0.5,
+            sigmaPx: 8,
+            ring: 0.2,
+            ringRadiusPx: 12,
+            prevFactor: 0.7,
+            poolW: rect.width,
+            poolH: rect.height,
+          });
+          this.state.needsRender = true;
+        }
+      }
+      this._ensureLoop();
+    }
+    dispatchWaterEvent(control.el, 'waterflow:progress', {
+      value: next.value,
+      min: next.min,
+      max: next.max,
+      percent: next.percent,
+      indeterminate: next.indeterminate,
+    });
+  }
+
+  _setProgressRingValue(control, value) {
+    const el = control.el;
+    if (el.tagName === 'PROGRESS') {
+      if (value === null) el.removeAttribute('value');
+      else el.value = String(value);
+    } else if (value === null) {
+      el.removeAttribute('aria-valuenow');
+    } else {
+      el.setAttribute('aria-valuenow', String(value));
+    }
+    this._syncProgressringFromElement(control, { external: true });
+  }
+
+  /* ---- Data grid — an editable, selectable grid over the Table sort engine ---- */
+
+  _setupDatagrid(control) {
+    const table = control.el;
+    const dg = (control.datagrid = {
+      scrollerEl: null,
+      tbodyEl: null,
+      rows: [],
+      rowOriginalOrder: [],
+      headers: [],
+      headerRow: null,
+      headerRowOriginal: null,
+      sortColumn: null,
+      sortDirection: null,
+      sortIndex: -1,
+      activeRow: -1,
+      activeCol: -1,
+      selected: [],
+      checkAllEl: null,
+      editing: null,
+      focusTarget: 0.5,
+      focusDisplay: 0.5,
+      cellStates: [],
+      rowStates: [],
+      checkStates: [],
+      thStates: [],
+      navCells: [],
+    });
+    const caption = table.querySelector('caption');
+    const label =
+      (caption && String(caption.textContent || '').trim()) ||
+      (table.getAttribute('aria-label') || '').trim() ||
+      'Data grid';
+    const scroller = document.createElement('div');
+    scroller.className = 'wf-table__scroller wf-datagrid__scroller';
+    scroller.setAttribute('role', 'region');
+    scroller.setAttribute('tabindex', '0');
+    scroller.setAttribute('aria-label', label);
+    dg.scrollerEl = scroller;
+    control.poolEl.appendChild(scroller);
+    scroller.appendChild(table);
+    dg.tbodyEl = table.tBodies && table.tBodies.length ? table.tBodies[0] : table.querySelector('tbody');
+    dg.rows = dg.tbodyEl ? Array.from(dg.tbodyEl.rows || dg.tbodyEl.querySelectorAll('tr')) : [];
+    dg.rowOriginalOrder = dg.rows.slice();
+    dg.headers = Array.from(table.querySelectorAll('thead th'));
+    dg.headerRow = table.querySelector('thead tr');
+    dg.headerRowOriginal = captureAttrs(dg.headerRow, ['aria-rowindex']);
+    dg.sortColumn = null;
+    dg.sortDirection = null;
+    dg.sortIndex = -1;
+    dg.activeRow = -1;
+    dg.activeCol = -1;
+    dg.selected = [];
+    dg.checkAllEl = table.querySelector('input[data-water-grid-select][data-water-grid-select-all], thead input[type="checkbox"]');
+    dg.editing = null;
+    dg.focusTarget = 0.5;
+    dg.focusDisplay = 0.5;
+    dg.cellStates = [];
+    dg.rowStates = [];
+    dg.checkStates = [];
+    dg.thStates = [];
+    table.setAttribute('role', 'grid');
+    table.setAttribute('aria-multiselectable', 'true');
+    control.fillTarget = WF_DATAGRID_FILL;
+    control.fillDisplay = WF_DATAGRID_FILL;
+    control.poolEl.style.setProperty('--wf-fill', WF_DATAGRID_FILL.toFixed(4));
+    control.el.setAttribute('data-water-state', 'ready');
+    control.poolEl.setAttribute('data-water-state', 'ready');
+    control.pool.fill = WF_DATAGRID_FILL;
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    for (const th of dg.headers) {
+      const btn = th.querySelector('button[data-water-sort], button[type="button"], button');
+      const sortable = !!(btn && (btn.hasAttribute('data-water-sort') || th.hasAttribute('data-water-sort')));
+      th._wfSort = sortable ? btn : null;
+      th._wfSortOriginal = captureAttrs(th, ['aria-sort', 'aria-colindex']);
+      dg.thStates.push({ el: th, originalAttrs: th._wfSortOriginal });
+      if (sortable && !th.hasAttribute('aria-sort')) th.setAttribute('aria-sort', 'none');
+    }
+    for (const row of dg.rows) {
+      dg.rowStates.push({ el: row, originalAttrs: captureAttrs(row, ['aria-selected', 'aria-rowindex']) });
+      const cells = Array.from(row.cells || row.querySelectorAll('td, th'));
+      for (const cell of cells) {
+        const isSelect = cell.classList.contains('wf-datagrid__select') || !!cell.querySelector('input[data-water-grid-select]');
+        const editable = cell.hasAttribute('contenteditable') || cell.hasAttribute('data-water-editable');
+        dg.cellStates.push({
+          el: cell,
+          row,
+          isSelect,
+          editable,
+          originalAttrs: captureAttrs(cell, ['tabindex', 'aria-colindex']),
+        });
+      }
+    }
+    const boxes = Array.from(table.querySelectorAll('input[data-water-grid-select]'));
+    for (const box of boxes) {
+      dg.checkStates.push({
+        el: box,
+        checked: !!box.checked,
+        indeterminate: !!box.indeterminate,
+        originalAttrs: captureAttrs(box, ['tabindex', 'aria-checked']),
+      });
+      box.setAttribute('tabindex', '-1');
+    }
+    dg.navCells = dg.cellStates.filter((c) => !c.isSelect);
+    this._syncDatagridAria(control);
+    if (dg.navCells.length) {
+      this._setDatagridActiveCell(control, 0, 0, { initial: true });
+    }
+    this._on(scroller, 'change', (event) => {
+      if (this.state.destroyed) return;
+      const box = event.target && event.target.closest ? event.target.closest('input[data-water-grid-select]') : null;
+      if (!box || !table.contains(box)) return;
+      if (box === dg.checkAllEl) {
+        const on = !!box.checked;
+        for (const rowBox of dg.rows) {
+          const rbox = rowBox.querySelector('input[data-water-grid-select]');
+          if (rbox && rbox !== dg.checkAllEl) rbox.checked = on;
+        }
+        this._syncDatagridSelection(control, { source: 'select-all' });
+      } else {
+        this._syncDatagridSelection(control, { source: 'checkbox' });
+      }
+    });
+    this._on(table, 'click', (event) => {
+      if (this.state.destroyed) return;
+      const btn = event.target && event.target.closest ? event.target.closest('button[data-water-sort], thead button[type="button"]') : null;
+      if (btn && table.contains(btn)) {
+        this._toggleDatagridSort(control, btn);
+        return;
+      }
+      const cell = event.target && event.target.closest ? event.target.closest('td, th') : null;
+      if (!cell || !table.contains(cell)) return;
+      const state = dg.cellStates.find((cs) => cs.el === cell);
+      if (state && !state.isSelect) this._setDatagridActiveCellByEl(control, cell, { source: 'pointer' });
+    });
+    this._on(table, 'pointerover', (event) => {
+      if (this.state.destroyed) return;
+      const cell = event.target && event.target.closest ? event.target.closest('td') : null;
+      if (!cell || !dg.tbodyEl || !dg.tbodyEl.contains(cell)) return;
+      const state = dg.cellStates.find((cs) => cs.el === cell);
+      if (state && !state.isSelect) this._trackPoolRow(control, dg, cell);
+    });
+    this._on(table, 'focusin', (event) => {
+      if (this.state.destroyed) return;
+      const target = event.target;
+      if (target && target.closest) {
+        const btn = target.closest('button[data-water-sort], button[type="button"], button');
+        if (btn && table.contains(btn) && btn.closest('thead')) {
+          this._stampTableSortButton(control, btn, 0.7);
+          return;
+        }
+        const cell = target.closest('td');
+        if (cell && dg.tbodyEl && dg.tbodyEl.contains(cell)) {
+          const state = dg.cellStates.find((cs) => cs.el === cell);
+          if (state && !state.isSelect) this._setDatagridActiveCellByEl(control, cell, { source: 'focus' });
+          if (state && state.editable) {
+            dg.editing = { cell, startValue: String(cell.textContent || '').trim(), original: String(cell.textContent || '') };
+          }
+        }
+      }
+    });
+    this._on(table, 'focusout', (event) => {
+      if (this.state.destroyed) return;
+      const cell = event.target && event.target.closest ? event.target.closest('[contenteditable="true"], [data-water-editable]') : null;
+      if (!cell) return;
+      this._commitDatagridEdit(control, cell);
+    });
+    this._on(scroller, 'keydown', (event) => this._onDatagridKeydown(control, event));
+  }
+
+  _syncDatagridAria(control) {
+    const dg = control.datagrid;
+    const table = control.el;
+    const colCount = dg.headers.length || (dg.rows[0] && dg.rows[0].cells ? dg.rows[0].cells.length : 0);
+    table.setAttribute('aria-rowcount', String(dg.rows.length + 1));
+    table.setAttribute('aria-colcount', String(colCount));
+    let col = 1;
+    for (const th of dg.headers) {
+      th.setAttribute('aria-colindex', String(col));
+      col += 1;
+    }
+    if (dg.headerRow) dg.headerRow.setAttribute('aria-rowindex', '1');
+    dg.rows.forEach((row, i) => {
+      row.setAttribute('aria-rowindex', String(i + 2));
+      const cells = Array.from(row.cells || row.querySelectorAll('td, th'));
+      cells.forEach((cell, c) => cell.setAttribute('aria-colindex', String(c + 1)));
+    });
+  }
+
+  _syncDatagridSelection(control, opts = {}) {
+    const dg = control.datagrid;
+    const selected = [];
+    dg.rows.forEach((row, i) => {
+      const box = row.querySelector('input[data-water-grid-select]');
+      const on = !!(box && box.checked);
+      if (on) selected.push(i);
+      row.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    dg.selected = selected;
+    if (dg.checkAllEl) {
+      dg.checkAllEl.checked = dg.rows.length > 0 && selected.length === dg.rows.length;
+      dg.checkAllEl.indeterminate = selected.length > 0 && selected.length < dg.rows.length;
+    }
+    const all = dg.rows.length > 0 && selected.length === dg.rows.length;
+    const state = dg.sortDirection ? 'sorted' : selected.length ? 'selected' : 'ready';
+    control.el.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    if (!opts.initial) {
+      control.current = Math.max(control.current, 0.62);
+      control.surgeDir = 1;
+      control.pool.flowPhase += 0.8;
+      if (this.state.mode === 'webgl') {
+        this._stampControlCenter(control, -0.44, 8);
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+      this._announce(`${selected.length} of ${dg.rows.length} rows selected.`);
+      dispatchWaterEvent(control.el, 'waterflow:selection', {
+        selected: selected.slice(),
+        count: selected.length,
+        all,
+        some: selected.length > 0 && !all,
+        source: opts.source || 'user',
+      });
+    }
+  }
+
+  _setDatagridSelectionByApi(control, state) {
+    const dg = control.datagrid;
+    if (!dg) return;
+    let indices = [];
+    if (state === null || state === 'none' || state === undefined) {
+      indices = [];
+    } else if (Array.isArray(state)) {
+      for (const item of state) {
+        if (item && item.nodeType === 1) {
+          const idx = dg.rows.indexOf(item.closest ? item.closest('tr') : item);
+          if (idx >= 0) indices.push(idx);
+        } else if (typeof item === 'number' && Number.isInteger(item) && item >= 0 && item < dg.rows.length) {
+          indices.push(item);
+        } else {
+          throw new Error('Waterflow.setState: datagrid selection must be an array of row indices or row elements');
+        }
+      }
+    } else {
+      throw new Error('Waterflow.setState: datagrid selection must be an array of row indices, row elements or "none"');
+    }
+    const set = new Set(indices);
+    dg.rows.forEach((row, i) => {
+      const box = row.querySelector('input[data-water-grid-select]');
+      if (box) box.checked = set.has(i);
+    });
+    this._syncDatagridSelection(control, { source: 'api' });
+  }
+
+  _setDatagridActiveCellByEl(control, cell, opts = {}) {
+    const dg = control.datagrid;
+    const row = cell.closest('tr');
+    const rowIndex = dg.rows.indexOf(row);
+    const navIndex = dg.navCells.findIndex((cs) => cs.el === cell);
+    if (rowIndex < 0 || navIndex < 0) return;
+    const rowCells = Array.from(row.cells || row.querySelectorAll('td, th')).filter((c) => {
+      const st = dg.cellStates.find((cs) => cs.el === c);
+      return st && !st.isSelect;
+    });
+    const colIndex = rowCells.indexOf(cell);
+    if (colIndex < 0) return;
+    dg.activeRow = rowIndex;
+    dg.activeCol = colIndex;
+    for (const cs of dg.navCells) {
+      if (cs.el === cell) cs.el.setAttribute('tabindex', '0');
+      else cs.el.setAttribute('tabindex', '-1');
+    }
+    this._trackPoolRow(control, dg, cell, opts);
+  }
+
+  _setDatagridActiveCell(control, rowIndex, navColIndex, opts = {}) {
+    const dg = control.datagrid;
+    if (!dg.navCells.length) return;
+    const rowCount = dg.rows.length;
+    if (rowCount === 0) return;
+    const r = wfClamp(rowIndex, 0, rowCount - 1);
+    const row = dg.rows[r];
+    const cells = Array.from(row.cells || row.querySelectorAll('td, th')).filter((cell) => {
+      const st = dg.cellStates.find((cs) => cs.el === cell);
+      return st && !st.isSelect;
+    });
+    if (!cells.length) return;
+    const c = wfClamp(navColIndex, 0, cells.length - 1);
+    const cell = cells[c];
+    dg.activeRow = r;
+    dg.activeCol = c;
+    for (const cs of dg.navCells) {
+      if (cs.el === cell) cs.el.setAttribute('tabindex', '0');
+      else cs.el.setAttribute('tabindex', '-1');
+    }
+    this._trackPoolRow(control, dg, cell, opts);
+    if (opts.focusCell) {
+      try {
+        cell.focus({ preventScroll: true });
+      } catch {
+        /* focus is best effort */
+      }
+    }
+  }
+
+  _onDatagridKeydown(control, event) {
+    const dg = control.datagrid;
+    if (!dg || !dg.rows.length) return;
+    const target = event.target;
+    const inEditable = !!(target && target.closest && target.closest('[contenteditable="true"], [data-water-editable]'));
+    if (inEditable && dg.editing) {
+      if (event.key === 'Enter' && !event.shiftKey && target.isContentEditable) {
+        event.preventDefault();
+        try {
+          target.blur();
+        } catch {
+          /* ignore */
+        }
+        return;
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        if (dg.editing) target.textContent = dg.editing.original;
+        dg.editing = null;
+        try {
+          target.blur();
+        } catch {
+          /* ignore */
+        }
+        return;
+      }
+      // Other keys fall through: grid navigation keys (arrows, Home/End, Page,
+      // Space) move cells or toggle selection, while printable keys stay native
+      // so the focused cell edits on focus until Enter commits or Escape restores.
+    }
+    const cell = target && target.closest ? target.closest('td') : null;
+    if (cell) {
+      const st = dg.cellStates.find((cs) => cs.el === cell);
+      if (st && !st.isSelect) {
+        const r = dg.rows.indexOf(cell.closest('tr'));
+        const rowCells = Array.from(cell.closest('tr').cells || []).filter((c) => {
+          const s = dg.cellStates.find((cs) => cs.el === c);
+          return s && !s.isSelect;
+        });
+        dg.activeRow = r;
+        dg.activeCol = rowCells.indexOf(cell);
+      }
+    }
+    if (event.key === ' ' || event.key === 'Spacebar') {
+      const cellNow = target && target.closest ? target.closest('td') : null;
+      const rowEl = cellNow ? cellNow.closest('tr') : null;
+      const rIdx = rowEl ? dg.rows.indexOf(rowEl) : -1;
+      if (rIdx >= 0) {
+        const box = rowEl.querySelector('input[data-water-grid-select]');
+        if (box) {
+          event.preventDefault();
+          box.checked = !box.checked;
+          this._syncDatagridSelection(control, { source: 'keyboard' });
+        }
+      }
+      return;
+    }
+    if (dg.activeRow < 0 || dg.activeCol < 0) return;
+    const rowCells = (r) => Array.from(dg.rows[r].cells || []).filter((c) => {
+      const s = dg.cellStates.find((cs) => cs.el === c);
+      return s && !s.isSelect;
+    });
+    const rows = dg.rows.length;
+    const cols = rowCells(dg.activeRow).length;
+    if (!cols) return;
+    let r = dg.activeRow;
+    let c = dg.activeCol;
+    let handled = true;
+    if (event.key === 'ArrowDown') r = Math.min(rows - 1, r + 1);
+    else if (event.key === 'ArrowUp') r = Math.max(0, r - 1);
+    else if (event.key === 'ArrowRight') c = Math.min(cols - 1, c + 1);
+    else if (event.key === 'ArrowLeft') c = Math.max(0, c - 1);
+    else if (event.key === 'Home') {
+      if (event.ctrlKey) r = 0;
+      c = 0;
+    } else if (event.key === 'End') {
+      if (event.ctrlKey) r = rows - 1;
+      c = cols - 1;
+    } else if (event.key === 'PageDown') r = Math.min(rows - 1, r + 6);
+    else if (event.key === 'PageUp') r = Math.max(0, r - 6);
+    else handled = false;
+    if (!handled) return;
+    event.preventDefault();
+    const nextCols = rowCells(r).length;
+    c = Math.min(c, nextCols - 1);
+    this._setDatagridActiveCell(control, r, c, { focusCell: true });
+  }
+
+  _commitDatagridEdit(control, cell) {
+    const dg = control.datagrid;
+    if (!dg) return;
+    const row = cell.closest('tr');
+    const rowIndex = dg.rows.indexOf(row);
+    const cellIndex = row ? Array.from(row.cells || []).indexOf(cell) : -1;
+    if (rowIndex < 0 || cellIndex < 0) return;
+    const value = String(cell.textContent || '').trim();
+    const start = dg.editing ? dg.editing.startValue : value;
+    dg.editing = null;
+    if (value === start) return;
+    const th = dg.headers[cellIndex];
+    const columnLabel = th ? String(th.textContent || '').replace(/\s+/g, ' ').trim() : `Column ${cellIndex + 1}`;
+    control.current = Math.max(control.current, 0.56);
+    control.pool.flowPhase += 0.7;
+    if (this.state.mode === 'webgl') {
+      this._stampControlCenter(control, -0.4, 8);
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+    this._announce(`Edited ${columnLabel} in row ${rowIndex + 1}: ${value}.`);
+    dispatchWaterEvent(control.el, 'waterflow:edit', {
+      row: rowIndex,
+      column: columnLabel,
+      columnLabel,
+      value,
+      value_previous: start,
+      rowIndex,
+      colIndex: cellIndex,
+      source: 'edit',
+    });
+  }
+
+  _toggleDatagridSort(control, btn) {
+    const dg = control.datagrid;
+    const th = btn.closest('th');
+    if (!th) return;
+    const ths = dg.headers;
+    const colIndex = ths.indexOf(th);
+    if (colIndex < 0) return;
+    const type = (btn.getAttribute('data-water-sort') || th.getAttribute('data-water-sort') || 'text').toLowerCase();
+    const prev = th.getAttribute('aria-sort');
+    const next = prev === 'ascending' ? 'descending' : 'ascending';
+    for (const other of ths) {
+      if (!other._wfSort) continue;
+      other.setAttribute('aria-sort', other === th ? next : 'none');
+    }
+    const rows = dg.rows.slice();
+    const origIndex = new Map(dg.rowOriginalOrder.map((row, i) => [row, i]));
+    const keys = new Map();
+    for (const row of rows) keys.set(row, this._tableSortKey(row, colIndex, type));
+    const sorted = rows.slice().sort((a, b) => {
+      const av = keys.get(a);
+      const bv = keys.get(b);
+      let cmp = 0;
+      if (type === 'number' || type === 'date') {
+        const aOk = Number.isFinite(av);
+        const bOk = Number.isFinite(bv);
+        if (aOk && bOk) cmp = av - bv;
+        else if (aOk !== bOk) cmp = aOk ? -1 : 1;
+        else cmp = String(av).localeCompare(String(bv));
+      } else {
+        cmp = String(av).localeCompare(String(bv), undefined, { numeric: true, sensitivity: 'base' });
+      }
+      if (cmp === 0) return origIndex.get(a) - origIndex.get(b);
+      return next === 'descending' ? -cmp : cmp;
+    });
+    if (dg.tbodyEl) {
+      for (const row of sorted) dg.tbodyEl.appendChild(row);
+    }
+    dg.rows = Array.from(dg.tbodyEl ? dg.tbodyEl.rows || dg.tbodyEl.querySelectorAll('tr') : sorted);
+    dg.sortColumn = String(btn.textContent || th.textContent || '').trim() || `Column ${colIndex + 1}`;
+    dg.sortDirection = next;
+    dg.sortIndex = colIndex;
+    this._syncDatagridAria(control);
+    this._syncDatagridSelection(control, { source: 'sort', initial: true });
+    if (dg.navCells.length) this._setDatagridActiveCell(control, 0, 0, { initial: true });
+    control.el.setAttribute('data-water-state', 'sorted');
+    control.poolEl.setAttribute('data-water-state', 'sorted');
+    this._announce(`Sorted by ${dg.sortColumn}, ${next}.`);
+    this._stampTableSortButton(control, btn, 0.95);
+    dispatchWaterEvent(control.el, 'waterflow:sort', {
+      column: dg.sortColumn,
+      index: colIndex,
+      direction: next,
+      rows: sorted.length,
+    });
+  }
+
+  /* ---- Accordion — a multi-open disclosure group ---- */
+
+  _setupAccordion(control) {
+    const el = control.el;
+    const expanded = el.getAttribute('aria-expanded') === 'true';
+    control.disclosurePanels = [];
+    this._syncDisclosurePanels(control);
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyAccordionState(control, expanded, { initial: true });
+    this._on(el, 'click', () => {
+      if (this.state.destroyed) return;
+      this._setAccordionExpanded(control, !control.expanded, { source: 'click' });
+    });
+    this._on(el, 'keydown', (event) => {
+      if (this.state.destroyed) return;
+      const key = event.key;
+      if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Home' && key !== 'End') return;
+      const group = el.closest('.wf-accordion, [data-water-accordion-group]') || el.parentElement;
+      if (!group) return;
+      const headers = Array.from(group.querySelectorAll('button[data-water]')).filter(
+        (btn) => (btn.getAttribute('data-water') || '').trim().toLowerCase() === 'accordion'
+      );
+      if (headers.length < 2) return;
+      const idx = headers.indexOf(el);
+      if (idx < 0) return;
+      let next = idx;
+      if (key === 'ArrowDown') next = (idx + 1) % headers.length;
+      else if (key === 'ArrowUp') next = (idx - 1 + headers.length) % headers.length;
+      else if (key === 'Home') next = 0;
+      else next = headers.length - 1;
+      if (next === idx) return;
+      event.preventDefault();
+      headers[next].focus();
+    });
+    this._on(control.poolEl, 'pointerover', (event) => {
+      if (this.state.destroyed) return;
+      const node = event.target && event.target.closest ? event.target.closest('button[data-water]') : null;
+      if (node !== el) return;
+      this._trackPoolRow(control, control.accordionState, el);
+      if (this.state.mode === 'webgl') this._ensureLoop();
+    });
+    this._on(el, 'focus', () => {
+      if (this.state.destroyed) return;
+      this._trackPoolRow(control, control.accordionState, el);
+      if (this.state.mode === 'webgl') this._ensureLoop();
+    });
+    control.accordionState = { focusTarget: 0.5, focusDisplay: 0.5 };
+    const observer = new MutationObserver(() => {
+      if (this.state.destroyed) return;
+      const added = this._syncDisclosurePanels(control);
+      const next = el.getAttribute('aria-expanded') === 'true';
+      if (next !== control.expanded) {
+        this._setAccordionExpanded(control, next, { source: 'attribute' });
+        return;
+      }
+      for (const entry of added) {
+        if (!entry.el) continue;
+        if (control.expanded) entry.el.removeAttribute('hidden');
+        else entry.el.setAttribute('hidden', '');
+      }
+    });
+    observer.observe(el, { attributes: true, attributeFilter: ['aria-expanded', 'aria-controls'] });
+    this._extraObservers.push(observer);
+    this.state.observers += 1;
+  }
+
+  _applyAccordionState(control, expanded, opts = {}) {
+    const el = control.el;
+    control.expanded = !!expanded;
+    const state = expanded ? 'open' : 'closed';
+    el.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    el.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    for (const entry of control.disclosurePanels) {
+      if (!entry.el) continue;
+      if (expanded) entry.el.removeAttribute('hidden');
+      else entry.el.setAttribute('hidden', '');
+    }
+    control.fillTarget = expanded ? WF_ACCORDION_FILL.open : WF_ACCORDION_FILL.closed;
+    control.poolEl.style.setProperty('--wf-fill', control.fillTarget.toFixed(4));
+    if (opts.initial || this.state.mode !== 'webgl') {
+      control.fillDisplay = control.fillTarget;
+      control.pool.fill = control.fillTarget;
+    }
+  }
+
+  _setAccordionExpanded(control, next, opts = {}) {
+    const expanded = !!next;
+    if (expanded === control.expanded) return false;
+    this._syncDisclosurePanels(control);
+    this._applyAccordionState(control, expanded, {});
+    const pool = control.pool;
+    control.surgeDir = expanded ? 1 : -1;
+    control.current = 1;
+    pool.flowPhase += control.surgeDir * 1.5;
+    if (this.state.mode === 'webgl') {
+      const rect = control.poolEl.getBoundingClientRect();
+      if (rect.width > 10) {
+        pool.sim.stamp(0.5, 0.46, {
+          amp: expanded ? -0.98 : 0.78,
+          sigmaPx: 10.5,
+          ring: 0.36,
+          ringRadiusPx: 18,
+          prevFactor: 0.55,
+          poolW: rect.width,
+          poolH: rect.height,
+        });
+        pool.sim.wakeSegment(0.5, 0.26, 0.5, 0.74, {
+          amp: expanded ? -0.22 : 0.16,
+          sigmaPx: 9,
+          ring: 0.1,
+          ringRadiusPx: 13,
+          poolW: rect.width,
+          poolH: rect.height,
+        });
+        this.state.needsRender = true;
+      }
+      this._ensureLoop();
+    } else {
+      control.fillDisplay = control.fillTarget;
+      pool.fill = control.fillTarget;
+      control.current = 0;
+    }
+    const first = control.disclosurePanels[0];
+    dispatchWaterEvent(control.el, 'waterflow:state', {
+      state: expanded ? 'open' : 'closed',
+      expanded,
+      triggerId: control.el.id || null,
+      panelId: first && first.el ? first.el.id || null : null,
+      percent: control.fillTarget,
+      source: opts.source || 'api',
+    });
+    return true;
+  }
+
+  /* ---- List — interactive rows inside one water pool ---- */
+
+  _setupList(control) {
+    const el = control.el;
+    const rowEls = Array.from(el.querySelectorAll('.wf-list__row, [data-water-row]')).filter((node) => {
+      const tag = node.tagName;
+      return tag === 'A' || tag === 'BUTTON' || node.getAttribute('role') === 'button' || node.getAttribute('role') === 'link';
+    });
+    const rows = rowEls.map((rowEl) => {
+      const titleEl = rowEl.querySelector('.wf-list__title');
+      return {
+        el: rowEl,
+        itemEl: rowEl.closest('li') || rowEl.parentElement,
+        href: rowEl.tagName === 'A' ? rowEl.getAttribute('href') : null,
+        label: String((titleEl || rowEl).textContent || '').replace(/\s+/g, ' ').trim(),
+        originalAttrs: captureAttrs(rowEl, ['aria-current', 'aria-pressed', 'data-water-selected', 'tabindex']),
+      };
+    });
+    const lensEl = document.createElement('span');
+    lensEl.className = 'wf-list__lens';
+    lensEl.setAttribute('aria-hidden', 'true');
+    lensEl.setAttribute('data-water-ui', '');
+    control.poolEl.appendChild(lensEl);
+    let selected = rows.findIndex(
+      (r) =>
+        ['true', 'page', 'location'].includes(r.el.getAttribute('aria-current') || '') ||
+        r.el.getAttribute('aria-pressed') === 'true' ||
+        r.el.hasAttribute('data-water-selected')
+    );
+    control.list = {
+      rows,
+      selected,
+      activeRow: selected >= 0 ? selected : -1,
+      lensEl,
+      focusTarget: 0.5,
+      focusDisplay: 0.5,
+      focus: 0.5,
+    };
+    el.setAttribute('data-water-state', selected >= 0 ? 'selected' : 'ready');
+    control.poolEl.setAttribute('data-water-state', selected >= 0 ? 'selected' : 'ready');
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, WF_LIST_FILL, { initial: true });
+    if (selected >= 0) this._paintListSelection(control, { initial: true });
+    this._on(el, 'pointerover', (event) => {
+      if (this.state.destroyed) return;
+      const row = event.target && event.target.closest ? event.target.closest('.wf-list__row, [data-water-row]') : null;
+      const idx = rows.findIndex((r) => r.el === row);
+      if (idx < 0) return;
+      control.list.activeRow = idx;
+      this._trackPoolRow(control, control.list, row, { lensEl });
+      if (this.state.mode === 'webgl') this._ensureLoop();
+    });
+    this._on(el, 'focusin', (event) => {
+      if (this.state.destroyed) return;
+      const row = event.target && event.target.closest ? event.target.closest('.wf-list__row, [data-water-row]') : null;
+      const idx = rows.findIndex((r) => r.el === row);
+      if (idx < 0) return;
+      control.list.activeRow = idx;
+      this._trackPoolRow(control, control.list, row, { lensEl });
+      if (this.state.mode === 'webgl') this._ensureLoop();
+    });
+    this._on(el, 'click', (event) => {
+      if (this.state.destroyed) return;
+      const row = event.target && event.target.closest ? event.target.closest('.wf-list__row, [data-water-row]') : null;
+      const idx = rows.findIndex((r) => r.el === row);
+      if (idx < 0) return;
+      this._selectListRow(control, idx, { source: 'click' });
+    });
+    this._on(el, 'keydown', (event) => {
+      if (this.state.destroyed) return;
+      const key = event.key;
+      if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Home' && key !== 'End') return;
+      if (!rows.length) return;
+      const cur = rows.findIndex((r) => r.el === document.activeElement || r.el.contains(document.activeElement));
+      const idx = cur >= 0 ? cur : control.list.activeRow;
+      let next = idx;
+      if (key === 'ArrowDown') next = idx < 0 ? 0 : (idx + 1) % rows.length;
+      else if (key === 'ArrowUp') next = idx < 0 ? rows.length - 1 : (idx - 1 + rows.length) % rows.length;
+      else if (key === 'Home') next = 0;
+      else next = rows.length - 1;
+      event.preventDefault();
+      control.list.activeRow = next;
+      this._trackPoolRow(control, control.list, rows[next].el, { lensEl });
+      try {
+        rows[next].el.focus();
+      } catch {
+        /* focus is best effort */
+      }
+    });
+  }
+
+  _paintListSelection(control, opts = {}) {
+    const li = control.list;
+    if (!li) return;
+    li.rows.forEach((row, i) => {
+      const on = i === li.selected;
+      if (row.el.tagName === 'A') {
+        if (on) row.el.setAttribute('aria-current', 'true');
+        else if (row.originalAttrs && row.originalAttrs['aria-current'] && !on) row.el.removeAttribute('aria-current');
+        else if (!on) row.el.removeAttribute('aria-current');
+      } else {
+        row.el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      if (on) row.el.setAttribute('data-water-selected', '');
+      else row.el.removeAttribute('data-water-selected');
+    });
+    const has = li.selected >= 0;
+    control.el.setAttribute('data-water-state', has ? 'selected' : 'ready');
+    control.poolEl.setAttribute('data-water-state', has ? 'selected' : 'ready');
+    if (has && li.rows[li.selected]) {
+      this._trackPoolRow(control, li, li.rows[li.selected].el, { lensEl: li.lensEl, force: !opts.initial });
+      if (!opts.initial) this._lensPulse(control, control.focus, li.focusTarget, { dir: 1, amp: -0.42 });
+    }
+  }
+
+  _selectListRow(control, index, opts = {}) {
+    const li = control.list;
+    if (!li) return;
+    if (!Number.isInteger(index) || index < 0 || index >= li.rows.length) {
+      throw new Error(`Waterflow.setState: list index must be an integer from 0 to ${Math.max(0, li.rows.length - 1)}`);
+    }
+    const prev = li.selected;
+    li.selected = index;
+    li.activeRow = index;
+    this._paintListSelection(control);
+    if (opts.initial) return;
+    const row = li.rows[index];
+    if (!opts.silent) {
+      dispatchWaterEvent(control.el, 'waterflow:state', {
+        state: 'selected',
+        index,
+        value: row.el.getAttribute('data-water-value') || row.label,
+        href: row.href,
+        label: row.label,
+        selected: true,
+        previous: prev,
+        percent: WF_LIST_FILL,
+        source: opts.source || 'api',
+      });
+    }
+  }
+
+  _setListByApi(control, state) {
+    const li = control.list;
+    if (!li) return;
+    if (state === null || state === undefined || state === 'none') {
+      li.selected = -1;
+      li.activeRow = -1;
+      this._paintListSelection(control, { initial: true });
+      li.lensEl.removeAttribute('data-water-on');
+      dispatchWaterEvent(control.el, 'waterflow:state', {
+        state: 'cleared',
+        index: -1,
+        value: null,
+        href: null,
+        label: null,
+        selected: false,
+        percent: WF_LIST_FILL,
+        source: 'api',
+      });
+      return;
+    }
+    let index = -1;
+    if (typeof state === 'number') {
+      if (Number.isInteger(state) && state >= 0 && state < li.rows.length) index = state;
+    } else if (state && typeof state === 'object' && state.nodeType === 1) {
+      index = li.rows.findIndex((r) => r.el === state || r.itemEl === state || r.el.contains(state));
+    } else if (typeof state === 'string') {
+      const s = state.trim();
+      if (s) {
+        index = li.rows.findIndex(
+          (r) =>
+            r.el.getAttribute('data-water-value') === s ||
+            (r.href && r.href === s) ||
+            (r.el.id && r.el.id === s) ||
+            r.label.toLowerCase() === s.toLowerCase()
+        );
+      }
+    }
+    if (index < 0) {
+      throw new Error('Waterflow.setState: list state must be a row index, value, label, href, element or null');
+    }
+    this._selectListRow(control, index, { source: 'api' });
+  }
+
+  /* ---- Timeline — ordered events along a vertical water channel ---- */
+
+  _setupTimeline(control) {
+    const el = control.el;
+    const rowEls = Array.from(el.querySelectorAll('.wf-timeline__event, li'));
+    const rows = rowEls.map((rowEl) => ({
+      el: rowEl,
+      timeEl: rowEl.querySelector('time'),
+      link: rowEl.querySelector('a[href]'),
+      originalAttrs: captureAttrs(rowEl, ['data-water-revealed']),
+      originalStyle: rowEl.getAttribute('style'),
+      label: String(rowEl.textContent || '').replace(/\s+/g, ' ').trim(),
+    }));
+    const lensEl = document.createElement('span');
+    lensEl.className = 'wf-timeline__lens';
+    lensEl.setAttribute('aria-hidden', 'true');
+    lensEl.setAttribute('data-water-ui', '');
+    control.poolEl.appendChild(lensEl);
+    const revealedFlags = rows.map(
+      (r) => r.el.getAttribute('data-water-revealed') === 'true' || r.el.classList.contains('wf-timeline__event--revealed')
+    );
+    const tl = (control.timeline = {
+      rows,
+      flags: revealedFlags,
+      revealedCount: 0,
+      activeRow: -1,
+      lensEl,
+      focusTarget: 0.5,
+      focusDisplay: 0.5,
+      percent: WF_TIMELINE_FILL.base,
+      observer: null,
+    });
+    el.setAttribute('data-water-state', 'ready');
+    control.poolEl.setAttribute('data-water-state', 'ready');
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    for (let i = 0; i < rows.length; i += 1) this._paintTimelineRow(control, i, revealedFlags[i]);
+    this._syncTimelineFill(control, { initial: true });
+    this._on(el, 'pointerover', (event) => {
+      if (this.state.destroyed) return;
+      const row = event.target && event.target.closest ? event.target.closest('.wf-timeline__event, li') : null;
+      const idx = rows.findIndex((r) => r.el === row);
+      if (idx < 0) return;
+      tl.activeRow = idx;
+      this._trackPoolRow(control, tl, row, { lensEl });
+      if (this.state.mode === 'webgl') this._ensureLoop();
+    });
+    this._on(el, 'focusin', (event) => {
+      if (this.state.destroyed) return;
+      const row = event.target && event.target.closest ? event.target.closest('.wf-timeline__event, li') : null;
+      const idx = rows.findIndex((r) => r.el === row);
+      if (idx < 0) return;
+      tl.activeRow = idx;
+      this._trackPoolRow(control, tl, row, { lensEl });
+      if (this.state.mode === 'webgl') this._ensureLoop();
+    });
+    this._on(el, 'keydown', (event) => {
+      if (this.state.destroyed) return;
+      const key = event.key;
+      if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Home' && key !== 'End') return;
+      const rowsWithLinks = rows.filter((r) => r.link);
+      if (!rowsWithLinks.length) return;
+      const cur = rowsWithLinks.findIndex((r) => r.link === document.activeElement);
+      if (cur < 0) return;
+      let next = cur;
+      if (key === 'ArrowDown') next = (cur + 1) % rowsWithLinks.length;
+      else if (key === 'ArrowUp') next = (cur - 1 + rowsWithLinks.length) % rowsWithLinks.length;
+      else if (key === 'Home') next = 0;
+      else next = rowsWithLinks.length - 1;
+      if (next === cur) return;
+      event.preventDefault();
+      try {
+        rowsWithLinks[next].link.focus();
+      } catch {
+        /* focus is best effort */
+      }
+    });
+    if (typeof IntersectionObserver === 'function' && rows.length) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (this.state.destroyed) return;
+          const t = control.timeline;
+          if (!t || !t.rows.length) return;
+          let any = false;
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const idx = t.rows.findIndex((r) => r.el === entry.target);
+            if (idx < 0 || t.flags[idx]) continue;
+            this._revealTimelineRow(control, idx, { source: 'observer', quiet: !any });
+            any = true;
+          }
+          if (any) {
+            this._syncTimelineFill(control);
+            dispatchWaterEvent(control.el, 'waterflow:state', {
+              state: 'revealed',
+              index: -1,
+              revealedCount: t.revealedCount,
+              total: t.rows.length,
+              percent: t.percent,
+              source: 'observer',
+            });
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: [0, 0.2, 0.6] }
+      );
+      for (const row of rows) observer.observe(row.el);
+      this._extraObservers.push(observer);
+      this.state.observers += 1;
+      tl.observer = observer;
+    } else {
+      for (let i = 0; i < rows.length; i += 1) this._revealTimelineRow(control, i, { source: 'initial' });
+      this._syncTimelineFill(control, { initial: true });
+    }
+  }
+
+  _paintTimelineRow(control, index, revealed) {
+    const tl = control.timeline;
+    const row = tl && tl.rows[index];
+    if (!row) return;
+    if (revealed) row.el.setAttribute('data-water-revealed', 'true');
+    else row.el.removeAttribute('data-water-revealed');
+    row.el.style.setProperty('--wf-event-fill', revealed ? '1' : '0');
+    tl.flags[index] = !!revealed;
+  }
+
+  _revealTimelineRow(control, index, opts = {}) {
+    const tl = control.timeline;
+    if (!tl || !tl.rows[index]) return;
+    if (tl.flags[index] && !opts.force) return;
+    this._paintTimelineRow(control, index, true);
+    if (!opts.quiet) {
+      control.current = Math.max(control.current, 0.5);
+      control.pool.flowPhase += 0.7;
+      if (this.state.mode === 'webgl') {
+        const poolRect = control.poolEl.getBoundingClientRect();
+        const rect = tl.rows[index].el.getBoundingClientRect();
+        if (poolRect.width > 10 && poolRect.height > 10 && rect.height > 0) {
+          const u = 0.24;
+          const v = wfClamp((rect.top + rect.height / 2 - poolRect.top) / poolRect.height, 0.06, 0.94);
+          control.pool.sim.stamp(u, v, {
+            amp: -0.42,
+            sigmaPx: 9,
+            ring: 0.18,
+            ringRadiusPx: 14,
+            prevFactor: 0.62,
+            poolW: poolRect.width,
+            poolH: poolRect.height,
+          });
+          this.state.needsRender = true;
+          this._ensureLoop();
+        }
+      }
+    }
+  }
+
+  _syncTimelineFill(control, opts = {}) {
+    const tl = control.timeline;
+    if (!tl) return;
+    const total = tl.rows.length;
+    let count = 0;
+    for (const flag of tl.flags) if (flag) count += 1;
+    tl.revealedCount = count;
+    const frac = total ? count / total : 0;
+    tl.percent = WF_TIMELINE_FILL.base + WF_TIMELINE_FILL.span * frac;
+    this._applyFillTarget(control, tl.percent, { initial: !!opts.initial });
+    control.el.setAttribute('data-water-state', count > 0 ? 'revealed' : 'ready');
+    control.poolEl.setAttribute('data-water-state', count > 0 ? 'revealed' : 'ready');
+  }
+
+  _setTimelineByApi(control, state) {
+    const tl = control.timeline;
+    if (!tl) return;
+    const total = tl.rows.length;
+    let n = -1;
+    if (state === 'all') n = total;
+    else if (state === 'none') n = 0;
+    else if (typeof state === 'number' && Number.isInteger(state) && state >= 0 && state <= total) n = state;
+    if (n < 0) {
+      throw new Error('Waterflow.setState: timeline state must be a revealed count, "all" or "none"');
+    }
+    const prev = tl.revealedCount;
+    for (let i = 0; i < total; i += 1) this._paintTimelineRow(control, i, i < n);
+    this._syncTimelineFill(control);
+    if (n !== prev) {
+      const dir = n >= prev ? 1 : -1;
+      control.surgeDir = dir;
+      this._lensPulse(control, 0.24, 0.5, { dir, amp: -0.4 });
+    }
+    dispatchWaterEvent(control.el, 'waterflow:state', {
+      state: 'revealed',
+      index: n > 0 ? n - 1 : -1,
+      revealedCount: n,
+      total,
+      percent: tl.percent,
+      source: 'api',
+    });
+  }
+
+  /* ---- Stat tile — a KPI pool with value, delta and sparkline ---- */
+
+  _normalizeStatLevel(raw) {
+    const level = String(raw == null ? '' : raw).trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(WF_STAT_FILL, level) ? level : 'neutral';
+  }
+
+  _deriveStatLevel(el) {
+    const authored = el.getAttribute('data-water-level');
+    if (authored !== null && String(authored).trim() !== '') return this._normalizeStatLevel(authored);
+    const delta = el.querySelector('.wf-stat__delta, [data-water-delta]');
+    const text = delta ? String(delta.textContent || '').trim() : '';
+    if (/^[+\u2191\u25b2]/.test(text)) return 'positive';
+    if (/^[-\u2212\u2193\u25bc]/.test(text)) return 'negative';
+    return 'neutral';
+  }
+
+  _setupStat(control) {
+    const el = control.el;
+    const level = this._deriveStatLevel(el);
+    control.stat = { level: null, percent: 0, zone: 0 };
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyStatLevel(control, level, { initial: true });
+    if (typeof MutationObserver === 'function') {
+      const observer = new MutationObserver(() => {
+        if (this.state.destroyed) return;
+        const next = this._normalizeStatLevel(el.getAttribute('data-water-level'));
+        this._applyStatLevel(control, next, { source: 'attribute' });
+      });
+      observer.observe(el, { attributes: true, attributeFilter: ['data-water-level'] });
+      this._extraObservers.push(observer);
+      this.state.observers += 1;
+    }
+  }
+
+  _applyStatLevel(control, level, opts = {}) {
+    const st = control.stat;
+    if (!st) return;
+    const prev = st.level;
+    st.level = level;
+    st.percent = WF_STAT_FILL[level];
+    st.zone = WF_STAT_ZONE[level] || 0;
+    if (control.el.getAttribute('data-water-level') !== level) control.el.setAttribute('data-water-level', level);
+    control.el.setAttribute('data-water-state', level);
+    control.poolEl.setAttribute('data-water-state', level);
+    control.pool.zone = st.zone;
+    this._applyFillTarget(control, st.percent, { initial: !!opts.initial });
+    if (!opts.initial && prev !== level) {
+      control.current = 1;
+      control.surgeDir = st.percent >= (WF_STAT_FILL[prev] || 0) ? 1 : -1;
+      control.pool.flowPhase += control.surgeDir * 1.1;
+      if (this.state.mode === 'webgl') {
+        this._stampControlCenter(control, -0.46, 8);
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+      dispatchWaterEvent(control.el, 'waterflow:state', {
+        state: level,
+        level,
+        percent: st.percent,
+        zone: st.zone,
+        source: opts.source || 'api',
+      });
+    }
+  }
+
+  _setStatLevel(control, level, opts = {}) {
+    if (control.el.getAttribute('data-water-level') !== level) control.el.setAttribute('data-water-level', level);
+    this._applyStatLevel(control, level, opts);
+  }
+
   _restoreControl(control) {
     const { el, parent, poolEl, labelEl } = control;
     if (control.kind === 'button') {
@@ -15253,6 +16804,79 @@ export class WaterflowInstance {
         po.el = null;
         po.pool = null;
         po.built = false;
+      }
+    } else if (control.kind === 'progressring') {
+      const pr = control.progressring;
+      if (pr && pr.generatedValue && pr.valueEl && pr.valueEl.parentNode) {
+        pr.valueEl.parentNode.removeChild(pr.valueEl);
+      }
+      if (control.progressring) control.progressring.valueEl = null;
+    } else if (control.kind === 'datagrid') {
+      const dg = control.datagrid;
+      if (dg.tbodyEl) {
+        for (const row of dg.rowOriginalOrder) {
+          try {
+            dg.tbodyEl.appendChild(row);
+          } catch {
+            /* row may have been removed by page code */
+          }
+        }
+      }
+      for (const state of dg.cellStates) {
+        if (state.el && state.el.isConnected) restoreAttrs(state.el, state.originalAttrs);
+      }
+      for (const state of dg.rowStates) {
+        if (state.el && state.el.isConnected) restoreAttrs(state.el, state.originalAttrs);
+      }
+      for (const state of dg.thStates) {
+        if (state.el && state.el.isConnected) restoreAttrs(state.el, state.originalAttrs);
+        const th = state.el;
+        try {
+          delete th._wfSort;
+          delete th._wfSortOriginal;
+        } catch {
+          /* ignore */
+        }
+      }
+      if (dg.headerRow) restoreAttrs(dg.headerRow, dg.headerRowOriginal || {});
+      for (const state of dg.checkStates) {
+        if (!state.el) continue;
+        state.el.checked = !!state.checked;
+        state.el.indeterminate = !!state.indeterminate;
+        restoreAttrs(state.el, state.originalAttrs);
+      }
+      dg.cellStates = [];
+      dg.rowStates = [];
+      dg.thStates = [];
+      dg.checkStates = [];
+      dg.rows = [];
+    } else if (control.kind === 'accordion') {
+      for (const entry of control.disclosurePanels) {
+        if (!entry.el) continue;
+        if (entry.hidden === null) entry.el.removeAttribute('hidden');
+        else entry.el.setAttribute('hidden', entry.hidden);
+      }
+    } else if (control.kind === 'list') {
+      const li = control.list;
+      if (li) {
+        for (const row of li.rows) {
+          if (row.el && row.el.isConnected) restoreAttrs(row.el, row.originalAttrs);
+        }
+        if (li.lensEl && li.lensEl.parentNode) li.lensEl.parentNode.removeChild(li.lensEl);
+        li.lensEl = null;
+      }
+    } else if (control.kind === 'timeline') {
+      const tl = control.timeline;
+      if (tl) {
+        for (const row of tl.rows) {
+          if (row.el && row.el.isConnected) {
+            restoreAttrs(row.el, row.originalAttrs);
+            if (row.originalStyle === null) row.el.removeAttribute('style');
+            else row.el.setAttribute('style', row.originalStyle);
+          }
+        }
+        if (tl.lensEl && tl.lensEl.parentNode) tl.lensEl.parentNode.removeChild(tl.lensEl);
+        tl.lensEl = null;
       }
     }
     restoreAttrs(el, control.originalAttrs);
@@ -17110,6 +18734,162 @@ export class WaterflowInstance {
         pool.alpha = 1;
         pool.zone = 0;
         pool.animating = true;
+      } else if (control.kind === 'empty') {
+        const em = control.empty;
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.2);
+          if (control.current < 0.012) control.current = 0;
+          if (em) {
+            em.focusDisplay = wfApproach(em.focusDisplay === undefined ? 0.5 : em.focusDisplay, em.focusTarget === undefined ? 0.5 : em.focusTarget, 11, dt);
+          }
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = control.focus;
+        pool.focusY = em && em.focusDisplay !== undefined ? em.focusDisplay : 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002 ||
+          !!(em && Math.abs((em.focusDisplay === undefined ? 0.5 : em.focusDisplay) - (em.focusTarget === undefined ? 0.5 : em.focusTarget)) > 0.002);
+      } else if (control.kind === 'avatar') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.3);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = control.avatar ? WF_AVATAR_ZONE[control.avatar.level] || 0 : 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
+      } else if (control.kind === 'progressring') {
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 6.5, dt);
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = 0;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.indeterminate = !!control.progressState.indeterminate;
+        pool.animating =
+          !pool.sim.still ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002 ||
+          !!control.progressState.indeterminate;
+      } else if (control.kind === 'datagrid') {
+        const dg = control.datagrid;
+        if (advanceTime && dt > 0) {
+          control.current *= Math.exp(-dt * 2.4);
+          if (control.current < 0.012) control.current = 0;
+          if (dg) {
+            dg.focusDisplay = wfApproach(dg.focusDisplay === undefined ? 0.5 : dg.focusDisplay, dg.focusTarget === undefined ? 0.5 : dg.focusTarget, 11, dt);
+          }
+        }
+        pool.fill = WF_DATAGRID_FILL;
+        pool.current = control.current;
+        pool.focus = control.focus;
+        pool.focusY = dg && dg.focusDisplay !== undefined ? dg.focusDisplay : 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          !!(dg && Math.abs((dg.focusDisplay === undefined ? 0.5 : dg.focusDisplay) - (dg.focusTarget === undefined ? 0.5 : dg.focusTarget)) > 0.002);
+      } else if (control.kind === 'accordion') {
+        const ac = control.accordionState;
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 10, dt);
+          control.current *= Math.exp(-dt * 2.4);
+          if (control.current < 0.012) control.current = 0;
+          if (ac) {
+            ac.focusDisplay = wfApproach(ac.focusDisplay === undefined ? 0.5 : ac.focusDisplay, ac.focusTarget === undefined ? 0.5 : ac.focusTarget, 11, dt);
+          }
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = control.focus;
+        pool.focusY = ac && ac.focusDisplay !== undefined ? ac.focusDisplay : 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002 ||
+          !!(ac && Math.abs((ac.focusDisplay === undefined ? 0.5 : ac.focusDisplay) - (ac.focusTarget === undefined ? 0.5 : ac.focusTarget)) > 0.002);
+      } else if (control.kind === 'list') {
+        const li = control.list;
+        if (advanceTime && dt > 0) {
+          control.current *= Math.exp(-dt * 2.3);
+          if (control.current < 0.012) control.current = 0;
+          if (li) {
+            li.focusDisplay = wfApproach(li.focusDisplay === undefined ? 0.5 : li.focusDisplay, li.focusTarget === undefined ? 0.5 : li.focusTarget, 11, dt);
+          }
+        }
+        pool.fill = WF_LIST_FILL;
+        pool.current = control.current;
+        pool.focus = control.focus;
+        pool.focusY = li && li.focusDisplay !== undefined ? li.focusDisplay : 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          !!(li && Math.abs((li.focusDisplay === undefined ? 0.5 : li.focusDisplay) - (li.focusTarget === undefined ? 0.5 : li.focusTarget)) > 0.002);
+      } else if (control.kind === 'timeline') {
+        const tl = control.timeline;
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.4);
+          if (control.current < 0.012) control.current = 0;
+          if (tl) {
+            tl.focusDisplay = wfApproach(tl.focusDisplay === undefined ? 0.5 : tl.focusDisplay, tl.focusTarget === undefined ? 0.5 : tl.focusTarget, 11, dt);
+          }
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = control.focus;
+        pool.focusY = tl && tl.focusDisplay !== undefined ? tl.focusDisplay : 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002 ||
+          !!(tl && Math.abs((tl.focusDisplay === undefined ? 0.5 : tl.focusDisplay) - (tl.focusTarget === undefined ? 0.5 : tl.focusTarget)) > 0.002);
+      } else if (control.kind === 'stat') {
+        const st = control.stat;
+        if (advanceTime && dt > 0) {
+          control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
+          control.current *= Math.exp(-dt * 2.3);
+          if (control.current < 0.012) control.current = 0;
+        }
+        pool.fill = control.fillDisplay;
+        pool.current = control.current;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = st ? WF_STAT_ZONE[st.level] || 0 : 0;
+        pool.animating =
+          !pool.sim.still ||
+          control.current > 0.012 ||
+          Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
       }
       if (hoverable && control.kind !== 'button' && hoverBusy) pool.animating = true;
       if (control.kind === 'menu' && control.menu.pool) {
@@ -17562,13 +19342,37 @@ export class WaterflowInstance {
           control.kind === 'popover' ||
           control.kind === 'alert' ||
           control.kind === 'skeleton' ||
-          control.kind === 'spinner'
+          control.kind === 'spinner' ||
+          control.kind === 'empty' ||
+          control.kind === 'avatar' ||
+          control.kind === 'progressring' ||
+          control.kind === 'datagrid' ||
+          control.kind === 'accordion' ||
+          control.kind === 'list' ||
+          control.kind === 'timeline' ||
+          control.kind === 'stat'
         ) {
           let settling = false;
           if (control.kind === 'table') {
             settling = Math.abs(control.table.focusDisplay - control.table.focusTarget) > 0.002;
           }
           if (control.kind === 'spinner') settling = true;
+          if (control.kind === 'progressring' && control.progressState && control.progressState.indeterminate) settling = true;
+          if (control.kind === 'datagrid' && control.datagrid) {
+            settling = settling || Math.abs(control.datagrid.focusDisplay - control.datagrid.focusTarget) > 0.002;
+          }
+          if (control.kind === 'accordion' && control.accordionState) {
+            settling = settling || Math.abs((control.accordionState.focusDisplay === undefined ? 0.5 : control.accordionState.focusDisplay) - (control.accordionState.focusTarget === undefined ? 0.5 : control.accordionState.focusTarget)) > 0.002;
+          }
+          if (control.kind === 'list' && control.list) {
+            settling = settling || Math.abs((control.list.focusDisplay === undefined ? 0.5 : control.list.focusDisplay) - (control.list.focusTarget === undefined ? 0.5 : control.list.focusTarget)) > 0.002;
+          }
+          if (control.kind === 'timeline' && control.timeline) {
+            settling = settling || Math.abs((control.timeline.focusDisplay === undefined ? 0.5 : control.timeline.focusDisplay) - (control.timeline.focusTarget === undefined ? 0.5 : control.timeline.focusTarget)) > 0.002;
+          }
+          if (control.kind === 'empty' && control.empty) {
+            settling = settling || Math.abs((control.empty.focusDisplay === undefined ? 0.5 : control.empty.focusDisplay) - (control.empty.focusTarget === undefined ? 0.5 : control.empty.focusTarget)) > 0.002;
+          }
           if (control.kind === 'skeleton' && control.skeleton && control.skeleton.state === 'loading') settling = true;
           if (control.kind === 'notifications' && control.notifs.open && control.notifs.pool) {
             const p = control.notifs;

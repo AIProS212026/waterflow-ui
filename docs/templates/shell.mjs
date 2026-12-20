@@ -305,6 +305,7 @@ export function renderShell({ page, body, showStatus = false }) {
   const launch = page.kind === 'launch';
   const demo = launch || page.kind === 'demo';
   const demoCss = demo ? '  <link rel="stylesheet" href="/demo/demo.css" />\n' : '';
+  const noScript = launch ? '' : `  <noscript><style>${NO_SCRIPT_NAV_CSS}</style></noscript>\n`;
   const head = `<!doctype html>
 <html lang="en">
 <head>
@@ -322,8 +323,7 @@ export function renderShell({ page, body, showStatus = false }) {
   <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
   <link rel="stylesheet" href="/dist/waterflow.min.css" />
   <link rel="stylesheet" href="/styles.css" />
-${demoCss}  <noscript><style>${NO_SCRIPT_NAV_CSS}</style></noscript>
-</head>`;
+${demoCss}${noScript}</head>`;
 
   if (launch) {
     return `${head}

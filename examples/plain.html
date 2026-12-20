@@ -459,7 +459,15 @@
     .panel--popover,
     .panel--alert,
     .panel--skeleton,
-    .panel--spinner {
+    .panel--spinner,
+    .panel--empty,
+    .panel--avatar,
+    .panel--progressring,
+    .panel--datagrid,
+    .panel--accordion,
+    .panel--list,
+    .panel--timeline,
+    .panel--stat {
       background:
         radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
         linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
@@ -480,7 +488,15 @@
     .panel--popover h2,
     .panel--alert h2,
     .panel--skeleton h2,
-    .panel--spinner h2 { color: var(--wf-w-accent, #9cefe3); }
+    .panel--spinner h2,
+    .panel--empty h2,
+    .panel--avatar h2,
+    .panel--progressring h2,
+    .panel--datagrid h2,
+    .panel--accordion h2,
+    .panel--list h2,
+    .panel--timeline h2,
+    .panel--stat h2 { color: var(--wf-w-accent, #9cefe3); }
     .panel--date .panel__status,
     .panel--time .panel__status,
     .panel--filedrop .panel__status,
@@ -496,7 +512,15 @@
     .panel--popover .panel__status,
     .panel--alert .panel__status,
     .panel--skeleton .panel__status,
-    .panel--spinner .panel__status { color: var(--wf-w-accent, #9cefe3); }
+    .panel--spinner .panel__status,
+    .panel--empty .panel__status,
+    .panel--avatar .panel__status,
+    .panel--progressring .panel__status,
+    .panel--datagrid .panel__status,
+    .panel--accordion .panel__status,
+    .panel--list .panel__status,
+    .panel--timeline .panel__status,
+    .panel--stat .panel__status { color: var(--wf-w-accent, #9cefe3); }
     .panel--filedrop .plain-label,
     .panel--password .plain-label,
     .panel--calendar .plain-label,
@@ -1206,6 +1230,148 @@
       <p class="panel__status" id="tea-spinner-status">SPINNING · 56% FILL</p>
     </section>
 
+    <section class="panel panel--empty" aria-labelledby="tea-empty-heading">
+      <h2 id="tea-empty-heading">Empty state</h2>
+      <div class="wf-empty" id="tea-empty" data-water="empty">
+        <p class="wf-empty__title">The tin is empty</p>
+        <p class="wf-empty__body">No tea is logged yet. Add the first tin and its notes will settle here.</p>
+        <a class="wf-empty__action" href="#tea-empty-heading">Add a tin</a>
+      </div>
+      <p class="panel__status" id="tea-empty-status">READY · 24% FILL</p>
+    </section>
+
+    <section class="panel panel--avatar" aria-labelledby="tea-avatar-heading">
+      <h2 id="tea-avatar-heading">Avatar</h2>
+      <p class="plain-label" id="tea-avatar-label">Mira Chen · online</p>
+      <div class="wf-avatar" id="tea-avatar" data-water="avatar" data-water-level="online" role="img" aria-label="Mira Chen">
+        <span class="wf-avatar__initials" aria-hidden="true">MC</span>
+        <span class="wf-avatar__presence" aria-hidden="true"></span>
+      </div>
+      <p class="panel__status" id="tea-avatar-status">ONLINE · 70% FILL</p>
+    </section>
+
+    <section class="panel panel--progressring" aria-labelledby="tea-progressring-heading">
+      <h2 id="tea-progressring-heading">Progress ring</h2>
+      <p class="plain-label" id="tea-progressring-label">Steeping the first infusion</p>
+      <progress class="wf-progressring" id="tea-ring" data-water="progressring" value="72" max="100" aria-label="Steeping the first infusion">72%</progress>
+      <p class="panel__status" id="tea-progressring-status">72% · FILLING</p>
+    </section>
+
+    <section class="panel panel--datagrid" aria-labelledby="tea-datagrid-heading">
+      <h2 id="tea-datagrid-heading">Data grid</h2>
+      <p class="plain-label" id="tea-datagrid-label">Tea store · select, sort and edit</p>
+      <table class="wf-datagrid" id="tea-grid" data-water="datagrid" aria-label="Tea store">
+        <caption>Tea store</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="wf-datagrid__select"><input type="checkbox" data-water-grid-select data-water-grid-select-all aria-label="Select all teas" /></th>
+            <th scope="col" data-water-sort="text"><button type="button">Tea</button></th>
+            <th scope="col" data-water-sort="number"><button type="button">Grams</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="wf-datagrid__select"><input type="checkbox" data-water-grid-select aria-label="Select Dragon well" /></td>
+            <td contenteditable="true">Dragon well</td>
+            <td>120</td>
+          </tr>
+          <tr>
+            <td class="wf-datagrid__select"><input type="checkbox" data-water-grid-select aria-label="Select Golden tips" /></td>
+            <td contenteditable="true">Golden tips</td>
+            <td>75</td>
+          </tr>
+          <tr>
+            <td class="wf-datagrid__select"><input type="checkbox" data-water-grid-select aria-label="Select Silver needle" /></td>
+            <td contenteditable="true">Silver needle</td>
+            <td>240</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="panel__status" id="tea-datagrid-status">0 OF 3 ROWS SELECTED</p>
+    </section>
+
+    <section class="panel panel--accordion" aria-labelledby="tea-accordion-heading">
+      <h2 id="tea-accordion-heading">Accordion</h2>
+      <p class="plain-label" id="tea-accordion-label">Brewing notes · three sections</p>
+      <div class="wf-accordion" id="tea-accordion" aria-labelledby="tea-accordion-label">
+        <div class="wf-accordion__item">
+          <button type="button" id="tea-accordion-a" data-water="accordion" aria-expanded="true" aria-controls="tea-acc-panel-1">Green tea</button>
+          <div class="wf-accordion__panel" id="tea-acc-panel-1"><p>Water at seventy-five degrees, three grams per cup, steep for two minutes.</p></div>
+        </div>
+        <div class="wf-accordion__item">
+          <button type="button" id="tea-accordion-b" data-water="accordion" aria-expanded="false" aria-controls="tea-acc-panel-2">Black tea</button>
+          <div class="wf-accordion__panel" id="tea-acc-panel-2" hidden><p>Water just off the boil, one full teaspoon per cup, steep for four minutes.</p></div>
+        </div>
+        <div class="wf-accordion__item">
+          <button type="button" id="tea-accordion-c" data-water="accordion" aria-expanded="false" aria-controls="tea-acc-panel-3">Herbal tea</button>
+          <div class="wf-accordion__panel" id="tea-acc-panel-3" hidden><p>Boiling water, one heaped spoon per cup, steep for five to seven minutes.</p></div>
+        </div>
+      </div>
+      <p class="panel__status" id="tea-accordion-status">OPEN 1 OF 3 · 96% / 30%</p>
+    </section>
+
+    <section class="panel panel--list" aria-labelledby="tea-list-heading">
+      <h2 id="tea-list-heading">List</h2>
+      <p class="plain-label" id="tea-list-label">The shelf · three tins</p>
+      <ul class="wf-list" id="tea-list" data-water="list" role="list" aria-labelledby="tea-list-label">
+        <li class="wf-list__item">
+          <a class="wf-list__row" href="#tea-list-heading" data-water-value="dragon" aria-current="true">
+            <span class="wf-list__title">Dragon well</span>
+            <span class="wf-list__trail">120 g</span>
+          </a>
+        </li>
+        <li class="wf-list__item">
+          <button type="button" class="wf-list__row" data-water-value="golden" aria-pressed="false">
+            <span class="wf-list__title">Golden tips</span>
+            <span class="wf-list__trail">75 g</span>
+          </button>
+        </li>
+        <li class="wf-list__item">
+          <button type="button" class="wf-list__row" data-water-value="silver" aria-pressed="false">
+            <span class="wf-list__title">Silver needle</span>
+            <span class="wf-list__trail">240 g</span>
+          </button>
+        </li>
+      </ul>
+      <p class="panel__status" id="tea-list-status">SELECTED · DRAGON WELL</p>
+    </section>
+
+    <section class="panel panel--timeline" aria-labelledby="tea-timeline-heading">
+      <h2 id="tea-timeline-heading">Timeline</h2>
+      <p class="plain-label" id="tea-timeline-label">A pot of tea through the morning</p>
+      <ol class="wf-timeline" id="tea-timeline" data-water="timeline" aria-labelledby="tea-timeline-label">
+        <li class="wf-timeline__event">
+          <p class="wf-timeline__date"><time datetime="2026-12-18T07:00">07:00</time></p>
+          <p class="wf-timeline__title">The kettle goes on</p>
+          <p class="wf-timeline__body">Water drawn fresh and put over the flame. <a href="#tea-timeline-heading">Read the brewing notes</a></p>
+        </li>
+        <li class="wf-timeline__event">
+          <p class="wf-timeline__date"><time datetime="2026-12-18T07:04">07:04</time></p>
+          <p class="wf-timeline__title">First pour</p>
+          <p class="wf-timeline__body">Green tea at seventy-five degrees, two minutes, then out into the cup.</p>
+        </li>
+        <li class="wf-timeline__event">
+          <p class="wf-timeline__date"><time datetime="2026-12-18T07:12">07:12</time></p>
+          <p class="wf-timeline__title">Second infusion</p>
+          <p class="wf-timeline__body">A little hotter and a minute longer; the leaves open and the cup goes golden.</p>
+        </li>
+      </ol>
+      <p class="panel__status" id="tea-timeline-status">0 OF 3 EVENTS REVEALED · 26% FILL</p>
+    </section>
+
+    <section class="panel panel--stat" aria-labelledby="tea-stat-heading">
+      <h2 id="tea-stat-heading">Stat tile</h2>
+      <article class="wf-stat" id="tea-stat" data-water="stat" data-water-level="positive" aria-labelledby="tea-stat-label">
+        <p class="wf-stat__label" id="tea-stat-label">Cups brewed this week</p>
+        <p class="wf-stat__value">14</p>
+        <p class="wf-stat__delta">▲ 3 vs last week</p>
+        <svg class="wf-stat__sparkline" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <polyline points="0,29 15,27 30,25 45,26 60,21 75,19 90,16 105,12 120,8"></polyline>
+        </svg>
+      </article>
+      <p class="panel__status" id="tea-stat-status">POSITIVE · 60% FILL</p>
+    </section>
+
     <p>
       When the cup is empty, tip the leaves out and let the pot dry upside down. The next
       brew starts clean, and the water on this page settles back to stillness.
@@ -1225,7 +1391,8 @@
       card, table, combobox, number stepper, one-time code, search, date picker, time picker,
       colour picker, file drop, dual-thumb range, rating, tag input, password field, calendar,
       breadcrumb, pagination, stepper, tree view, bottom tab bar, command palette, table of
-      contents, notification centre, drawer, popover, alert banner, skeleton loader and spinner,
+      contents, notification centre, drawer, popover, alert banner, skeleton loader, spinner,
+      empty state, avatar, progress ring, data grid, accordion, list, timeline and stat tile,
       nothing else.
     </p>
   </article>
@@ -1593,6 +1760,65 @@
     teaSkeleton.addEventListener('waterflow:state', function (event) {
       var d = event.detail;
       teaSkeletonStatus.textContent = String(d.state || '').toUpperCase() + ' · ' + d.lines + ' LINES · 40%';
+    });
+
+    var teaAvatar = document.getElementById('tea-avatar');
+    var teaAvatarStatus = document.getElementById('tea-avatar-status');
+    teaAvatar.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaAvatarStatus.textContent = String(d.level || d.state || '').toUpperCase() + ' · ' + Math.round((d.percent || 0) * 100) + '% FILL';
+    });
+
+    var teaRing = document.getElementById('tea-ring');
+    var teaRingStatus = document.getElementById('tea-progressring-status');
+    teaRing.addEventListener('waterflow:progress', function (event) {
+      var d = event.detail;
+      teaRingStatus.textContent = d.indeterminate ? 'INDETERMINATE · LOADING' : Math.round((d.percent || 0) * 100) + '% · ' + (d.percent >= 1 ? 'FULL' : 'FILLING');
+    });
+
+    var teaGrid = document.getElementById('tea-grid');
+    var teaGridStatus = document.getElementById('tea-datagrid-status');
+    teaGrid.addEventListener('waterflow:selection', function (event) {
+      var d = event.detail;
+      teaGridStatus.textContent = d.count + ' OF ' + teaGrid.querySelectorAll('tbody tr').length + ' ROWS SELECTED';
+    });
+    teaGrid.addEventListener('waterflow:edit', function (event) {
+      var d = event.detail;
+      teaGridStatus.textContent = 'EDITED ' + String(d.column || '').toUpperCase() + ' ROW ' + (d.row + 1) + ' · "' + d.value + '"';
+    });
+    teaGrid.addEventListener('waterflow:sort', function (event) {
+      var d = event.detail;
+      teaGridStatus.textContent = 'SORTED ' + String(d.column || '').toUpperCase() + ' ' + String(d.direction || '').toUpperCase() + ' · ' + d.rows + ' ROWS';
+    });
+
+    var teaAccordion = document.getElementById('tea-accordion');
+    var teaAccordionStatus = document.getElementById('tea-accordion-status');
+    teaAccordion.addEventListener('waterflow:state', function () {
+      var triggers = Array.prototype.slice.call(teaAccordion.querySelectorAll('button[data-water="accordion"]'));
+      var open = triggers.filter(function (btn) { return btn.getAttribute('aria-expanded') === 'true'; }).length;
+      teaAccordionStatus.textContent = 'OPEN ' + open + ' OF ' + triggers.length + ' · ' + (open ? '96% / 30%' : '30%');
+    });
+
+    var teaList = document.getElementById('tea-list');
+    var teaListStatus = document.getElementById('tea-list-status');
+    teaList.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaListStatus.textContent = d.state === 'cleared' ? 'NO ROW SELECTED' : 'SELECTED · ' + String(d.label || '').toUpperCase();
+    });
+
+    var teaTimeline = document.getElementById('tea-timeline');
+    var teaTimelineStatus = document.getElementById('tea-timeline-status');
+    teaTimeline.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      if (typeof d.revealedCount !== 'number') return;
+      teaTimelineStatus.textContent = d.revealedCount + ' OF ' + d.total + ' EVENTS REVEALED · ' + Math.round((d.percent || 0) * 100) + '% FILL';
+    });
+
+    var teaStat = document.getElementById('tea-stat');
+    var teaStatStatus = document.getElementById('tea-stat-status');
+    teaStat.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaStatStatus.textContent = String(d.level || d.state || '').toUpperCase() + ' · ' + Math.round((d.percent || 0) * 100) + '% FILL';
     });
   </script>
   <script type="module" src="../dist/waterflow.min.js"></script>

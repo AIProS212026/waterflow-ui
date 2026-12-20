@@ -1547,3 +1547,104 @@ if (skeletonEl && skeletonReadoutEl) {
     skeletonReadoutEl.textContent = `${String(d.state || '').toUpperCase()} · ${d.lines} LINES · 40%`;
   });
 }
+
+/* Batch 5 readouts — keep the demo cards reporting live state. */
+const emptyEl = document.getElementById('tide-empty');
+const emptyReadoutEl = document.getElementById('empty-readout');
+if (emptyEl && emptyReadoutEl) {
+  const action = emptyEl.querySelector('.wf-empty__action, a[href], button, [role="button"]');
+  if (action) {
+    const base = 'READY · 24% FILL';
+    const on = () => {
+      emptyReadoutEl.textContent = `${base} · ACTION FOCUS`;
+    };
+    const off = () => {
+      emptyReadoutEl.textContent = base;
+    };
+    action.addEventListener('pointerenter', on);
+    action.addEventListener('focus', on);
+    action.addEventListener('pointerleave', off);
+    action.addEventListener('blur', off);
+  }
+}
+
+const avatarEl = document.getElementById('tide-avatar');
+const avatarReadoutEl = document.getElementById('avatar-readout');
+if (avatarEl && avatarReadoutEl) {
+  avatarEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    avatarReadoutEl.textContent = `${String(d.level || d.state || '').toUpperCase()} · ${Math.round((d.percent || 0) * 100)}% FILL`;
+  });
+}
+
+const ringEl = document.getElementById('tide-ring');
+const ringReadoutEl = document.getElementById('progressring-readout');
+if (ringEl && ringReadoutEl) {
+  ringEl.addEventListener('waterflow:progress', (event) => {
+    const d = event.detail;
+    ringReadoutEl.textContent = d.indeterminate
+      ? 'INDETERMINATE · LOADING'
+      : `${Math.round((d.percent || 0) * 100)}% · ${d.percent >= 1 ? 'FULL' : 'FILLING'}`;
+  });
+}
+
+const gridEl = document.getElementById('tide-grid');
+const gridReadoutEl = document.getElementById('datagrid-readout');
+if (gridEl && gridReadoutEl) {
+  const gridTotal = () => gridEl.querySelectorAll('tbody tr').length || 4;
+  gridEl.addEventListener('waterflow:selection', (event) => {
+    const d = event.detail;
+    gridReadoutEl.textContent = `${d.count} OF ${gridTotal()} ROWS SELECTED${d.all ? ' · ALL' : d.some ? ' · SOME' : ''}`;
+  });
+  gridEl.addEventListener('waterflow:edit', (event) => {
+    const d = event.detail;
+    gridReadoutEl.textContent = `EDITED ${String(d.column || '').toUpperCase()} ROW ${d.row + 1} · "${d.value}"`;
+  });
+  gridEl.addEventListener('waterflow:sort', (event) => {
+    const d = event.detail;
+    gridReadoutEl.textContent = `SORTED ${String(d.column || '').toUpperCase()} ${String(d.direction || '').toUpperCase()} · ${d.rows} ROWS`;
+  });
+}
+
+const accordionEl = document.getElementById('tide-accordion');
+const accordionReadoutEl = document.getElementById('accordion-readout');
+if (accordionEl && accordionReadoutEl) {
+  const renderAccordionReadout = () => {
+    const triggers = Array.from(accordionEl.querySelectorAll('button[data-water="accordion"]'));
+    const open = triggers.filter((btn) => btn.getAttribute('aria-expanded') === 'true').length;
+    accordionReadoutEl.textContent = `OPEN ${open} OF ${triggers.length} · ${open ? '96% / 30%' : '30%'}`;
+  };
+  accordionEl.addEventListener('waterflow:state', renderAccordionReadout);
+}
+
+const listEl = document.getElementById('tide-list');
+const listReadoutEl = document.getElementById('list-readout');
+if (listEl && listReadoutEl) {
+  listEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    if (d.state === 'cleared') {
+      listReadoutEl.textContent = 'NO ROW SELECTED';
+      return;
+    }
+    listReadoutEl.textContent = `SELECTED · ${String(d.label || '').toUpperCase()}`;
+  });
+}
+
+const timelineEl = document.getElementById('tide-timeline');
+const timelineReadoutEl = document.getElementById('timeline-readout');
+if (timelineEl && timelineReadoutEl) {
+  timelineEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    if (typeof d.revealedCount !== 'number') return;
+    timelineReadoutEl.textContent = `${d.revealedCount} OF ${d.total} EVENTS REVEALED · ${Math.round((d.percent || 0) * 100)}% FILL`;
+  });
+}
+
+const statEl = document.getElementById('tide-stat');
+const statReadoutEl = document.getElementById('stat-readout');
+if (statEl && statReadoutEl) {
+  statEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    statReadoutEl.textContent = `${String(d.level || d.state || '').toUpperCase()} · ${Math.round((d.percent || 0) * 100)}% FILL`;
+  });
+}

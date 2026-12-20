@@ -1,5 +1,5 @@
 export default {
-  lede: 'Waterflow UI is a small, zero-dependency component library where water is the interface material: forty-six real, accessible HTML controls sitting in shallow pools that bend a live snapshot of the page, plus a full-viewport launch screen that drains away to reveal it.',
+  lede: 'Waterflow UI is a small, zero-dependency component library where water is the interface material: fifty-four real, accessible HTML controls sitting in shallow pools that bend a live snapshot of the page, plus a full-viewport launch screen that drains away to reveal it.',
 
   blocks: [
     { h2: 'What you get', id: 'what-you-get' },
@@ -99,7 +99,7 @@ Waterflow.init({ root: '#page' });`,
         label: 'Documentation map',
         head: ['Section', 'What is there'],
         rows: [
-          ['<a href="/docs/button/">Components 01–47</a>', 'One page per control and the launch screen: a description, a live sample with its markup, use it for / not for, installation, usage, examples, an API reference table, accessibility notes and previous / next links.'],
+          ['<a href="/docs/button/">Components 01–55</a>', 'One page per control and the launch screen: a description, a live sample with its markup, use it for / not for, installation, usage, examples, an API reference table, accessibility notes and previous / next links.'],
           ['<a href="/docs/themes/">Themes</a>', 'The eight presets, custom colours, tokens and contrast notes.'],
           ['<a href="/docs/api/">API reference</a>', 'Every <code>init()</code> option, instance member, state helper, event and styling hook.'],
           ['<a href="/docs/browser-support/">Browser support</a>', 'Engines tested, the CSS fallback modes, reduced motion and snapshot limits.'],

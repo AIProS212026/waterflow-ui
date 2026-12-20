@@ -8,7 +8,7 @@
  *   /                      launch page — the launch screen, hero and colophon;
  *                          every way forward leads to /docs/
  *   /docs/                 Introduction (written guide, no live demo)
- *   /docs/<slug>/          46 component pages + /docs/launch/
+ *   /docs/<slug>/          54 component pages + /docs/launch/
  *   /docs/getting-started/ 301 redirect to /docs/ (page + meta refresh fallback)
  *   /docs/themes/ /docs/api/ /docs/browser-support/
  *   404.html  sitemap.xml  robots.txt  _headers  _redirects
@@ -44,7 +44,7 @@ const CHECK = process.argv.includes('--check');
 const FIXTURE = process.argv.includes('--fixture');
 
 const LAUNCH_DESCRIPTION =
-  'Waterflow UI opens with a water launch screen and a single way in: press Dive in and the documentation opens. Forty-six real, accessible HTML controls whose pools bend a live snapshot of the page, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass.';
+  'Waterflow UI opens with a water launch screen and a single way in: press Dive in and the documentation opens. Fifty-four real, accessible HTML controls whose pools bend a live snapshot of the page, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass.';
 
 /** Copy a directory tree into the output file map (posix relative paths). */
 function addTree(files, absDir, relDir) {

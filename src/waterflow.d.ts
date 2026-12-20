@@ -48,7 +48,15 @@ export type WaterControlKind =
   | 'popover'
   | 'alert'
   | 'skeleton'
-  | 'spinner';
+  | 'spinner'
+  | 'empty'
+  | 'avatar'
+  | 'progressring'
+  | 'datagrid'
+  | 'accordion'
+  | 'list'
+  | 'timeline'
+  | 'stat';
 export type WaterButtonState = 'idle' | 'loading' | 'success';
 export type WaterToastState = 'shown' | 'hidden';
 export type WaterDisclosureState = 'open' | 'closed';
@@ -86,6 +94,8 @@ export type WaterAlertLevel = 'info' | 'success' | 'warning' | 'error';
 export type WaterAlertState = WaterAlertLevel | 'dismissed';
 export type WaterSkeletonState = 'loading' | 'ready';
 export type WaterSpinnerState = 'spinning';
+export type WaterAvatarLevel = 'online' | 'away' | 'offline';
+export type WaterStatLevel = 'positive' | 'negative' | 'neutral';
 export type WaterMode = 'webgl' | 'css';
 export type WaterThemePreset = 'water' | 'orange' | 'grape' | 'apple' | 'berry' | 'matcha' | 'rose' | 'midnight';
 /** A preset name, a hex colour ("#ff7a00"), or a token object. */
@@ -276,6 +286,9 @@ export interface WaterflowControlDebug {
     | WaterAlertState
     | WaterSkeletonState
     | WaterSpinnerState
+    | WaterAvatarLevel
+    | WaterStatLevel
+    | 'revealed'
     | 'searched'
     | 'cleared'
     | null;
@@ -328,8 +341,8 @@ export interface WaterflowControlDebug {
   /** tooltip */
   source?: string | null;
   bubbleId?: string | null;
-  /** badge */
-  level?: WaterBadgeLevel;
+  /** badge, avatar, stat tile: level name */
+  level?: WaterBadgeLevel | WaterAvatarLevel | WaterStatLevel;
   /** textarea, combobox */
   invalid?: boolean;
   /** textarea */
@@ -420,6 +433,12 @@ export interface WaterflowControlDebug {
   busy?: boolean;
   /** spinner */
   spinning?: boolean;
+  /** data grid: active cell column, edit state and selected row indices */
+  activeCol?: number;
+  editing?: boolean;
+  selectedRows?: number[];
+  /** timeline: revealed event count */
+  revealed?: number;
 }
 
 export interface WaterflowDebug {
@@ -509,6 +528,9 @@ export interface WaterflowStateEventDetail {
     | WaterAlertState
     | WaterSkeletonState
     | WaterSpinnerState
+    | WaterAvatarLevel
+    | WaterStatLevel
+    | 'revealed'
     | 'read'
     | 'dismissed'
     | 'searched'
@@ -583,6 +605,12 @@ export interface WaterflowStateEventDetail {
   hour?: number | null;
   minute?: number | null;
   second?: number | null;
+  /** list: previous selected index */
+  previous?: number;
+  /** list: row now selected */
+  selected?: boolean;
+  /** timeline: revealed event count */
+  revealedCount?: number;
 }
 
 export interface WaterflowSortEventDetail {
@@ -590,6 +618,26 @@ export interface WaterflowSortEventDetail {
   index: number;
   direction: WaterSortDirection;
   rows: number;
+}
+
+export interface WaterflowSelectionEventDetail {
+  /** Selected row indices in current display order. */
+  selected: number[];
+  count: number;
+  all: boolean;
+  some: boolean;
+  source: string;
+}
+
+export interface WaterflowEditEventDetail {
+  row: number;
+  rowIndex: number;
+  column: string;
+  columnLabel: string;
+  colIndex: number;
+  value: string;
+  value_previous: string;
+  source: string;
 }
 
 export interface WaterflowInputEventDetail {
@@ -704,11 +752,15 @@ export interface WaterflowInstance {
    * contents section index, link element, target element or id; notification centre
    * boolean or `'open' | 'closed'`; alert banner `'info' | 'success' | 'warning' |
    * 'error' | 'dismissed'`; skeleton `'loading' | 'ready'`; spinner throws (always
-   * spinning).
-   * Card, table, file drop and breadcrumb have no settable state and throw.
+   * spinning); avatar `'online' | 'away' | 'offline'`; progress ring number or
+   * `null` (indeterminate); data grid array of row indices / row elements or
+   * `'none'`; accordion boolean or `'open' | 'closed'`; list row index, value, label,
+   * href, element or null; timeline revealed count, `'all'` or `'none'`; stat tile
+   * `'positive' | 'negative' | 'neutral'`.
+   * Card, table, file drop, breadcrumb and empty state have no settable state and throw.
    */
   setState(target: Element | string, state: WaterStateValue): WaterflowInstance;
-  /** Read a control's state: button/string, switch boolean, tabs index, progress value/null, toast string, field string, radios value/null, disclosure boolean, meter number, checkbox boolean or 'mixed', select value/null, toggle group array of pressed values, textarea string, menu boolean, dialog boolean, tooltip 'shown' | 'hidden', badge level, combobox string, number number/null, one-time code string, search string, date string, time string, colour lowercase hex string, file drop array of file names, dual-thumb range `[lo, hi]`, rating value/null, tag input string[], password native value string, calendar ISO date string or "", pagination page number, stepper 1-based step number, tree selected value/null, bottom tab bar zero-based index, command palette/drawer/popover/notification centre boolean open state, table of contents active index, alert banner level, skeleton `'loading' | 'ready'`. Spinner, card, table and breadcrumb throw. */
+  /** Read a control's state: button/string, switch boolean, tabs index, progress value/null, toast string, field string, radios value/null, disclosure boolean, meter number, checkbox boolean or 'mixed', select value/null, toggle group array of pressed values, textarea string, menu boolean, dialog boolean, tooltip 'shown' | 'hidden', badge level, combobox string, number number/null, one-time code string, search string, date string, time string, colour lowercase hex string, file drop array of file names, dual-thumb range `[lo, hi]`, rating value/null, tag input string[], password native value string, calendar ISO date string or "", pagination page number, stepper 1-based step number, tree selected value/null, bottom tab bar zero-based index, command palette/drawer/popover/notification centre boolean open state, table of contents active index, alert banner level, skeleton `'loading' | 'ready'`, avatar presence level, progress ring value/null, data grid selected row indices, accordion boolean, list selected row index (-1 none), timeline revealed count, stat tile level. Spinner, card, table, breadcrumb and empty state throw. */
   getState(target: Element | string): WaterButtonState | WaterToastState | boolean | number | string | string[] | number[] | null;
   /**
    * Show a toast with a message (announced by its live region). Optional

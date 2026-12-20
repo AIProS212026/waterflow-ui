@@ -1931,9 +1931,9 @@ body {
   color: var(--cream-hi);
 }
 
-/* Demo page: the site-index card in its own stage. The live Select and
-   tablist are Waterflow controls (styled by dist/waterflow.css); these rules
-   lay out the card, the panels and the link grid around them. */
+/* Demo page: the site-index stage shell. The card, panels and link grid of
+   the demo page are laid out by demo/demo.css; only the stage stays here so
+   the demo fixture keeps its own background and rhythm. */
 .stage--index {
   background:
     radial-gradient(70% 40% at 92% 0%, rgba(255, 209, 102, 0.1), transparent 70%),
@@ -1941,20 +1941,6 @@ body {
     linear-gradient(180deg, #06232b 0%, #072a31 48%, #05202a 100%);
   color: var(--cream);
   padding: calc(var(--u) * 8) calc(var(--u) * 5.6) calc(var(--u) * 9);
-}
-
-.site-index-card {
-  padding: clamp(12px, calc(var(--u) * 3.4), 18px);
-  border: 1.5px solid rgba(244, 234, 215, 0.22);
-  border-radius: clamp(14px, calc(var(--u) * 4), 20px);
-  background:
-    radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--wf-w-accent, #5ee6d8) 10%, transparent), transparent 65%),
-    linear-gradient(180deg, #06242c 0%, #03151b 100%);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
-}
-
-.site-index--demo .site-index__links {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* --------------------------------------------------------------------------
@@ -2263,10 +2249,6 @@ body {
   .kit-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .site-index--demo .site-index__links--components {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 @media (min-width: 1000px) {
@@ -2369,35 +2351,6 @@ body {
   .stage--three,
   .stage--launch {
     padding: calc(var(--u) * 8) calc(var(--u) * 5.2) calc(var(--u) * 9);
-  }
-
-  /* Wide demo: the Select and Tabs sit in a left control column, the real
-     links in a right panel column, so no pill stretches across 1000 px. */
-  .site-index--demo {
-    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
-    column-gap: 28px;
-    row-gap: 12px;
-    align-items: start;
-  }
-
-  .site-index--demo .site-index__jump {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .site-index--demo > .wf-pool--tabs {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .site-index--demo .site-index__panels {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-
-  .site-index--demo .site-index__links--components,
-  .site-index--demo .site-index__links--guides {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .colophon {

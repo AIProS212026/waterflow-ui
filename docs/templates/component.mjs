@@ -1,6 +1,6 @@
 /**
- * Component page template: /docs/<slug>/ for the forty-six controls and the
- * launch screen (page 47). LiquidGlass-style anatomy:
+ * Component page template: /docs/<slug>/ for the fifty-four controls and the
+ * launch screen (page 55). LiquidGlass-style anatomy:
  *
  *   breadcrumb → kicker + h1 + lede → description (What it does) → live
  *   sample with its markup → Use it for / Not for → Installation → Usage →
@@ -28,6 +28,10 @@ const CSS_KINDS = {
   'table-of-contents': 'toc',
   'notification-centre': 'notifications',
   'alert-banner': 'alert',
+  'empty-state': 'empty',
+  'progress-ring': 'progressring',
+  'data-grid': 'datagrid',
+  'stat-tile': 'stat',
 };
 const cssKind = (slug) => CSS_KINDS[slug] || slug;
 
