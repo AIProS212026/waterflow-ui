@@ -8,7 +8,7 @@
 
 export const SITE = {
   name: 'Waterflow UI',
-  url: 'https://waterflowui.loc.cc',
+  url: 'https://waterflow-ui.pages.dev',
   version: '0.1.1',
   tagline: 'Water as interface material',
   credit: { label: 'LiquidGlass', href: 'https://liquidglass.onemorethink.dev/' },

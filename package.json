@@ -3,7 +3,7 @@
   "version": "0.1.1",
   "description": "Zero-dependency water-surface UI components: button, slider, switch, tabs, progress, toast, field, radios, disclosure, meter, checkbox, select, toggle group, textarea, menu, dialog, tooltip, badge, card, table and combobox as real accessible controls whose pools refract a snapshot of the page behind them (WebGL2, with a CSS still-water fallback, eight juice-and-water themes, ESM + plain script builds).",
   "type": "module",
-  "homepage": "https://waterflowui.loc.cc",
+  "homepage": "https://waterflow-ui.pages.dev/",
   "repository": {
     "type": "git",
     "url": "https://github.com/AIProS212026/waterflow-ui.git"

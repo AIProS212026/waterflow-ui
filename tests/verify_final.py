@@ -9993,7 +9993,7 @@ KIT_CARD_LABELS = {"switch": "switch-label", "tabs": "kit-tabs-title", "progress
                    "tooltip": "tooltip-card-title", "badge": "badge-card-title", "card": "card-card-title",
                    "table": "table-card-title", "combobox": "combobox-card-title"}
 COMPONENT_SECTIONS = ["what-it-does", "use-it-for", "options", "markup-examples", "api", "accessibility", "related"]
-SITE_ORIGIN = "https://waterflowui.loc.cc"
+SITE_ORIGIN = "https://waterflow-ui.pages.dev"
 NAV_GROUPS = ["Demo", "Get started", "Components"]
 
 

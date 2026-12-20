@@ -69,26 +69,26 @@ left like a tide coming in.
 
 **Status:** version 0.1.1.
 
-**Documentation site:** <https://waterflowui.loc.cc/> — the **launch page** on
+**Documentation site:** <https://waterflow-ui.pages.dev/> — the **launch page** on
 `/` (the library launch screen over the hero on every visit; every way forward —
 the "Tap to launch" button after its drain, the hero **Dive in** button, the
 Documentation link and the masthead toggle — opens the docs Introduction at
 `/docs/`) and the **documentation** under
-<https://waterflowui.loc.cc/docs/>: four guides
-([Introduction](https://waterflowui.loc.cc/docs/),
-[themes](https://waterflowui.loc.cc/docs/themes/),
-[API](https://waterflowui.loc.cc/docs/api/),
-[browser support](https://waterflowui.loc.cc/docs/browser-support/)) and one
+<https://waterflow-ui.pages.dev/docs/>: four guides
+([Introduction](https://waterflow-ui.pages.dev/docs/),
+[themes](https://waterflow-ui.pages.dev/docs/themes/),
+[API](https://waterflow-ui.pages.dev/docs/api/),
+[browser support](https://waterflow-ui.pages.dev/docs/browser-support/)) and one
 page per control plus the launch screen
-(<https://waterflowui.loc.cc/docs/button/> …
-<https://waterflowui.loc.cc/docs/launch/>) with a live sample and its markup,
+(<https://waterflow-ui.pages.dev/docs/button/> …
+<https://waterflow-ui.pages.dev/docs/launch/>) with a live sample and its markup,
 what it does, use it for / not for, installation, usage, examples, an API
 reference table and accessibility notes. From 1280 px docs pages show a grouped
 left sidebar, the article and an "On this page" rail; below that the sidebar
 opens from the topbar toggle. There is no standalone live demo page in the
 built site — the demo template is kept as the test fixture
 `tests/fixtures/demo.html`. Plain consumer example:
-<https://waterflowui.loc.cc/examples/plain.html>.
+<https://waterflow-ui.pages.dev/examples/plain.html>.
 
 ## Install
 
@@ -2502,7 +2502,7 @@ working GPU take the GPU path.
 
 ## Documentation site
 
-The documentation is a static site published at <https://waterflowui.loc.cc/>
+The documentation is a static site published at <https://waterflow-ui.pages.dev/>
 — the **launch page** on `/` and the docs under `/docs/`. It is generated from
 `docs/` by `node scripts/build-docs.mjs` (zero dependencies, Node ≥ 18) into
 `site/`: sixty-three HTML files (the sixty manifest pages, `404.html`, the
@@ -2514,7 +2514,7 @@ out of date. `node scripts/build-docs.mjs --fixture` renders the demo template
 to `tests/fixtures/demo.html` for the test suites; there is **no standalone
 live demo page in `site/`**. Every page is a complete HTML document
 (`lang="en"`, its own title, meta description and trailing-slash canonical on
-`https://waterflowui.loc.cc`), loads `dist/waterflow.css`, `styles.css` and
+`https://waterflow-ui.pages.dev/`), loads `dist/waterflow.css`, `styles.css` and
 the single module script `demo/demo.js`, carries the eight-theme dock
 (`#theme-dock`: a fixed bottom bar below 1000 px, a right-edge vertical rail in
 a reserved 76 px gutter from 1000 px) and the `brand/favicon.svg` icon. Design tokens and the
@@ -2523,12 +2523,12 @@ records where Waterflow's own decisions win over the UI UX Pro Max guidance).
 
 | Page | URL | Kind |
 | --- | --- | --- |
-| Launch page | `https://waterflowui.loc.cc/` | launch screen over the hero and colophon; every entry opens `/docs/` |
-| Introduction | `https://waterflowui.loc.cc/docs/` | guide |
-| Themes | `https://waterflowui.loc.cc/docs/themes/` | guide |
-| API reference | `https://waterflowui.loc.cc/docs/api/` | guide |
-| Browser support | `https://waterflowui.loc.cc/docs/browser-support/` | guide |
-| Button … Launch (01–55) | `https://waterflowui.loc.cc/docs/button/` … `https://waterflowui.loc.cc/docs/launch/` | one component page per control and for the launch screen |
+| Launch page | `https://waterflow-ui.pages.dev/` | launch screen over the hero and colophon; every entry opens `/docs/` |
+| Introduction | `https://waterflow-ui.pages.dev/docs/` | guide |
+| Themes | `https://waterflow-ui.pages.dev/docs/themes/` | guide |
+| API reference | `https://waterflow-ui.pages.dev/docs/api/` | guide |
+| Browser support | `https://waterflow-ui.pages.dev/docs/browser-support/` | guide |
+| Button … Launch (01–55) | `https://waterflow-ui.pages.dev/docs/button/` … `https://waterflow-ui.pages.dev/docs/launch/` | one component page per control and for the launch screen |
 
 ### The launch page (`/`)
 
