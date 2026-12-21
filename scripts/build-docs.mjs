@@ -8,13 +8,15 @@
  *   /                      launch page — the launch screen, hero and colophon;
  *                          every way forward leads to /docs/
  *   /docs/                 Introduction (written guide, no live demo)
- *   /docs/<slug>/          54 component pages + /docs/launch/
+ *   /docs/<slug>/          74 component pages (73 live controls + launch) plus
+ *                          the themes, api and browser-support guides
  *   /docs/getting-started/ 301 redirect to /docs/ (page + meta refresh fallback)
- *   /docs/themes/ /docs/api/ /docs/browser-support/
  *   404.html  sitemap.xml  robots.txt  _headers  _redirects
+ *   (79 manifest pages in all)
  *
- * Static assets are copied verbatim: dist/, brand/, styles.css, demo/demo.css,
- * demo/demo.js and examples/plain.html. The live demo template
+ * Static assets: dist/, brand/ and examples/plain.html are copied verbatim;
+ * the site copies of styles.css, demo/demo.css and demo/demo.js are minified
+ * with the same helpers as dist/ (the repository sources stay readable). The live demo template
  * (docs/templates/demo.mjs) is no longer built into site/; it stays in the
  * repository as the source of the test fixture tests/fixtures/demo.html.
  *
@@ -35,6 +37,7 @@ import { renderDemo } from '../docs/templates/demo.mjs';
 import { renderComponent, componentMeta } from '../docs/templates/component.mjs';
 import { renderGuide, guideMeta } from '../docs/templates/guide.mjs';
 import { BRAND_MARK } from '../docs/templates/demo-parts.mjs';
+import { minifyCss, minifyJs } from './minify.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -61,9 +64,12 @@ function addStatic(files) {
   addTree(files, path.join(ROOT, 'dist'), 'dist');
   addTree(files, path.join(ROOT, 'brand'), 'brand');
   addTree(files, path.join(ROOT, 'examples'), 'examples');
-  files.set('styles.css', fs.readFileSync(path.join(ROOT, 'styles.css')));
-  files.set('demo/demo.css', fs.readFileSync(path.join(ROOT, 'demo', 'demo.css')));
-  files.set('demo/demo.js', fs.readFileSync(path.join(ROOT, 'demo', 'demo.js')));
+  const stylesCss = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
+  const demoCss = fs.readFileSync(path.join(ROOT, 'demo', 'demo.css'), 'utf8');
+  const demoJs = fs.readFileSync(path.join(ROOT, 'demo', 'demo.js'), 'utf8');
+  files.set('styles.css', Buffer.from(minifyCss(stylesCss), 'utf8'));
+  files.set('demo/demo.css', Buffer.from(minifyCss(demoCss), 'utf8'));
+  files.set('demo/demo.js', Buffer.from(minifyJs(demoJs, { module: true }), 'utf8'));
 }
 
 async function loadPageModule(slug) {

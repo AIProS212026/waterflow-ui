@@ -2627,12 +2627,42 @@ def section_keyboard(browser, browser_name, target):
         order.append(active_id())
         check(checks, "Tab focuses the real water button", active_id() == ids["button"], order[-1])
 
+        page.evaluate(
+            """(s) => {
+              window.__enterLoading = null;
+              const btn = document.querySelector(s);
+              if (!btn) return false;
+              const obs = new MutationObserver(() => {
+                if (window.__enterLoading || btn.dataset.waterState !== 'loading') return;
+                const inst = window.__wfApi && window.__wfApi.getInstances()[0];
+                const d = inst ? inst.debug() : null;
+                window.__enterLoading = {
+                  state: btn.dataset.waterState,
+                  busy: btn.getAttribute('aria-busy'),
+                  dbgState: d ? d.buttonState : null,
+                  label: d ? d.buttonLabel : null,
+                };
+              });
+              obs.observe(btn, { attributes: true, attributeFilter: ['data-water-state', 'aria-busy'] });
+              window.__enterLoadingObs = obs;
+              return true;
+            }""",
+            profile["button"],
+        )
         page.keyboard.press("Enter")
-        page.wait_for_function("(s) => document.querySelector(s).dataset.waterState === 'loading'", arg=profile["button"], timeout=3000)
+        # The observer records the loading snapshot at the attribute mutation
+        # itself: on software WebKit a stalled frame can hold the next
+        # Playwright round trip past the 1850 ms loading window, so re-reading
+        # buttonState after wait_for_function resolves raced to "success".
+        page.wait_for_function("() => !!window.__enterLoading", timeout=3000)
+        enter_loading = page.evaluate(
+            "() => { if (window.__enterLoadingObs) window.__enterLoadingObs.disconnect(); return window.__enterLoading || {}; }"
+        )
         check(checks, "Enter activates the button (loading state + live region label)",
-              dbg(page)["buttonState"] == "loading"
-              and page.get_attribute(profile["button"], "aria-busy") == "true",
-              {"state": dbg(page)["buttonState"], "label": dbg(page)["buttonLabel"]})
+              enter_loading.get("state") == "loading" and enter_loading.get("dbgState") == "loading"
+              and enter_loading.get("busy") == "true",
+              {"state": enter_loading.get("dbgState"), "label": enter_loading.get("label"),
+               "busyAtLoading": enter_loading.get("busy")})
 
         page.keyboard.press("Tab")
         if target == "demo" and active_id() != ids["slider"]:

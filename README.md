@@ -4003,9 +4003,9 @@ falling from ~0.22 ms to ~0.08 ms per frame; the captured window was
 1180×2180 for a 1180×10628 page at 1× instead of a downscaled full-height
 4096 px texture.
 
-Measured run (2026-12-21, `python tests/verify_final.py all` on the Batch 7–8 tree,
-7125.5 s, headless Playwright on Windows; one uninterrupted run, no section
-re-runs or merges):
+Measured run (2026-12-22 MYT / 2026-12-21 UTC, `python tests/verify_final.py all` on the
+optimization-pass tree, 6262.5 s, headless Playwright on Windows; one uninterrupted
+run, no section re-runs or merges):
 
 | Browser | Library fixture checks | Gate checks | Demo checks | Plain example checks | Skipped | Failed |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -4016,11 +4016,12 @@ re-runs or merges):
 
 **5945 passed, 0 failed, 4 skipped across 69 sections.** All 69 sections
 pass in all three engines in `verification/final/report.json` (generated
-`2026-12-21T09:11:25Z`; the full report is copied to
-`verification/final/report-batch7-8-full.json`). The gate's 43 checks per
-browser include the Button spill-visible-before-host-melt checks at 390×844 and
-1280×900 and the CSS-fallback hold check. The full `all` run took
-7125.5 s. The 4 skipped checks are one touch swipe-drag on the slider
+`2026-12-21T18:28:14Z`; the full report is copied to
+`verification/final/report-opt-full.json`; the earlier Batches 7–8 report is
+kept as `verification/final/report-batch7-8-full.json`). The gate's 43 checks
+per browser include the Button spill-visible-before-host-melt checks at
+390×844 and 1280×900 and the CSS-fallback hold check. The full `all` run took
+6262.5 s. The 4 skipped checks are one touch swipe-drag on the slider
 per target in Firefox and WebKit: Playwright's continuous CDP touch-event stream
 is Chromium-only, so those runs verified a tap on the slider channel instead.
 WebKit's demo `keyboard` section also records one fewer check (55 vs 56)
@@ -4213,6 +4214,214 @@ Known limits:
   captured. See
   [What the snapshot captures](#what-the-snapshot-captures--and-what-it-does-not).
 
+## Optimization pass (2026-12-21)
+
+Measured first on the Batches 7–8 tree, then cut what the measurements
+justified. Behaviour, look, accessibility, all eight themes and the hover
+water on every hoverable part are unchanged; the version stays `0.1.1` and
+nothing was published, packed or deployed.
+
+### What was measured
+
+`verification/bench.py` (headless Playwright Chromium on Windows) recorded:
+
+- **Page weight** for every build output and the docs site (raw and gzip-9).
+- **Load time**: median of five fresh navigations to `/` and `/docs/button/`
+  at 390×844 DPR 2, from document start to `waterflow` WebGL ready, with
+  document bytes and transfer sizes by type.
+- **Frame cost with 64 controls on one page** (1280×900 DPR 1, SwiftShader
+  software WebGL2): median full-redraw cost in five states, single dirty-pool
+  redraw, `_syncRendererUniforms`, synthetic pointer dispatch over 320
+  `pointermove` events across the 64 controls, and rAF interval sampling while
+  idle, during a hover sweep and with active waves.
+- **Hover-lens cost** comes from the single-dirty-hover and hover-sweep rows.
+
+The baseline is `verification/opt-before.json`; the final run is
+`verification/opt-after.json` (recorded 2026-12-21 21:59 local on the final tree).
+
+### Before / after
+
+Build outputs and site assets (bytes, gzip-9):
+
+| File | Before raw | Before gzip | After raw | After gzip | Raw change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `dist/waterflow.js` (readable) | 1,037,173 | 197,430 | 1,050,739 | 201,238 | +13,566 (+1.3%) |
+| `dist/waterflow.min.js` | 779,881 | 162,586 | 604,235 | 139,919 | −175,646 (−22.5%) |
+| `dist/waterflow.global.js` (readable) | 1,037,568 | 197,612 | 1,051,134 | 201,402 | +13,566 (+1.3%) |
+| `dist/waterflow.global.min.js` | 780,223 | 162,764 | 604,528 | 140,046 | −175,695 (−22.5%) |
+| `dist/waterflow.css` | 241,608 | 33,805 | 241,608 | 33,805 | 0 |
+| `dist/waterflow.min.css` | 196,848 | 26,504 | 190,042 | 26,307 | −6,806 (−3.5%) |
+| `dist/waterflow.d.ts` | 34,020 | 8,987 | 34,020 | 8,987 | 0 |
+| `site/styles.css` | 88,391 | 17,003 | 63,432 | 11,708 | −24,959 (−28.2%) |
+| `site/demo/demo.css` | 42,943 | 6,991 | 32,783 | 4,713 | −10,160 (−23.7%) |
+| `site/demo/demo.js` | 70,989 | 16,425 | 38,442 | 10,879 | −32,547 (−45.8%) |
+| `site/` total (101 files) | 9,319,601 | — | 8,920,920 | — | −398,681 (−4.3%) |
+
+HTML is unchanged (82 files, 4,988,239 raw / 808,876 gzip in total): the 79
+manifest pages, `404.html`, the getting-started redirect and the plain example
+were not minified (see below). The readable `dist/` builds grew by 13,566 bytes
+because of the new specialization, redraw and pointer code; the shipped
+minified library shrank by 175,646 raw / 22,667 gzip bytes (−22.5% / −13.9%),
+and the global build by the same amount. Gzip figures in the table for
+`site/demo/demo.css` are measured from the source and built copy directly.
+
+Load time (median of five runs, 390×844 DPR 2):
+
+| Page | Metric | Before | After | Change |
+| --- | --- | ---: | ---: | ---: |
+| `/` | ready (ms) | 1555.8 | 908.1 | −41.6% |
+| `/` | DCL / load (ms) | 80.7 / 80.7 | 74.9 / 74.9 | −5.8 ms |
+| `/` | transferred bytes | 1,191,916 | 941,798 | −21.0% |
+| `/` | JS / CSS bytes | 850,870 / 328,182 | 642,677 / 286,257 | −24.5% / −12.8% |
+| `/docs/button/` | ready (ms) | 710.6 | 355.3 | −50.0% |
+| `/docs/button/` | DCL / load (ms) | 87.8 / 87.9 | 86.6 / 86.7 | −1.2 ms |
+| `/docs/button/` | transferred bytes | 1,197,466 | 957,508 | −20.0% |
+| `/docs/button/` | JS / CSS bytes | 850,870 / 285,239 | 642,677 / 253,474 | −24.5% / −11.1% |
+
+Frame cost and hover-lens cost (64 controls, 1280×900 DPR 1, SwiftShader
+software WebGL2; medians unless noted):
+
+| Measurement | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Full redraw, still | 163.3 ms | 52.8 ms | −68% |
+| Full redraw, hover | 165.4 ms | 52.9 ms | −68% |
+| Full redraw, waves | 162.5 ms | 56.9 ms | −65% |
+| Single dirty hover (partial redraw) | 161.5 ms | 1.5 ms | ~108× faster |
+| All 64 pools moving | 165.3 ms | 58.6 ms | −65% |
+| `_syncRendererUniforms` | 0.03 ms/frame | 0.04 ms/frame | +0.01 ms (noise) |
+| Pointer dispatch (320 events, 64 controls) | 43.1 ms total / 0.1347 ms per event | 25.6 ms total / 0.0800 ms per event | −41% |
+| rAF idle | 9 frames, 166.7 ms avg, 6 fps | 88 frames, 16.7 ms avg, 60 fps | 10× |
+| rAF hover sweep | 18 frames, 165.7 ms avg, 6 fps | 176 frames, 17.0 ms avg, 60 fps | ~10× |
+| rAF active waves | 17 frames, 171.6 ms avg, 6 fps | 47 frames, 64.9 ms avg, 16 fps | 2.8× |
+
+SwiftShader numbers are software WebGL, not phone-GPU measurements; the
+relative drops come from removing work, so they carry over, but the absolute
+milliseconds are a lower bound on a real device.
+
+### What changed
+
+1. **Per-kind shader specialization.** Profiling the fragment shader
+   (`verification/shader_variants.json`) showed the cost was not the branches,
+   `sampleWave`, caustics, specular or the SDF shapes (each variant alone stayed
+   at 140–162 ms) but the 31 KB of dead per-kind `if (uKind == N)` blocks:
+   stripping all kinds but the drawn one dropped a full redraw from 162.4 ms to
+   48.7–54.9 ms. `poolFragForKind(kind)` in `src/shaders.js` now slices the
+   unmodified `POOL_FRAG` template between its channel and hover-lens markers
+   and brace-matches each kind block (nested braces and comments included);
+   `WaterRenderer` compiles and caches one program per kind — at mount for pools that start hidden (`alpha` 0: the Toast dock and portals), lazily on first draw for visible pools — with its own
+   uniform map, and `dispose()` deletes them all. The source `POOL_FRAG` still
+   contains every kind branch and is the fallback if the markers are missing. Pools
+   that start hidden (`alpha` 0: the Toast dock and portals) compile at mount so
+   their first animated frame never stalls on shader compilation, while visible
+   pools stay lazy so a long page never compiles every kind up front (compiling
+   all 73 kinds at mount timed out the 20–25 s load limits in Firefox/WebKit).
+   The `uWave` uniform also skips 20 height-texture fetches for a rested wave
+   field.
+2. **Damage-tracked partial redraw.** `WaterRenderer.render()` now keeps the
+   signature and pixel rectangle of every pool it drew. An unchanged frame draws
+   nothing; a small change clears and redraws only the dirty rectangles through
+   a GL scissor. It falls back to a full clear + redraw when the snapshot window
+   or drawing buffer changes, pools are added or removed, more than 24 pools are
+   dirty, the cleared area exceeds half the buffer, or a dirty rectangle touches
+   an untouched visible pool (blend order / erased pixels). `invalidateFull()`
+   forces a full frame. This is what takes a single hover from 161.5 ms to
+   1.5 ms and lets the rAF loop hold 60 fps while idle or sweeping the pointer.
+3. **Shared hover and drag pointer listeners.** `src/instance.js` no longer
+   attaches a window `pointermove` / `pointerup` / `pointercancel` handler per
+   control (which made a hover sweep pay N handler calls and layout reads per
+   event). Each instance attaches one passive set on `window`, maps
+   `pointerId → Set<control>` for active drags, keeps `_pointerHover` for the
+   hovered control and resolves the hovered pool by hit-testing `.wf-pool`
+   (`closest`, then `document.elementFromPoint`). Hover lens, wake segments,
+   slider-current drift, frozen-skip and active-pointer guards behave as before.
+4. **Minification.** `scripts/minify.mjs` now loads a vendored Terser 5.51.4
+   single-file bundle (`scripts/vendor/terser.min.js`, BSD-2-Clause, loaded in
+   a Node `vm` sandbox so the build still needs no `npm install`) for the two
+   JS builds, and a rewritten syntax-aware CSS minifier (strings, `url()`,
+   `calc()`, custom properties and at-rules preserved). `scripts/build-docs.mjs`
+   now also writes minified site copies of `styles.css`, `demo/demo.css` and
+   `demo/demo.js` (same filenames; the repository sources stay readable). A
+   Chromium CSSOM comparison (`verification/probe_css_equal.py`) parses source
+   and minified CSS into the same rule count with 0 differences for all three
+   files (1027 / 466 / 181 rules).
+5. **Page count.** The manifest's **79 pages** is correct: the launch home page
+   `/` plus 74 component pages (73 live controls + the Launch page) plus 4
+   guides. `docs/pages/` holds 78 modules (74 component modules + 4 guide
+   modules) because `/` is rendered from the launch template without a module;
+   `site/docs/` likewise has 78 page directories plus `index.html`. The stale
+   wording in the build-docs header (“54 component pages”) and in the layout
+   table below was corrected.
+
+### What was left alone, and why
+
+- **HTML was not minified.** The 82 HTML files (4.99 MB raw, 809 KB gzip) are
+  mostly repeated docs shell and prose; collapsing whitespace saves little after
+  gzip and would risk text/whitespace assertions and code samples. Document
+  load (`DCL` ~80–90 ms) is unchanged, and WebGL-ready time is driven by the
+  JS/CSS bundles, which were cut.
+- **Shader math was not rewritten.** Caustics, specular, simple SDF and
+  `sampleWave` variants measured 140–162 ms against a 162.4 ms baseline; removing
+  dead per-kind blocks was the only large win. Branch restructuring (`switch` /
+  `else if`) measured 134–155 ms with variance and was rejected.
+- **`uWave` skip was kept even though its own gain is not measurable on
+  SwiftShader**: it is pixel-identical to the forced-`uWave = 1` shader on
+  still scenarios and skips texture fetches on rested pools.
+- **`_syncRendererUniforms` (~0.04 ms/frame) and the conservative partial-redraw
+  thresholds were left alone** — no measurable win and the fallbacks protect
+  pixel identity.
+- **`examples/plain.html`, brand SVGs, `dist/waterflow.css` source and the
+  launch overlay were untouched.** The library CSS keeps its readable source;
+  only its minified build and the docs-site copies changed.
+- **No new runtime dependency.** Terser is vendored under `scripts/vendor/`
+  for the build only and is not in the npm tarball (package checks: 79 passed,
+  15-file tarball unchanged).
+
+### Verification
+
+- `verification/probe_kind_equal.py`: specialized vs forced-full `POOL_FRAG`
+  and forced `uWave = 1` over 12 deterministic stress scenarios — **0
+  mismatches**.
+- `verification/probe_partial_equal.py`: partial vs full redraw over 11
+  scenarios — **0 differing bytes**.
+- `verification/probe_css_equal.py`: CSSOM rule equality for
+  `waterflow.css`, `styles.css`, `demo/demo.css` — **0 differences**.
+- `verification/probe_hover_behavior.py`: real pointer hover and slider drag
+  on `/docs/button/` and `/docs/slider/` — hover lens rises and drains, drag
+  moves the value, no console errors.
+- `verification/check_all_pages_ready.py`: all 78 tested pages (`/` plus 77
+  docs component pages) reach WebGL ready with 0 errors, 76 pools.
+- `node scripts/verify-package.mjs` — **PASS: 79 checks passed**.
+- `python tests/verify_style_contract.py --static-only` — **213 passed, 0
+  failed**.
+- Targeted Chromium acceptance sections (`hover`, `perf`, `docs`, `pages`)
+  re-ran clean: hover 52, perf 4 + 4, docs 26, pages 939 — 0 failed.
+- `verification/probe_toast_fix.py` / `probe_lab_toast.py`: on the fixed build,
+  Firefox and WebKit reach WebGL ready in 2.7–6.8 s on plain/demo/lab, only
+  `toast` is hidden at boot, toast arrival samples are 59–64 (Firefox) and
+  28–30 (WebKit) against the ≥6 requirement, and the lab toast alpha at 300 ms
+  is 0.988 in both engines.
+- Targeted Firefox/WebKit re-run of `library`, `flow` and `touch` on demo and
+  plain after the hidden-pool compile fix: 10 sections, **658 passed, 0 failed,
+  4 skipped** (666.8 s).
+- **Full three-browser drift** on the final tree
+  (`verification/contract/report-opt-full.json`, generated
+  `2026-12-21T14:54:20Z`): **10351 checks · 10351 passed · 0 failed · 0
+  skipped** — static 213, chromium 3377, firefox 3377, webkit 3384.
+- **Full acceptance** on the final tree
+  (`verification/final/report-opt-full.json`, generated
+  `2026-12-21T18:28:14Z`): **5945 passed, 0 failed, 4 skipped, 69 sections**
+  in 6262.5 s, one uninterrupted `python tests/verify_final.py all` run.
+- **Test timing hardening.** The drift scroll-area check waits for the native
+  `End` scroll's `scrollend` event (600 ms fallback) before pressing `Home` —
+  the faster rAF loop exposed a Chromium race with the End scroll-animation
+  tail. The acceptance keyboard check now snapshots the Button's loading state
+  (`data-water-state`, `aria-busy`, `debug().buttonState`) in a
+  `MutationObserver` at the attribute mutation instead of re-reading after
+  `wait_for_function`: one full acceptance run hit that WebKit race (5944
+  passed, 1 failed, 4 skipped — `Enter activates the button` read the later
+  `success` state); the check keeps its name and count and the clean full run
+  above was then run from scratch.
+
 ## Development
 
 ```sh
@@ -4229,9 +4438,13 @@ npm run test:contract             # style-contract drift script (static + Playwr
 `scripts/build.mjs` writes `dist/waterflow.js` (ES module),
 `dist/waterflow.global.js` (UMD wrapper: AMD `define`, CommonJS
 `module.exports`, otherwise `globalThis.Waterflow`), `dist/waterflow.css` and
-`dist/waterflow.d.ts`, then syntax-checks both JS builds, verifies the ESM
-exports and evaluates the global build in a DOM-less `vm` context plus its
-CommonJS and AMD branches.
+`dist/waterflow.d.ts` with minified counterparts (`dist/waterflow.min.js`,
+`dist/waterflow.global.min.js`, `dist/waterflow.min.css`). The minified JS is
+produced by the vendored Terser 5.51.4 bundle in `scripts/vendor/` (loaded in a
+Node `vm` sandbox, so the build still needs no npm install), and the CSS by the
+syntax-aware `minifyCss` in `scripts/minify.mjs`. It then syntax-checks both JS
+builds, verifies the ESM exports and evaluates the global build in a DOM-less
+`vm` context plus its CommonJS and AMD branches.
 
 `scripts/build-docs.mjs` is a zero-dependency generator (Node ≥ 18,
 `node:fs`/`node:path`/`node:url` only): it renders the seventy-nine manifest pages
@@ -4239,8 +4452,9 @@ from `docs/manifest.mjs` (the launch page, four guides and seventy-four
 component pages), the component and guide modules in `docs/pages/` and the
 templates in `docs/templates/`, writes `site/404.html`, `site/sitemap.xml`,
 `site/robots.txt`, `site/_headers`, `site/_redirects` and the
-`/docs/getting-started/` redirect, copies `dist/`, `brand/`,
-`examples/plain.html`, `styles.css`, `demo/demo.css` and `demo/demo.js`, and
+`/docs/getting-started/` redirect, copies `dist/`, `brand/` and
+`examples/plain.html` verbatim, writes minified site copies of `styles.css`,
+`demo/demo.css` and `demo/demo.js` (the repository sources stay readable), and
 prints the file count (101 files, 82 HTML). The demo template is no longer
 built into `site/`: `--fixture` renders it to `tests/fixtures/demo.html` for
 the test suites. Edit the sources under `docs/`, `styles.css` or
@@ -4273,15 +4487,16 @@ Repository layout:
 | `brand/` | Logo files (packaged in the npm tarball): `mark.svg` (themes via `--wf-w-*`), `mark-mono.svg` (one-ink stamp, usable only at 48 px or more), `favicon.svg` (fixed Water palette, does not follow the theme), `lockup-light.svg` (light surfaces, README top) and `lockup-dark.svg` (dark colour schemes). |
 | `src/waterflow.css` | Pools, theme tokens, scrims, CSS still-water fallback, control chrome, focus rings, launch overlay and its CSS drain fallback. |
 | `src/waterflow.d.ts` | TypeScript declarations. |
-| `scripts/build.mjs` | Zero-dependency bundler (`src/` → `dist/`), verifies exports and the DOM-less UMD global/CommonJS/AMD builds. |
-| `scripts/build-docs.mjs` | Zero-dependency docs-site generator (`docs/` + `styles.css` + `demo/demo.js` → `site/`); `--check` compares the generated files with `site/`; `--fixture` renders the demo template to `tests/fixtures/demo.html`. |
+| `scripts/build.mjs` | Zero-dependency bundler (`src/` → `dist/`), verifies exports and the DOM-less UMD global/CommonJS/AMD builds; minified outputs come from `scripts/minify.mjs` (vendored Terser for JS, syntax-aware CSS minifier). |
+| `scripts/build-docs.mjs` | Zero-dependency docs-site generator (`docs/` + `styles.css` + `demo/demo.js` → `site/`); `--check` compares the generated files with `site/`; `--fixture` renders the demo template to `tests/fixtures/demo.html`. Site copies of `styles.css`, `demo/demo.css` and `demo/demo.js` are minified. |
+| `scripts/vendor/` | Vendored Terser 5.51.4 single-file bundle (`terser.min.js`, BSD-2-Clause, `terser.LICENSE`) used by `scripts/minify.mjs` at build time only; not part of the npm tarball. |
 | `scripts/verify-package.mjs` | Checks the package manifest, exports, dist, SSR import, UMD global/AMD/CommonJS vm builds and tarball contents. |
 | `dist/` | Built `waterflow.js`, `waterflow.min.js`, `waterflow.global.js`, `waterflow.global.min.js`, `waterflow.css`, `waterflow.min.css`, `waterflow.d.ts` — the npm payload. |
-| `docs/` | Docs content model: `manifest.mjs` (pages, sidebar, site constants), `pages/` (73 component modules + 5 guide/launch modules), `templates/` (shell, launch page, component, guide, demo template kept for the fixture, demo art). |
+| `docs/` | Docs content model: `manifest.mjs` (pages, sidebar, site constants), `pages/` (78 page modules: 74 component modules + 4 guide modules — the launch home page `/` is rendered without a module, so the manifest has 79 pages), `templates/` (shell, launch page, component, guide, demo template kept for the fixture, demo art). |
 | `docs/design-system/waterflow-ui/` | Persisted design system (`MASTER.md`, `tokens.css`, `tokens.json`, `OVERRIDES.md`) generated with the UI UX Pro Max skill; `OVERRIDES.md` lists where Waterflow's own decisions win. |
 | `styles.css` | Launch page and docs styling: the shared hero/kit-card/colophon styles, the docs layer (top bar, grouped sidebar, three-column layout from 1280 px, off-canvas site index drawer, "On this page" rail, prose, code blocks, tables, cards, pager, linked footer, `404`) and the desktop theme rail in its reserved right gutter. |
 | `demo/demo.js` | The one module script every page loads: theme dock (bottom bar or desktop rail, adjusting the toast lift), site index wiring (jump select + static tablists; drawer on docs), copy buttons, focus trap, page-aware Waterflow init, launch on the launch page and demo fixture only, `window.waterflow`. |
-| `site/` | Generated documentation site (101 files: 82 HTML — the 79 manifest pages plus `404.html`, `/docs/getting-started/` and `examples/plain.html` — `sitemap.xml`, `robots.txt`, `_headers`, `_redirects`, copied `dist/`, `brand/`, `styles.css`, `demo/demo.css`, `demo/demo.js`; no demo page). Not in the npm tarball. |
+| `site/` | Generated documentation site (101 files: 82 HTML — the 79 manifest pages plus `404.html`, `/docs/getting-started/` and `examples/plain.html` — `sitemap.xml`, `robots.txt`, `_headers`, `_redirects`, copied `dist/` and `brand/`, minified site copies of `styles.css`, `demo/demo.css`, `demo/demo.js`; no demo page). Not in the npm tarball. |
 | `examples/plain.html` | Plain article page with the library dropped in (no `init()` call, `data-water-theme="orange"` on `<body>`); 75 controls, including Batch 6 panels for sparkline, code block, carousel, image with zoom, divider, scroll area, resizable split panels and back to top, and Batch 7–8 panels for sticky header, wave divider, water-level gauge, bubble loader, drip tooltip, fountain menu, stream list, puddle dialog, frozen (disabled) state, rain layer and tide chart. |
 | `tests/fixtures/` | `demo.html` (the demo template rendered by `node scripts/build-docs.mjs --fixture`; `demo` target of `tests/verify_final.py` — 77 live pools across 73 lazy bands, including Batch 6–8 specimens), `bare.html`, `two.html`, `lab.html`, `components.html`, `theme.html`, `global.html`, `launch-standalone.html`, `launch-global.html`, `limits.html` (dynamic disclosure panels, plain vs live `<output>` readouts, text-width field fill, textarea caret and snapshot form state) and `toast-options.html` fixtures used by the library and gate tests. |
 | `tests/verify_final.py` | Acceptance suite; writes `verification/final/report.json` and screenshots. |

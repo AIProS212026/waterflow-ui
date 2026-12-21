@@ -11,7 +11,7 @@
  * button's success spill.
  */
 
-import { QUAD_VERT, POOL_FRAG, SPILL_FRAG } from './shaders.js';
+import { QUAD_VERT, poolFragForKind, SPILL_FRAG } from './shaders.js';
 
 export const WEBGL_CONTEXT_OPTIONS = {
   alpha: true,
@@ -30,7 +30,7 @@ const POOL_UNIFORMS = [
   'uCanvasSize', 'uCenter', 'uQuadMin', 'uQuadSize', 'uPoolSize', 'uGrid',
   'uKind', 'uTime', 'uFlowPhase', 'uCurrent', 'uFill', 'uEnergy', 'uDpr',
   'uFocus', 'uFocusY', 'uIndeterminate', 'uZone', 'uRange', 'uAlpha', 'uTint', 'uDeep', 'uBase',
-  'uMid', 'uHi', 'uHover', 'uBackdrop', 'uHeight', 'uWindowOrigin', 'uWindowSize',
+  'uMid', 'uHi', 'uHover', 'uWave', 'uBackdrop', 'uHeight', 'uWindowOrigin', 'uWindowSize',
 ];
 
 const SPILL_UNIFORMS = [
@@ -200,6 +200,18 @@ export class WaterRenderer {
     this.lost = false;
     this.onContextLost = null;
     this.stats = { frames: 0, lastRenderMs: 0 };
+    // Damage tracking: pools whose uniforms, geometry or wave texture did not
+    // change since the last frame keep their pixels on the shared canvas.  A
+    // full redraw happens whenever the backdrop window, viewport, pool set or
+    // any overlapping pool changes, so partial frames are pixel-identical to a
+    // full repaint.
+    this._forceFull = true;
+    this._lastDrawn = new Map();
+    this._lastWin = null;
+    this._lastBufferW = 0;
+    this._lastBufferH = 0;
+    // One compiled pool program per control kind in use (see poolFragForKind).
+    this.poolPrograms = new Map();
     this._handleLost = (event) => {
       event.preventDefault();
       this.lost = true;
@@ -210,9 +222,7 @@ export class WaterRenderer {
   init() {
     const { gl } = this;
     this.maxTextureSide = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
-    this.poolProgram = createProgram(gl, QUAD_VERT, POOL_FRAG);
     this.spillProgram = createProgram(gl, QUAD_VERT, SPILL_FRAG);
-    this.poolLoc = uniformMap(gl, this.poolProgram, POOL_UNIFORMS);
     this.spillLoc = uniformMap(gl, this.spillProgram, SPILL_UNIFORMS);
 
     // One full-screen-ish quad, reused for every pool and spill.
@@ -263,6 +273,15 @@ export class WaterRenderer {
     pool.heightTex = tex;
     sim.textureDirty = true;
     this.pools.set(pool.name, pool);
+    this._forceFull = true;
+    // A pool that mounts hidden (alpha 0 — a Toast dock, or a portal created
+    // just before its opening animation) is skipped by render() until its
+    // animation begins.  Compile its kind program now, while it is still
+    // hidden, so the first animated frame does not pay for shader compilation
+    // on software / slow GL backends.  Visible pools stay lazy (compiled on
+    // first draw) so a long page does not compile every kind up front.
+    const startAlpha = pool.alpha === undefined ? 1 : pool.alpha;
+    if (!this.lost && startAlpha <= 0.002) this.#poolProgram(KIND_INDEX[pool.kind] || 0);
     return pool;
   }
 
@@ -271,6 +290,12 @@ export class WaterRenderer {
     if (!pool) return;
     if (pool.heightTex) this.gl.deleteTexture(pool.heightTex);
     this.pools.delete(name);
+    this._forceFull = true;
+  }
+
+  /** Mark the whole canvas dirty so the next render repaints every pool. */
+  invalidateFull() {
+    this._forceFull = true;
   }
 
   setBackdrop(snapshot, dpr, viewport) {
@@ -291,6 +316,7 @@ export class WaterRenderer {
     }
     this.canvas.width = Math.max(1, Math.round(this.viewport.width * this.dpr));
     this.canvas.height = Math.max(1, Math.round(this.viewport.height * this.dpr));
+    this._forceFull = true;
     if (gl.drawingBufferWidth < 1 || gl.drawingBufferHeight < 1) {
       throw new Error('Backdrop snapshot upload failed: empty drawing buffer');
     }
@@ -329,6 +355,7 @@ export class WaterRenderer {
     if (dpr && dpr > 0) this.dpr = Math.max(1, Math.min(dpr, 2.5));
     this.canvas.width = Math.max(1, Math.round(this.viewport.width * this.dpr));
     this.canvas.height = Math.max(1, Math.round(this.viewport.height * this.dpr));
+    this._forceFull = true;
   }
 
   #uploadHeight(pool) {
@@ -339,10 +366,21 @@ export class WaterRenderer {
     sim.textureDirty = false;
   }
 
+  #poolProgram(kindIndex) {
+    const cached = this.poolPrograms.get(kindIndex);
+    if (cached) return cached;
+    const { gl } = this;
+    const program = createProgram(gl, QUAD_VERT, poolFragForKind(kindIndex));
+    const entry = { program, loc: uniformMap(gl, program, POOL_UNIFORMS) };
+    this.poolPrograms.set(kindIndex, entry);
+    return entry;
+  }
+
   #drawPool(pool, cx, cy, w, h, win) {
     const { gl } = this;
-    const L = this.poolLoc;
-    gl.useProgram(this.poolProgram);
+    const kindIndex = KIND_INDEX[pool.kind] || 0;
+    const { program, loc: L } = this.#poolProgram(kindIndex);
+    gl.useProgram(program);
     gl.uniform2f(L.uCanvasSize, this.viewport.width, this.viewport.height);
     gl.uniform2f(L.uCenter, cx, cy);
     gl.uniform2f(L.uQuadMin, -w / 2, -h / 2);
@@ -351,7 +389,7 @@ export class WaterRenderer {
     gl.uniform2f(L.uWindowOrigin, win.originX, win.originY);
     gl.uniform2f(L.uWindowSize, win.width, win.height);
     gl.uniform2f(L.uGrid, pool.sim.cols, pool.sim.rows);
-    gl.uniform1i(L.uKind, KIND_INDEX[pool.kind] || 0);
+    gl.uniform1i(L.uKind, kindIndex);
     gl.uniform1f(L.uTime, pool.time);
     gl.uniform1f(L.uFlowPhase, pool.flowPhase);
     gl.uniform1f(L.uCurrent, pool.current);
@@ -378,6 +416,8 @@ export class WaterRenderer {
       pool.hoverV === undefined ? 0.5 : pool.hoverV,
       pool.hover || 0
     );
+    // A rested wave field is all zeros: skip its 20 height texel fetches.
+    gl.uniform1f(L.uWave, pool.sim.still ? 0 : 1);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.backdropTexture);
@@ -415,6 +455,79 @@ export class WaterRenderer {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
+  #poolSignature(pool, alpha, textureDirty) {
+    const theme = pool.theme || WF_RENDERER_THEME_FALLBACK;
+    const sim = pool.sim;
+    return [
+      pool.kind,
+      pool.time,
+      pool.flowPhase,
+      pool.current,
+      pool.fill,
+      pool.energy,
+      pool.focus || 0,
+      pool.focusY === undefined ? 0.5 : pool.focusY,
+      pool.indeterminate ? 1 : 0,
+      pool.zone || 0,
+      pool.rangeStart || 0,
+      pool.rangeEnd === undefined ? 1 : pool.rangeEnd,
+      alpha,
+      pool.hoverU === undefined ? 0.5 : pool.hoverU,
+      pool.hoverV === undefined ? 0.5 : pool.hoverV,
+      pool.hover || 0,
+      pool.spillTime === undefined ? -1 : pool.spillTime,
+      theme.base,
+      theme.mid,
+      theme.tint[0],
+      theme.tint[1],
+      theme.tint[2],
+      theme.deepMix[0],
+      theme.deepMix[1],
+      theme.deepMix[2],
+      theme.hiMix[0],
+      theme.hiMix[1],
+      theme.hiMix[2],
+      sim.stepCount,
+      sim.still ? 1 : 0,
+      textureDirty ? 1 : 0,
+    ];
+  }
+
+  #pxRect(rect, vw, vh, bufferW, bufferH) {
+    const sx = bufferW / vw;
+    const sy = bufferH / vh;
+    const x0 = Math.max(0, Math.min(bufferW, Math.floor(rect[0] * sx) - 1));
+    const x1 = Math.max(0, Math.min(bufferW, Math.ceil(rect[2] * sx) + 1));
+    // GL window origin is bottom-left: CSS bottom maps to the lower GL edge.
+    const y0 = Math.max(0, Math.min(bufferH, Math.floor((vh - rect[3]) * sy) - 1));
+    const y1 = Math.max(0, Math.min(bufferH, Math.ceil((vh - rect[1]) * sy) + 1));
+    return { x: x0, y: y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) };
+  }
+
+  #rectsHit(a, b) {
+    return (
+      a.w > 0 && a.h > 0 && b.w > 0 && b.h > 0 &&
+      a.x < b.x + b.w && b.x < a.x + a.w &&
+      a.y < b.y + b.h && b.y < a.y + a.h
+    );
+  }
+
+  #sameSignature(a, b) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i += 1) {
+      if (a[i] !== b[i]) return false;
+    }
+    return true;
+  }
+
+  #sameRect(a, b) {
+    return (
+      !!a && !!b &&
+      Math.abs(a[0] - b[0]) < 0.01 && Math.abs(a[1] - b[1]) < 0.01 &&
+      Math.abs(a[2] - b[2]) < 0.01 && Math.abs(a[3] - b[3]) < 0.01
+    );
+  }
+
   render() {
     if (this.lost || !this.snapshot) return;
     const { gl } = this;
@@ -433,7 +546,6 @@ export class WaterRenderer {
     gl.viewport(0, 0, bufferW, bufferH);
     gl.disable(gl.DEPTH_TEST);
     gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -450,28 +562,153 @@ export class WaterRenderer {
     };
     const vw = this.viewport ? this.viewport.width : this.snapshot.width;
     const vh = this.viewport ? this.viewport.height : this.snapshot.height;
-    gl.bindVertexArray(this.vao);
+
+    const lastWin = this._lastWin;
+    const winChanged =
+      !lastWin ||
+      lastWin.originX !== win.originX || lastWin.originY !== win.originY ||
+      lastWin.width !== win.width || lastWin.height !== win.height;
+    const bufferChanged = this._lastBufferW !== bufferW || this._lastBufferH !== bufferH;
+    const forceFull = this._forceFull || winChanged || bufferChanged;
+    const lastDrawn = this._lastDrawn;
+
+    const entries = [];
+    const clearedOld = []; // previous draw rects that must be erased (pool gone/culled)
+    const seen = new Set();
+    const dirtyNames = new Set();
+    let dirtyCount = 0;
 
     for (const pool of this.pools.values()) {
-      if (pool.sim.textureDirty) this.#uploadHeight(pool);
-      if (pool.alpha !== undefined && pool.alpha <= 0.002) continue;
+      seen.add(pool.name);
+      const textureDirty = !!pool.sim.textureDirty;
+      if (textureDirty) this.#uploadHeight(pool);
+      const alpha = pool.alpha === undefined ? 1 : pool.alpha;
       const rect = pool.el.getBoundingClientRect();
-      if (rect.width < 2 || rect.height < 2) continue;
       const margin = pool.kind === 'button' ? 190 : 32;
-      if (rect.right + margin < 0 || rect.left - margin > vw || rect.bottom + margin < 0 || rect.top - margin > vh) {
+      const visible =
+        alpha > 0.002 && rect.width >= 2 && rect.height >= 2 &&
+        !(rect.right + margin < 0 || rect.left - margin > vw || rect.bottom + margin < 0 || rect.top - margin > vh);
+      if (!visible) {
+        const prev = lastDrawn.get(pool.name);
+        if (prev) clearedOld.push({ name: pool.name, rect: prev.rect });
         continue;
       }
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
+      const spill = pool.kind === 'button' && pool.spillTime >= 0 && pool.spillTime < SPILL_DURATION;
+      const M = SPILL_MARGIN;
+      const drawRect = spill
+        ? [rect.left - M.x, rect.top - M.top, rect.right + M.x, rect.bottom + M.bottom]
+        : [rect.left, rect.top, rect.right, rect.bottom];
+      const sig = this.#poolSignature(pool, alpha, textureDirty);
+      const prev = lastDrawn.get(pool.name);
+      const dirty = !prev || !this.#sameSignature(sig, prev.sig) || !this.#sameRect(drawRect, prev.rect);
+      if (dirty) {
+        dirtyCount += 1;
+        dirtyNames.add(pool.name);
+      }
+      entries.push({
+        pool, name: pool.name, cx, cy, w: rect.width, h: rect.height, spill,
+        drawRect, sig, prev: dirty ? prev : null, dirty, px: null,
+      });
+    }
+    // A pool removed from the map without removePool() (defensive): erase it.
+    for (const [name, prev] of lastDrawn) {
+      if (!seen.has(name)) clearedOld.push({ name, rect: prev.rect });
+    }
 
-      this.#drawPool(pool, cx, cy, rect.width, rect.height, win);
+    const bpx = (rect) => this.#pxRect(rect, vw, vh, bufferW, bufferH);
+    const clears = [];
+    for (const e of entries) {
+      e.px = bpx(e.drawRect);
+      if (!e.dirty) continue;
+      let css = e.drawRect;
+      if (e.prev) {
+        const p = e.prev.rect;
+        css = [
+          Math.min(css[0], p[0]), Math.min(css[1], p[1]),
+          Math.max(css[2], p[2]), Math.max(css[3], p[3]),
+        ];
+      }
+      clears.push({ name: e.name, px: bpx(css) });
+    }
+    for (const c of clearedOld) clears.push({ name: c.name, px: bpx(c.rect) });
 
-      if (pool.kind === 'button' && pool.spillTime >= 0 && pool.spillTime < SPILL_DURATION) {
-        this.#drawSpill(pool, cx, cy, rect.width, rect.height, win);
+    let full = forceFull;
+    if (!full) {
+      if (clears.length === 0) {
+        // Nothing changed: keep the existing canvas content untouched.
+        this.stats.lastRenderMs = performance.now() - t0;
+        this.stats.frames += 1;
+        return;
+      }
+      // Large changes are cheaper as one full repaint.
+      if (dirtyCount > 24) {
+        full = true;
+      } else {
+        let clearArea = 0;
+        for (const c of clears) clearArea += c.px.w * c.px.h;
+        if (clearArea > bufferW * bufferH * 0.5) full = true;
+      }
+      // Partial repaint is only pixel-identical when no dirty rectangle touches
+      // a pool that is staying untouched on screen (blend order and erased
+      // pixels would differ).  Any overlap falls back to a full clear+draw.
+      if (!full) {
+        outer: for (const c of clears) {
+          for (const e of entries) {
+            if (e.name === c.name) continue;
+            if (dirtyNames.has(e.name)) continue;
+            if (this.#rectsHit(c.px, e.px)) {
+              full = true;
+              break outer;
+            }
+          }
+        }
       }
     }
 
-    gl.bindVertexArray(null);
+    if (full) {
+      gl.disable(gl.SCISSOR_TEST);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bindVertexArray(this.vao);
+      for (const e of entries) {
+        this.#drawPool(e.pool, e.cx, e.cy, e.w, e.h, win);
+        if (e.spill) this.#drawSpill(e.pool, e.cx, e.cy, e.w, e.h, win);
+      }
+      gl.bindVertexArray(null);
+      const next = new Map();
+      for (const e of entries) next.set(e.name, { sig: e.sig, rect: e.drawRect, px: e.px });
+      this._lastDrawn = next;
+      this._forceFull = false;
+    } else {
+      if (clears.length) {
+        gl.enable(gl.SCISSOR_TEST);
+        for (const c of clears) {
+          if (c.px.w <= 0 || c.px.h <= 0) continue;
+          gl.scissor(c.px.x, c.px.y, c.px.w, c.px.h);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+        }
+        gl.disable(gl.SCISSOR_TEST);
+      }
+      if (dirtyCount) {
+        gl.bindVertexArray(this.vao);
+        for (const e of entries) {
+          if (!e.dirty) continue;
+          this.#drawPool(e.pool, e.cx, e.cy, e.w, e.h, win);
+          if (e.spill) this.#drawSpill(e.pool, e.cx, e.cy, e.w, e.h, win);
+        }
+        gl.bindVertexArray(null);
+      }
+      const next = new Map();
+      for (const e of entries) {
+        if (e.dirty) next.set(e.name, { sig: e.sig, rect: e.drawRect, px: e.px });
+        else next.set(e.name, lastDrawn.get(e.name));
+      }
+      this._lastDrawn = next;
+    }
+    this._lastWin = { originX: win.originX, originY: win.originY, width: win.width, height: win.height };
+    this._lastBufferW = bufferW;
+    this._lastBufferH = bufferH;
     this.stats.lastRenderMs = performance.now() - t0;
     this.stats.frames += 1;
   }
@@ -487,7 +724,8 @@ export class WaterRenderer {
     if (this.backdropTexture) gl.deleteTexture(this.backdropTexture);
     if (this.vbo) gl.deleteBuffer(this.vbo);
     if (this.vao) gl.deleteVertexArray(this.vao);
-    if (this.poolProgram) gl.deleteProgram(this.poolProgram);
+    for (const entry of this.poolPrograms.values()) gl.deleteProgram(entry.program);
+    this.poolPrograms.clear();
     if (this.spillProgram) gl.deleteProgram(this.spillProgram);
     try {
       const ext = gl.getExtension('WEBGL_lose_context');

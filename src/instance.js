@@ -19537,6 +19537,18 @@ export class WaterflowInstance {
     const poolEl = control.poolEl;
     const hoverable = wfHoverable(control.kind);
 
+    if (!this._pointerBound) {
+      // One shared window listener per instance instead of one per control:
+      // every control carried its own pointermove/up/cancel handler, so a
+      // hover sweep paid N layout reads and handler calls per event.
+      this._pointerBound = true;
+      this._pointerActive = new Map();
+      this._pointerHover = new Set();
+      this._on(window, 'pointermove', (event) => this._handlePointerMove(event), { passive: true });
+      this._on(window, 'pointerup', (event) => this._handlePointerEnd(event), { passive: true });
+      this._on(window, 'pointercancel', (event) => this._handlePointerEnd(event), { passive: true });
+    }
+
     this._on(poolEl, 'pointerdown', (event) => {
       if (control.frozen) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
@@ -19544,6 +19556,12 @@ export class WaterflowInstance {
 
       pointer.activeId = event.pointerId;
       pointer.lastHover = null;
+      let activeSet = this._pointerActive.get(event.pointerId);
+      if (!activeSet) {
+        activeSet = new Set();
+        this._pointerActive.set(event.pointerId, activeSet);
+      }
+      activeSet.add(control);
       const loc = this._localUV(poolEl, event.clientX, event.clientY, true);
       pointer.lastActive = loc ? { u: loc.u, v: loc.v } : null;
 
@@ -19554,122 +19572,11 @@ export class WaterflowInstance {
       }
     });
 
-    this._on(
-      window,
-      'pointermove',
-      (event) => {
-        if (control.frozen) return;
-        if (pointer.activeId === event.pointerId) {
-          const loc = this._localUV(poolEl, event.clientX, event.clientY, true);
-          if (loc) {
-            const last = pointer.lastActive;
-            if (
-              last &&
-              (Math.abs(loc.u - last.u) > 0.0012 || Math.abs(loc.v - last.v) > 0.0012) &&
-              this.state.mode === 'webgl'
-            ) {
-              pool.sim.wakeSegment(last.u, last.v, loc.u, loc.v, {
-                poolW: loc.rect.width,
-                poolH: loc.rect.height,
-                amp: -0.17,
-                sigmaPx: 9.5,
-                ring: 0.07,
-                ringRadiusPx: 15,
-              });
-              this.state.needsRender = true;
-              this._ensureLoop();
-            }
-            pointer.lastActive = { u: loc.u, v: loc.v };
-          }
-          return;
-        }
-
-        // Mouse hover (no button pressed): leave a wake as the pointer crosses.
-        if (event.pointerType === 'mouse' && event.buttons === 0) {
-          const loc = this._localUV(poolEl, event.clientX, event.clientY, false);
-          if (!loc) {
-            pointer.lastHover = null;
-            if (hoverable && control.hoverTarget !== 0) {
-              control.hoverTarget = 0;
-              if (this.state.mode === 'webgl') this._ensureLoop();
-            }
-            return;
-          }
-          const isButton = control.kind === 'button';
-          if (hoverable) {
-            // Every hoverable pool carries the same water lens: it follows
-            // the pointer while the pointer rests on the component.
-            control.hoverTarget = 1;
-            control.hoverU = loc.u;
-            control.hoverV = loc.v;
-            pool.hoverU = loc.u;
-            pool.hoverV = loc.v;
-            if (this.state.mode === 'webgl') {
-              this.state.needsRender = true;
-              this._ensureLoop();
-            }
-          }
-          const last = pointer.lastHover;
-          if (!last) {
-            pointer.lastHover = { u: loc.u, v: loc.v };
-            return;
-          }
-          const dx = (loc.u - last.u) * loc.rect.width;
-          const dy = (loc.v - last.v) * loc.rect.height;
-          if (Math.hypot(dx, dy) < 2.5) return;
-
-          if (this.state.mode === 'webgl') {
-            const wakeWeight = wfHoverWakeWeight(control.kind, loc.rect.width, loc.rect.height);
-            pool.sim.wakeSegment(
-              last.u,
-              last.v,
-              loc.u,
-              loc.v,
-              isButton
-                ? {
-                    poolW: loc.rect.width,
-                    poolH: loc.rect.height,
-                    amp: -0.2,
-                    sigmaPx: 10.5,
-                    ring: 0.14,
-                    ringRadiusPx: 18,
-                  }
-                : {
-                    poolW: loc.rect.width,
-                    poolH: loc.rect.height,
-                    amp: -0.105 * wakeWeight,
-                    sigmaPx: 9,
-                    ring: 0.06 * wakeWeight,
-                    ringRadiusPx: 14,
-                  }
-            );
-            this.state.needsRender = true;
-            this._ensureLoop();
-          }
-          if (control.kind === 'slider') {
-            const sl = control.slider;
-            sl.dir = loc.u >= last.u ? 1 : -1;
-            sl.current = wfClamp(sl.current + 0.055, 0, 1);
-            pool.current = sl.current;
-          }
-          pointer.lastHover = { u: loc.u, v: loc.v };
-        }
-      },
-      { passive: true }
-    );
-
-    const endPointer = (event) => {
-      if (pointer.activeId === event.pointerId) {
-        pointer.activeId = null;
-        pointer.lastActive = null;
-      }
-    };
-    this._on(window, 'pointerup', endPointer, { passive: true });
-    this._on(window, 'pointercancel', endPointer, { passive: true });
     if (hoverable) {
       this._on(poolEl, 'pointerenter', (event) => {
         if (control.frozen) return;
         if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
+        this._pointerHover.add(control);
         const loc = this._localUV(poolEl, event.clientX, event.clientY, true);
         control.hoverTarget = 1;
         if (loc) {
@@ -19716,11 +19623,166 @@ export class WaterflowInstance {
     this._on(poolEl, 'pointerleave', () => {
       if (control.frozen) return;
       if (pointer.activeId === null) pointer.lastHover = null;
+      this._pointerHover.delete(control);
       if (hoverable && control.hoverTarget !== 0) {
         control.hoverTarget = 0;
         if (this.state.mode === 'webgl') this._ensureLoop();
       }
     });
+  }
+
+  _hoverControlAt(event) {
+    const target = event.target;
+    let poolEl = target && target.closest ? target.closest('.wf-pool') : null;
+    if (!poolEl) {
+      const hit = document.elementFromPoint(event.clientX, event.clientY);
+      poolEl = hit && hit.closest ? hit.closest('.wf-pool') : null;
+    }
+    if (!poolEl) return null;
+    for (const control of this.controls) {
+      if (control.poolEl === poolEl) return control;
+    }
+    return null;
+  }
+
+  _handlePointerEnd(event) {
+    const activeSet = this._pointerActive.get(event.pointerId);
+    if (!activeSet) return;
+    for (const control of activeSet) {
+      const pointer = control.pointer;
+      if (pointer.activeId === event.pointerId) {
+        pointer.activeId = null;
+        pointer.lastActive = null;
+      }
+    }
+    this._pointerActive.delete(event.pointerId);
+  }
+
+  _handlePointerMove(event) {
+    const pointerId = event.pointerId;
+    const activeSet = this._pointerActive.get(pointerId);
+    if (activeSet) {
+      for (const control of activeSet) {
+        if (control.frozen) continue;
+        const pointer = control.pointer;
+        if (pointer.activeId !== pointerId) continue;
+        const pool = control.pool;
+        const poolEl = control.poolEl;
+        const loc = this._localUV(poolEl, event.clientX, event.clientY, true);
+        if (loc) {
+          const last = pointer.lastActive;
+          if (
+            last &&
+            (Math.abs(loc.u - last.u) > 0.0012 || Math.abs(loc.v - last.v) > 0.0012) &&
+            this.state.mode === 'webgl'
+          ) {
+            pool.sim.wakeSegment(last.u, last.v, loc.u, loc.v, {
+              poolW: loc.rect.width,
+              poolH: loc.rect.height,
+              amp: -0.17,
+              sigmaPx: 9.5,
+              ring: 0.07,
+              ringRadiusPx: 15,
+            });
+            this.state.needsRender = true;
+            this._ensureLoop();
+          }
+          pointer.lastActive = { u: loc.u, v: loc.v };
+        }
+      }
+    }
+
+    // Mouse hover (no button pressed): leave a wake as the pointer crosses.
+    if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
+    const hovered = this._hoverControlAt(event);
+    for (const control of Array.from(this._pointerHover)) {
+      if (control === hovered) continue;
+      if (control.frozen) continue;
+      if (control.pointer.activeId === pointerId) continue;
+      control.pointer.lastHover = null;
+      const hoverable = wfHoverable(control.kind);
+      if (hoverable && control.hoverTarget !== 0) {
+        control.hoverTarget = 0;
+        if (this.state.mode === 'webgl') this._ensureLoop();
+      }
+      this._pointerHover.delete(control);
+    }
+    if (!hovered || hovered.frozen) return;
+    if (hovered.pointer.activeId === pointerId) return;
+    const control = hovered;
+    const pointer = control.pointer;
+    const pool = control.pool;
+    const poolEl = control.poolEl;
+    const hoverable = wfHoverable(control.kind);
+    const loc = this._localUV(poolEl, event.clientX, event.clientY, false);
+    if (!loc) {
+      pointer.lastHover = null;
+      if (hoverable && control.hoverTarget !== 0) {
+        control.hoverTarget = 0;
+        if (this.state.mode === 'webgl') this._ensureLoop();
+      }
+      this._pointerHover.delete(control);
+      return;
+    }
+    this._pointerHover.add(control);
+    const isButton = control.kind === 'button';
+    if (hoverable) {
+      // Every hoverable pool carries the same water lens: it follows
+      // the pointer while the pointer rests on the component.
+      control.hoverTarget = 1;
+      control.hoverU = loc.u;
+      control.hoverV = loc.v;
+      pool.hoverU = loc.u;
+      pool.hoverV = loc.v;
+      if (this.state.mode === 'webgl') {
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+    }
+    const last = pointer.lastHover;
+    if (!last) {
+      pointer.lastHover = { u: loc.u, v: loc.v };
+      return;
+    }
+    const dx = (loc.u - last.u) * loc.rect.width;
+    const dy = (loc.v - last.v) * loc.rect.height;
+    if (Math.hypot(dx, dy) < 2.5) return;
+
+    if (this.state.mode === 'webgl') {
+      const wakeWeight = wfHoverWakeWeight(control.kind, loc.rect.width, loc.rect.height);
+      pool.sim.wakeSegment(
+        last.u,
+        last.v,
+        loc.u,
+        loc.v,
+        isButton
+          ? {
+              poolW: loc.rect.width,
+              poolH: loc.rect.height,
+              amp: -0.2,
+              sigmaPx: 10.5,
+              ring: 0.14,
+              ringRadiusPx: 18,
+            }
+          : {
+              poolW: loc.rect.width,
+              poolH: loc.rect.height,
+              amp: -0.105 * wakeWeight,
+              sigmaPx: 9,
+              ring: 0.06 * wakeWeight,
+              ringRadiusPx: 14,
+            }
+      );
+      this.state.needsRender = true;
+      this._ensureLoop();
+    }
+    if (control.kind === 'slider') {
+      const sl = control.slider;
+      sl.dir = loc.u >= last.u ? 1 : -1;
+      sl.current = wfClamp(sl.current + 0.055, 0, 1);
+      pool.current = sl.current;
+    }
+    pointer.lastHover = { u: loc.u, v: loc.v };
   }
 
   /**

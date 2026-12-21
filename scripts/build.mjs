@@ -192,8 +192,8 @@ async function main() {
   const globalJs = globalBundle(built);
   const css = readCopySource('waterflow.css');
   const dts = readCopySource('waterflow.d.ts');
-  const minJs = minifyJs(js, { banner: MIN_BANNER });
-  const minGlobalJs = minifyJs(globalJs, { banner: MIN_GLOBAL_BANNER });
+  const minJs = minifyJs(js, { banner: MIN_BANNER, module: true });
+  const minGlobalJs = minifyJs(globalJs, { banner: MIN_GLOBAL_BANNER, module: false });
   const minCss = minifyCss(css, { banner: MIN_CSS_BANNER });
 
   const outputs = [

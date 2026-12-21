@@ -115,6 +115,7 @@ uniform vec3 uBase;         // theme base colour (progress fill gradient)
 uniform vec3 uMid;          // theme mid colour (progress fill gradient front)
 uniform vec3 uHi;           // caustic / ribbon / waterline / rim highlight colour
 uniform vec3 uHover;        // xy: pointer in pool uv (0..1), z: hover 0..1 (every hoverable pool)
+uniform float uWave;        // 1 while the height field is active, 0 when it is at rest (all zeros)
 
 ${COMMON}
 
@@ -208,15 +209,17 @@ void main() {
   // short side clamped to 28-56 px so a 56 px control gets a button-sized lens
   // and tall lists/tables keep the same scale instead of ballooning.
   float hoverAmt = clamp(uHover.z, 0.0, 1.0);
-  vec2 hoverPx = vRel - (uHover.xy - 0.5) * uPoolSize;
-  float hoverUnit = (uKind == 0) ? uPoolSize.y : clamp(min(uPoolSize.x, uPoolSize.y), 28.0, 56.0);
-  vec2 hoverD = hoverPx / hoverUnit;
-  float hoverR = length(hoverD);
+  vec2 hoverD = vec2(0.0);
+  float hoverR = 0.0;
 
   // --- wave field + shallow resting lens --------------------------------
-  float h;
-  vec2 gw;
-  sampleWave(luv, h, gw);
+  // A rested pool's height field is exactly zero, so skip the height texture
+  // sampling entirely; at rest the optical profile is lens + dome + meniscus.
+  float h = 0.0;
+  vec2 gw = vec2(0.0);
+  if (uWave > 0.5) {
+    sampleWave(luv, h, gw);
+  }
   vec2 gradWave = gw * 15.5;                 // css px / css px
 
   // Resting lens: a shallow dome (so the rim bends content across the whole
@@ -230,7 +233,13 @@ void main() {
   vec2 gradDome = vec2(-0.38 * vRel.x / halfP.x, -0.16 * vRel.y / halfP.y);
   vec2 slope = gradWave + gradDome + gradMeniscus;
   // A local dome rises under the hovering pointer so the page behind bulges.
-  slope += -hoverD * (1.5 * hoverAmt * exp(-hoverR * hoverR * 3.0));
+  if (hoverAmt > 0.0) {
+    vec2 hoverPx = vRel - (uHover.xy - 0.5) * uPoolSize;
+    float hoverUnit = (uKind == 0) ? uPoolSize.y : clamp(min(uPoolSize.x, uPoolSize.y), 28.0, 56.0);
+    hoverD = hoverPx / hoverUnit;
+    hoverR = length(hoverD);
+    slope += -hoverD * (1.5 * hoverAmt * exp(-hoverR * hoverR * 3.0));
+  }
 
   float offLen = length(slope * 26.0);
   vec2 offPx = -slope * 26.0;
@@ -1291,3 +1300,68 @@ void main() {
   outColor = vec4(col * alpha, alpha);
 }
 `;
+
+// Per-kind pool fragment sources.  POOL_FRAG carries one `if (uKind == N)`
+// accent block per kind; a draw only ever takes one of them, yet the dead
+// branches bloat the compiled shader enough to dominate a full-pool redraw.
+// Splitting the blocks out lets each kind compile a small program that is
+// pixel-identical to the shared one (the blocks are independent additions to
+// `col`).  Falls back to the unsplit source if the marker comments are absent.
+const WF_POOL_KIND_SPLIT = (() => {
+  const src = POOL_FRAG;
+  const regionStart = src.indexOf('  // --- slider channel');
+  const regionEnd = src.indexOf('  // --- hover lens', regionStart);
+  if (regionStart < 0 || regionEnd < 0) return null;
+  const blocks = [];
+  const re = /^  if \(uKind == (\d+)\) \{/gm;
+  re.lastIndex = regionStart;
+  let m;
+  while ((m = re.exec(src)) && m.index < regionEnd) {
+    let depth = 0;
+    let i = m.index + m[0].length - 1;
+    let end = -1;
+    while (i < regionEnd) {
+      const ch = src[i];
+      if (ch === '/' && src[i + 1] === '/') {
+        const nl = src.indexOf('\n', i);
+        if (nl < 0 || nl >= regionEnd) break;
+        i = nl + 1;
+        continue;
+      }
+      if (ch === '{') depth += 1;
+      else if (ch === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          end = i + 1;
+          break;
+        }
+      }
+      i += 1;
+    }
+    if (end < 0) return null;
+    blocks.push({ kind: Number(m[1]), start: m.index, end });
+    re.lastIndex = end;
+  }
+  if (!blocks.length) return null;
+  return { src, regionStart, regionEnd, blocks };
+})();
+
+const WF_POOL_KIND_CACHE = new Map();
+
+export function poolFragForKind(kind) {
+  const split = WF_POOL_KIND_SPLIT;
+  if (!split) return POOL_FRAG;
+  const key = Number(kind) || 0;
+  const cached = WF_POOL_KIND_CACHE.get(key);
+  if (cached) return cached;
+  let out = split.src.slice(0, split.regionStart);
+  let pos = split.regionStart;
+  for (const block of split.blocks) {
+    out += split.src.slice(pos, block.start);
+    if (block.kind === key) out += split.src.slice(block.start, block.end);
+    pos = block.end;
+  }
+  out += split.src.slice(pos);
+  WF_POOL_KIND_CACHE.set(key, out);
+  return out;
+}

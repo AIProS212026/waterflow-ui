@@ -1,32 +1,56 @@
 /**
- * Zero-dependency, conservative minifiers for the generated dist/ builds.
+ * Build-time minifiers for dist/ and the built site assets.
  *
- * JS: strips comments, collapses indentation/runs of spaces and blank lines,
- * keeping statement line breaks (so automatic semicolon insertion and
- * `return`/`throw` line semantics are untouched) and copying strings, template
- * literals and regex literals byte-for-byte.  A single space is kept only
- * where two tokens would otherwise merge (`return` + identifier, `1` + `.`,
- * `+` + `+`, `/` + `/`, …).
+ * JS: uses the vendored Terser 5.51.4 single-file bundle (scripts/vendor/
+ * terser.min.js, BSD-2-Clause — see terser.LICENSE) loaded in a Node vm
+ * sandbox, so the build still has zero npm dependencies.  Terser
+ * compresses and mangles both the ESM and UMD outputs; the build script
+ * syntax-checks and imports every minified bundle afterwards.
  *
- * CSS: strips comments (a space is kept when a comment separated two word
- * characters), collapses whitespace/newlines and drops it around `{ } ; ,`
- * and the optional `;` before `}`.  Strings, `url(…)` tokens, `calc()`
- * expressions (`+`/`-` spacing) and pseudo-class spacing are left untouched.
+ * CSS: a dependency-free, syntax-aware minifier.  It strips comments,
+ * collapses whitespace, drops whitespace around `{ } ; , ( )`, removes the
+ * optional `;` before `}`, drops spaces around declaration colons and
+ * selector combinators, strips leading zeros on decimals (`0.5` → `.5`),
+ * shortens `#rrggbb` to `#rgb` when possible, and trims the space before
+ * `!important`.  Custom property (`--*`) values, strings, `url(...)` tokens
+ * and `calc()` spacing are left untouched; a comment between two word
+ * characters keeps a separating space.
  */
 
-const REGEX_KEYWORDS = new Set([
-  'return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw',
-  'case', 'do', 'else', 'yield', 'await',
-]);
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
-const PUNCT = [
-  '>>>=', '===', '!==', '>>>', '<<=', '>>=', '**=', '&&=', '||=', '??=',
-  '...', '=>', '==', '!=', '<=', '>=', '++', '--', '&&', '||', '??', '?.',
-  '**', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<', '>>',
-];
+const HERE = dirname(fileURLToPath(import.meta.url));
+let terserSandbox = null;
 
-function isDigit(ch) {
-  return ch >= '0' && ch <= '9';
+function loadTerser() {
+  if (terserSandbox) return terserSandbox;
+  const bundle = readFileSync(join(HERE, 'vendor', 'terser.min.js'), 'utf8');
+  const sandbox = {};
+  vm.runInNewContext(bundle, sandbox, { filename: 'scripts/vendor/terser.min.js' });
+  if (!sandbox.Terser || typeof sandbox.Terser.minify_sync !== 'function') {
+    throw new Error('vendored terser bundle did not expose minify_sync');
+  }
+  terserSandbox = sandbox.Terser;
+  return terserSandbox;
+}
+
+export function minifyJs(source, { banner = '', module = true } = {}) {
+  const Terser = loadTerser();
+  const result = Terser.minify_sync(source, {
+    module,
+    compress: true,
+    mangle: true,
+  });
+  if (result.error) throw result.error;
+  const code = result.code.trim();
+  return `${banner ? `${banner}\n` : ''}${code}\n`;
+}
+
+function isSpace(ch) {
+  return ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n' || ch === '\f' || ch === '\v' || ch === '\u00a0' || ch === '\ufeff';
 }
 
 function isWordChar(ch) {
@@ -42,246 +66,7 @@ function isWordChar(ch) {
   );
 }
 
-function isSpace(ch) {
-  return ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n' || ch === '\f' || ch === '\v' || ch === '\u00a0' || ch === '\ufeff';
-}
-
-function allowsRegex(last) {
-  if (!last) return true;
-  if (last.type === 'word') return REGEX_KEYWORDS.has(last.text);
-  if (last.type === 'number' || last.type === 'string' || last.type === 'template' || last.type === 'regex') return false;
-  if (last.type === 'punct') {
-    if (last.text === ')' || last.text === ']' || last.text === '}' || last.text === '++' || last.text === '--') {
-      return false;
-    }
-    return true;
-  }
-  return true;
-}
-
-/** Return the index just past the closing backtick of the template starting at `start`. */
-function readTemplate(src, start) {
-  const n = src.length;
-  let i = start + 1;
-  while (i < n) {
-    const c = src[i];
-    if (c === '\\') {
-      i += 2;
-      continue;
-    }
-    if (c === '`') return i + 1;
-    if (c === '$' && src[i + 1] === '{') {
-      i += 2;
-      let depth = 1;
-      while (i < n && depth > 0) {
-        const d = src[i];
-        if (d === '{') {
-          depth += 1;
-          i += 1;
-        } else if (d === '}') {
-          depth -= 1;
-          i += 1;
-        } else if (d === "'" || d === '"') {
-          i += 1;
-          while (i < n) {
-            if (src[i] === '\\') i += 2;
-            else if (src[i] === d) {
-              i += 1;
-              break;
-            } else i += 1;
-          }
-        } else if (d === '`') {
-          i = readTemplate(src, i);
-        } else if (d === '/' && src[i + 1] === '/') {
-          i += 2;
-          while (i < n && src[i] !== '\n' && src[i] !== '\r') i += 1;
-        } else if (d === '/' && src[i + 1] === '*') {
-          i += 2;
-          while (i < n && !(src[i] === '*' && src[i + 1] === '/')) i += 1;
-          i = Math.min(n, i + 2);
-        } else {
-          i += 1;
-        }
-      }
-      continue;
-    }
-    i += 1;
-  }
-  return n;
-}
-
-export function minifyJs(source, { banner = '' } = {}) {
-  const n = source.length;
-  let i = 0;
-  let out = '';
-  let pendingSpace = false;
-  let last = null;
-  let lastChar = '';
-
-  const needsSpace = (nextText) => {
-    if (!last) return false;
-    const prev = last.text[last.text.length - 1];
-    const next = nextText[0];
-    if ((isWordChar(prev) && (isWordChar(next) || next === '\\')) || (isWordChar(prev) && isWordChar(next))) return true;
-    if (last.type === 'number' && next === '.') return true;
-    if (last.type === 'regex' && isWordChar(next)) return true;
-    if (REGEX_KEYWORDS.has(last.text) && next === '/') return true;
-    if ((prev === '+' && next === '+') || (prev === '-' && next === '-')) return true;
-    if (prev === '/' && (next === '/' || next === '*')) return true;
-    if (prev === '<' && next === '!') return true;
-    return false;
-  };
-
-  const emit = (text, type) => {
-    if (!text) return;
-    if (pendingSpace && lastChar !== '\n' && lastChar !== '' && needsSpace(text)) out += ' ';
-    pendingSpace = false;
-    out += text;
-    lastChar = text[text.length - 1];
-    last = { type, text };
-  };
-
-  const emitNewline = () => {
-    pendingSpace = false;
-    if (out.length && out[out.length - 1] !== '\n') {
-      out += '\n';
-      lastChar = '\n';
-    }
-  };
-
-  while (i < n) {
-    const ch = source[i];
-
-    if (isSpace(ch)) {
-      let hasNl = false;
-      while (i < n && isSpace(source[i])) {
-        if (source[i] === '\n' || source[i] === '\r') hasNl = true;
-        i += 1;
-      }
-      if (hasNl) emitNewline();
-      else pendingSpace = true;
-      continue;
-    }
-
-    if (ch === '/' && source[i + 1] === '/') {
-      i += 2;
-      while (i < n && source[i] !== '\n' && source[i] !== '\r') i += 1;
-      continue;
-    }
-    if (ch === '/' && source[i + 1] === '*') {
-      i += 2;
-      let hasNl = false;
-      while (i < n && !(source[i] === '*' && source[i + 1] === '/')) {
-        if (source[i] === '\n' || source[i] === '\r') hasNl = true;
-        i += 1;
-      }
-      i = Math.min(n, i + 2);
-      if (hasNl) emitNewline();
-      else pendingSpace = true;
-      continue;
-    }
-
-    if (ch === "'" || ch === '"') {
-      let j = i + 1;
-      while (j < n) {
-        if (source[j] === '\\') j += 2;
-        else if (source[j] === ch) {
-          j += 1;
-          break;
-        } else j += 1;
-      }
-      emit(source.slice(i, j), 'string');
-      i = j;
-      continue;
-    }
-
-    if (ch === '`') {
-      const j = readTemplate(source, i);
-      emit(source.slice(i, j), 'template');
-      i = j;
-      continue;
-    }
-
-    if (ch === '/' && allowsRegex(last)) {
-      let j = i + 1;
-      let inClass = false;
-      let closed = false;
-      while (j < n) {
-        const c = source[j];
-        if (c === '\\') {
-          j += 2;
-          continue;
-        }
-        if (c === '[') inClass = true;
-        else if (c === ']') inClass = false;
-        else if (c === '/' && !inClass) {
-          j += 1;
-          closed = true;
-          break;
-        } else if (c === '\n' || c === '\r') break;
-        j += 1;
-      }
-      if (closed) {
-        while (j < n && isWordChar(source[j])) j += 1;
-        emit(source.slice(i, j), 'regex');
-        i = j;
-        continue;
-      }
-    }
-
-    if (isDigit(ch) || (ch === '.' && isDigit(source[i + 1]))) {
-      let j = i;
-      if (ch === '0' && 'xXbBoO'.includes(source[i + 1] || '')) {
-        j = i + 2;
-        while (j < n && /[0-9a-fA-F_]/.test(source[j])) j += 1;
-      } else {
-        while (j < n && (isDigit(source[j]) || source[j] === '_')) j += 1;
-        if (source[j] === '.') {
-          j += 1;
-          while (j < n && (isDigit(source[j]) || source[j] === '_')) j += 1;
-        }
-        if (source[j] === 'e' || source[j] === 'E') {
-          let k = j + 1;
-          if (source[k] === '+' || source[k] === '-') k += 1;
-          if (isDigit(source[k])) {
-            j = k;
-            while (j < n && isDigit(source[j])) j += 1;
-          }
-        }
-        if (source[j] === 'n') j += 1;
-      }
-      emit(source.slice(i, j), 'number');
-      i = j;
-      continue;
-    }
-
-    if (isWordChar(ch)) {
-      let j = i + 1;
-      while (j < n && isWordChar(source[j])) j += 1;
-      emit(source.slice(i, j), 'word');
-      i = j;
-      continue;
-    }
-
-    let matched = null;
-    for (const p of PUNCT) {
-      if (source.startsWith(p, i)) {
-        matched = p;
-        break;
-      }
-    }
-    if (matched) {
-      emit(matched, 'punct');
-      i += matched.length;
-    } else {
-      emit(ch, 'punct');
-      i += 1;
-    }
-  }
-
-  const body = out.replace(/^\n+/, '').replace(/\n+$/, '');
-  return `${banner ? `${banner}\n` : ''}${body}\n`;
-}
+const GROUP_AT_RULE = /^@(?:media|supports|keyframes|layer|container|document|scope)\b/i;
 
 export function minifyCss(source, { banner = '' } = {}) {
   const n = source.length;
@@ -289,24 +74,55 @@ export function minifyCss(source, { banner = '' } = {}) {
   let out = '';
   let pendingSpace = false;
   let lastChar = '';
+  // Block context stack: 'group' blocks hold rules/selectors (@media, @keyframes…),
+  // 'decl' blocks hold declarations (a style rule, keyframe step, @font-face…).
+  const stack = [];
+  let prelude = '';
+  let declProp = '';
+  let inDeclValue = false;
+  let colonKeepsSpace = false;
+  let parenDepth = 0;
 
-  const dropsBefore = (c) => c === '{' || c === '}' || c === ';' || c === ',';
-  const dropsAfter = (c) => c === '{' || c === '}' || c === ';' || c === ',';
+  const context = () => (stack.length ? stack[stack.length - 1] : 'top');
 
-  const emit = (text) => {
+  const transformDeclValue = (text) => {
+    let t = text.replace(/(^|[^\w.#])0\.(\d)/g, '$1.$2');
+    t = t.replace(/(#[0-9a-fA-F]{6})(?![0-9a-fA-F])/g, (hex) =>
+      hex[1] === hex[2] && hex[3] === hex[4] && hex[5] === hex[6]
+        ? `#${hex[1]}${hex[3]}${hex[5]}`
+        : hex
+    );
+    return t;
+  };
+
+  const emit = (text, kind = 'sym') => {
     if (!text) return;
-    if (
-      pendingSpace &&
-      lastChar &&
-      !dropsAfter(lastChar) &&
-      !dropsBefore(text[0]) &&
-      lastChar !== '\n'
-    ) {
-      out += ' ';
+    const ctx = context();
+    const first = text[0];
+    let keepSpace = pendingSpace && lastChar && lastChar !== '\n';
+    if (keepSpace) {
+      if (lastChar === ':' && colonKeepsSpace) keepSpace = true;
+      else if (lastChar === ':' && ctx === 'decl' && !colonKeepsSpace) keepSpace = false;
+      else if (first === ':' && ctx === 'decl' && !inDeclValue) keepSpace = false;
+      else if (first === ':' && ctx === 'decl' && inDeclValue) keepSpace = true;
+      else if ('{ };,)'.includes(first)) keepSpace = false;
+      else if ('{};,('.includes(lastChar)) keepSpace = false;
+      else if (ctx !== 'decl' && parenDepth === 0 && '>+~'.includes(first)) keepSpace = false;
+      else if (ctx !== 'decl' && parenDepth === 0 && '>+~'.includes(lastChar)) keepSpace = false;
+      else if (first === '!' && ctx === 'decl' && inDeclValue) keepSpace = false;
     }
     pendingSpace = false;
-    out += text;
-    lastChar = text[text.length - 1];
+    let body = text;
+    if (kind === 'text' && ctx === 'decl' && inDeclValue && !colonKeepsSpace) {
+      body = transformDeclValue(body);
+    }
+    if (keepSpace) out += ' ';
+    out += body;
+    lastChar = body[body.length - 1];
+    if (kind !== 'sym') {
+      if (ctx !== 'decl') prelude += body;
+      else if (!inDeclValue && kind === 'text') declProp += body;
+    }
   };
 
   while (i < n) {
@@ -336,7 +152,7 @@ export function minifyCss(source, { banner = '' } = {}) {
           break;
         } else j += 1;
       }
-      emit(source.slice(i, j));
+      emit(source.slice(i, j), 'raw');
       i = j;
       continue;
     }
@@ -348,7 +164,13 @@ export function minifyCss(source, { banner = '' } = {}) {
         i = k;
         continue;
       }
+      if (context() === 'decl') {
+        declProp = '';
+        inDeclValue = false;
+        colonKeepsSpace = false;
+      }
       emit(';');
+      if (context() !== 'decl') prelude = '';
       i += 1;
       continue;
     }
@@ -376,13 +198,66 @@ export function minifyCss(source, { banner = '' } = {}) {
         }
         if (source[k] === ')') k += 1;
       }
-      emit(source.slice(i, k));
+      emit(source.slice(i, k), 'raw');
       i = k;
       continue;
     }
 
-    if (ch === '{' || ch === '}' || ch === ',' || ch === ')' || ch === '(') {
+    if (ch === '{') {
+      const pre = prelude.trim();
+      stack.push(GROUP_AT_RULE.test(pre) ? 'group' : 'decl');
+      declProp = '';
+      inDeclValue = false;
+      colonKeepsSpace = false;
+      parenDepth = 0;
+      emit('{');
+      prelude = '';
+      i += 1;
+      continue;
+    }
+
+    if (ch === '}') {
+      if (stack.length) stack.pop();
+      declProp = '';
+      inDeclValue = false;
+      colonKeepsSpace = false;
+      parenDepth = 0;
+      emit('}');
+      prelude = '';
+      i += 1;
+      continue;
+    }
+
+    if (ch === '(') {
+      parenDepth += 1;
+      emit('(');
+      i += 1;
+      continue;
+    }
+    if (ch === ')') {
+      parenDepth = Math.max(0, parenDepth - 1);
+      emit(')');
+      i += 1;
+      continue;
+    }
+    if (ch === ',' || ch === '>' || ch === '+' || ch === '~') {
       emit(ch);
+      i += 1;
+      continue;
+    }
+
+    if (ch === ':') {
+      const ctx = context();
+      if (ctx === 'decl' && !inDeclValue && parenDepth === 0) {
+        // Declaration colon: `--custom` values keep their leading space.
+        pendingSpace = false;
+        colonKeepsSpace = declProp.trim().startsWith('--');
+        emit(':');
+        declProp = '';
+        inDeclValue = true;
+      } else {
+        emit(':');
+      }
       i += 1;
       continue;
     }
@@ -391,10 +266,10 @@ export function minifyCss(source, { banner = '' } = {}) {
     let j = i + 1;
     while (j < n) {
       const c = source[j];
-      if (isSpace(c) || c === '/' || c === "'" || c === '"' || c === '{' || c === '}' || c === ';' || c === ',' || c === '(' || c === ')') break;
+      if (isSpace(c) || c === '/' || c === "'" || c === '"' || c === '{' || c === '}' || c === ';' || c === ',' || c === '(' || c === ')' || c === ':') break;
       j += 1;
     }
-    emit(source.slice(i, j));
+    emit(source.slice(i, j), 'text');
     i = j;
   }
 

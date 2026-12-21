@@ -4870,11 +4870,20 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
             pass
         scrolled = page.evaluate("() => __drift.el().scrollTop")
         rec.check(g, pre + "ArrowDown scrolls natively and clears data-water-at-top", scrolled > 0 and page.evaluate("() => __drift.el().getAttribute('data-water-at-top')") is None, scrolled, "> 0")
+        page.evaluate("() => { window.__saEnd = 0; __drift.el().addEventListener('scrollend', () => { window.__saEnd += 1; }, { once: true }); return true; }")
         page.keyboard.press("End")
         page.wait_for_function("() => __drift.ctrl().atBottom === true", timeout=2500)
         rec.eq(g, pre + "End jumps to the bottom and marks data-water-at-bottom",
                page.evaluate("() => [__drift.el().getAttribute('data-water-at-bottom'), __drift.ctrl().atBottom]"),
                ["true", True])
+        # Let the browser's native End scroll animation finish (scrollend) before
+        # sending Home: the rAF-updated atBottom flag can flip one frame before
+        # the animation ends, and a Home pressed during that tail is ignored in
+        # Chromium. Browsers without scrollend settle within the fallback wait.
+        try:
+            page.wait_for_function("() => window.__saEnd > 0", timeout=600)
+        except Exception:
+            pass
         page.keyboard.press("Home")
         page.wait_for_function("() => __drift.ctrl().atTop === true", timeout=2500)
         rec.eq(g, pre + "Home returns to the top and restores data-water-at-top",
