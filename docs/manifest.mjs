@@ -431,6 +431,30 @@ export const COMPONENTS = [
     name: 'Stream list',
     summary: 'An interactive list over one pool with a flowing ribbon along its edge — the same roving rows, selection and trailing meta as the plain list.',
   },
+  {
+    slug: 'puddle-dialog',
+    num: '70',
+    name: 'Puddle dialog',
+    summary: 'A modal dialog trigger whose themed panel opens over a spreading puddle backdrop, with Escape, focus trap and return focus.',
+  },
+  {
+    slug: 'frozen-state',
+    num: '71',
+    name: 'Frozen (disabled) state',
+    summary: 'A button locked in an ice pool at 18% fill — input is stopped in the capture phase, aria-disabled is set, and thawing restores it to a live 62% button.',
+  },
+  {
+    slug: 'rain-layer',
+    num: '72',
+    name: 'Rain layer',
+    summary: 'A display-only decorative rain sheet of falling drops over a 50% pool that falls only while on screen and can be paused for reduced motion.',
+  },
+  {
+    slug: 'tide-chart',
+    num: '73',
+    name: 'Tide chart',
+    summary: 'An accessible SVG tide curve inside a water figure — the peak and trough count comes from the polyline itself, with a readable high/low caption.',
+  },
 ];
 
 /** The launch screen — page 74, documented beside the components. */
@@ -508,6 +532,10 @@ const KIND_SLUGS = {
   driptooltip: 'drip-tooltip',
   fountainmenu: 'fountain-menu',
   streamlist: 'stream-list',
+  puddledialog: 'puddle-dialog',
+  frozen: 'frozen-state',
+  rain: 'rain-layer',
+  tidechart: 'tide-chart',
 };
 export const slugOfKind = (kind) => KIND_SLUGS[kind] || kind;
 export const componentHref = (slug) => `/docs/${slug}/`;

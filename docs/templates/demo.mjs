@@ -87,6 +87,10 @@ import bubbleLoaderMod from '../pages/bubble-loader.mjs';
 import dripTooltipMod from '../pages/drip-tooltip.mjs';
 import fountainMenuMod from '../pages/fountain-menu.mjs';
 import streamListMod from '../pages/stream-list.mjs';
+import puddleDialogMod from '../pages/puddle-dialog.mjs';
+import frozenStateMod from '../pages/frozen-state.mjs';
+import rainLayerMod from '../pages/rain-layer.mjs';
+import tideChartMod from '../pages/tide-chart.mjs';
 
 const MODULES = {
   button: buttonMod,
@@ -158,6 +162,10 @@ const MODULES = {
   'drip-tooltip': dripTooltipMod,
   'fountain-menu': fountainMenuMod,
   'stream-list': streamListMod,
+  'puddle-dialog': puddleDialogMod,
+  'frozen-state': frozenStateMod,
+  'rain-layer': rainLayerMod,
+  'tide-chart': tideChartMod,
 };
 
 const CSS_KINDS = {
@@ -192,6 +200,10 @@ const CSS_KINDS = {
   'drip-tooltip': 'driptooltip',
   'fountain-menu': 'fountainmenu',
   'stream-list': 'streamlist',
+  'puddle-dialog': 'puddledialog',
+  'frozen-state': 'frozen',
+  'rain-layer': 'rain',
+  'tide-chart': 'tidechart',
 };
 const cssKind = (slug) => CSS_KINDS[slug] || slug;
 
@@ -331,6 +343,14 @@ const INTROS = {
     'A menu trigger whose portalled water panel opens with three fountain jets on its rim — the same keyboard menu engine in fountain dress.',
   'stream-list':
     'An interactive list with a flowing ribbon along its pool edge. A lens tracks the hovered row, arrows move focus and selecting a row marks it.',
+  'puddle-dialog':
+    'A trigger that opens a native modal dialog as a lobed water panel over a spreading puddle backdrop — Escape, backdrop and close button all dismiss it.',
+  'frozen-state':
+    'A button locked in an ice pool at 18% fill. Clicks and keys are stopped in the capture phase and aria-disabled is set — thaw it to a live 62% button.',
+  'rain-layer':
+    'A decorative sheet of rain falling over a 50% pool. The drops pause when the pool scrolls out of view and stop entirely under reduced motion.',
+  'tide-chart':
+    'An SVG tide curve inside a water figure. The library counts crests and troughs from the polyline itself and the caption repeats the readings.',
 };
 
 /** Full-width bands 03–38, in document order (one control each). */
@@ -402,6 +422,10 @@ const POOLS = [
   { slug: 'drip-tooltip', kind: 'driptooltip', num: '67', label: 'DRIP TOOLTIP', labelledby: 'drip-tooltip-card-title', titleId: 'drip-tooltip-card-title', ink: false },
   { slug: 'fountain-menu', kind: 'fountainmenu', num: '68', label: 'FOUNTAIN MENU', labelledby: 'fountain-menu-card-title', titleId: 'fountain-menu-card-title', ink: false },
   { slug: 'stream-list', kind: 'streamlist', num: '69', label: 'STREAM LIST', labelledby: 'stream-list-card-title', titleId: 'stream-list-card-title', ink: true },
+  { slug: 'puddle-dialog', kind: 'puddledialog', num: '70', label: 'PUDDLE DIALOG', labelledby: 'puddle-dialog-card-title', titleId: 'puddle-dialog-card-title', ink: false },
+  { slug: 'frozen-state', kind: 'frozen', num: '71', label: 'FROZEN (DISABLED) STATE', labelledby: 'frozen-state-card-title', titleId: 'frozen-state-card-title', ink: false },
+  { slug: 'rain-layer', kind: 'rain', num: '72', label: 'RAIN LAYER', labelledby: 'rain-layer-card-title', titleId: 'rain-layer-card-title', ink: false },
+  { slug: 'tide-chart', kind: 'tidechart', num: '73', label: 'TIDE CHART', labelledby: 'tide-chart-card-title', titleId: 'tide-chart-card-title', ink: true },
 ];
 
 /**
@@ -557,8 +581,8 @@ ${POOLS.map(kitSection).join('\n\n')}
   <footer class="colophon">
     <div class="colophon__brand">Waterflow<sup>°</sup></div>
     <p class="colophon__links colophon__links--project"><a class="colophon__link" href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer">Author <span aria-hidden="true">↗</span></a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="mailto:Maplemule10001@gmail.com">Email</a></p>
-    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. SIXTY-SIX pools on this page — the sixty-four controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
-    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Textarea<br />Menu · Dialog · Tooltip<br />Badge · Card · Table<br />Combobox · Number stepper<br />One-time code · Search<br />Date picker · Time picker<br />Colour picker · File drop<br />Dual-thumb range · Rating<br />Tag input · Password field<br />Calendar · Breadcrumb<br />Pagination · Stepper<br />Tree view · Bottom tab bar<br />Command palette · Table of contents<br />Notification centre · Drawer<br />Popover · Alert banner<br />Skeleton loader · Spinner<br />Empty state · Avatar · Progress ring<br />Data grid · Accordion · List<br />Timeline · Stat tile<br />Sparkline · Code block<br />Carousel · Image with zoom<br />Divider · Scroll area<br />Resizable split panels · Back to top<br />Launch</div>
+    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. SEVENTY-SEVEN pools on this page — the seventy-five controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
+    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Textarea<br />Menu · Dialog · Tooltip<br />Badge · Card · Table<br />Combobox · Number stepper<br />One-time code · Search<br />Date picker · Time picker<br />Colour picker · File drop<br />Dual-thumb range · Rating<br />Tag input · Password field<br />Calendar · Breadcrumb<br />Pagination · Stepper<br />Tree view · Bottom tab bar<br />Command palette · Table of contents<br />Notification centre · Drawer<br />Popover · Alert banner<br />Skeleton loader · Spinner<br />Empty state · Avatar · Progress ring<br />Data grid · Accordion · List<br />Timeline · Stat tile<br />Sparkline · Code block<br />Carousel · Image with zoom<br />Divider · Scroll area<br />Resizable split panels · Back to top<br />Sticky header · Wave divider<br />Water-level gauge<br />Bubble loader · Drip tooltip<br />Fountain menu · Stream list<br />Puddle dialog · Frozen state<br />Rain layer · Tide chart<br />Launch</div>
     <p class="colophon__links colophon__links--site"><a class="colophon__link" href="/docs/">Documentation</a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="/examples/plain.html">Plain example</a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="#site-index">Site index</a></p>
   </footer>
 

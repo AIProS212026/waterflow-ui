@@ -102,6 +102,10 @@ const WF_BUBBLES_SIM = { cols: 64, rows: 64, damping: 0.9912, waveSpeed: 0.112, 
 const WF_DRIPTOOLTIP_SIM = { cols: 104, rows: 26, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_FOUNTAINMENU_SIM = { cols: 112, rows: 26, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_STREAMLIST_SIM = { cols: 112, rows: 40, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_PUDDLEDIALOG_SIM = { cols: 112, rows: 26, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_FROZEN_SIM = { cols: 96, rows: 28, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_RAIN_SIM = { cols: 112, rows: 64, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
+const WF_TIDECHART_SIM = { cols: 128, rows: 48, damping: 0.9915, waveSpeed: 0.112, threshold: 2.0e-4 };
 const WF_POOL_SIMS = {
   button: WF_BUTTON_SIM,
   slider: WF_SLIDER_SIM,
@@ -173,6 +177,10 @@ const WF_POOL_SIMS = {
   driptooltip: WF_DRIPTOOLTIP_SIM,
   fountainmenu: WF_FOUNTAINMENU_SIM,
   streamlist: WF_STREAMLIST_SIM,
+  puddledialog: WF_PUDDLEDIALOG_SIM,
+  frozen: WF_FROZEN_SIM,
+  rain: WF_RAIN_SIM,
+  tidechart: WF_TIDECHART_SIM,
 };
 const WF_KIND_INDEX = {
   button: 0,
@@ -245,6 +253,10 @@ const WF_KIND_INDEX = {
   driptooltip: 67,
   fountainmenu: 68,
   streamlist: 69,
+  puddledialog: 70,
+  frozen: 71,
+  rain: 72,
+  tidechart: 73,
 };
 const WF_SWITCH_FILL = { off: 0.2, on: 0.94 };
 const WF_DISCLOSURE_FILL = { closed: 0.3, open: 0.96 };
@@ -313,6 +325,10 @@ const WF_BUBBLES_FILL = 0.58;
 const WF_DRIPTOOLTIP_FILL = { trigger: 0.44, bubble: 0.66 };
 const WF_FOUNTAINMENU_FILL = { closed: 0.30, open: 0.92 };
 const WF_STREAMLIST_FILL = 0.42;
+const WF_PUDDLEDIALOG_FILL = { closed: 0.38, open: 0.92 };
+const WF_FROZEN_FILL = { frozen: 0.18, active: 0.62 };
+const WF_RAIN_FILL = 0.50;
+const WF_TIDECHART_FILL = 0.44;
 function wfListFill(kind) {
   return kind === 'streamlist' ? WF_STREAMLIST_FILL : WF_LIST_FILL;
 }
@@ -324,8 +340,9 @@ function wfListFill(kind) {
 // is a static label, the skeleton/spinner are loading indicators, the avatar
 // shows presence, the progress ring shows a value, the stat tile is a
 // display-only reading, the sparkline is a static chart, the divider is a
-// static rule, the wave divider / water-level gauge / bubble loader are
-// display-only and do not respond to hover.
+// static rule, the wave divider / water-level gauge / bubble loader / rain
+// layer / tide chart are display-only, and the frozen state shows a locked
+// (disabled) control that does not respond to hover.
 const WF_NO_HOVER_KINDS = new Set([
   'progress',
   'meter',
@@ -341,6 +358,9 @@ const WF_NO_HOVER_KINDS = new Set([
   'wave',
   'gauge',
   'bubbles',
+  'tidechart',
+  'rain',
+  'frozen',
 ]);
 function wfHoverable(kind) {
   return !WF_NO_HOVER_KINDS.has(kind);
@@ -665,6 +685,10 @@ const WF_CONTROL_ATTRS = {
   driptooltip: ['data-water-state', 'aria-describedby', 'title'],
   fountainmenu: ['data-water-state', 'aria-haspopup', 'aria-expanded', 'aria-controls', 'aria-activedescendant'],
   streamlist: ['data-water-state'],
+  puddledialog: ['data-water-state', 'aria-haspopup', 'aria-expanded', 'aria-controls'],
+  frozen: ['data-water-state', 'aria-busy', 'aria-disabled', 'data-water-frozen'],
+  rain: ['data-water-state', 'data-water-paused'],
+  tidechart: ['data-water-state'],
 };
 
 function wfApplyAttrs(el, attrs) {
@@ -746,6 +770,10 @@ function isWaterControl(el) {
   if (explicit === 'driptooltip' && (tag === 'BUTTON' || tag === 'A')) return 'driptooltip';
   if (explicit === 'fountainmenu' && tag === 'BUTTON') return 'fountainmenu';
   if (explicit === 'streamlist') return 'streamlist';
+  if (explicit === 'puddledialog' && tag === 'BUTTON') return 'puddledialog';
+  if (explicit === 'frozen' && tag === 'BUTTON') return 'frozen';
+  if (explicit === 'rain') return 'rain';
+  if (explicit === 'tidechart') return 'tidechart';
   if (tag === 'BUTTON') return el.hasAttribute('aria-expanded') ? 'disclosure' : 'button';
   if (tag === 'INPUT') {
     const type = String(el.type || '').toLowerCase();
@@ -969,6 +997,10 @@ export class WaterflowInstance {
     if (this.state.destroyed) throw new Error('Waterflow: instance has been destroyed');
     const control = this._resolveControl(target);
     if (!control) throw new Error('Waterflow.setState: control not found in this instance');
+    if (state && typeof state === 'object' && typeof state.frozen === 'boolean') {
+      this.setFrozen(control.el, state.frozen, { source: 'api' });
+      return this;
+    }
     if (control.kind === 'button') {
       if (state !== 'idle' && state !== 'loading' && state !== 'success') {
         throw new Error(`Waterflow.setState: unknown state "${String(state)}"`);
@@ -1045,8 +1077,8 @@ export class WaterflowInstance {
       this._setMenuOpen(control, next, { source: 'api' });
       return this;
     }
-    if (control.kind === 'dialog') {
-      const next = this._parseOpenState(state, 'dialog');
+    if (control.kind === 'dialog' || control.kind === 'puddledialog') {
+      const next = this._parseOpenState(state, control.kind === 'puddledialog' ? 'puddle dialog' : 'dialog');
       this._setDialogOpen(control, next, { source: 'api' });
       return this;
     }
@@ -1288,7 +1320,35 @@ export class WaterflowInstance {
     if (control.kind === 'bubbles') {
       throw new Error('Waterflow.setState: bubble loader has no state — it is display-only');
     }
+    if (control.kind === 'frozen') {
+      let next = null;
+      if (state === true || state === 'frozen') next = true;
+      else if (state === false || state === 'thawed' || state === 'active') next = false;
+      if (next === null) {
+        throw new Error('Waterflow.setState: frozen state must be true, false, "frozen" or "thawed"');
+      }
+      this._applyFrozen(control, next, { source: 'api' });
+      return this;
+    }
+    if (control.kind === 'rain') {
+      throw new Error('Waterflow.setState: rain layer has no state — it is display-only');
+    }
+    if (control.kind === 'tidechart') {
+      throw new Error('Waterflow.setState: tide chart has no state — it is display-only');
+    }
     throw new Error('Waterflow.setState: slider has no state — read or write its value natively');
+  }
+
+  /** Freeze or thaw any control. A frozen control blocks activation events
+   *  (pointer, click, keyboard activation, input) while remaining focusable so
+   *  keyboard users can still Tab past it; Tab, Shift and Escape are allowed. */
+  setFrozen(target, frozen, opts = {}) {
+    if (this.state.destroyed) throw new Error('Waterflow: instance has been destroyed');
+    if (typeof frozen !== 'boolean') throw new Error('Waterflow.setFrozen: frozen must be true or false');
+    const control = this._resolveControl(target);
+    if (!control) throw new Error('Waterflow.setFrozen: control not found in this instance');
+    this._applyFrozen(control, frozen, { source: (opts && opts.source) || 'api' });
+    return this;
   }
 
   _parseOpenState(state, name) {
@@ -1329,7 +1389,7 @@ export class WaterflowInstance {
     }
     if (control.kind === 'textarea') return String(control.el.value == null ? '' : control.el.value);
     if (control.kind === 'menu' || control.kind === 'fountainmenu') return !!control.menu.open;
-    if (control.kind === 'dialog') return !!control.dialog.open;
+    if (control.kind === 'dialog' || control.kind === 'puddledialog') return !!control.dialog.open;
     if (control.kind === 'tooltip' || control.kind === 'driptooltip') return control.tooltip.shown ? 'shown' : 'hidden';
     if (control.kind === 'badge') return control.badge.level;
     if (control.kind === 'card') {
@@ -1422,6 +1482,13 @@ export class WaterflowInstance {
     if (control.kind === 'gauge') return control.gauge ? control.gauge.value : 0;
     if (control.kind === 'bubbles') {
       throw new Error('Waterflow.getState: bubble loader has no state — it is display-only');
+    }
+    if (control.kind === 'frozen') return !!control.frozen;
+    if (control.kind === 'rain') {
+      throw new Error('Waterflow.getState: rain layer has no state — it is display-only');
+    }
+    if (control.kind === 'tidechart') {
+      throw new Error('Waterflow.getState: tide chart has no state — it is display-only');
     }
     throw new Error('Waterflow.getState: slider has no state — read its value natively');
   }
@@ -1591,7 +1658,7 @@ export class WaterflowInstance {
       pools,
       portalPools,
       controls: this.controls.map((c) => {
-        const entry = { id: c.id, name: c.pool.name, kind: c.kind, state: null };
+        const entry = { id: c.id, name: c.pool.name, kind: c.kind, state: null, frozen: !!c.frozen };
         if (c.kind === 'button') {
           entry.state = c.state;
           entry.progress = wfRound(c.progress, 3);
@@ -1685,7 +1752,7 @@ export class WaterflowInstance {
           entry.items = c.menu.items.length;
           entry.activeIndex = c.menu.activeIndex;
           entry.percent = wfRound(c.fillTarget, 3);
-        } else if (c.kind === 'dialog') {
+        } else if (c.kind === 'dialog' || c.kind === 'puddledialog') {
           entry.state = c.dialog.open ? 'open' : 'closed';
           entry.open = !!c.dialog.open;
           entry.dialogId = c.dialog.el ? c.dialog.el.id || null : null;
@@ -2090,6 +2157,52 @@ export class WaterflowInstance {
           entry.state = entry.visible ? 'shown' : 'hidden';
           entry.progress = wfRound(bt ? bt.progress : 0, 3);
           entry.percent = wfRound(bt ? bt.percent : 0, 3);
+        } else if (c.kind === 'sticky') {
+          const s = c.sticky;
+          entry.state = s ? s.state : 'expanded';
+          entry.condensed = !!(s && s.condensed);
+          entry.threshold = s ? s.threshold : 24;
+          entry.top = wfRound(s ? s.top : 0, 1);
+          entry.percent = wfRound(s ? s.percent : WF_STICKY_FILL.expanded, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'wave') {
+          const w = c.wave;
+          entry.state = 'ready';
+          entry.layers = w ? w.layers : 3;
+          entry.percent = wfRound(w ? w.percent : WF_WAVE_FILL, 3);
+        } else if (c.kind === 'gauge') {
+          const g = c.gauge;
+          entry.state = g ? g.zone : 'normal';
+          entry.zone = g ? g.zone : 'normal';
+          entry.value = g ? g.value : 0;
+          entry.min = g ? g.min : 0;
+          entry.max = g ? g.max : 100;
+          entry.low = g ? g.low : 25;
+          entry.high = g ? g.high : 75;
+          entry.percent = wfRound(g ? g.percent : 0, 3);
+        } else if (c.kind === 'bubbles') {
+          const b = c.bubbles;
+          entry.state = 'loading';
+          entry.bubbles = b ? b.count : 0;
+          entry.count = b ? b.count : 0;
+          entry.percent = wfRound(b ? b.percent : WF_BUBBLES_FILL, 3);
+        } else if (c.kind === 'frozen') {
+          entry.state = c.frozen ? 'frozen' : 'active';
+          entry.percent = wfRound(c.frozen ? WF_FROZEN_FILL.frozen : WF_FROZEN_FILL.active, 3);
+          entry.focus = wfRound(c.focus || 0, 3);
+        } else if (c.kind === 'rain') {
+          const r = c.rain;
+          entry.state = r && r.paused ? 'paused' : 'falling';
+          entry.paused = !!(r && r.paused);
+          entry.drops = r ? r.count : 0;
+          entry.percent = wfRound(r ? r.percent : WF_RAIN_FILL, 3);
+        } else if (c.kind === 'tidechart') {
+          const tc = c.tidechart;
+          entry.state = 'ready';
+          entry.points = tc ? tc.points : 0;
+          entry.highs = tc ? tc.highs : 0;
+          entry.lows = tc ? tc.lows : 0;
+          entry.percent = wfRound(tc ? tc.percent : WF_TIDECHART_FILL, 3);
         }
         return entry;
       }),
@@ -2271,7 +2384,7 @@ export class WaterflowInstance {
       for (const prop of WF_THEME_CSS_VARS) control.toastDropsEl.style.setProperty(prop, vars[prop]);
     }
     if (control.kind === 'select') this._applySelectMenuTheme(control, theme);
-    if (control.kind === 'dialog') this._applyDialogTheme(control);
+    if (control.kind === 'dialog' || control.kind === 'puddledialog') this._applyDialogTheme(control);
     if (control.kind === 'commandpalette') this._applyCommandpaletteTheme(control);
     if (control.kind === 'drawer') this._applyDrawerTheme(control);
     const active = control.pool.theme || theme || this.state.theme;
@@ -2487,7 +2600,11 @@ export class WaterflowInstance {
       kind === 'bubbles' ||
       kind === 'driptooltip' ||
       kind === 'fountainmenu' ||
-      kind === 'streamlist'
+      kind === 'streamlist' ||
+      kind === 'puddledialog' ||
+      kind === 'frozen' ||
+      kind === 'rain' ||
+      kind === 'tidechart'
     ) {
       fillEl = document.createElement('span');
       fillEl.className = 'wf-css-fill';
@@ -2550,6 +2667,9 @@ export class WaterflowInstance {
       originalAttrs: captureAttrs(el, WF_CONTROL_ATTRS[kind] || []),
       originalStyle: el.getAttribute('style'),
       originalText: kind === 'toast' ? el.textContent : '',
+      frozen: false,
+      frozenGuard: null,
+      frozenOriginals: null,
       nextSlosh: 0,
       sloshToggle: 0,
       slider: { min: 0, max: 100, value: 0, percent: 0, current: 0, dir: 1 },
@@ -2763,6 +2883,9 @@ export class WaterflowInstance {
       wave: null,
       gauge: null,
       bubbles: null,
+      frozen: null,
+      rain: null,
+      tidechart: null,
       pool: {
         name: this._nextPoolName(kind),
         el: poolEl,
@@ -2860,6 +2983,10 @@ export class WaterflowInstance {
     else if (kind === 'driptooltip') this._setupDriptooltip(control);
     else if (kind === 'fountainmenu') this._setupFountainmenu(control);
     else if (kind === 'streamlist') this._setupStreamlist(control);
+    else if (kind === 'puddledialog') this._setupPuddledialog(control);
+    else if (kind === 'frozen') this._setupFrozen(control);
+    else if (kind === 'rain') this._setupRain(control);
+    else if (kind === 'tidechart') this._setupTidechart(control);
     if (kind !== 'badge') this._attachPointer(control);
     return control;
   }
@@ -6311,7 +6438,7 @@ export class WaterflowInstance {
       d.originalMarker = dlg.hasAttribute('data-water-dialog') ? dlg.getAttribute('data-water-dialog') : null;
       d.originalStyle = dlg.getAttribute('style');
       d.wasOpen = dlg.hasAttribute('open') || dlg.open === true;
-      dlg.setAttribute('data-water-dialog', '');
+      dlg.setAttribute('data-water-dialog', control.kind === 'puddledialog' ? 'puddle' : '');
       el.setAttribute('aria-controls', dlg.id);
       this._applyDialogTheme(control);
       this._syncDialogState(control, { initial: true });
@@ -6365,7 +6492,8 @@ export class WaterflowInstance {
     control.poolEl.setAttribute('data-water-state', state);
     control.el.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (d.el) control.el.setAttribute('aria-controls', d.el.id);
-    control.fillTarget = open ? WF_DIALOG_FILL.open : WF_DIALOG_FILL.closed;
+    const fill = control.kind === 'puddledialog' ? WF_PUDDLEDIALOG_FILL : WF_DIALOG_FILL;
+    control.fillTarget = open ? fill.open : fill.closed;
     control.poolEl.style.setProperty('--wf-fill', control.fillTarget.toFixed(4));
     if (opts.initial || this.state.mode !== 'webgl') {
       control.fillDisplay = control.fillTarget;
@@ -17762,16 +17890,217 @@ export class WaterflowInstance {
     this._setupList(control);
   }
 
+  _setupPuddledialog(control) {
+    this._setupDialog(control);
+  }
 
+  _setupFrozen(control) {
+    this._setupButton(control);
+    this._applyFrozen(control, true, { initial: true });
+  }
 
+  _ensureFrozenGuard(control) {
+    if (control.frozenGuard) return;
+    const allowedKeys = new Set(['Tab', 'Escape', 'Esc', 'Shift']);
+    const types = [
+      'click',
+      'dblclick',
+      'pointerdown',
+      'pointerup',
+      'mousedown',
+      'mouseup',
+      'touchstart',
+      'touchend',
+      'keydown',
+      'keypress',
+      'keyup',
+      'beforeinput',
+      'input',
+      'change',
+      'submit',
+      'dragstart',
+      'contextmenu',
+    ];
+    const handler = (event) => {
+      if (!control.frozen) return;
+      if (event.type === 'keydown' || event.type === 'keypress' || event.type === 'keyup') {
+        if (allowedKeys.has(event.key)) return;
+      }
+      if (event.cancelable) event.preventDefault();
+      event.stopImmediatePropagation();
+      event.stopPropagation();
+    };
+    for (const type of types) this._on(control.el, type, handler, { capture: true });
+    control.frozenGuard = { types, handler };
+  }
 
+  _applyFrozen(control, frozen, opts = {}) {
+    const flag = !!frozen;
+    const el = control.el;
+    if (!control.frozenOriginals) {
+      control.frozenOriginals = {};
+      for (const name of ['data-water-frozen', 'aria-disabled']) {
+        control.frozenOriginals[name] = el.hasAttribute(name) ? el.getAttribute(name) : null;
+      }
+    }
+    this._ensureFrozenGuard(control);
+    const was = control.frozen;
+    control.frozen = flag;
+    if (flag) {
+      el.setAttribute('data-water-frozen', 'true');
+      control.poolEl.setAttribute('data-water-frozen', 'true');
+      el.setAttribute('aria-disabled', 'true');
+      control.hoverTarget = 0;
+      control.hover = 0;
+      control.pool.hover = 0;
+    } else {
+      el.removeAttribute('data-water-frozen');
+      control.poolEl.removeAttribute('data-water-frozen');
+      if (control.frozenOriginals['aria-disabled'] === null) el.removeAttribute('aria-disabled');
+      else el.setAttribute('aria-disabled', control.frozenOriginals['aria-disabled']);
+      if (control.frozenOriginals['data-water-frozen'] !== null) {
+        el.setAttribute('data-water-frozen', control.frozenOriginals['data-water-frozen']);
+      }
+    }
+    if (control.kind !== 'frozen') return;
+    const state = flag ? 'frozen' : 'active';
+    el.setAttribute('data-water-state', state);
+    control.poolEl.setAttribute('data-water-state', state);
+    const percent = flag ? WF_FROZEN_FILL.frozen : WF_FROZEN_FILL.active;
+    if (control.frozenState) control.frozenState.percent = percent;
+    this._applyFillTarget(control, percent, { initial: !!opts.initial });
+    if (!opts.initial) {
+      control.current = 1;
+      control.surgeDir = flag ? -1 : 1;
+      control.pool.flowPhase += 0.8;
+      if (this.state.mode === 'webgl') {
+        this._stampControlCenter(control, flag ? 0.44 : -0.5, 9);
+        this.state.needsRender = true;
+        this._ensureLoop();
+      }
+      if (was !== flag) {
+        dispatchWaterEvent(el, 'waterflow:state', {
+          state,
+          frozen: flag,
+          percent: wfRound(percent, 3),
+          source: opts.source || 'api',
+        });
+      }
+    }
+  }
 
+  _setupRain(control) {
+    const el = control.el;
+    const rawCount = parseInt(el.getAttribute('data-water-drops') || '18', 10);
+    const count = wfClamp(Number.isFinite(rawCount) ? rawCount : 18, 4, 40);
+    const sheetEl = document.createElement('span');
+    sheetEl.className = 'wf-rain__sheet';
+    sheetEl.setAttribute('aria-hidden', 'true');
+    sheetEl.setAttribute('data-water-ui', '');
+    for (let i = 0; i < count; i += 1) {
+      const drop = document.createElement('span');
+      drop.className = 'wf-rain__drop';
+      drop.setAttribute('aria-hidden', 'true');
+      drop.style.setProperty('--wf-rain-x', `${(i * 29 + 7) % 100}%`);
+      drop.style.setProperty('--wf-rain-delay', `-${(i * 173) % 1600}ms`);
+      drop.style.setProperty('--wf-rain-dur', `${(0.9 + (i % 5) * 0.35).toFixed(2)}s`);
+      drop.style.setProperty('--wf-rain-len', `${10 + ((i * 7) % 14)}px`);
+      sheetEl.appendChild(drop);
+    }
+    control.poolEl.appendChild(sheetEl);
+    const r = (control.rain = {
+      count,
+      sheetEl,
+      paused: false,
+      state: 'falling',
+      percent: WF_RAIN_FILL,
+      observer: null,
+    });
+    el.setAttribute('data-water-state', 'falling');
+    control.poolEl.setAttribute('data-water-state', 'falling');
+    el.removeAttribute('data-water-paused');
+    control.poolEl.removeAttribute('data-water-paused');
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, WF_RAIN_FILL, { initial: true });
+    if (typeof IntersectionObserver === 'function') {
+      const observer = new IntersectionObserver((entries) => {
+        if (this.state.destroyed || control.rain !== r) return;
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+        this._setRainPaused(control, !entry.isIntersecting, { source: 'visibility' });
+      });
+      observer.observe(control.poolEl);
+      r.observer = observer;
+      this._extraObservers.push(observer);
+      this.state.observers += 1;
+    }
+  }
 
+  _setRainPaused(control, paused, opts = {}) {
+    const r = control.rain;
+    if (!r) return;
+    const flag = !!paused;
+    const prev = r.state;
+    r.paused = flag;
+    r.state = flag ? 'paused' : 'falling';
+    control.el.setAttribute('data-water-state', r.state);
+    control.poolEl.setAttribute('data-water-state', r.state);
+    if (flag) {
+      control.el.setAttribute('data-water-paused', 'true');
+      control.poolEl.setAttribute('data-water-paused', 'true');
+    } else {
+      control.el.removeAttribute('data-water-paused');
+      control.poolEl.removeAttribute('data-water-paused');
+    }
+    if (!opts.initial && !opts.silent && prev !== r.state) {
+      dispatchWaterEvent(control.el, 'waterflow:state', {
+        state: r.state,
+        paused: flag,
+        drops: r.count,
+        percent: wfRound(r.percent, 3),
+        source: opts.source || 'visibility',
+      });
+    }
+  }
 
+  _setupTidechart(control) {
+    const el = control.el;
+    const chart = el.querySelector('svg');
+    const line = chart ? chart.querySelector('polyline, path') : null;
+    const points = [];
+    if (line) {
+      if (line.tagName.toLowerCase() === 'polyline') {
+        const nums = (line.getAttribute('points') || '').match(/-?\d+(?:\.\d+)?/g) || [];
+        for (let i = 0; i + 1 < nums.length; i += 2) points.push([Number(nums[i]), Number(nums[i + 1])]);
+      } else {
+        const d = line.getAttribute('d') || '';
+        const re = /[ML]\s*(-?\d+(?:\.\d+)?)[ ,]+(-?\d+(?:\.\d+)?)/g;
+        let m;
+        while ((m = re.exec(d))) points.push([Number(m[1]), Number(m[2])]);
+      }
+    }
+    if (points.length < 2) points.push([0, 0], [1, 0]);
+    let highs = 0;
+    let lows = 0;
+    for (let i = 1; i < points.length - 1; i += 1) {
+      const prev = points[i - 1][1];
+      const cur = points[i][1];
+      const next = points[i + 1][1];
+      if (cur < prev && cur <= next) highs += 1;
+      else if (cur > prev && cur >= next) lows += 1;
+    }
+    control.tidechart = { points: points.length, highs, lows, percent: WF_TIDECHART_FILL };
+    el.setAttribute('data-water-state', 'ready');
+    control.poolEl.setAttribute('data-water-state', 'ready');
+    control.pool.focus = 0.5;
+    control.pool.focusY = 0.5;
+    this._applyFillTarget(control, WF_TIDECHART_FILL, { initial: true });
+  }
 
   _restoreControl(control) {
     const { el, parent, poolEl, labelEl } = control;
-    if (control.kind === 'button') {
+    if (control.kind === 'button' || control.kind === 'frozen') {
       if (labelEl) {
         labelEl.innerHTML = control.originalLabelHtml;
         if (control.generatedLabel) {
@@ -17858,7 +18187,7 @@ export class WaterflowInstance {
       menu.listEl = null;
       menu.pool = null;
       menu.optionEls = [];
-    } else if (control.kind === 'dialog') {
+    } else if (control.kind === 'dialog' || control.kind === 'puddledialog') {
       const d = control.dialog;
       if (d.el) {
         if (d.el.open) {
@@ -18380,6 +18709,44 @@ export class WaterflowInstance {
         window.cancelAnimationFrame(bt.raf);
         bt.raf = 0;
       }
+    } else if (control.kind === 'sticky') {
+      const st = control.sticky;
+      if (st && st.raf) {
+        window.cancelAnimationFrame(st.raf);
+        st.raf = 0;
+      }
+    } else if (control.kind === 'wave') {
+      const w = control.wave;
+      if (w && w.stackEl && w.stackEl.parentNode) w.stackEl.parentNode.removeChild(w.stackEl);
+      if (w) w.stackEl = null;
+    } else if (control.kind === 'rain') {
+      const r = control.rain;
+      if (r && r.observer) {
+        try {
+          r.observer.disconnect();
+        } catch {
+          /* ignore */
+        }
+        const idx = this._extraObservers.indexOf(r.observer);
+        if (idx >= 0) {
+          this._extraObservers.splice(idx, 1);
+          this.state.observers = Math.max(0, this.state.observers - 1);
+        }
+        r.observer = null;
+      }
+    }
+    if (control.frozenGuard) {
+      for (const type of control.frozenGuard.types) {
+        control.el.removeEventListener(type, control.frozenGuard.handler, true);
+      }
+      control.frozenGuard = null;
+    }
+    if (control.frozenOriginals) {
+      for (const [name, value] of Object.entries(control.frozenOriginals)) {
+        if (value === null) el.removeAttribute(name);
+        else el.setAttribute(name, value);
+      }
+      control.frozenOriginals = null;
     }
     restoreAttrs(el, control.originalAttrs);
     if (control.originalStyle === null) el.removeAttribute('style');
@@ -18570,6 +18937,11 @@ export class WaterflowInstance {
     this.state.lastFailure = detail ? `${reason}: ${detail.message || detail}` : reason;
     this.state.windowToken += 1;
     this.state.windowInFlight = false;
+    // Any boot still waiting on its snapshot capture belongs to the stopped
+    // water: invalidate its token so a late resolution cannot revive the
+    // renderer on a lost context or replace this failure reason.
+    this.state.bootToken += 1;
+    this._bootInFlight = false;
     this._cancelLoop();
     this.state.needsRender = false;
     this._setMode('css', reason);
@@ -19166,6 +19538,7 @@ export class WaterflowInstance {
     const hoverable = wfHoverable(control.kind);
 
     this._on(poolEl, 'pointerdown', (event) => {
+      if (control.frozen) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       if (control.kind === 'button' && control.state !== 'idle') return;
 
@@ -19185,6 +19558,7 @@ export class WaterflowInstance {
       window,
       'pointermove',
       (event) => {
+        if (control.frozen) return;
         if (pointer.activeId === event.pointerId) {
           const loc = this._localUV(poolEl, event.clientX, event.clientY, true);
           if (loc) {
@@ -19294,6 +19668,7 @@ export class WaterflowInstance {
     this._on(window, 'pointercancel', endPointer, { passive: true });
     if (hoverable) {
       this._on(poolEl, 'pointerenter', (event) => {
+        if (control.frozen) return;
         if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
         const loc = this._localUV(poolEl, event.clientX, event.clientY, true);
         control.hoverTarget = 1;
@@ -19339,6 +19714,7 @@ export class WaterflowInstance {
       });
     }
     this._on(poolEl, 'pointerleave', () => {
+      if (control.frozen) return;
       if (pointer.activeId === null) pointer.lastHover = null;
       if (hoverable && control.hoverTarget !== 0) {
         control.hoverTarget = 0;
@@ -19722,7 +20098,7 @@ export class WaterflowInstance {
           !pool.sim.still ||
           control.current > 0.012 ||
           Math.abs(control.fillDisplay - control.fillTarget) > 0.002;
-      } else if (control.kind === 'dialog') {
+      } else if (control.kind === 'dialog' || control.kind === 'puddledialog') {
         if (advanceTime && dt > 0) {
           control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 9, dt);
           control.current *= Math.exp(-dt * 2.4);
@@ -20428,13 +20804,32 @@ export class WaterflowInstance {
         pool.alpha = 1;
         pool.zone = 0;
         pool.animating = !pool.sim.still;
+      } else if (control.kind === 'tidechart') {
+        pool.fill = WF_TIDECHART_FILL;
+        pool.current = 0;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating = !pool.sim.still;
+      } else if (control.kind === 'rain') {
+        pool.fill = WF_RAIN_FILL;
+        pool.current = 0;
+        pool.focus = 0.5;
+        pool.focusY = 0.5;
+        pool.indeterminate = false;
+        pool.alpha = 1;
+        pool.zone = 0;
+        pool.animating = !pool.sim.still;
       } else if (
         control.kind === 'codeblock' ||
         control.kind === 'scrollarea' ||
         control.kind === 'imagezoom' ||
         control.kind === 'backtotop' ||
         control.kind === 'sticky' ||
-        control.kind === 'gauge'
+        control.kind === 'gauge' ||
+        control.kind === 'frozen'
       ) {
         if (advanceTime && dt > 0) {
           control.fillDisplay = wfApproach(control.fillDisplay, control.fillTarget, 8, dt);
@@ -20967,7 +21362,11 @@ export class WaterflowInstance {
           control.kind === 'bubbles' ||
           control.kind === 'driptooltip' ||
           control.kind === 'fountainmenu' ||
-          control.kind === 'streamlist'
+          control.kind === 'streamlist' ||
+          control.kind === 'puddledialog' ||
+          control.kind === 'frozen' ||
+          control.kind === 'rain' ||
+          control.kind === 'tidechart'
         ) {
           let settling = false;
           if (control.kind === 'table') {
@@ -21058,6 +21457,7 @@ export class WaterflowInstance {
         visible &&
         control.kind !== 'button' &&
         wfHoverable(control.kind) &&
+        !control.frozen &&
         Math.abs(control.hover - control.hoverTarget) > 0.002
       ) {
         // Keep the loop alive while a hover lens is fading in or out.
@@ -21190,7 +21590,8 @@ export class WaterflowInstance {
       focusY: wfRound(pool.focusY === undefined ? 0.5 : pool.focusY, 3),
       hover: wfRound(control.hover || 0, 3),
       hoverTarget: wfRound(control.hoverTarget || 0, 3),
-      hoverable: wfHoverable(control.kind),
+      hoverable: wfHoverable(control.kind) && !control.frozen,
+      frozen: !!control.frozen,
       hoverU: wfRound(control.hoverU === undefined ? 0.5 : control.hoverU, 3),
       hoverV: wfRound(control.hoverV === undefined ? 0.5 : control.hoverV, 3),
       alpha: wfRound(pool.alpha === undefined ? 1 : pool.alpha, 3),

@@ -237,16 +237,16 @@ PROFILES = {
     },
 }
 
-ALL_KINDS = ["button", "slider", "switch", "tabs", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion", "accordion", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop", "toast"]
+ALL_KINDS = ["button", "slider", "switch", "tabs", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion", "accordion", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop", "sticky", "wave", "gauge", "bubbles", "driptooltip", "fountainmenu", "streamlist", "puddledialog", "frozen", "rain", "tidechart", "toast"]
 # The plain example mounts every control under its own named pool; the three
 # accordion headers share the "accordion" kind and take the ":2"/":3" suffixes.
-PLAIN_POOL_NAMES = ["button", "slider", "switch", "tabs", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion:2", "accordion:3", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop", "toast"]
+PLAIN_POOL_NAMES = ["button", "slider", "switch", "tabs", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion:2", "accordion:3", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop", "sticky", "wave", "gauge", "bubbles", "driptooltip", "fountainmenu", "streamlist", "puddledialog", "frozen", "rain", "tidechart", "toast"]
 # The demo's site index mounts a live Select and Tabs inside #page, and the
 # toast dock mounts eagerly, before the lazily mounted kit bands; once every
 # band has scrolled into view the demo has seventy-seven pools in this order
 # and the duplicate pools take the ":2" suffix (site index = first).
-DEMO_KINDS = ["select", "tabs", "toast", "button", "slider", "switch", "tabs", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion", "accordion", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop"]
-DEMO_POOL_NAMES = ["select", "tabs", "toast", "button", "slider", "switch", "tabs:2", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select:2", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion:2", "accordion:3", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop"]
+DEMO_KINDS = ["select", "tabs", "toast", "button", "slider", "switch", "tabs", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion", "accordion", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop", "sticky", "wave", "gauge", "bubbles", "driptooltip", "fountainmenu", "streamlist", "puddledialog", "frozen", "rain", "tidechart"]
+DEMO_POOL_NAMES = ["select", "tabs", "toast", "button", "slider", "switch", "tabs:2", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select:2", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion:2", "accordion:3", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop", "sticky", "wave", "gauge", "bubbles", "driptooltip", "fountainmenu", "streamlist", "puddledialog", "frozen", "rain", "tidechart"]
 
 NO_WEBGL2_SCRIPT = """
 (() => {
@@ -765,7 +765,27 @@ def materialize_demo_bands(page, timeout=10000):
         return 0
     for bid in ids:
         page.evaluate("(id) => { const b = document.getElementById(id); if (b) b.scrollIntoView({ block: 'center' }); }", bid)
-        page.wait_for_timeout(40)
+        try:
+            page.wait_for_function(
+                "(id) => { const b = document.getElementById(id); "
+                "return !b || (!b.hasAttribute('data-lazy') && b.dataset.waterBand === 'mounted') "
+                "&& !(b && b.querySelector('[data-water-defer]')); }",
+                arg=bid, timeout=1500,
+            )
+        except Exception:
+            # WebKit can miss an IntersectionObserver delivery when a band passes
+            # through the viewport between rendering updates (slow software frame).
+            # Leave the band, then re-enter it so the observer reports an
+            # intersection change and the band mounts.
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(80)
+            page.evaluate("(id) => { const b = document.getElementById(id); if (b) b.scrollIntoView({ block: 'center' }); }", bid)
+            page.wait_for_function(
+                "(id) => { const b = document.getElementById(id); "
+                "return !b || (!b.hasAttribute('data-lazy') && b.dataset.waterBand === 'mounted') "
+                "&& !(b && b.querySelector('[data-water-defer]')); }",
+                arg=bid, timeout=timeout,
+            )
     try:
         page.wait_for_function(
             "() => document.querySelectorAll('#page [data-lazy]').length === 0 "
@@ -2446,7 +2466,9 @@ def section_keyboard(browser, browser_name, target):
                     ".panel--popover, .panel--alert, .panel--skeleton, .panel--spinner, .panel--empty, .panel--avatar, "
                     ".panel--progressring, .panel--datagrid, .panel--accordion, .panel--list, .panel--timeline, .panel--stat, "
                     ".panel--sparkline, .panel--codeblock, .panel--carousel, .panel--imagezoom, .panel--divider, .panel--scrollarea, "
-                    ".panel--split, .panel--backtotop')); "
+                    ".panel--split, .panel--backtotop, .panel--sticky, .panel--wave, .panel--gauge, .panel--bubbles, "
+                    ".panel--driptooltip, .panel--fountainmenu, .panel--streamlist, .panel--puddledialog, .panel--frozen, "
+                    ".panel--rain, .panel--tidechart')); "
                     "return { tag: a ? a.tagName : '', "
                     "cls: a ? String(a.className || '') : '', id: a ? (a.id || '') : '', "
                     "href: a ? (a.getAttribute('href') || '') : '', label: a ? (a.getAttribute('aria-label') || '') : '', b1 }; }"
@@ -2717,7 +2739,8 @@ def section_keyboard(browser, browser_name, target):
                                                 "#pool-divider", "#pool-scroll-area", "#pool-split-panels", "#pool-back-to-top",
                                                 "#pool-sticky-header", "#pool-wave-divider", "#pool-water-level-gauge",
                                                 "#pool-bubble-loader", "#pool-drip-tooltip", "#pool-fountain-menu",
-                                                "#pool-stream-list", "#launch"],
+                                                "#pool-stream-list", "#pool-puddle-dialog", "#pool-frozen-state",
+                                                "#pool-rain-layer", "#pool-tide-chart", "#launch"],
                   anchor_info)
         order.append(active_id())
         check(checks, "Tab moves to the range slider", active_id() == ids["slider"], order[-1])
@@ -3533,7 +3556,7 @@ def section_extras(browser, browser_name, target):
             j_end = select_menu(page, "#site-jump")
             data["selectMenu"]["siteJumpEnd"] = j_end
             check(checks, "extras: End scrolls the site index list to its last option and marks it active without navigating",
-                  j_end["open"] is True and j_end["activeIndex"] == 70 and j_end["activeDesc"] == j_end["options"][70]["id"]
+                  j_end["open"] is True and j_end["activeIndex"] == 81 and j_end["activeDesc"] == j_end["options"][81]["id"]
                   and j_end["listScrollTop"] > 0 and j_end["focused"] is True
                   and j_end["selectValue"] == j_native["value"] and page.url == url_before,
                   {"activeIndex": j_end["activeIndex"], "scrollTop": j_end["listScrollTop"],
@@ -3622,7 +3645,7 @@ def section_extras(browser, browser_name, target):
 def css_surfaces(page):
     return page.evaluate(
         """() => {
-          const kinds = ['button', 'slider', 'switch', 'tabs', 'progress', 'field', 'radios', 'disclosure', 'meter', 'checkbox', 'select', 'toggle', 'textarea', 'menu', 'dialog', 'tooltip', 'badge', 'card', 'table', 'combobox', 'number', 'code', 'search', 'date', 'time', 'color', 'filedrop', 'range', 'rating', 'tag', 'password', 'calendar', 'breadcrumb', 'pagination', 'stepper', 'tree', 'bottomtabs', 'commandpalette', 'toc', 'notifications', 'drawer', 'popover', 'alert', 'skeleton', 'spinner', 'empty', 'avatar', 'progressring', 'datagrid', 'accordion', 'list', 'timeline', 'stat', 'sparkline', 'codeblock', 'carousel', 'imagezoom', 'divider', 'scrollarea', 'split', 'backtotop', 'toast'];
+          const kinds = ['button', 'slider', 'switch', 'tabs', 'progress', 'field', 'radios', 'disclosure', 'meter', 'checkbox', 'select', 'toggle', 'textarea', 'menu', 'dialog', 'tooltip', 'badge', 'card', 'table', 'combobox', 'number', 'code', 'search', 'date', 'time', 'color', 'filedrop', 'range', 'rating', 'tag', 'password', 'calendar', 'breadcrumb', 'pagination', 'stepper', 'tree', 'bottomtabs', 'commandpalette', 'toc', 'notifications', 'drawer', 'popover', 'alert', 'skeleton', 'spinner', 'empty', 'avatar', 'progressring', 'datagrid', 'accordion', 'list', 'timeline', 'stat', 'sparkline', 'codeblock', 'carousel', 'imagezoom', 'divider', 'scrollarea', 'split', 'backtotop', 'sticky', 'wave', 'gauge', 'bubbles', 'driptooltip', 'fountainmenu', 'streamlist', 'puddledialog', 'frozen', 'rain', 'tidechart', 'toast'];
           const out = {};
           for (const kind of kinds) {
             const all = document.querySelectorAll('.wf-pool--' + kind);
@@ -10008,7 +10031,8 @@ DOC_KINDS = ["button", "slider", "switch", "tabs", "progress", "toast", "field",
              "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner",
              "empty", "avatar", "progressring", "datagrid", "accordion", "list", "timeline", "stat",
              "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop",
-             "sticky", "wave", "gauge", "bubbles", "driptooltip", "fountainmenu", "streamlist", "launch"]
+             "sticky", "wave", "gauge", "bubbles", "driptooltip", "fountainmenu", "streamlist",
+             "puddledialog", "frozen", "rain", "tidechart", "launch"]
 DOC_NAMES = {"toggle": "Toggle group", "number": "Number stepper", "code": "One-time code", "date": "Date picker",
              "time": "Time picker", "color": "Colour picker", "filedrop": "File drop", "range": "Dual-thumb range",
              "tag": "Tag input", "password": "Password field", "tree": "Tree view", "bottomtabs": "Bottom tab bar",
@@ -10019,7 +10043,8 @@ DOC_NAMES = {"toggle": "Toggle group", "number": "Number stepper", "code": "One-
              "split": "Resizable split panels", "backtotop": "Back to top",
              "sticky": "Sticky header", "wave": "Wave divider", "gauge": "Water-level gauge",
              "bubbles": "Bubble loader", "driptooltip": "Drip tooltip", "fountainmenu": "Fountain menu",
-             "streamlist": "Stream list"}
+             "streamlist": "Stream list", "puddledialog": "Puddle dialog",
+             "frozen": "Frozen (disabled) state", "rain": "Rain layer", "tidechart": "Tide chart"}
 DOC_SLUGS = {"toggle": "toggle-group", "code": "one-time-code", "date": "date-picker", "time": "time-picker",
              "color": "colour-picker", "filedrop": "file-drop", "range": "dual-range",
              "tag": "tag-input", "password": "password-field", "tree": "tree-view", "bottomtabs": "bottom-tab-bar",
@@ -10030,7 +10055,8 @@ DOC_SLUGS = {"toggle": "toggle-group", "code": "one-time-code", "date": "date-pi
              "split": "split-panels", "backtotop": "back-to-top",
              "sticky": "sticky-header", "wave": "wave-divider", "gauge": "water-level-gauge",
              "bubbles": "bubble-loader", "driptooltip": "drip-tooltip", "fountainmenu": "fountain-menu",
-             "streamlist": "stream-list"}
+             "streamlist": "stream-list", "puddledialog": "puddle-dialog",
+             "frozen": "frozen-state", "rain": "rain-layer", "tidechart": "tide-chart"}
 # Cards visited by the Tab walk in section_keyboard (through the toggle group;
 # the eight batch-1 cards that follow are covered by the docs/pages sections).
 KIT_CARD_KINDS = ["switch", "tabs", "progress", "toast", "field", "radios", "disclosure", "meter", "checkbox",
@@ -13882,6 +13908,246 @@ def exercise_component(page, kind):
               and err is not None and 'list state must be a row index, value, label, href, element or null' in err
               and err2 is not None and 'list state must be a row index, value, label, href, element or null' in err2)
         return ok, {"init": init, "clicked": clicked, "south": south, "cleared": cleared, "error": err, "error2": err2}
+    if kind == "puddledialog":
+        page.evaluate("() => { window.__ev = []; document.querySelector('#tide-puddle-trigger').addEventListener('waterflow:state', (e) => window.__ev.push(e.detail)); }")
+        init = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-puddle-trigger'); const pool = el.closest('.wf-pool');
+                const dlg = document.querySelector('#tide-puddle-dialog');
+                const dbg = (window.waterflow.debug().controls || []).find((c) => c.kind === 'puddledialog') || null;
+                return { tag: el.tagName, type: el.type, state: el.getAttribute('data-water-state'),
+                    poolState: pool.getAttribute('data-water-state'), expanded: el.getAttribute('aria-expanded'),
+                    controls: el.getAttribute('aria-controls'), haspopup: el.getAttribute('aria-haspopup'),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#puddle-dialog-readout').textContent.trim(),
+                    dlgOpen: dlg ? dlg.open : null, marker: dlg ? dlg.getAttribute('data-water-dialog') : null,
+                    got: window.waterflow.getState('#tide-puddle-trigger'),
+                    debug: dbg ? { state: dbg.state, open: dbg.open, dialogId: dbg.dialogId, percent: dbg.percent } : null }; }'''
+        )
+        page.locator("#tide-puddle-trigger").click()
+        page.wait_for_function("() => document.querySelector('#tide-puddle-trigger').getAttribute('data-water-state') === 'open'", timeout=4000)
+        page.wait_for_timeout(220)
+        opened = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-puddle-trigger'); const pool = el.closest('.wf-pool');
+                const dlg = document.querySelector('#tide-puddle-dialog');
+                return { state: el.getAttribute('data-water-state'), poolState: pool.getAttribute('data-water-state'),
+                    expanded: el.getAttribute('aria-expanded'), fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#puddle-dialog-readout').textContent.trim(),
+                    dlgOpen: dlg ? dlg.open : null, mark: dlg ? dlg.matches(':modal') : null,
+                    got: window.waterflow.getState('#tide-puddle-trigger'), ev: window.__ev.slice() }; }'''
+        )
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => document.querySelector('#tide-puddle-trigger').getAttribute('data-water-state') === 'closed'", timeout=4000)
+        page.wait_for_timeout(220)
+        closed = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-puddle-trigger'); const pool = el.closest('.wf-pool');
+                const dlg = document.querySelector('#tide-puddle-dialog');
+                return { state: el.getAttribute('data-water-state'), poolState: pool.getAttribute('data-water-state'),
+                    expanded: el.getAttribute('aria-expanded'), fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#puddle-dialog-readout').textContent.trim(),
+                    dlgOpen: dlg ? dlg.open : null, focused: document.activeElement === el,
+                    got: window.waterflow.getState('#tide-puddle-trigger'), ev: window.__ev.slice() }; }'''
+        )
+        page.evaluate("() => window.waterflow.setState('#tide-puddle-trigger', 'open')")
+        page.wait_for_function("() => document.querySelector('#tide-puddle-trigger').getAttribute('data-water-state') === 'open'", timeout=4000)
+        page.wait_for_timeout(180)
+        api = page.evaluate(
+            r'''() => { const dlg = document.querySelector('#tide-puddle-dialog');
+                return { readout: document.querySelector('#puddle-dialog-readout').textContent.trim(),
+                    got: window.waterflow.getState('#tide-puddle-trigger'), dlgOpen: dlg ? dlg.open : null }; }'''
+        )
+        page.evaluate("() => window.waterflow.setState('#tide-puddle-trigger', false)")
+        page.wait_for_function("() => document.querySelector('#tide-puddle-trigger').getAttribute('data-water-state') === 'closed'", timeout=4000)
+        page.wait_for_timeout(180)
+        api_closed = page.evaluate(
+            r'''() => { const dlg = document.querySelector('#tide-puddle-dialog');
+                return { readout: document.querySelector('#puddle-dialog-readout').textContent.trim(),
+                    got: window.waterflow.getState('#tide-puddle-trigger'), dlgOpen: dlg ? dlg.open : null,
+                    focused: document.activeElement === document.querySelector('#tide-puddle-trigger') }; }'''
+        )
+        try:
+            page.evaluate("() => window.waterflow.setState('#tide-puddle-trigger', 'half')")
+            err = None
+        except Exception as exc:
+            err = str(exc)
+        ev_open = next((e for e in opened["ev"] if e.get("state") == "open"), {})
+        ev_esc = next((e for e in closed["ev"] if e.get("source") == "escape"), {})
+        ok = (init["tag"] == "BUTTON" and init["state"] == "closed" and init["poolState"] == "closed"
+              and init["expanded"] == "false" and init["controls"] == "tide-puddle-dialog"
+              and init["haspopup"] == "dialog" and abs(init["fill"] - 0.38) <= 0.03
+              and init["readout"] == "CLOSED · 38%" and init["dlgOpen"] is False
+              and init["marker"] == "puddle" and init["got"] is False
+              and bool(init["debug"] and init["debug"]["state"] == "closed" and init["debug"]["open"] is False
+                       and init["debug"]["dialogId"] == "tide-puddle-dialog"
+                       and abs(init["debug"]["percent"] - 0.38) <= 0.002)
+              and opened["state"] == "open" and opened["poolState"] == "open" and opened["expanded"] == "true"
+              and abs(opened["fill"] - 0.92) <= 0.03
+              and opened["readout"] == "OPEN · 92% · TRIGGER" and opened["dlgOpen"] is True
+              and opened["got"] is True
+              and ev_open.get("state") == "open" and ev_open.get("open") is True and ev_open.get("source") == "trigger"
+              and closed["state"] == "closed" and closed["poolState"] == "closed" and closed["expanded"] == "false"
+              and abs(closed["fill"] - 0.38) <= 0.03 and closed["readout"] == "CLOSED · 38% · ESCAPE"
+              and closed["dlgOpen"] is False and closed["focused"] is True and closed["got"] is False
+              and ev_esc.get("state") == "closed" and ev_esc.get("open") is False and ev_esc.get("source") == "escape"
+              and api["readout"] == "OPEN · 92% · API" and api["got"] is True and api["dlgOpen"] is True
+              and api_closed["readout"] == "CLOSED · 38% · API" and api_closed["got"] is False
+              and api_closed["dlgOpen"] is False and api_closed["focused"] is True
+              and err is not None and 'puddle dialog state must be true, false, "open" or "closed"' in err)
+        return ok, {"init": init, "opened": opened, "closed": closed, "api": api, "apiClosed": api_closed, "error": err}
+    if kind == "frozen":
+        page.evaluate(
+            r'''() => { window.__fzClicks = 0; window.__ev = [];
+                const el = document.querySelector('#tide-frozen');
+                el.addEventListener('click', () => { window.__fzClicks += 1; });
+                el.addEventListener('waterflow:state', (e) => window.__ev.push(e.detail)); }'''
+        )
+        init = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-frozen'); const pool = el.closest('.wf-pool');
+                const dbg = (window.waterflow.debug().controls || []).find((c) => c.kind === 'frozen') || null;
+                const pdbg = Object.values(window.waterflow.debug().pools || {}).find((p) => p.kind === 'frozen') || null;
+                return { tag: el.tagName, type: el.type, state: el.getAttribute('data-water-state'),
+                    poolState: pool.getAttribute('data-water-state'), disabled: el.getAttribute('aria-disabled'),
+                    frozen: el.getAttribute('data-water-frozen'), poolFrozen: pool.getAttribute('data-water-frozen'),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#frozen-state-readout').textContent.trim(),
+                    tabindex: el.tabIndex, got: window.waterflow.getState('#tide-frozen'),
+                    debug: dbg ? { state: dbg.state, percent: dbg.percent } : null,
+                    poolDebug: pdbg ? { hoverable: pdbg.hoverable, frozen: pdbg.frozen, fill: pdbg.fill } : null }; }'''
+        )
+        page.locator("#tide-frozen").click(force=True)
+        page.wait_for_timeout(180)
+        page.locator("#tide-frozen").focus()
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(180)
+        blocked = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-frozen'); const pool = el.closest('.wf-pool');
+                return { clicks: window.__fzClicks, focused: document.activeElement === el,
+                    state: el.getAttribute('data-water-state'), readout: document.querySelector('#frozen-state-readout').textContent.trim(),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')) }; }'''
+        )
+        page.evaluate("() => window.waterflow.setState('#tide-frozen', 'thawed')")
+        page.wait_for_function("() => document.querySelector('#tide-frozen').getAttribute('data-water-state') === 'active'", timeout=4000)
+        page.wait_for_timeout(200)
+        thawed = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-frozen'); const pool = el.closest('.wf-pool');
+                return { state: el.getAttribute('data-water-state'), poolState: pool.getAttribute('data-water-state'),
+                    disabled: el.getAttribute('aria-disabled'), frozen: el.getAttribute('data-water-frozen'),
+                    poolFrozen: pool.getAttribute('data-water-frozen'), fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#frozen-state-readout').textContent.trim(),
+                    got: window.waterflow.getState('#tide-frozen'), ev: window.__ev.slice() }; }'''
+        )
+        page.locator("#tide-frozen").click()
+        page.wait_for_timeout(180)
+        after_click = page.evaluate("() => window.__fzClicks")
+        api = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-frozen');
+                const ret = window.waterflow.setFrozen('#tide-frozen', true);
+                const out = { returnsInstance: ret === window.waterflow, state: el.getAttribute('data-water-state'),
+                    disabled: el.getAttribute('aria-disabled'), frozen: el.getAttribute('data-water-frozen'),
+                    got: window.waterflow.getState('#tide-frozen'),
+                    readout: document.querySelector('#frozen-state-readout').textContent.trim(), ev: window.__ev.slice() };
+                try { window.waterflow.setFrozen('#tide-frozen', 'yes'); out.setFrozenError = null; } catch (e) { out.setFrozenError = String(e && e.message || e); }
+                return out; }'''
+        )
+        page.wait_for_timeout(160)
+        page.evaluate("() => window.waterflow.setFrozen('#tide-frozen', false)")
+        page.wait_for_function("() => document.querySelector('#tide-frozen').getAttribute('data-water-state') === 'active'", timeout=4000)
+        page.wait_for_timeout(160)
+        refrozen = page.evaluate("() => ({ state: document.querySelector('#tide-frozen').getAttribute('data-water-state'), got: window.waterflow.getState('#tide-frozen') })")
+        page.evaluate("() => window.waterflow.setState('#tide-frozen', true)")
+        page.wait_for_function("() => document.querySelector('#tide-frozen').getAttribute('data-water-state') === 'frozen'", timeout=4000)
+        page.wait_for_timeout(120)
+        try:
+            page.evaluate("() => window.waterflow.setState('#tide-frozen', 'sleepy')")
+            err = None
+        except Exception as exc:
+            err = str(exc)
+        ev_thaw = next((e for e in thawed["ev"] if e.get("state") == "active"), {})
+        ev_refreeze = next((e for e in api["ev"] if e.get("state") == "frozen" and e.get("source") == "api"), {})
+        ok = (init["tag"] == "BUTTON" and init["state"] == "frozen" and init["poolState"] == "frozen"
+              and init["disabled"] == "true" and init["frozen"] == "true" and init["poolFrozen"] == "true"
+              and abs(init["fill"] - 0.18) <= 0.03
+              and init["readout"] == "FROZEN · 18% · INPUT BLOCKED" and init["got"] is True
+              and init["tabindex"] == 0
+              and bool(init["debug"] and init["debug"]["state"] == "frozen" and abs(init["debug"]["percent"] - 0.18) <= 0.002)
+              and bool(init["poolDebug"] and init["poolDebug"]["hoverable"] is False and init["poolDebug"]["frozen"] is True
+                       and abs(init["poolDebug"]["fill"] - 0.18) <= 0.03)
+              and blocked["clicks"] == 0 and blocked["focused"] is True and blocked["state"] == "frozen"
+              and blocked["readout"] == "FROZEN · 18% · INPUT BLOCKED"
+              and thawed["state"] == "active" and thawed["poolState"] == "active"
+              and thawed["disabled"] is None and thawed["frozen"] is None and thawed["poolFrozen"] is None
+              and abs(thawed["fill"] - 0.62) <= 0.03
+              and thawed["readout"] == "ACTIVE · 62% · INPUT LIVE" and thawed["got"] is False
+              and ev_thaw.get("state") == "active" and ev_thaw.get("frozen") is False
+              and abs(ev_thaw.get("percent", 0) - 0.62) <= 0.002 and ev_thaw.get("source") == "api"
+              and after_click == 1
+              and api["returnsInstance"] is True and api["state"] == "frozen" and api["disabled"] == "true"
+              and api["frozen"] == "true" and api["got"] is True
+              and api["readout"] == "FROZEN · 18% · INPUT BLOCKED"
+              and ev_refreeze.get("state") == "frozen" and ev_refreeze.get("frozen") is True
+              and abs(ev_refreeze.get("percent", 0) - 0.18) <= 0.002 and ev_refreeze.get("source") == "api"
+              and api["setFrozenError"] is not None and 'Waterflow.setFrozen: frozen must be true or false' in api["setFrozenError"]
+              and refrozen["state"] == "active" and refrozen["got"] is False
+              and err is not None and 'frozen state must be true, false, "frozen" or "thawed"' in err)
+        return ok, {"init": init, "blocked": blocked, "thawed": thawed, "afterClick": after_click, "api": api, "refrozen": refrozen, "error": err}
+    if kind == "rain":
+        init = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-rain'); const pool = el.closest('.wf-pool');
+                const sheet = pool.querySelector('.wf-rain__sheet');
+                const drops = sheet ? Array.from(sheet.querySelectorAll('.wf-rain__drop')) : [];
+                const dbg = (window.waterflow.debug().controls || []).find((c) => c.kind === 'rain') || null;
+                const out = { tag: el.tagName, state: el.getAttribute('data-water-state'), poolState: pool.getAttribute('data-water-state'),
+                    paused: el.getAttribute('data-water-paused'), poolPaused: pool.getAttribute('data-water-paused'),
+                    role: el.getAttribute('role'), label: el.getAttribute('aria-label'),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#rain-layer-readout').textContent.trim(),
+                    sheetHidden: sheet ? sheet.getAttribute('aria-hidden') : null,
+                    drops: drops.length, dropHidden: drops.map((d) => d.getAttribute('aria-hidden')),
+                    debug: dbg ? { state: dbg.state, paused: dbg.paused, drops: dbg.drops, percent: dbg.percent } : null };
+                try { window.waterflow.setState('#tide-rain', 'paused'); out.setState = null; } catch (e) { out.setState = String(e && e.message || e); }
+                try { window.waterflow.getState('#tide-rain'); out.getState = null; } catch (e) { out.getState = String(e && e.message || e); }
+                return out; }'''
+        )
+        ok = (init["tag"] == "DIV" and init["role"] == "img" and init["label"] == "Rain falling over the harbour"
+              and init["state"] in ("falling", "paused") and init["state"] == init["poolState"]
+              and abs(init["fill"] - 0.50) <= 0.03
+              and init["readout"] == ("FALLING · 18 DROPS · 50% FILL" if init["state"] == "falling" else "PAUSED · 18 DROPS · 50% FILL")
+              and ((init["state"] == "falling" and init["paused"] is None and init["poolPaused"] is None)
+                   or (init["state"] == "paused" and init["paused"] == "true" and init["poolPaused"] == "true"))
+              and init["sheetHidden"] == "true" and init["drops"] == 18
+              and all(v == "true" for v in init["dropHidden"])
+              and bool(init["debug"] and init["debug"]["state"] == init["state"] and init["debug"]["paused"] is (init["state"] == "paused")
+                       and init["debug"]["drops"] == 18 and abs(init["debug"]["percent"] - 0.5) <= 0.002)
+              and init["setState"] is not None and 'rain layer has no state' in init["setState"]
+              and init["getState"] is not None and 'rain layer has no state' in init["getState"])
+        return ok, init
+    if kind == "tidechart":
+        init = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-tidechart'); const pool = el.closest('.wf-pool');
+                const dbg = (window.waterflow.debug().controls || []).find((c) => c.kind === 'tidechart') || null;
+                const out = { tag: el.tagName, state: el.getAttribute('data-water-state'), poolState: pool.getAttribute('data-water-state'),
+                    labelledby: el.getAttribute('aria-labelledby'), title: (document.querySelector('#tide-chart-heading') || {}).textContent || '',
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#tide-chart-readout').textContent.trim(),
+                    svgHidden: (el.querySelector('svg') || {}).getAttribute ? el.querySelector('svg').getAttribute('aria-hidden') : null,
+                    polyline: !!el.querySelector('svg polyline'),
+                    figcaption: (el.querySelector('figcaption') || {}).textContent || '',
+                    debug: dbg ? { state: dbg.state, points: dbg.points, highs: dbg.highs, lows: dbg.lows, percent: dbg.percent } : null };
+                try { window.waterflow.setState('#tide-tidechart', 'ready'); out.setState = null; } catch (e) { out.setState = String(e && e.message || e); }
+                try { window.waterflow.getState('#tide-tidechart'); out.getState = null; } catch (e) { out.getState = String(e && e.message || e); }
+                return out; }'''
+        )
+        ok = (init["tag"] == "FIGURE" and init["state"] == "ready" and init["poolState"] == "ready"
+              and init["labelledby"] == "tide-chart-heading" and init["title"] == "Tide heights · 24 hours"
+              and abs(init["fill"] - 0.44) <= 0.03
+              and init["readout"] == "READY · 11 POINTS · 4 HIGHS · 4 LOWS · 44% FILL"
+              and init["svgHidden"] == "true" and init["polyline"] is True
+              and "Low 0.4 m · 10:00" in init["figcaption"] and "High 1.9 m · 04:00" in init["figcaption"]
+              and bool(init["debug"] and init["debug"]["state"] == "ready" and init["debug"]["points"] == 11
+                       and init["debug"]["highs"] == 4 and init["debug"]["lows"] == 4
+                       and abs(init["debug"]["percent"] - 0.44) <= 0.002)
+              and init["setState"] is not None and 'tide chart has no state' in init["setState"]
+              and init["getState"] is not None and 'tide chart has no state' in init["getState"])
+        return ok, init
     if kind == "launch":
         page.locator("#replay-launch").click()
         page.wait_for_function("() => window.__wfLaunch && window.__wfLaunch.debug().state === 'ready'", timeout=15000)
@@ -15070,6 +15336,7 @@ def section_hover(browser, browser_name, target="demo"):
                 ("drip-tooltip", "driptooltip", "#page .wf-pool--driptooltip", 0.5, 0.5),
                 ("fountain-menu", "fountainmenu", "#page .wf-pool--fountainmenu", 0.5, 0.5),
                 ("stream-list", "streamlist", "#page .wf-pool--streamlist", 0.5, 0.5),
+                ("puddle-dialog", "puddledialog", "#page .wf-pool--puddledialog", 0.5, 0.5),
             ]:
                 open_comp(page, slug)
                 s, pt = _hover_final_probe(page, kind, sel, fx, fy)
@@ -15090,7 +15357,8 @@ def section_hover(browser, browser_name, target="demo"):
             for slug, kind in (("progress", "progress"), ("badge", "badge"), ("meter", "meter"),
                                ("avatar", "avatar"), ("progress-ring", "progressring"), ("stat-tile", "stat"),
                                ("sparkline", "sparkline"), ("divider", "divider"),
-                               ("wave-divider", "wave"), ("water-level-gauge", "gauge"), ("bubble-loader", "bubbles")):
+                               ("wave-divider", "wave"), ("water-level-gauge", "gauge"), ("bubble-loader", "bubbles"),
+                               ("rain-layer", "rain"), ("tide-chart", "tidechart"), ("frozen-state", "frozen")):
                 open_comp(page, slug)
                 loc = page.locator(f"#page .wf-pool--{kind}").first
                 loc.scroll_into_view_if_needed()

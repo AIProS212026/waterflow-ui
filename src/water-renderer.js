@@ -140,6 +140,10 @@ const KIND_INDEX = Object.freeze({
   driptooltip: 67,
   fountainmenu: 68,
   streamlist: 69,
+  puddledialog: 70,
+  frozen: 71,
+  rain: 72,
+  tidechart: 73,
 });
 
 function compileShader(gl, type, source) {

@@ -71,7 +71,11 @@ export type WaterControlKind =
   | 'bubbles'
   | 'driptooltip'
   | 'fountainmenu'
-  | 'streamlist';
+  | 'streamlist'
+  | 'puddledialog'
+  | 'frozen'
+  | 'rain'
+  | 'tidechart';
 export type WaterButtonState = 'idle' | 'loading' | 'success';
 export type WaterToastState = 'shown' | 'hidden';
 export type WaterDisclosureState = 'open' | 'closed';
@@ -116,6 +120,7 @@ export type WaterBackToTopState = 'shown' | 'hidden';
 export type WaterSplitState = 'ready' | 'resized';
 export type WaterStickyState = 'expanded' | 'condensed';
 export type WaterGaugeZone = 'low' | 'normal' | 'high';
+export type WaterFrozenState = 'frozen' | 'active';
 export type WaterRainState = 'falling' | 'paused';
 export type WaterMode = 'webgl' | 'css';
 export type WaterThemePreset = 'water' | 'orange' | 'grape' | 'apple' | 'berry' | 'matcha' | 'rose' | 'midnight';
@@ -314,6 +319,7 @@ export interface WaterflowControlDebug {
     | WaterSplitState
     | WaterStickyState
     | WaterGaugeZone
+    | WaterFrozenState
     | WaterRainState
     | 'loading'
     | 'revealed'
@@ -563,6 +569,7 @@ export interface WaterflowStateEventDetail {
     | WaterSplitState
     | WaterStickyState
     | WaterGaugeZone
+    | WaterFrozenState
     | WaterRainState
     | 'revealed'
     | 'read'
@@ -764,6 +771,7 @@ export type WaterStateValue =
   | string
   | Element
   | Array<string | number | Element>
+  | { frozen: boolean }
   | null;
 
 export interface WaterflowInstance {
@@ -810,12 +818,26 @@ export interface WaterflowInstance {
    * `'positive' | 'negative' | 'neutral'`; carousel slide index, digit, label, slide
    * id or element; image zoom boolean or `'open' | 'closed'`; split panels left
    * percent 0–100.
+   * sticky header boolean or `'expanded' | 'condensed'`; water-level gauge number
+   * (clamped to its min/max); drip tooltip boolean or `'shown' | 'hidden'`;
+   * fountain menu and puddle dialog boolean or `'open' | 'closed'`; stream list
+   * row index/value/label/href/element or null; frozen state boolean or `'frozen' |
+   * 'thawed' | 'active'`; any control accepts `{ frozen: boolean }` to freeze or
+   * thaw it.
    * Card, table, file drop, breadcrumb, empty state, sparkline, code block, divider,
-   * scroll area and back to top have no settable state and throw.
+   * wave divider, bubble loader, scroll area, back to top, rain layer and tide chart
+   * have no settable state and throw.
    */
   setState(target: Element | string, state: WaterStateValue): WaterflowInstance;
-  /** Read a control's state: button/string, switch boolean, tabs index, progress value/null, toast string, field string, radios value/null, disclosure boolean, meter number, checkbox boolean or 'mixed', select value/null, toggle group array of pressed values, textarea string, menu boolean, dialog boolean, tooltip 'shown' | 'hidden', badge level, combobox string, number number/null, one-time code string, search string, date string, time string, colour lowercase hex string, file drop array of file names, dual-thumb range `[lo, hi]`, rating value/null, tag input string[], password native value string, calendar ISO date string or "", pagination page number, stepper 1-based step number, tree selected value/null, bottom tab bar zero-based index, command palette/drawer/popover/notification centre boolean open state, table of contents active index, alert banner level, skeleton `'loading' | 'ready'`, avatar presence level, progress ring value/null, data grid selected row indices, accordion boolean, list selected row index (-1 none), timeline revealed count, stat tile level, carousel slide index, image zoom boolean, split left percent. Spinner, card, table, breadcrumb, empty state, sparkline, code block, divider, scroll area and back to top throw. */
+  /** Read a control's state: button/string, switch boolean, tabs index, progress value/null, toast string, field string, radios value/null, disclosure boolean, meter number, checkbox boolean or 'mixed', select value/null, toggle group array of pressed values, textarea string, menu boolean, dialog boolean, tooltip 'shown' | 'hidden', badge level, combobox string, number number/null, one-time code string, search string, date string, time string, colour lowercase hex string, file drop array of file names, dual-thumb range `[lo, hi]`, rating value/null, tag input string[], password native value string, calendar ISO date string or "", pagination page number, stepper 1-based step number, tree selected value/null, bottom tab bar zero-based index, command palette/drawer/popover/notification centre boolean open state, table of contents active index, alert banner level, skeleton `'loading' | 'ready'`, avatar presence level, progress ring value/null, data grid selected row indices, accordion boolean, list selected row index (-1 none), timeline revealed count, stat tile level, carousel slide index, image zoom boolean, split left percent, sticky header `'expanded' | 'condensed'`, water-level gauge number, frozen state boolean. Drip tooltip and fountain menu / puddle dialog behave like tooltip/menu/dialog; stream list returns the selected row index like list. Spinner, card, table, breadcrumb, empty state, sparkline, code block, divider, wave divider, bubble loader, scroll area, back to top, rain layer and tide chart throw. */
   getState(target: Element | string): WaterButtonState | WaterToastState | boolean | number | string | string[] | number[] | null;
+  /**
+   * Freeze or thaw any control. A frozen control blocks activation (click,
+   * pointer, touch, keyboard activation and input events) while staying
+   * focusable; Tab, Shift and Escape remain available. Emits
+   * `waterflow:state` when the state changes.
+   */
+  setFrozen(target: Element | string, frozen: boolean): WaterflowInstance;
   /**
    * Show a toast with a message (announced by its live region). Optional
    * `options` override the element's `data-water-drops` / `data-water-speed` /

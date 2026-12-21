@@ -132,6 +132,10 @@ EXPECTED_COMPONENTS = [
     ("drip-tooltip", "67", "Drip tooltip"),
     ("fountain-menu", "68", "Fountain menu"),
     ("stream-list", "69", "Stream list"),
+    ("puddle-dialog", "70", "Puddle dialog"),
+    ("frozen-state", "71", "Frozen (disabled) state"),
+    ("rain-layer", "72", "Rain layer"),
+    ("tide-chart", "73", "Tide chart"),
 ]
 EXPECTED_LAUNCH = ("launch", "74", "Launch")
 EXPECTED_GUIDES = [
@@ -150,7 +154,7 @@ EXPECTED_RESOURCES = [
 # Kept demo template rendered by `node scripts/build-docs.mjs --fixture`.
 DEMO_FIXTURE = "/tests/fixtures/demo.html"
 # Display-only kinds that intentionally have no hover response (style-contract §9.6).
-EXPECTED_NO_HOVER_KINDS = ["progress", "meter", "toast", "badge", "skeleton", "spinner", "avatar", "progressring", "stat", "sparkline", "divider"]
+EXPECTED_NO_HOVER_KINDS = ["progress", "meter", "toast", "badge", "skeleton", "spinner", "avatar", "progressring", "stat", "sparkline", "divider", "wave", "gauge", "bubbles", "tidechart", "rain", "frozen"]
 SLUG_KIND = {
     "toggle-group": "toggle",
     "one-time-code": "code",
@@ -183,6 +187,10 @@ SLUG_KIND = {
     "drip-tooltip": "driptooltip",
     "fountain-menu": "fountainmenu",
     "stream-list": "streamlist",
+    "puddle-dialog": "puddledialog",
+    "frozen-state": "frozen",
+    "rain-layer": "rain",
+    "tide-chart": "tidechart",
 }
 
 
@@ -212,6 +220,8 @@ KIND_INDEX = {
     "sparkline": 55, "codeblock": 56, "carousel": 57, "imagezoom": 58,
     "divider": 59, "scrollarea": 60, "split": 61, "backtotop": 62,
     "sticky": 63, "wave": 64, "gauge": 65, "bubbles": 66, "driptooltip": 67,
+    "fountainmenu": 68, "streamlist": 69, "puddledialog": 70, "frozen": 71,
+    "rain": 72, "tidechart": 73,
 }
 INDEX_KIND = {v: k for k, v in KIND_INDEX.items()}
 
@@ -299,6 +309,7 @@ EXPECTED_SCRIMS = {
     "sparkline": 64, "codeblock": 66, "carousel": 62, "imagezoom": 62,
     "divider": 62, "scrollarea": 64, "split": 62, "backtotop": 62,
     "sticky": 66, "driptooltip": 66, "fountainmenu": 68, "streamlist": 62,
+    "puddledialog": 66, "frozen": 64, "tidechart": 64,
 }
 TEXT_KINDS = set(EXPECTED_SCRIMS)
 FOCUS_KINDS = {
@@ -309,6 +320,7 @@ FOCUS_KINDS = {
     "commandpalette", "toc", "notifications", "drawer", "popover", "alert",
     "empty", "datagrid", "accordion", "list", "timeline",
     "codeblock", "carousel", "imagezoom", "scrollarea", "split", "backtotop",
+    "driptooltip", "fountainmenu", "streamlist", "puddledialog", "frozen",
 }
 CSS_FILL_KINDS = [
     "switch", "tabs", "progress", "toast", "field", "disclosure",
@@ -319,6 +331,8 @@ CSS_FILL_KINDS = [
     "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner",
     "empty", "avatar", "progressring", "datagrid", "accordion", "list", "timeline", "stat",
     "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop",
+    "sticky", "wave", "gauge", "bubbles", "driptooltip", "fountainmenu", "streamlist", "puddledialog",
+    "frozen", "rain", "tidechart",
 ]
 INTERACTIVE_KINDS = {
     "button", "slider", "switch", "tabs", "field", "radios", "disclosure", "checkbox",
@@ -328,6 +342,7 @@ INTERACTIVE_KINDS = {
     "commandpalette", "toc", "notifications", "drawer", "popover", "alert",
     "empty", "datagrid", "accordion", "list", "timeline",
     "codeblock", "carousel", "imagezoom", "scrollarea", "split", "backtotop",
+    "driptooltip", "fountainmenu", "streamlist", "puddledialog", "frozen",
 }
 SHADER_ACCENT_INDICES = list(range(0, 10)) + list(range(11, 74))
 SHADER_PLAIN_INDICES = [10]  # checkbox keeps the plain shape/tint path
@@ -399,6 +414,10 @@ EXPECTED_FILL_CONST = {
     "WF_DRIPTOOLTIP_FILL": {"trigger": 0.44, "bubble": 0.66},
     "WF_FOUNTAINMENU_FILL": {"closed": 0.30, "open": 0.92},
     "WF_STREAMLIST_FILL": 0.42,
+    "WF_PUDDLEDIALOG_FILL": {"closed": 0.38, "open": 0.92},
+    "WF_FROZEN_FILL": {"frozen": 0.18, "active": 0.62},
+    "WF_RAIN_FILL": 0.50,
+    "WF_TIDECHART_FILL": 0.44,
 }
 
 # Browser fill math mirror (docs/style-contract.md section 5.3).
@@ -472,6 +491,10 @@ FILLS = {
     "driptooltip": {"trigger": 0.44, "bubble": 0.66},
     "fountainmenu": {"closed": 0.30, "open": 0.92},
     "streamlist": 0.42,
+    "puddledialog": {"closed": 0.38, "open": 0.92},
+    "frozen": {"frozen": 0.18, "active": 0.62},
+    "rain": 0.50,
+    "tidechart": 0.44,
 }
 
 # Owner-frozen decisions (docs/style-contract.md section 9.5) — do not retune.
@@ -551,6 +574,10 @@ AXE_EXPECTED_TAGS = {
     "driptooltip": "BUTTON",
     "fountainmenu": "BUTTON",
     "streamlist": "UL",
+    "puddledialog": "BUTTON",
+    "frozen": "BUTTON",
+    "rain": "DIV",
+    "tidechart": "FIGURE",
 }
 
 UA_ANDROID = (
@@ -1960,7 +1987,7 @@ def run_destroy_restore(rec: Recorder, b: str, page, slug: str, kind: str):
               // sync; ignore those page-owned attributes on both sides. The same
               // page script rewrites the text of the authored
               // <output class="kit-card__readout"> elements on waterflow:state
-              // (e.g. a visibility pause), so compare those readouts
+              // (e.g. the rain layer's visibility pause), so compare those readouts
               // by element/attributes and non-empty text rather than exact wording.
               const pageOwned = new Set(['aria-valuetext', 'data-water-on']);
               const attrs = Array.from(n.attributes).filter((a) => !pageOwned.has(a.name)).map((a) => [a.name, a.value]).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
@@ -3807,6 +3834,141 @@ def run_state(rec: Recorder, b: str, page, slug: str, kind: str):
         r = page.evaluate("() => __drift.callResult('setState', 0)")
         rec.check(g, pre + "restoring setState(0) accepted",
                   r["ok"] and page.evaluate("() => [__drift.ctrl().selectedIndex, document.querySelector('#tide-stream-list [data-water-value=\"north\"]').getAttribute('aria-current'), document.querySelector('#tide-stream-list [data-water-value=\"north\"]').hasAttribute('data-water-selected')]") == [0, "true", True], r, {"ok": True})
+    elif kind == "puddledialog":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "closed fill is .38", init["fill"], 0.38, 0.02)
+        rec.eq(g, pre + "closed puddledialog fields",
+               [init["ctrl"]["state"], init["ctrl"]["open"], init["ctrl"]["dialogId"], init["ctrl"]["percent"]],
+               ["closed", False, "tide-puddle-dialog", 0.38])
+        rec.eq(g, pre + "trigger ARIA and puddle dialog marker with copied theme tokens at mount",
+               page.evaluate("() => { const d = document.getElementById('tide-puddle-dialog'); return [__drift.el().getAttribute('aria-haspopup'), __drift.el().getAttribute('aria-expanded'), __drift.el().getAttribute('aria-controls'), __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), d.getAttribute('data-water-dialog'), d.open, d.style.getPropertyValue('--wf-w-base').trim() !== '', d.getAttribute('aria-labelledby'), d.getAttribute('aria-describedby')]; }"),
+               ["dialog", "false", "tide-puddle-dialog", "closed", "closed", "puddle", False, True, "tide-puddle-title", "tide-puddle-body"])
+        page.evaluate("() => { window.__drift.pdStateEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.pdStateEv.push(e.detail)); return true; }")
+        r = page.evaluate("() => __drift.callResult('setState', 'open')")
+        rec.check(g, pre + "setState('open') accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=3000)
+        rec.check(g, pre + "open fill is .92", wait_fill(page, kind, 0.92, 0.03), page.evaluate("() => __drift.fill()"), 0.92)
+        rec.eq(g, pre + "native dialog is open (showModal) and aria-expanded follows",
+               page.evaluate("() => { const d = document.getElementById('tide-puddle-dialog'); return [d.open, d.getAttribute('data-water-dialog'), __drift.el().getAttribute('aria-expanded'), __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), window.waterflow.getState(__drift.el())]; }"),
+               [True, "puddle", "true", "open", "open", True])
+        ev = page.evaluate("() => window.__drift.pdStateEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state open carries open/source api",
+                  bool(ev and ev.get("state") == "open" and ev.get("open") is True and ev.get("source") == "api"), ev, {"state": "open", "open": True, "source": "api"})
+        r = page.evaluate("() => __drift.callResult('setState', 'closed')")
+        rec.check(g, pre + "setState('closed') accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=3000)
+        rec.check(g, pre + "closed fill returns to .38", wait_fill(page, kind, 0.38, 0.03), page.evaluate("() => __drift.fill()"), 0.38)
+        rec.check(g, pre + "native dialog is closed and focus returns to the trigger",
+                  page.evaluate("() => { const d = document.getElementById('tide-puddle-dialog'); return [d.open, document.activeElement === __drift.el(), __drift.el().getAttribute('aria-expanded'), __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), window.waterflow.getState(__drift.el())]; }") == [False, True, "false", "closed", "closed", False],
+                  page.evaluate("() => ({ open: document.getElementById('tide-puddle-dialog').open, active: document.activeElement && document.activeElement.id, state: __drift.el().getAttribute('data-water-state') })"),
+                  {"open": False, "active": "tide-puddle-trigger", "state": "closed"})
+        ev = page.evaluate("() => window.__drift.pdStateEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state closed carries state closed/source api",
+                  bool(ev and ev.get("state") == "closed" and ev.get("open") is False and ev.get("source") == "api"), ev, {"state": "closed", "open": False, "source": "api"})
+        bad = page.evaluate("() => __drift.callResult('setState', 'ajar')")
+        rec.check(g, pre + "invalid state throws puddle dialog message",
+                  (not bad["ok"]) and 'Waterflow.setState: puddle dialog state must be true, false, "open" or "closed"' in bad.get("error", ""), bad.get("error"),
+                  "throws puddle dialog state must be true, false, ...")
+    elif kind == "frozen":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "frozen fill is .18", init["fill"], 0.18, 0.02)
+        rec.eq(g, pre + "initial frozen fields", [init["ctrl"]["state"], init["ctrl"]["frozen"], init["ctrl"]["percent"]], ["frozen", True, 0.18])
+        rec.eq(g, pre + "frozen state locks the button with aria-disabled and data-water-frozen without native disabled",
+               page.evaluate("() => [__drift.el().tagName, __drift.el().getAttribute('data-water-state'), __drift.el().getAttribute('aria-disabled'), __drift.el().getAttribute('data-water-frozen'), __drift.el().hasAttribute('disabled'), __drift.el().getAttribute('aria-busy'), __drift.pool().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-frozen'), __drift.el().querySelector('.wf-button__label') ? __drift.el().querySelector('.wf-button__label').textContent : null]"),
+               ["BUTTON", "frozen", "true", "true", False, "false", "frozen", "true", "Frozen valve"])
+        page.evaluate("() => { window.__drift.frEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.frEv.push(e.detail)); return true; }")
+        page.evaluate("""() => { window.__drift.frCalls = { click: 0, mouseup: 0 }; __drift.el().addEventListener('click', () => window.__drift.frCalls.click++); __drift.el().addEventListener('mouseup', () => window.__drift.frCalls.mouseup++); __drift.el().click(); __drift.el().dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true })); return true; }""")
+        rec.eq(g, pre + "the frozen guard swallows clicks and mouseup before the control's listeners run",
+               page.evaluate("() => window.__drift.frCalls"), {"click": 0, "mouseup": 0})
+        r = page.evaluate("() => __drift.callResult('setState', 'thawed')")
+        rec.check(g, pre + "setState('thawed') accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "active fill is .62", wait_fill(page, kind, 0.62, 0.03), page.evaluate("() => __drift.fill()"), 0.62)
+        rec.eq(g, pre + "thawing removes aria-disabled and data-water-frozen and switches to active",
+               page.evaluate("() => [__drift.ctrl().state, __drift.ctrl().frozen, __drift.ctrl().percent, __drift.el().getAttribute('data-water-state'), __drift.el().hasAttribute('aria-disabled'), __drift.el().hasAttribute('data-water-frozen'), __drift.pool().getAttribute('data-water-state'), __drift.pool().hasAttribute('data-water-frozen'), window.waterflow.getState(__drift.el())]"),
+               ["active", False, 0.62, "active", False, False, "active", False, False])
+        ev = page.evaluate("() => window.__drift.frEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state active carries frozen false, percent .62 and source api",
+                  bool(ev and ev.get("state") == "active" and ev.get("frozen") is False and abs(ev.get("percent", 0) - 0.62) < 0.001 and ev.get("source") == "api"), ev,
+                  {"state": "active", "frozen": False, "percent": 0.62, "source": "api"})
+        page.evaluate("() => __drift.el().dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }))")
+        rec.eq(g, pre + "after thawing the guard lets mouse events through", page.evaluate("() => window.__drift.frCalls"), {"click": 0, "mouseup": 1})
+        r = page.evaluate("() => __drift.callResult('setState', 'frozen')")
+        rec.check(g, pre + "setState('frozen') accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "frozen fill returns to .18", wait_fill(page, kind, 0.18, 0.03), page.evaluate("() => __drift.fill()"), 0.18)
+        rec.eq(g, pre + "refreezing restores aria-disabled and data-water-frozen",
+               page.evaluate("() => [__drift.ctrl().state, __drift.ctrl().frozen, __drift.el().getAttribute('data-water-state'), __drift.el().getAttribute('aria-disabled'), __drift.el().getAttribute('data-water-frozen'), __drift.pool().getAttribute('data-water-frozen'), window.waterflow.getState(__drift.el())]"),
+               ["frozen", True, "frozen", "true", "true", "true", True])
+        ev = page.evaluate("() => window.__drift.frEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state frozen carries frozen true, percent .18 and source api",
+                  bool(ev and ev.get("state") == "frozen" and ev.get("frozen") is True and abs(ev.get("percent", 0) - 0.18) < 0.001 and ev.get("source") == "api"), ev,
+                  {"state": "frozen", "frozen": True, "percent": 0.18, "source": "api"})
+        r = page.evaluate("() => { try { window.waterflow.setState(__drift.el(), { frozen: false }); return { ok: true, state: __drift.el().getAttribute('data-water-state') }; } catch (e) { return { ok: false, error: String(e.message || e) }; } }")
+        rec.check(g, pre + "setState(el, { frozen: false }) thaws through setFrozen",
+                  r["ok"] and r.get("state") == "active" and page.evaluate("() => [__drift.ctrl().frozen, __drift.el().querySelector('.wf-button__label') !== null]") == [False, True], r, {"ok": True, "state": "active"})
+        r = page.evaluate("() => { try { const ret = window.waterflow.setFrozen(__drift.el(), true); return { ok: true, ret: ret === window.waterflow, state: __drift.el().getAttribute('data-water-state') }; } catch (e) { return { ok: false, error: String(e.message || e) }; } }")
+        rec.check(g, pre + "setFrozen(el, true) refreezes any control and returns the instance",
+                  r["ok"] and r.get("ret") is True and r.get("state") == "frozen" and page.evaluate("() => __drift.ctrl().frozen === true"), r, {"ok": True, "ret": True, "state": "frozen"})
+        bad = page.evaluate("() => __drift.callResult('setState', 'melting')")
+        rec.check(g, pre + "invalid frozen state throws frozen state message",
+                  (not bad["ok"]) and 'Waterflow.setState: frozen state must be true, false, "frozen" or "thawed"' in bad.get("error", ""), bad.get("error"),
+                  "throws frozen state must be true, false, ...")
+        bad = page.evaluate("() => __drift.callResult('setFrozen', 'yes')")
+        rec.check(g, pre + "non-boolean setFrozen throws Waterflow.setFrozen",
+                  (not bad["ok"]) and "Waterflow.setFrozen: frozen must be true or false" in bad.get("error", ""), bad.get("error"),
+                  "throws Waterflow.setFrozen: frozen must be true or false")
+        bad = page.evaluate("() => { try { window.waterflow.setFrozen('#missing', true); return { ok: true }; } catch (e) { return { ok: false, error: String(e.message || e) }; } }")
+        rec.check(g, pre + "setFrozen on an unknown control throws",
+                  (not bad["ok"]) and "Waterflow.setFrozen: control not found in this instance" in bad.get("error", ""), bad.get("error"),
+                  "throws Waterflow.setFrozen: control not found in this instance")
+    elif kind == "rain":
+        page.evaluate("() => window.scrollTo(0, 0)")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'paused'; }", timeout=3000)
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .50", init["fill"], 0.50, 0.02)
+        rec.eq(g, pre + "rain fields while off-screen",
+               [init["ctrl"]["state"], init["ctrl"]["paused"], init["ctrl"]["drops"], init["ctrl"]["percent"]],
+               ["paused", True, 18, 0.50])
+        rec.eq(g, pre + "paused attributes, role and label kept; sheet holds eighteen decorative drops",
+               page.evaluate("() => { const s = __drift.pool().querySelector('.wf-rain__sheet'); const drops = s ? Array.from(s.querySelectorAll('.wf-rain__drop')) : []; const first = drops[0]; return [__drift.el().getAttribute('role'), __drift.el().getAttribute('aria-label'), __drift.el().getAttribute('data-water-state'), __drift.el().getAttribute('data-water-paused'), __drift.pool().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-paused'), !!s, s && s.getAttribute('aria-hidden'), s && s.hasAttribute('data-water-ui'), drops.length, drops.every((d) => d.getAttribute('aria-hidden') === 'true'), !!first && ['--wf-rain-x', '--wf-rain-delay', '--wf-rain-dur', '--wf-rain-len'].every((p) => first.style.getPropertyValue(p) !== '')]; }"),
+               ["img", "Rain falling over the harbour", "paused", "true", "paused", "true", True, "true", True, 18, True, True])
+        page.evaluate("() => { window.__drift.raEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.raEv.push(e.detail)); return true; }")
+        page.evaluate("() => document.getElementById('tide-rain').scrollIntoView({ block: 'center' })")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'falling' && c.paused === false; }", timeout=3500)
+        rec.eq(g, pre + "scrolling into view resumes falling and clears data-water-paused",
+               page.evaluate("() => [__drift.ctrl().state, __drift.ctrl().paused, __drift.el().getAttribute('data-water-state'), __drift.el().hasAttribute('data-water-paused'), __drift.pool().getAttribute('data-water-state'), __drift.pool().hasAttribute('data-water-paused')]"),
+               ["falling", False, "falling", False, "falling", False])
+        ev = page.evaluate("() => window.__drift.raEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state falling carries paused false, drops 18, percent .5 and source visibility",
+                  bool(ev and ev.get("state") == "falling" and ev.get("paused") is False and ev.get("drops") == 18 and abs(ev.get("percent", 0) - 0.5) < 0.001 and ev.get("source") == "visibility"), ev,
+                  {"state": "falling", "paused": False, "drops": 18, "percent": 0.5, "source": "visibility"})
+        page.evaluate("() => window.scrollTo(0, 0)")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'paused' && c.paused === true; }", timeout=3500)
+        rec.eq(g, pre + "scrolling out of view pauses again with data-water-paused",
+               page.evaluate("() => [__drift.ctrl().state, __drift.ctrl().paused, __drift.el().getAttribute('data-water-state'), __drift.el().getAttribute('data-water-paused'), __drift.pool().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-paused'), __drift.fill()]"),
+               ["paused", True, "paused", "true", "paused", "true", 0.5])
+        ev = page.evaluate("() => window.__drift.raEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state paused carries paused true, drops 18, percent .5 and source visibility",
+                  bool(ev and ev.get("state") == "paused" and ev.get("paused") is True and ev.get("drops") == 18 and abs(ev.get("percent", 0) - 0.5) < 0.001 and ev.get("source") == "visibility"), ev,
+                  {"state": "paused", "paused": True, "drops": 18, "percent": 0.5, "source": "visibility"})
+        bad = page.evaluate("() => __drift.callResult('setState', 'paused')")
+        rec.check(g, pre + "setState throws (display-only)",
+                  (not bad["ok"]) and "rain layer has no state" in bad.get("error", ""), bad.get("error"), "rain layer has no state \u2014 it is display-only")
+        bad = page.evaluate("() => __drift.callResult('getState')")
+        rec.check(g, pre + "getState throws",
+                  (not bad["ok"]) and "rain layer has no state" in bad.get("error", ""), bad.get("error"), "rain layer has no state \u2014 it is display-only")
+    elif kind == "tidechart":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .44", init["fill"], 0.44, 0.02)
+        rec.eq(g, pre + "tidechart fields", [init["ctrl"]["state"], init["ctrl"]["points"], init["ctrl"]["highs"], init["ctrl"]["lows"], init["ctrl"]["percent"]], ["ready", 11, 4, 4, 0.44])
+        rec.eq(g, pre + "figure keeps aria-labelledby, svg polyline and figcaption with ready state",
+               page.evaluate("() => [__drift.el().tagName, __drift.el().getAttribute('aria-labelledby'), !!document.getElementById('tide-chart-heading'), !!__drift.el().querySelector('svg polyline'), !!__drift.el().querySelector('figcaption'), __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state')]"),
+               ["FIGURE", "tide-chart-heading", True, True, True, "ready", "ready"])
+        bad = page.evaluate("() => __drift.callResult('setState', 'ready')")
+        rec.check(g, pre + "setState throws (display-only)",
+                  (not bad["ok"]) and "tide chart has no state" in bad.get("error", ""), bad.get("error"), "tide chart has no state \u2014 it is display-only")
+        bad = page.evaluate("() => __drift.callResult('getState')")
+        rec.check(g, pre + "getState throws",
+                  (not bad["ok"]) and "tide chart has no state" in bad.get("error", ""), bad.get("error"), "tide chart has no state \u2014 it is display-only")
 
     # CSS custom property mirrors the fill for every CSS-fill kind except Tabs
     # (its indicator is driven by --wf-tab-x/--wf-tab-w and the pool fill stays 0).
@@ -3870,6 +4032,8 @@ FOCUS_TARGETS = {
     "driptooltip": '#page .wf-pool[data-water-kind="driptooltip"] > [data-water]',
     "fountainmenu": '#page .wf-pool[data-water-kind="fountainmenu"] > [data-water]',
     "streamlist": '#page .wf-pool[data-water-kind="streamlist"] a.wf-list__row',
+    "puddledialog": '#page .wf-pool[data-water-kind="puddledialog"] > [data-water]',
+    "frozen": '#page .wf-pool[data-water-kind="frozen"] > [data-water]',
 }
 
 
@@ -4698,7 +4862,12 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
         rec.check(g, pre + "content overflows the capped panel so the region truly scrolls", overflow > 40, overflow, "> 40")
         page.evaluate("() => { __drift.el().focus(); return true; }")
         page.keyboard.press("ArrowDown")
-        page.wait_for_function("() => __drift.el().scrollTop > 0", timeout=2500)
+        try:
+            page.wait_for_function(
+                "() => __drift.el().scrollTop > 0 && !__drift.el().hasAttribute('data-water-at-top')",
+                timeout=2500)
+        except Exception:
+            pass
         scrolled = page.evaluate("() => __drift.el().scrollTop")
         rec.check(g, pre + "ArrowDown scrolls natively and clears data-water-at-top", scrolled > 0 and page.evaluate("() => __drift.el().getAttribute('data-water-at-top')") is None, scrolled, "> 0")
         page.keyboard.press("End")
@@ -4849,6 +5018,91 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
         r = page.evaluate("() => __drift.callResult('setState', 0)")
         rec.check(g, pre + "setState(0) restores the initial selection",
                   r["ok"] and page.evaluate("() => [__drift.ctrl().selectedIndex, document.querySelector('#tide-stream-list [data-water-value=\"north\"]').getAttribute('aria-current'), document.querySelector('#tide-stream-list [data-water-value=\"north\"]').hasAttribute('data-water-selected')]") == [0, "true", True], r, {"ok": True})
+    elif kind == "puddledialog":
+        page.evaluate("() => { window.__drift.pdKeyEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.pdKeyEv.push(e.detail)); return true; }")
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.eq(g, pre + "Enter opens the native puddle dialog and moves focus to its close button",
+               page.evaluate("() => { const d = document.getElementById('tide-puddle-dialog'); const a = document.activeElement; return [d.open, d.contains(a), !!(a && a.hasAttribute('data-dialog-close')), __drift.ctrl().open, __drift.el().getAttribute('aria-expanded'), __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state')]; }"),
+               [True, True, True, True, "true", "open", "open"])
+        ev = page.evaluate("() => window.__drift.pdKeyEv.slice(-1)[0] || null")
+        rec.check(g, pre + "keyboard open event reports source trigger",
+                  bool(ev and ev.get("state") == "open" and ev.get("open") is True and ev.get("source") == "trigger"), ev,
+                  {"state": "open", "open": True, "source": "trigger"})
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+        page.wait_for_timeout(120)
+        rec.eq(g, pre + "Escape closes the dialog and returns focus to the trigger",
+               page.evaluate("() => { const d = document.getElementById('tide-puddle-dialog'); return [d.open, document.activeElement === __drift.el(), __drift.el().getAttribute('aria-expanded'), __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state')]; }"),
+               [False, True, "false", "closed", "closed"])
+        rec.check(g, pre + "closed fill returns to .38 after Escape", wait_fill(page, kind, 0.38, 0.03), page.evaluate("() => __drift.fill()"), 0.38)
+        ev = page.evaluate("() => window.__drift.pdKeyEv.slice(-1)[0] || null")
+        rec.check(g, pre + "Escape close event reports source escape",
+                  bool(ev and ev.get("state") == "closed" and ev.get("open") is False and ev.get("source") == "escape"), ev,
+                  {"state": "closed", "open": False, "source": "escape"})
+        page.keyboard.press("Space")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
+        rec.eq(g, pre + "Space on the focused trigger reopens the dialog and moves focus inside",
+               page.evaluate("() => { const d = document.getElementById('tide-puddle-dialog'); return [d.open, d.contains(document.activeElement), __drift.el().getAttribute('aria-expanded')]; }"),
+               [True, True, "true"])
+        page.locator("#tide-puddle-dialog [data-dialog-close]").click()
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+        page.wait_for_timeout(120)
+        rec.eq(g, pre + "the close button closes the dialog and returns focus to the trigger",
+               page.evaluate("() => { const d = document.getElementById('tide-puddle-dialog'); return [d.open, document.activeElement === __drift.el(), __drift.el().getAttribute('aria-expanded'), __drift.el().getAttribute('data-water-state')]; }"),
+               [False, True, "false", "closed"])
+        ev = page.evaluate("() => window.__drift.pdKeyEv.slice(-1)[0] || null")
+        rec.check(g, pre + "close-button close event reports source close-button",
+                  bool(ev and ev.get("state") == "closed" and ev.get("open") is False and ev.get("source") == "close-button"), ev,
+                  {"state": "closed", "open": False, "source": "close-button"})
+    elif kind == "frozen":
+        rec.eq(g, pre + "the frozen button is focused, aria-disabled and locked at 18%",
+               page.evaluate("() => [document.activeElement === __drift.el(), __drift.ctrl().frozen, __drift.el().getAttribute('data-water-state'), __drift.el().getAttribute('aria-disabled'), __drift.el().getAttribute('data-water-frozen'), __drift.pool().getAttribute('data-water-state')]"),
+               [True, True, "frozen", "true", "true", "frozen"])
+        page.evaluate("""() => {
+          const el = __drift.el();
+          window.__drift.frKey = { click: 0, mouseup: 0, keys: [] };
+          window.__drift.frKeyFns = {
+            click: () => window.__drift.frKey.click++,
+            mouseup: () => window.__drift.frKey.mouseup++,
+            keydown: (e) => window.__drift.frKey.keys.push(e.key),
+          };
+          el.addEventListener('click', window.__drift.frKeyFns.click);
+          el.addEventListener('mouseup', window.__drift.frKeyFns.mouseup);
+          el.addEventListener('keydown', window.__drift.frKeyFns.keydown);
+          return true;
+        }""")
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(80)
+        rec.eq(g, pre + "Escape passes through the frozen guard to the control's listeners",
+               page.evaluate("() => window.__drift.frKey"), {"click": 0, "mouseup": 0, "keys": ["Escape"]})
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(80)
+        page.keyboard.press("Space")
+        page.wait_for_timeout(80)
+        page.evaluate("() => { __drift.el().dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true })); __drift.el().click(); return true; }")
+        page.wait_for_timeout(120)
+        rec.eq(g, pre + "while frozen Enter, Space, mouseup and click never reach the control",
+               page.evaluate("() => window.__drift.frKey"), {"click": 0, "mouseup": 0, "keys": ["Escape"]})
+        rec.check(g, pre + "the frozen lock stays at 18% fill after blocked input",
+                  page.evaluate("() => [__drift.ctrl().frozen, __drift.el().getAttribute('data-water-state'), __drift.el().getAttribute('aria-disabled'), Math.abs(__drift.fill() - 0.18) < 0.03]") == [True, "frozen", "true", True],
+                  page.evaluate("() => ({ ctrl: __drift.ctrl(), fill: __drift.fill() })"), {"frozen": True, "state": "frozen", "fill": 0.18})
+        r = page.evaluate("() => __drift.callResult('setState', 'thawed')")
+        rec.check(g, pre + "setState('thawed') accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "thawing restores the active 62% fill", wait_fill(page, kind, 0.62, 0.03), page.evaluate("() => __drift.fill()"), 0.62)
+        rec.eq(g, pre + "thawing removes the frozen lock and switches to active",
+               page.evaluate("() => [__drift.ctrl().frozen, __drift.el().getAttribute('data-water-state'), __drift.el().hasAttribute('aria-disabled'), __drift.el().hasAttribute('data-water-frozen'), __drift.pool().getAttribute('data-water-state'), __drift.pool().hasAttribute('data-water-frozen')]"),
+               [False, "active", False, False, "active", False])
+        page.evaluate("() => { window.__drift.frThawEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.frThawEv.push(e.detail)); __drift.el().focus(); return true; }")
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => __drift.el().getAttribute('data-water-state') === 'loading'", timeout=3000)
+        rec.eq(g, pre + "Enter after thawing activates the button into loading with aria-busy",
+               page.evaluate("() => [window.__drift.frKey.click, window.__drift.frKey.keys, __drift.el().getAttribute('data-water-state'), __drift.el().getAttribute('aria-busy'), __drift.el().getAttribute('aria-disabled'), __drift.pool().getAttribute('data-water-state'), __drift.ctrl().frozen, __drift.ctrl().state]"),
+               [1, ["Escape", "Enter"], "loading", "true", "true", "loading", False, "active"])
+        ev = page.evaluate("() => window.__drift.frThawEv.slice(-1)[0] || null")
+        rec.check(g, pre + "thawed activation emits the button loading event",
+                  bool(ev and ev.get("state") == "loading" and abs(ev.get("progress", -1)) < 0.001), ev,
+                  {"state": "loading", "progress": 0})
 
 
 def run_component_pages(rec: Recorder, browser, browser_name: str, base: str, manifest):
@@ -7040,7 +7294,14 @@ def run_hover(rec: Recorder, browser, browser_name: str, base: str):
             snap = _hover_probe(rec, g, page, "Select trigger", "select", '#page .wf-pool--select', 0.56, 0.5)
             if snap:
                 page.mouse.move(2, 2)
-                page.wait_for_timeout(600)
+                try:
+                    page.wait_for_function(
+                        """() => { const d = window.waterflow && window.waterflow.debug();
+                            if (!d) return false;
+                            const p = Object.values(d.pools).find((x) => x.kind === 'select');
+                            return p && p.hover < 0.08 && p.hoverTarget === 0; }""", timeout=1500)
+                except Exception:
+                    pass
                 left = page.evaluate(HOVER_PROBE_JS, "select")
                 rec.check(g, "Select trigger: leaving the pool eases hover back toward 0",
                           left["hover"] < 0.08 and left["hoverTarget"] == 0, left, "hover < 0.08, hoverTarget 0")
@@ -7087,7 +7348,14 @@ def run_hover(rec: Recorder, browser, browser_name: str, base: str):
             else:
                 rec.check(g, "Select option list portal: portal pool is exposed in debug().portalPools", False, None, "select:menu")
             page.mouse.move(2, 2)
-            page.wait_for_timeout(500)
+            try:
+                page.wait_for_function(
+                    """() => { const d = window.waterflow && window.waterflow.debug();
+                        if (!d) return false;
+                        const hit = Object.entries(d.portalPools || {}).find(([n]) => n.endsWith(':menu'));
+                        return hit && hit[1].hover < 0.08; }""", timeout=1500)
+            except Exception:
+                pass
             portal_left = page.evaluate(
                 """() => { const d = window.waterflow.debug();
                     const hit = Object.entries(d.portalPools || {}).find(([n]) => n.endsWith(':menu'));
@@ -7146,6 +7414,7 @@ def run_hover(rec: Recorder, browser, browser_name: str, base: str):
                 ("drip-tooltip", "driptooltip", "#page .wf-pool--driptooltip", 0.5, 0.5),
                 ("fountain-menu", "fountainmenu", "#page .wf-pool--fountainmenu", 0.5, 0.5),
                 ("stream-list", "streamlist", "#page .wf-pool--streamlist", 0.5, 0.5),
+                ("puddle-dialog", "puddledialog", "#page .wf-pool--puddledialog", 0.5, 0.5),
             ]:
                 page.goto(f"{base}/docs/{slug}/", wait_until="load")
                 wait_instance(page, mode="webgl", reason="ready")
@@ -7156,7 +7425,10 @@ def run_hover(rec: Recorder, browser, browser_name: str, base: str):
             # --- Display-only kinds stay without hover ------------------------
             for slug, kind in [("progress", "progress"), ("badge", "badge"), ("meter", "meter"),
                                ("avatar", "avatar"), ("progress-ring", "progressring"), ("stat-tile", "stat"),
-                               ("sparkline", "sparkline"), ("divider", "divider")]:
+                               ("sparkline", "sparkline"), ("divider", "divider"),
+                               ("wave-divider", "wave"), ("water-level-gauge", "gauge"),
+                               ("bubble-loader", "bubbles"), ("rain-layer", "rain"),
+                               ("tide-chart", "tidechart"), ("frozen-state", "frozen")]:
                 page.goto(f"{base}/docs/{slug}/", wait_until="load")
                 wait_instance(page, mode="webgl", reason="ready")
                 loc = page.locator(f"#page .wf-pool--{kind}").first

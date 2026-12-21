@@ -267,6 +267,10 @@ body[data-page="docs"] .doc-sidebar {
                     <option value="/docs/drip-tooltip/">Drip tooltip</option>
                     <option value="/docs/fountain-menu/">Fountain menu</option>
                     <option value="/docs/stream-list/">Stream list</option>
+                    <option value="/docs/puddle-dialog/">Puddle dialog</option>
+                    <option value="/docs/frozen-state/">Frozen (disabled) state</option>
+                    <option value="/docs/rain-layer/">Rain layer</option>
+                    <option value="/docs/tide-chart/">Tide chart</option>
                     <option value="/docs/launch/">Launch</option>
                   </optgroup>
                   <optgroup label="Resources">
@@ -365,6 +369,10 @@ body[data-page="docs"] .doc-sidebar {
                     <li><a class="site-index__link" href="/docs/drip-tooltip/"><span class="site-index__name">Drip tooltip</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/fountain-menu/"><span class="site-index__name">Fountain menu</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/stream-list/"><span class="site-index__name">Stream list</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/puddle-dialog/"><span class="site-index__name">Puddle dialog</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/frozen-state/"><span class="site-index__name">Frozen (disabled) state</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/rain-layer/"><span class="site-index__name">Rain layer</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/tide-chart/"><span class="site-index__name">Tide chart</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/launch/"><span class="site-index__name">Launch</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                   </ul>
                 </div>
@@ -2172,9 +2180,94 @@ body[data-page="docs"] .doc-sidebar {
     </div>
   </section>
 
+  <!-- ============================================================
+       STAGE 70 — PUDDLE DIALOG (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool" id="pool-puddle-dialog" aria-labelledby="puddle-dialog-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">70 / PUDDLE DIALOG</p>
+      <div class="kit-card kit-card--puddledialog" aria-labelledby="puddle-dialog-card-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="puddle-dialog-card-title"><a class="kit-card__link" href="/docs/puddle-dialog/" id="card-link-puddle-dialog">Puddle dialog</a><a class="kit-anchor" href="#pool-puddle-dialog" data-copy-link aria-label="Copy link to Puddle dialog demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A trigger that opens a native modal dialog as a lobed water panel over a spreading puddle backdrop — Escape, backdrop and close button all dismiss it.</p>
+          <button type="button" id="tide-puddle-trigger" data-water="puddledialog" aria-controls="tide-puddle-dialog" aria-describedby="puddle-hint">Open tide notes</button>
+          <dialog class="kit-dialog" id="tide-puddle-dialog" aria-labelledby="tide-puddle-title" aria-describedby="tide-puddle-body">
+            <h4 class="kit-dialog__title" id="tide-puddle-title">Tide notes</h4>
+            <p class="kit-dialog__copy" id="tide-puddle-body">The spring tide clears the lower reef at dawn — the best window is 06:10 to 08:40.</p>
+            <div class="kit-dialog__actions">
+              <button type="button" class="kit-btn" data-dialog-close>Close</button>
+            </div>
+          </dialog>
+          <output class="kit-card__readout" id="puddle-dialog-readout" data-water-ui>CLOSED · 38%</output>
+          <p class="kit-card__hint" id="puddle-hint" data-water-ui>NATIVE MODAL · PUDDLE BACKDROP · ESC OR BACKDROP CLOSES</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
+  <!-- ============================================================
+       STAGE 71 — FROZEN (DISABLED) STATE (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool" id="pool-frozen-state" aria-labelledby="frozen-state-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">71 / FROZEN (DISABLED) STATE</p>
+      <div class="kit-card kit-card--frozen" aria-labelledby="frozen-state-card-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="frozen-state-card-title"><a class="kit-card__link" href="/docs/frozen-state/" id="card-link-frozen-state">Frozen (disabled) state</a><a class="kit-anchor" href="#pool-frozen-state" data-copy-link aria-label="Copy link to Frozen (disabled) state demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A button locked in an ice pool at 18% fill. Clicks and keys are stopped in the capture phase and aria-disabled is set — thaw it to a live 62% button.</p>
+          <div class="doc-sample__row">
+            <button type="button" class="wf-frozen" id="tide-frozen" data-water="frozen" aria-describedby="frozen-hint">Frozen valve</button>
+          </div>
+          <output class="kit-card__readout" id="frozen-state-readout" data-water-ui>FROZEN · 18% · INPUT BLOCKED</output>
+          <p class="kit-card__hint" id="frozen-hint" data-water-ui>FOCUSABLE, NOT ACTIVATABLE · TAB STILL PASSES · THAW WITH SETSTATE(FALSE)</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
+  <!-- ============================================================
+       STAGE 72 — RAIN LAYER (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool" id="pool-rain-layer" aria-labelledby="rain-layer-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">72 / RAIN LAYER</p>
+      <div class="kit-card kit-card--rain" aria-labelledby="rain-layer-card-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="rain-layer-card-title"><a class="kit-card__link" href="/docs/rain-layer/" id="card-link-rain-layer">Rain layer</a><a class="kit-anchor" href="#pool-rain-layer" data-copy-link aria-label="Copy link to Rain layer demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">A decorative sheet of rain falling over a 50% pool. The drops pause when the pool scrolls out of view and stop entirely under reduced motion.</p>
+          <div class="wf-rain" id="tide-rain" data-water="rain" data-water-drops="18" role="img" aria-label="Rain falling over the harbour">
+            <span class="wf-rain__caption">Rain over the harbour</span>
+          </div>
+          <output class="kit-card__readout" id="rain-layer-readout" data-water-ui>FALLING · 18 DROPS · 50% FILL</output>
+          <p class="kit-card__hint" id="rain-layer-hint" data-water-ui>DISPLAY-ONLY · PAUSES OFF-SCREEN · REDUCED MOTION STOPS THE FALL</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
+  <!-- ============================================================
+       STAGE 73 — TIDE CHART (one full-width band)
+       ============================================================ -->
+  <section class="stage stage--pool stage--ink" id="pool-tide-chart" aria-labelledby="tide-chart-card-title" data-water-band="lazy" data-lazy>
+    <div class="stage__inner">
+      <p class="kit-eyebrow" aria-hidden="true">73 / TIDE CHART</p>
+      <div class="kit-card kit-card--tidechart" aria-labelledby="tide-chart-card-title">
+        <div class="kit-live">
+          <h2 class="kit-card__title" id="tide-chart-card-title"><a class="kit-card__link" href="/docs/tide-chart/" id="card-link-tide-chart">Tide chart</a><a class="kit-anchor" href="#pool-tide-chart" data-copy-link aria-label="Copy link to Tide chart demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
+          <p class="kit-intro">An SVG tide curve inside a water figure. The library counts crests and troughs from the polyline itself and the caption repeats the readings.</p>
+          <figure class="wf-tide-chart" id="tide-tidechart" data-water="tidechart" aria-labelledby="tide-chart-heading">
+            <span class="wf-tide-chart__title" id="tide-chart-heading">Tide heights · 24 hours</span>
+            <svg viewBox="0 0 240 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <polyline points="0,62 24,48 48,54 72,30 96,42 120,20 144,38 168,56 192,34 216,58 240,44"></polyline>
+            </svg>
+            <figcaption><span>Low 0.4 m · 10:00</span><span>High 1.9 m · 04:00</span></figcaption>
+          </figure>
+          <output class="kit-card__readout" id="tide-chart-readout" data-water-ui>READY · 11 POINTS · 4 HIGHS · 4 LOWS · 44% FILL</output>
+          <p class="kit-card__hint" id="tide-chart-hint" data-water-ui>DISPLAY-ONLY · COUNTS HIGH/LOW POINTS FROM THE POLYLINE · 44% FILL</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- ============================================================
        STAGE 74 — THE LAUNCH SCREEN
@@ -2198,8 +2291,8 @@ body[data-page="docs"] .doc-sidebar {
   <footer class="colophon">
     <div class="colophon__brand">Waterflow<sup>°</sup></div>
     <p class="colophon__links colophon__links--project"><a class="colophon__link" href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer">Author <span aria-hidden="true">↗</span></a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="mailto:Maplemule10001@gmail.com">Email</a></p>
-    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. SIXTY-SIX pools on this page — the sixty-four controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
-    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Textarea<br />Menu · Dialog · Tooltip<br />Badge · Card · Table<br />Combobox · Number stepper<br />One-time code · Search<br />Date picker · Time picker<br />Colour picker · File drop<br />Dual-thumb range · Rating<br />Tag input · Password field<br />Calendar · Breadcrumb<br />Pagination · Stepper<br />Tree view · Bottom tab bar<br />Command palette · Table of contents<br />Notification centre · Drawer<br />Popover · Alert banner<br />Skeleton loader · Spinner<br />Empty state · Avatar · Progress ring<br />Data grid · Accordion · List<br />Timeline · Stat tile<br />Sparkline · Code block<br />Carousel · Image with zoom<br />Divider · Scroll area<br />Resizable split panels · Back to top<br />Launch</div>
+    <p class="colophon__copy">Water is the material: the waterflow-ui library mounts one WebGL2 canvas over a snapshot of this page, a small height-field simulation moves each pool's surface, and plain CSS still water takes over when WebGL2 or motion is unavailable. Every control on this page is live; open a component's title, or the site index near the top, to read its options, code, API and accessibility notes. SEVENTY-SEVEN pools on this page — the seventy-five controls plus the site index's own Tabs and Select — one canvas, one launch.</p>
+    <div class="colophon__meta">Live demo<br />waterflow-ui<br />Button · Slider · Switch<br />Tabs · Progress · Toast<br />Field · Radios<br />Disclosure · Meter<br />Checkbox · Select<br />Toggle group · Textarea<br />Menu · Dialog · Tooltip<br />Badge · Card · Table<br />Combobox · Number stepper<br />One-time code · Search<br />Date picker · Time picker<br />Colour picker · File drop<br />Dual-thumb range · Rating<br />Tag input · Password field<br />Calendar · Breadcrumb<br />Pagination · Stepper<br />Tree view · Bottom tab bar<br />Command palette · Table of contents<br />Notification centre · Drawer<br />Popover · Alert banner<br />Skeleton loader · Spinner<br />Empty state · Avatar · Progress ring<br />Data grid · Accordion · List<br />Timeline · Stat tile<br />Sparkline · Code block<br />Carousel · Image with zoom<br />Divider · Scroll area<br />Resizable split panels · Back to top<br />Sticky header · Wave divider<br />Water-level gauge<br />Bubble loader · Drip tooltip<br />Fountain menu · Stream list<br />Puddle dialog · Frozen state<br />Rain layer · Tide chart<br />Launch</div>
     <p class="colophon__links colophon__links--site"><a class="colophon__link" href="/docs/">Documentation</a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="/examples/plain.html">Plain example</a><span class="colophon__links__dot" aria-hidden="true">·</span><a class="colophon__link" href="#site-index">Site index</a></p>
   </footer>
 

@@ -1744,3 +1744,33 @@ if (streamEl && streamReadoutEl) {
     streamReadoutEl.textContent = `SELECTED · ${String(d.label || '').toUpperCase()}`;
   });
 }
+
+/* Batch 8 readouts — keep the demo cards reporting live state. */
+const puddleEl = document.getElementById('tide-puddle-trigger');
+const puddleReadoutEl = document.getElementById('puddle-dialog-readout');
+if (puddleEl && puddleReadoutEl) {
+  puddleEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    puddleReadoutEl.textContent = d.open
+      ? `OPEN · 92% · ${String(d.source || '').toUpperCase()}`
+      : `CLOSED · 38% · ${String(d.source || '').toUpperCase()}`;
+  });
+}
+
+const frozenEl = document.getElementById('tide-frozen');
+const frozenReadoutEl = document.getElementById('frozen-state-readout');
+if (frozenEl && frozenReadoutEl) {
+  frozenEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    frozenReadoutEl.textContent = `${String(d.state || '').toUpperCase()} · ${Math.round((d.percent || 0) * 100)}% · ${d.frozen ? 'INPUT BLOCKED' : 'INPUT LIVE'}`;
+  });
+}
+
+const rainEl = document.getElementById('tide-rain');
+const rainReadoutEl = document.getElementById('rain-layer-readout');
+if (rainEl && rainReadoutEl) {
+  rainEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    rainReadoutEl.textContent = `${String(d.state || '').toUpperCase()} · ${d.drops} DROPS · ${Math.round((d.percent || 0) * 100)}% FILL`;
+  });
+}

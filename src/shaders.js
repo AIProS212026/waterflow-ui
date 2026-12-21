@@ -96,7 +96,7 @@ uniform vec2 uWindowOrigin;  // window top-left in canvas CSS px (root origin + 
 uniform vec2 uWindowSize;    // captured window size in CSS px
 uniform vec2 uPoolSize;
 uniform vec2 uGrid;
-uniform int uKind;          // 0 button, 1 slider, 2 switch, 3 tabs, 4 progress, 5 toast, 6 field, 7 disclosure, 8 radios, 9 meter, 10 checkbox, 11 select, 12 toggle, 13 select menu, 14 textarea, 15 menu, 16 dialog, 17 tooltip, 18 badge, 19 card, 20 table, 21 combobox, 22 number, 23 code, 24 search, 25 date, 26 time, 27 color, 28 filedrop, 29 range, 30 rating, 31 tag, 32 password, 33 calendar, 34 breadcrumb, 35 pagination, 36 stepper, 37 tree, 38 bottomtabs, 39 commandpalette, 40 toc, 41 notifications, 42 drawer, 43 popover, 44 alert, 45 skeleton, 46 spinner, 47 empty, 48 avatar, 49 progressring, 50 datagrid, 51 accordion, 52 list, 53 timeline, 54 stat, 55 sparkline, 56 codeblock, 57 carousel, 58 imagezoom, 59 divider, 60 scrollarea, 61 split, 62 backtotop
+uniform int uKind;          // 0 button, 1 slider, 2 switch, 3 tabs, 4 progress, 5 toast, 6 field, 7 disclosure, 8 radios, 9 meter, 10 checkbox, 11 select, 12 toggle, 13 select menu, 14 textarea, 15 menu, 16 dialog, 17 tooltip, 18 badge, 19 card, 20 table, 21 combobox, 22 number, 23 code, 24 search, 25 date, 26 time, 27 color, 28 filedrop, 29 range, 30 rating, 31 tag, 32 password, 33 calendar, 34 breadcrumb, 35 pagination, 36 stepper, 37 tree, 38 bottomtabs, 39 commandpalette, 40 toc, 41 notifications, 42 drawer, 43 popover, 44 alert, 45 skeleton, 46 spinner, 47 empty, 48 avatar, 49 progressring, 50 datagrid, 51 accordion, 52 list, 53 timeline, 54 stat, 55 sparkline, 56 codeblock, 57 carousel, 58 imagezoom, 59 divider, 60 scrollarea, 61 split, 62 backtotop, 63 sticky, 64 wave, 65 gauge, 66 bubbles, 67 driptooltip, 68 fountainmenu, 69 streamlist, 70 puddledialog, 71 frozen, 72 rain, 73 tidechart
 uniform float uTime;        // advances only while this pool is active
 uniform float uFlowPhase;   // slider current advection (radians-ish)
 uniform float uCurrent;     // 0..1 recent interaction strength
@@ -1054,9 +1054,40 @@ void main() {
     col += hiMix(0.3) * smoothstep(0.16, 0.0, abs(sty - 0.5)) * 0.025;
   }
 
+  // --- puddle dialog: a spreading ripple in the panel centre -----------------
+  if (uKind == 70) {
+    vec2 pq = (luv - vec2(0.5, 0.5)) * vec2(aspect, 1.0) * 1.6;
+    float pr = length(pq);
+    float phase = fract(pr * 1.6 - uTime * 0.1);
+    col += hiMix(0.35) * smoothstep(0.14, 0.0, abs(phase - 0.35)) * (0.05 + 0.08 * fill);
+    col += hiSoft() * exp(-pr * pr * 1.8) * 0.035;
+  }
 
+  // --- frozen state: cool crystalline streaks across the ice ----------------
+  if (uKind == 71) {
+    float icy = sin(luv.x * aspect * 7.0 + luv.y * 4.0) * 0.5 + 0.5;
+    float ice = pow(icy, 6.0) * smoothstep(0.9, 0.15, luv.y);
+    col += vec3(0.84, 0.96, 1.0) * ice * (0.07 + 0.05 * uCurrent);
+    col += vec3(0.9, 0.98, 1.0) * smoothstep(0.16, 0.0, luv.y) * 0.06;
+  }
 
+  // --- rain layer: diagonal falling streaks ----------------------------------
+  if (uKind == 72) {
+    float rx = (luv.x + luv.y * 0.22 + uTime * 0.04) * 11.0;
+    float streak = pow(max(0.0, sin(rx * 3.14159)), 14.0);
+    float fall = fract(luv.y * 2.2 + uTime * 0.35);
+    col += hiSoft() * streak * smoothstep(0.75, 0.1, fall) * (0.06 + 0.06 * uCurrent);
+    float mist = smoothstep(0.35, 0.0, luv.y);
+    col += hiMix(0.3) * mist * 0.03;
+  }
 
+  // --- tide chart: a travelling swell along the lower half -------------------
+  if (uKind == 73) {
+    float ty2 = 0.68 + 0.07 * sin(luv.x * 8.0 + uTime * 0.6) + 0.035 * sin(luv.x * 15.0 - uTime * 0.9);
+    float td = (luv.y - ty2) * 20.0;
+    col += hiMix(0.35) * exp(-td * td) * (0.07 + 0.09 * fill);
+    col += hiSoft() * smoothstep(ty2, 1.0, luv.y) * 0.04;
+  }
 
   // --- hover lens: a meniscus ring, a soft centre and a small glint --------
   if (hoverAmt > 0.001) {

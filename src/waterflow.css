@@ -223,7 +223,10 @@
 .wf-pool--sticky::before,
 .wf-pool--driptooltip::before,
 .wf-pool--fountainmenu::before,
-.wf-pool--streamlist::before {
+.wf-pool--streamlist::before,
+.wf-pool--puddledialog::before,
+.wf-pool--frozen::before,
+.wf-pool--tidechart::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -381,6 +384,12 @@
 .wf-pool--streamlist::before {
   border-radius: 24px;
   --wf-scrim: 62%;
+}
+.wf-pool--puddledialog::before { --wf-scrim: 66%; }
+.wf-pool--frozen::before { --wf-scrim: 64%; }
+.wf-pool--tidechart::before {
+  border-radius: 24px;
+  --wf-scrim: 64%;
 }
 
 .wf-pool--field:has(> textarea)::before {
@@ -600,7 +609,7 @@
    WebGL mode uses the shader lens instead (the CSS surface is hidden).
    Every hoverable pool responds; display-only pools (progress, meter, toast,
    badge, skeleton, spinner) have no hoverable part and stay still. */
-.wf-pool:not(.wf-pool--progress):not(.wf-pool--meter):not(.wf-pool--toast):not(.wf-pool--badge):not(.wf-pool--skeleton):not(.wf-pool--spinner):not(.wf-pool--avatar):not(.wf-pool--progressring):not(.wf-pool--stat):not(.wf-pool--sparkline):not(.wf-pool--divider):hover > .wf-css-surface {
+.wf-pool:not(.wf-pool--progress):not(.wf-pool--meter):not(.wf-pool--toast):not(.wf-pool--badge):not(.wf-pool--skeleton):not(.wf-pool--spinner):not(.wf-pool--avatar):not(.wf-pool--progressring):not(.wf-pool--stat):not(.wf-pool--sparkline):not(.wf-pool--divider):not(.wf-pool--wave):not(.wf-pool--gauge):not(.wf-pool--bubbles):not(.wf-pool--tidechart):not(.wf-pool--rain):not(.wf-pool--frozen):hover > .wf-css-surface {
   filter: brightness(1.1) saturate(1.12);
   transition: filter 0.18s ease;
 }
@@ -831,7 +840,11 @@
 .wf-css-surface--bubbles,
 .wf-css-surface--driptooltip,
 .wf-css-surface--fountainmenu,
-.wf-css-surface--streamlist {
+.wf-css-surface--streamlist,
+.wf-css-surface--puddledialog,
+.wf-css-surface--frozen,
+.wf-css-surface--rain,
+.wf-css-surface--tidechart {
   background:
     radial-gradient(80% 90% at 20% 0%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 50%),
     linear-gradient(180deg, rgba(216, 245, 240, 0.18) 0%, rgba(12, 92, 104, 0.36) 42%, rgba(3, 44, 56, 0.6) 100%);
@@ -1106,7 +1119,11 @@
 .wf-pool--bubbles .wf-css-fill,
 .wf-pool--driptooltip .wf-css-fill,
 .wf-pool--fountainmenu .wf-css-fill,
-.wf-pool--streamlist .wf-css-fill {
+.wf-pool--streamlist .wf-css-fill,
+.wf-pool--puddledialog .wf-css-fill,
+.wf-pool--frozen .wf-css-fill,
+.wf-pool--rain .wf-css-fill,
+.wf-pool--tidechart .wf-css-fill {
   background:
     radial-gradient(90% 70% at 24% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 46%),
     linear-gradient(180deg, rgba(158, 244, 232, 0.58) 0%, rgba(42, 174, 174, 0.72) 40%, rgba(6, 96, 112, 0.92) 100%);
@@ -2265,7 +2282,9 @@
 .wf-pool--dialog,
 .wf-pool--tooltip,
 .wf-pool--driptooltip,
-.wf-pool--fountainmenu {
+.wf-pool--fountainmenu,
+.wf-pool--puddledialog,
+.wf-pool--frozen {
   display: inline-block;
   vertical-align: middle;
 }
@@ -2348,6 +2367,8 @@
 :where(.wf-pool--tooltip) > [data-water],
 :where(.wf-pool--driptooltip) > [data-water],
 :where(.wf-pool--fountainmenu) > [data-water],
+:where(.wf-pool--puddledialog) > [data-water],
+:where(.wf-pool--frozen) > [data-water],
 :where(.wf-pool--commandpalette) > [data-water],
 :where(.wf-pool--drawer) > [data-water],
 :where(.wf-pool--popover) > [data-water] {
@@ -2391,6 +2412,8 @@
 :where(.wf-pool--tooltip) > [data-water]:focus-visible,
 :where(.wf-pool--driptooltip) > [data-water]:focus-visible,
 :where(.wf-pool--fountainmenu) > [data-water]:focus-visible,
+:where(.wf-pool--puddledialog) > [data-water]:focus-visible,
+:where(.wf-pool--frozen) > [data-water]:focus-visible,
 :where(.wf-pool--commandpalette) > [data-water]:focus-visible,
 :where(.wf-pool--drawer) > [data-water]:focus-visible,
 :where(.wf-pool--popover) > [data-water]:focus-visible,
@@ -7861,6 +7884,8 @@ dialog[data-water-dialog] [data-drawer-close] {
 
 /* --------------------------------------------------------------------------
    Batch 7 & 8 — Sticky header, Wave divider, Water-level gauge, Bubble
+   loader, Drip tooltip, Fountain menu, Stream list, Puddle dialog, Frozen
+   (disabled) state, Rain layer and Tide chart
    -------------------------------------------------------------------------- */
 
 /* ---- Sticky header ---- */
@@ -8302,30 +8327,211 @@ dialog[data-water-dialog] [data-drawer-close] {
   box-shadow: 0 0 0 5px var(--wf-ink, var(--wf-w-ink, #072a31));
 }
 
+/* ---- Puddle dialog ---- */
 
+dialog[data-water-dialog="puddle"] {
+  border-radius: 38px 30px 40px 32px / 34px 40px 32px 40px;
+}
 
+dialog[data-water-dialog="puddle"]::backdrop {
+  background:
+    radial-gradient(64% 52% at 50% 58%, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 24%, transparent) 0%, transparent 62%),
+    radial-gradient(86% 78% at 50% 62%, color-mix(in srgb, var(--wf-w-mid, #27b0b3) 30%, color-mix(in srgb, var(--wf-w-ink, #072a31) 72%, transparent)) 0%, color-mix(in srgb, var(--wf-w-ink, #072a31) 84%, transparent) 72%);
+}
 
+/* ---- Frozen (disabled) state ---- */
 
+.wf-pool--frozen {
+  border-radius: 999px;
+}
 
+.wf-pool--frozen .wf-css-surface {
+  background:
+    radial-gradient(86% 70% at 24% 4%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, #dff6ff 62%, transparent) 0%,
+      color-mix(in srgb, #9cc9e8 56%, transparent) 44%,
+      color-mix(in srgb, #41688f 82%, transparent) 100%
+    );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -4px 9px color-mix(in srgb, var(--wf-w-ink, #072a31) 44%, transparent),
+    inset 0 0 0 1.5px color-mix(in srgb, #e8faff 72%, transparent),
+    0 10px 24px color-mix(in srgb, var(--wf-w-ink, #072a31) 30%, transparent);
+}
 
+.wf-pool--frozen .wf-css-fill {
+  background: linear-gradient(180deg, rgba(232, 250, 255, 0.74) 0%, rgba(150, 205, 236, 0.78) 46%, rgba(62, 108, 150, 0.9) 100%);
+}
 
+.wf-pool--frozen[data-water-frozen="true"] > [data-water] {
+  cursor: not-allowed;
+  color: #f2fbff;
+}
 
+.wf-pool--frozen[data-water-frozen="true"] .wf-css-fill {
+  opacity: 0.56;
+}
 
+.wf-pool[data-water-frozen="true"] > [data-water] {
+  cursor: not-allowed;
+}
 
+/* ---- Rain layer ---- */
 
+.wf-pool--rain {
+  display: block;
+  width: 100%;
+  border-radius: 24px;
+}
 
+.wf-pool--rain .wf-css-surface {
+  border-radius: 24px;
+}
 
+:where(.wf-pool--rain) > [data-water] {
+  position: relative;
+  z-index: 2;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 156px;
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 24px;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  text-shadow: 0 1px 2px rgba(2, 26, 34, 0.66);
+}
 
+.wf-pool--rain[aria-hidden="true"] > [data-water] {
+  color: transparent;
+  text-shadow: none;
+}
 
+.wf-rain__sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
 
+.wf-rain__drop {
+  position: absolute;
+  top: -20px;
+  left: var(--wf-rain-x, 50%);
+  width: 2px;
+  height: var(--wf-rain-len, 14px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 82%, transparent) 100%);
+  opacity: 0.66;
+  animation: wf-rain-fall var(--wf-rain-dur, 1.2s) linear infinite;
+  animation-delay: var(--wf-rain-delay, 0ms);
+}
 
+@keyframes wf-rain-fall {
+  0% {
+    transform: translate3d(0, -18px, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(-14px, 196px, 0);
+    opacity: 0;
+  }
+}
 
+.wf-pool--rain[data-water-paused="true"] .wf-rain__drop {
+  animation-play-state: paused;
+}
 
+/* ---- Tide chart ---- */
 
+.wf-pool--tidechart {
+  display: block;
+  width: 100%;
+  border-radius: 24px;
+}
 
+.wf-pool--tidechart .wf-css-surface {
+  border-radius: 24px;
+}
 
+:where(.wf-pool--tidechart) > [data-water] {
+  position: relative;
+  z-index: 2;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 14px 16px 12px;
+  border-radius: 24px;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  text-shadow: 0 1px 2px rgba(2, 26, 34, 0.66);
+}
 
+.wf-tide-chart {
+  position: relative;
+  z-index: 2;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 14px 16px 12px;
+  border-radius: 24px;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  text-shadow: 0 1px 2px rgba(2, 26, 34, 0.66);
+}
 
+.wf-tide-chart__title {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.92;
+}
+
+.wf-tide-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.wf-tide-chart polyline {
+  fill: none;
+  stroke: var(--wf-w-hi, #b8fff4);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--wf-w-ink, #072a31) 72%, transparent));
+}
+
+.wf-tide-chart circle {
+  fill: #fffdf6;
+  stroke: var(--wf-w-ink, #072a31);
+  stroke-width: 1.2;
+}
+
+.wf-tide-chart figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
 
 /* Hidden helpers for authored/generated parts with explicit display rules. */
 .wf-palette__empty[hidden],
@@ -8407,7 +8613,7 @@ dialog[data-water-dialog] [data-drawer-close] {
     transition: none !important;
     transition-duration: 0s !important;
   }
-  .wf-pool:not(.wf-pool--progress):not(.wf-pool--meter):not(.wf-pool--toast):not(.wf-pool--badge):not(.wf-pool--skeleton):not(.wf-pool--spinner):not(.wf-pool--avatar):not(.wf-pool--progressring):not(.wf-pool--stat):not(.wf-pool--sparkline):not(.wf-pool--divider):hover > .wf-css-surface {
+  .wf-pool:not(.wf-pool--progress):not(.wf-pool--meter):not(.wf-pool--toast):not(.wf-pool--badge):not(.wf-pool--skeleton):not(.wf-pool--spinner):not(.wf-pool--avatar):not(.wf-pool--progressring):not(.wf-pool--stat):not(.wf-pool--sparkline):not(.wf-pool--divider):not(.wf-pool--wave):not(.wf-pool--gauge):not(.wf-pool--bubbles):not(.wf-pool--tidechart):not(.wf-pool--rain):not(.wf-pool--frozen):hover > .wf-css-surface {
     transition: none !important;
   }
   .wf-pool--toast[data-water-arrive],
@@ -8417,8 +8623,12 @@ dialog[data-water-dialog] [data-drawer-close] {
   .wf-spinner__ring,
   .wf-sparkline__line,
   .wf-wave__layer,
-  .wf-bubble {
+  .wf-bubble,
+  .wf-rain__drop {
     animation: none !important;
+  }
+  .wf-pool--rain[data-water-paused="true"] .wf-rain__drop {
+    animation-play-state: running;
   }
   .wf-carousel__track {
     scroll-behavior: auto;

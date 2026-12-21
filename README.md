@@ -17,8 +17,10 @@ command palette, table of contents, notification centre, drawer, popover,
 alert banner, skeleton loader, spinner, empty state, avatar, progress ring,
 data grid, accordion, list, timeline, stat tile, sparkline, code block,
 carousel, image with zoom, divider, scroll area, resizable split panels,
-back to top** — each sitting in a shallow pool whose surface bends a live
-snapshot of the page behind it, ripples when
+back to top, sticky header, wave divider, water-level gauge, bubble loader,
+drip tooltip, fountain menu, stream list, puddle dialog, frozen (disabled)
+state, rain layer, tide chart** — each sitting in a shallow pool whose surface
+bends a live snapshot of the page behind it, ripples when
 touched and settles when left alone. It also ships a reusable full-viewport
 **launch screen** (`Waterflow.launch()`) that liquefies and drains away to reveal
 the page.
@@ -350,6 +352,10 @@ option.
 | Drip tooltip | `<button\|a data-water="driptooltip" aria-describedby="…">` + `[role="tooltip"]` source (or `title`); library portals a `.wf-tooltip.wf-tooltip--drip` bubble with `.wf-tooltip__drop` | `data-water-state="hidden\|shown"`, `aria-describedby`, `title` | `waterflow:state` `{state:'shown'\|'hidden', open, source}` |
 | Fountain menu | `<button data-water="fountainmenu" aria-controls="…">` + `[role="menu"]` source list of `<a>`/`<button>` rows; library portals a `.wf-menu.wf-fountainmenu` panel with three `.wf-fountainmenu__jet` spouts | `data-water-state="closed\|open"`, `aria-haspopup`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, `--wf-fill` 0.30/0.92 | `waterflow:state` `{state:'open'\|'closed', open, source}` |
 | Stream list | `<ul class="wf-list" data-water="streamlist" role="list">` of `li.wf-list__item` holding `a.wf-list__row[href]`/`button.wf-list__row` (or `[data-water-row]`) with `.wf-list__title` and `.wf-list__trail`; library appends `.wf-list__lens` and `.wf-streamlist__ribbon` | `data-water-state="ready\|selected"`, `aria-current="true"` on links, `aria-pressed` on buttons, `data-water-selected`, `--wf-fill` 0.42 | `waterflow:state` `{state:'selected'\|'cleared', index, value, href, label, selected, previous?, percent, source}` |
+| Puddle dialog | `<button data-water="puddledialog" aria-controls="…">` + native `<dialog>` (elements with `data-dialog-close` inside close it); library sets `data-water-dialog="puddle"` on the dialog | `data-water-state="closed\|open"`, `aria-haspopup`, `aria-expanded`, `aria-controls`, `data-water-dialog="puddle"`, `--wf-fill` 0.38/0.92 | `waterflow:state` `{state:'open'\|'closed', open, source}` |
+| Frozen (disabled) state | `<button type="button" class="wf-frozen" data-water="frozen">`; library wraps the label like Button and sets `aria-disabled="true"` while frozen | `data-water-state="frozen\|active"`, `data-water-frozen="true"`, `aria-disabled="true"`, `--wf-fill` 0.18/0.62 | `waterflow:state` `{state:'frozen'\|'active', frozen, percent, source}` |
+| Rain layer | `<div class="wf-rain" data-water="rain" data-water-drops="18" role="img" aria-label="…">` with optional `.wf-rain__caption`; library appends `.wf-rain__sheet` of `.wf-rain__drop` spans | `data-water-state="falling\|paused"`, `data-water-paused="true"`, `--wf-fill` 0.50 | `waterflow:state` `{state:'falling'\|'paused', paused, drops, percent, source}` |
+| Tide chart | `<figure class="wf-tide-chart" data-water="tidechart" aria-labelledby="…">` with `.wf-tide-chart__title`, an `<svg>` `polyline`/`path` and `<figcaption>` | `data-water-state="ready"`, `--wf-fill` 0.44 | — none (display-only) |
 
 Every event carries its payload in `event.detail` and bubbles, so one listener
 on the root catches them all.
@@ -2876,17 +2882,24 @@ wf.refresh();</code></pre>
   lens and ribbon and restores every authored row attribute (`aria-current`,
   `aria-pressed`, `tabindex`).
 
+### Puddle dialog
 
 ```html
+<button type="button" data-water="puddledialog" aria-controls="tide-puddle-dialog">Open tide notes</button>
+<dialog id="tide-puddle-dialog" aria-labelledby="tide-puddle-title">
+  <h2 id="tide-puddle-title">Tide notes</h2>
   <p>The spring tide clears the lower reef at dawn.</p>
   <button type="button" data-dialog-close>Close</button>
 </dialog>
 ```
 
+- A real trigger `<button data-water="puddledialog">` paired with a native
   `<dialog>` found through `aria-controls`, else the next sibling `<dialog>`;
   a missing id is generated. The trigger gets `aria-haspopup="dialog"`,
   `aria-expanded` and `aria-controls`; the dialog gets
+  `data-water-dialog="puddle"` and the active theme tokens copied inline.
 - Opening uses native `showModal()` (top layer, inert background, focus
+  containment, native `Escape`) with a puddle-dressed panel: the open dialog
   carries a lobed `border-radius` (`38px 30px 40px 32px / 34px 40px 32px 40px`)
   and its `::backdrop` is a layered radial water pool built from the theme's
   hi, mid and ink tokens. Closing uses native `.close()`. The trigger toggles.
@@ -2900,41 +2913,78 @@ wf.refresh();</code></pre>
   `trigger`, `api`, `escape`, `backdrop`, `close-button` or `native`.
   `setState(trigger, true | false | 'open' | 'closed')` opens with
   `showModal()` or closes the dialog, throws `Waterflow: dialog element not
+  found` when opening with no dialog, and throws `Waterflow.setState: puddle
   dialog state must be true, false, "open" or "closed"` on anything else;
   `getState(trigger)` returns a boolean. `debug()` reports `state`, `open`,
   `dialogId` and `percent`; `destroy()` closes an open dialog, restores the
   authored dialog marker, id, style and trigger attributes.
 
+### Frozen (disabled) state
 
 ```html
+<button type="button" class="wf-frozen" data-water="frozen">Frozen valve</button>
 ```
 
+- A real `<button data-water="frozen">` locked in an ice pool. The library
   wraps it like Button (label inside `.wf-button__label`, rounded 999 px pool,
   64% ink scrim) and immediately freezes it: `aria-disabled="true"`,
+  `data-water-frozen="true"` on host and pool, `data-water-state="frozen"`,
   fill `0.18`. Thawed, the fill is `0.62`, the state is `active`, and
+  `aria-disabled` / `data-water-frozen` are restored to their authored values
   (or removed).
+- While frozen, a capture-phase guard on the host intercepts `click`,
   `dblclick`, `pointerdown`, `pointerup`, `mousedown`, `mouseup`, `touchstart`,
   `touchend`, `keydown`, `keypress`, `keyup`, `beforeinput`, `input`, `change`,
   `submit`, `dragstart` and `contextmenu`, calling `preventDefault()` on
   cancelable events and stopping immediate propagation before the button's own
   handlers can run. `Tab`, `Shift` and `Escape` always pass through, so the
   button stays focusable and keyboard users can move past it; pointer hover
+  water is suppressed while frozen. `aria-disabled="true"` is used instead of
   the `disabled` attribute.
+- `waterflow:state {state: 'frozen' | 'active', frozen, percent, source}`
+  bubbles from the control when the frozen flag flips after mount (mount is
+  silent). `setState(button, true | false | 'frozen' | 'thawed' | 'active')`
+  freezes or thaws; any other value throws `Waterflow.setState: frozen state
+  must be true, false, "frozen" or "thawed"`. `getState(button)` returns a
   boolean.
 - The same locking works on any mounted control:
+  `Waterflow.setFrozen(target, true | false)` freezes or thaws any control in
+  the instance (throwing `Waterflow.setFrozen: frozen must be true or false`
+  for a non-boolean or `Waterflow.setFrozen: control not found in this
+  instance` for an unknown target), and `setState(target, { frozen: boolean })`
+  does the same through `setState`. On kinds other than `frozen`, the guard,
+  `data-water-frozen` and `aria-disabled` apply but the fill and
   `data-water-state` do not change.
+- Frozen is on the no-hover list (and hover water stays suppressed while
+  frozen): no hover lens; the frozen host shows `cursor: not-allowed` and the
+  ice surface comes from the theme. `debug()` reports `state`, `frozen`,
+  `percent` and `focus` (every control entry also carries a top-level `frozen`
   boolean); `destroy()` removes the capture-phase listeners and restores the
+  authored `aria-disabled` and `data-water-frozen` values and the label markup.
 
+### Rain layer
 
 ```html
+<div class="wf-rain" data-water="rain" data-water-drops="18"
+     role="img" aria-label="Rain falling over the harbour">
+  <span class="wf-rain__caption">Rain over the harbour</span>
 </div>
 ```
 
+- A display-only decorative rain sheet: any host (typically
+  `<div class="wf-rain" role="img" aria-label="…">`) with `data-water="rain"`
+  and optional children such as `<span class="wf-rain__caption">`. The host
   becomes a full-width 24 px pool with a 156 px minimum height; no ink scrim
   is painted on this pool (it has no per-kind scrim rule).
 - `data-water-drops` sets how many drops are generated: default `18`, clamped
   `4`–`40`; a non-numeric value falls back to 18. Read once on mount. On mount
+  the library appends a decorative `span.wf-rain__sheet` (`aria-hidden="true"`,
+  `data-water-ui`) to the pool holding the generated `.wf-rain__drop` spans
+  (each `aria-hidden="true"`), each with its own lane (`--wf-rain-x`), start
+  offset (`--wf-rain-delay`), duration (`--wf-rain-dur`, 0.9–2.3 s) and streak
+  length (`--wf-rain-len`, 10–23 px), falling with `wf-rain-fall`.
 - `data-water-state` on the control and pool is `falling` or `paused`. An
+  `IntersectionObserver` on the pool pauses the rain whenever it leaves the
   viewport (`data-water-paused="true"` on host and pool, drops
   `animation-play-state: paused`) and resumes it as `falling` when it scrolls
   back in. Under `prefers-reduced-motion: reduce` the fall animation is
@@ -2943,13 +2993,18 @@ wf.refresh();</code></pre>
   ink.
 - `waterflow:state {state: 'falling' | 'paused', paused, drops, percent,
   source: 'visibility'}` bubbles from the host when the visibility-driven
+  state flips. Rain is on the no-hover list and display-only: `setState` and
+  `getState` throw `Waterflow.setState: rain layer has no state — it is
   display-only` (with the matching `Waterflow.getState` error). `debug()`
   reports `state`, `paused`, `drops` and `percent: 0.5`; `destroy()`
   disconnects the observer (decrementing the instance observer count), removes
   the sheet with the pool and restores authored attributes.
 
+### Tide chart
 
 ```html
+<figure class="wf-tide-chart" data-water="tidechart" aria-labelledby="tide-heading">
+  <span class="wf-tide-chart__title" id="tide-heading">Tide heights · 24 hours</span>
   <svg viewBox="0 0 240 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <polyline points="0,62 24,48 48,54 72,30 96,42 120,20 144,38 168,56 192,34 216,58 240,44"></polyline>
   </svg>
@@ -2958,6 +3013,8 @@ wf.refresh();</code></pre>
 ```
 
 - A display-only tide curve inside a water figure: any host (typically
+  `<figure class="wf-tide-chart" data-water="tidechart">`) holding a title
+  (`.wf-tide-chart__title` or heading), an `<svg>` with a `polyline` or `path`
   (`aria-hidden="true" focusable="false"` when the caption already states the
   numbers, or `role="img"` + `aria-label` instead) and a `<figcaption>` with
   the high/low readings. The host becomes a full-width 24 px pool at a
@@ -2969,7 +3026,12 @@ wf.refresh();</code></pre>
   fall back to a flat two-point line (`[0, 0]`, `[1, 0]`).
 - The library sets `data-water-state="ready"` on the control and pool; the
   caption repeats the readings in words so line shape and colour are never the
+  sole carrier of meaning. Styling hooks: `.wf-tide-chart svg`,
+  `.wf-tide-chart polyline` (2.6 px theme highlight stroke),
+  `.wf-tide-chart circle` and `.wf-tide-chart figcaption`.
+- Display-only: tide chart is on the no-hover list — no hover lens, no focus
   target, no tab stop and no motion — and `setState`/`getState` throw
+  `Waterflow.setState: tide chart has no state — it is display-only` (with the
   matching `Waterflow.getState` error). `debug()` reports `state: 'ready'`,
   `points`, `highs`, `lows` and `percent: 0.44`; `destroy()` removes the pool
   wrapper and restores the authored figure and attributes.
@@ -3483,11 +3545,12 @@ Instance members:
 | `refresh()` → `Promise<boolean>` | Rescan for new unclaimed controls, re-capture the page and redraw. Returns true when WebGL2 is running. |
 | `setState(target, state)` | Drive a control yourself; state is sticky until you change it (button) or until its normal timer (toast). `target` is an element or a selector resolved inside the instance. See the table below. |
 | `getState(target)` | Read the state in the same units. |
+| `setFrozen(target, frozen)` | Freeze or thaw any control in the instance (`frozen` must be a boolean; returns the instance). While frozen, a capture-phase guard on the control swallows activation and input events (`click`, `dblclick`, `pointerdown`/`pointerup`, `mousedown`/`mouseup`, `touchstart`/`touchend`, `keydown`/`keypress`/`keyup`, `beforeinput`, `input`, `change`, `submit`, `dragstart`, `contextmenu`) with `preventDefault()` + `stopImmediatePropagation()`, while `Tab`, `Shift` and `Escape` always pass through; the control stays focusable (it gets `aria-disabled="true"` instead of `disabled`), carries `data-water-frozen="true"` on host and pool, and its pointer hover water is suppressed. On the `frozen` kind the fill and state also switch between `frozen` (0.18) and `active` (0.62) and `waterflow:state` fires. Throws `Waterflow.setFrozen: frozen must be true or false` for a non-boolean or `Waterflow.setFrozen: control not found in this instance` for an unknown target. Any kind also accepts `setState(target, { frozen: boolean })`. |
 | `showToast(target, message, options?)` | Show a toast with a message. Rejects non-toast targets. `options` is `{ drops?, speed?, duration? }` — each overrides `data-water-drops` / `data-water-speed` / `data-water-duration` and the instance `toastDrops` / `toastSpeed` / `toastMs` for this show only (clamped ranges as above; a number as the third argument means `{ duration }`). |
 | `setTheme(theme)` | Change the water theme at runtime: preset name, hex colour, theme object, or `null` to reset to `water`. See [Themes](#themes). |
 | `getTheme()` | Current resolved palette (cloned): name, label, eight colour tokens and the `tint` / `deepMix` / `hiMix` shader vectors. |
-| `destroy()` | Remove canvas, pools, listeners, observers and timers; restore original DOM attributes, button label, tab/panel attributes, disclosure panels (`aria-expanded` + `hidden`), meter `value`, field/radio attributes, checkbox `checked`/`indeterminate`, select selection, toggle `aria-pressed`, textarea/menu/dialog/tooltip/combobox generated attributes and portalled panels (closing an open dialog/menu/tooltip/combobox/date/time/colour picker and removing inline theme tokens), badge level, table row order and `aria-sort` (unwrapping the table), toast text, the new Batch 2 generated parts (number stepper buttons and hold timers, one-time code cell attributes, search clear/meta and result `hidden` state, date/time/colour portal panels and the colour hex field, file-drop content/list/status, dual-range thumb spans and input attributes), the Batch 5 parts (progress-ring value span, data-grid scroller and row order, list rows and selection, timeline reveals and lens, accordion panels, avatar/stat levels and empty-state attributes), the Batch 6 parts (sparkline pool and attributes, code-block scroller, copy button, line spans and copy timer, carousel track, controls, status and slide attributes, image-zoom dialog and generated trigger, divider pool, scroll-area sheens and edge attributes, split handle and generated panel ids, back-to-top attributes) and the root inline theme variables. Aftermath: controls keep working natively. |
-| `debug()` | Read-only diagnostics: mode/reason, loop `running`, active `theme`, pools (energy, fill, focus, focusY, hover, hoverTarget, hoverU, hoverV, hoverable, alpha, indeterminate, time, `theme`, `themeBase`), `portalPools` (each portal pool's `kind`, `hover`, `hoverTarget`, `hoverU`, `hoverV`, `alpha`, `animating`), controls (including the per-kind fields: textarea `lines`/`wrappedLines`/`caretX`/`caretY`, menu `open`/`items`/`activeIndex`, dialog `open`/`dialogId`, tooltip `open`/`source`/`bubbleId`, badge `level`, table `rows`/`headers`/`activeRow`/`sortColumn`/`sortDirection`, combobox `open`/`activeIndex`/`options`/`total`; number `value`/`min`/`max`/`step`/`percent`/`invalid`; code `length`/`filled`/`total`/`complete`/`percent`/`activeIndex`; search `value`/`length`/`results`/`total`/`percent`; date `value`/`open`/`active`/`percent`; time `value`/`hour`/`minute`/`second`/`open`/`activeSegment`/`hasSeconds`/`stepSeconds`; color `value`/`hex`/`hexInvalid`/`percent`/`open`/`activeIndex` (state `'selected'`/`'invalid'`); filedrop `count`/`size`/`percent`/`names`/`maxFiles`/`maxSize`/`over`/`dragging`; range `values`/`min`/`max`/`gap`/`percent`/`span`/`active`/`dragging`; Batch 5: empty `focus`, avatar `level`/`zone`, progressring `value`/`min`/`max`/`indeterminate`, datagrid `rows`/`headers`/`selectedRows`/`count`/`activeRow`/`activeCol`/`editing`/`sortColumn`/`sortDirection`/`focusY`, accordion `expanded`/`panelId`/`panels`, list `selectedIndex`/`selectedLabel`/`href`/`rows`/`activeRow`/`focusY`, timeline `revealed`/`total`/`activeRow`/`focusY`, stat `level`/`zone`; Batch 6: sparkline `points`, codeblock `copied`/`lines`/`focus`, carousel `index`/`total`/`label`/`focus`, imagezoom `open`/`focus`, divider `label`, scrollarea `atTop`/`atBottom`/`focus`, split `ratio`/`value`/`min`, backtotop `visible`/`progress`), renderer frame stats, snapshot size, listener/observer counts. |
+| `destroy()` | Remove canvas, pools, listeners, observers and timers; restore original DOM attributes, button label, tab/panel attributes, disclosure panels (`aria-expanded` + `hidden`), meter `value`, field/radio attributes, checkbox `checked`/`indeterminate`, select selection, toggle `aria-pressed`, textarea/menu/dialog/tooltip/combobox generated attributes and portalled panels (closing an open dialog/menu/tooltip/combobox/date/time/colour picker and removing inline theme tokens), badge level, table row order and `aria-sort` (unwrapping the table), toast text, the new Batch 2 generated parts (number stepper buttons and hold timers, one-time code cell attributes, search clear/meta and result `hidden` state, date/time/colour portal panels and the colour hex field, file-drop content/list/status, dual-range thumb spans and input attributes), the Batch 5 parts (progress-ring value span, data-grid scroller and row order, list rows and selection, timeline reveals and lens, accordion panels, avatar/stat levels and empty-state attributes), the Batch 6 parts (sparkline pool and attributes, code-block scroller, copy button, line spans and copy timer, carousel track, controls, status and slide attributes, image-zoom dialog and generated trigger, divider pool, scroll-area sheens and edge attributes, split handle and generated panel ids, back-to-top attributes), the Batch 7–8 parts (sticky scroll/resize listeners and pending frame, wave stack element, gauge track/ticks/readout, bubble sheet, drip-tooltip droplet and bubble, fountain-menu jets and panel, stream-list ribbon and lens, puddle-dialog marker/id/style/theme tokens, frozen guard listeners and original attributes, rain observer and sheet, tide-chart attributes) and the root inline theme variables. Aftermath: controls keep working natively. |
+| `debug()` | Read-only diagnostics: mode/reason, loop `running`, active `theme`, pools (energy, fill, focus, focusY, hover, hoverTarget, hoverU, hoverV, hoverable, alpha, indeterminate, time, `theme`, `themeBase`), `portalPools` (each portal pool's `kind`, `hover`, `hoverTarget`, `hoverU`, `hoverV`, `alpha`, `animating`), controls (including the per-kind fields: textarea `lines`/`wrappedLines`/`caretX`/`caretY`, menu `open`/`items`/`activeIndex`, dialog `open`/`dialogId`, tooltip `open`/`source`/`bubbleId`, badge `level`, table `rows`/`headers`/`activeRow`/`sortColumn`/`sortDirection`, combobox `open`/`activeIndex`/`options`/`total`; number `value`/`min`/`max`/`step`/`percent`/`invalid`; code `length`/`filled`/`total`/`complete`/`percent`/`activeIndex`; search `value`/`length`/`results`/`total`/`percent`; date `value`/`open`/`active`/`percent`; time `value`/`hour`/`minute`/`second`/`open`/`activeSegment`/`hasSeconds`/`stepSeconds`; color `value`/`hex`/`hexInvalid`/`percent`/`open`/`activeIndex` (state `'selected'`/`'invalid'`); filedrop `count`/`size`/`percent`/`names`/`maxFiles`/`maxSize`/`over`/`dragging`; range `values`/`min`/`max`/`gap`/`percent`/`span`/`active`/`dragging`; Batch 5: empty `focus`, avatar `level`/`zone`, progressring `value`/`min`/`max`/`indeterminate`, datagrid `rows`/`headers`/`selectedRows`/`count`/`activeRow`/`activeCol`/`editing`/`sortColumn`/`sortDirection`/`focusY`, accordion `expanded`/`panelId`/`panels`, list `selectedIndex`/`selectedLabel`/`href`/`rows`/`activeRow`/`focusY`, timeline `revealed`/`total`/`activeRow`/`focusY`, stat `level`/`zone`; Batch 6: sparkline `points`, codeblock `copied`/`lines`/`focus`, carousel `index`/`total`/`label`/`focus`, imagezoom `open`/`focus`, divider `label`, scrollarea `atTop`/`atBottom`/`focus`, split `ratio`/`value`/`min`, backtotop `visible`/`progress`; Batch 7–8: sticky `condensed`/`threshold`/`top`/`focus`, wave `layers`, gauge `zone`/`value`/`min`/`max`/`low`/`high`, bubbles `bubbles`/`count`, driptooltip `open`/`source`/`bubbleId`, fountainmenu `open`/`items`/`activeIndex`, streamlist `selectedIndex`/`selectedLabel`/`href`/`rows`/`activeRow`/`focus`/`focusY`, puddledialog `open`/`dialogId`, frozen `frozen`/`focus`, rain `paused`/`drops`, tidechart `points`/`highs`/`lows`; every control entry carries `frozen`), renderer frame stats, snapshot size, listener/observer counts. |
 | `snapshotDataUrl()` | PNG data URL of the current page snapshot, or `null`. |
 
 `setState` / `getState` per kind:
@@ -3546,6 +3609,10 @@ Instance members:
 | Drip tooltip | `true \| false \| 'shown' \| 'hidden'` | `'shown' \| 'hidden'` |
 | Fountain menu | `true \| false \| 'open' \| 'closed'` | `boolean` (open) |
 | Stream list | a row index, `data-water-value`, label, href, row element (or its `li`), or `null` / `'none'` to clear; unknown input throws (reuses the list state errors) | selected row index, or `-1` |
+| Puddle dialog | `true \| false \| 'open' \| 'closed'` — opens with `showModal()` or closes and syncs the trigger; throws if no dialog element was found | `boolean` (open) |
+| Frozen (disabled) state | `true \| false \| 'frozen' \| 'thawed' \| 'active'` (also `{ frozen: boolean }` for any kind) — freezes or thaws; anything else throws | `boolean` (frozen) |
+| Rain layer | *not supported* — throws `rain layer has no state — it is display-only` | *not supported* — throws. |
+| Tide chart | *not supported* — throws `tide chart has no state — it is display-only` | *not supported* — throws. |
 
 Invalid targets, unknown states and out-of-range indices throw an `Error` with a
 message naming the problem (for example `Waterflow.setState: unknown tab "99"`,
@@ -3599,7 +3666,7 @@ dispatched on `window`.)
 | --- | --- | --- |
 | `waterflow:mode` (on the root) | `{mode, reason, instance}` | Renderer mode changes: `webgl` ↔ `css`. |
 | `waterflow:theme` (on the root or an overridden control) | `{theme, palette, scope: 'instance' \| 'control', control?, instance}` | Global or per-control theme changed (`init({theme})` setup, `setTheme()`, or a `data-water-theme` attribute change). |
-| `waterflow:state` | button: `{state, progress}`; switch: `{state:'on'\|'off', checked}`; tabs: `{state:'selected', index, tabId, panelId}`; toast: `{state:'shown'\|'hidden', message}`; radios: `{state:'selected', index, value, optionId, name}`; disclosure: `{state:'open'\|'closed', expanded}`; checkbox: `{state:'off'\|'mixed'\|'on', checked, indeterminate}`; select: `{state:'selected', index, value, optionId, label}`; toggle group: `{state:'on'\|'off', index, active, value, pressed, count}`; menu/dialog: `{state:'open'\|'closed', open, source}`; tooltip: `{state:'shown'\|'hidden', open, source}`; badge: `{state, level, percent}` (level changes only); combobox: `{state:'selected', index, value, label}`; number: `{state, value, percent}`; one-time code: `{state, value, length, filled, total, percent}`; search: `{state:'searched'\|'cleared', value, results, length}`; date: `{state:'selected'\|'cleared', value, percent}`; time: `{state:'selected'\|'cleared', value, percent, hour, minute, second}`; colour: `{state, value, hex, name, percent}`; file drop: `{state, count, size, percent, over}`; dual-thumb range: `{state:'ready', values, min, max, percent, span, which}`; avatar: `{state:'online'\|'away'\|'offline', level, percent, zone, source}` (level changes only); stat: `{state:'positive'\|'negative'\|'neutral', level, percent, zone, source}` (level changes only); accordion: `{state:'open'\|'closed', expanded, triggerId, panelId, percent, source}`; list: `{state:'selected'\|'cleared', index, value, href, label, selected, previous?, percent, source}`; timeline: `{state:'revealed', index, revealedCount, total, percent, source}`; carousel: `{state:'selected', index, total, label, percent, source}`; image zoom: `{state:'open'\|'closed', open, percent, source}`; split: `{state:'resized', ratio, value, size, min, percent, source}`; back to top: `{state:'shown'\|'hidden', visible, progress, percent, source}` | State transitions, including programmatic ones (empty state, breadcrumb, progress ring, spinner, sparkline, code block, divider and scroll area emit none). |
+| `waterflow:state` | button: `{state, progress}`; switch: `{state:'on'\|'off', checked}`; tabs: `{state:'selected', index, tabId, panelId}`; toast: `{state:'shown'\|'hidden', message}`; radios: `{state:'selected', index, value, optionId, name}`; disclosure: `{state:'open'\|'closed', expanded}`; checkbox: `{state:'off'\|'mixed'\|'on', checked, indeterminate}`; select: `{state:'selected', index, value, optionId, label}`; toggle group: `{state:'on'\|'off', index, active, value, pressed, count}`; menu/dialog: `{state:'open'\|'closed', open, source}`; tooltip: `{state:'shown'\|'hidden', open, source}`; badge: `{state, level, percent}` (level changes only); combobox: `{state:'selected', index, value, label}`; number: `{state, value, percent}`; one-time code: `{state, value, length, filled, total, percent}`; search: `{state:'searched'\|'cleared', value, results, length}`; date: `{state:'selected'\|'cleared', value, percent}`; time: `{state:'selected'\|'cleared', value, percent, hour, minute, second}`; colour: `{state, value, hex, name, percent}`; file drop: `{state, count, size, percent, over}`; dual-thumb range: `{state:'ready', values, min, max, percent, span, which}`; avatar: `{state:'online'\|'away'\|'offline', level, percent, zone, source}` (level changes only); stat: `{state:'positive'\|'negative'\|'neutral', level, percent, zone, source}` (level changes only); accordion: `{state:'open'\|'closed', expanded, triggerId, panelId, percent, source}`; list: `{state:'selected'\|'cleared', index, value, href, label, selected, previous?, percent, source}`; timeline: `{state:'revealed', index, revealedCount, total, percent, source}`; carousel: `{state:'selected', index, total, label, percent, source}`; image zoom: `{state:'open'\|'closed', open, percent, source}`; split: `{state:'resized', ratio, value, size, min, percent, source}`; back to top: `{state:'shown'\|'hidden', visible, progress, percent, source}`; sticky header: `{state:'expanded'\|'condensed', condensed, top, threshold, percent, source}`; water-level gauge: `{state: zone, zone, value, min, max, low, high, percent, source}`; drip tooltip: `{state:'shown'\|'hidden', open, source}`; fountain menu: `{state:'open'\|'closed', open, source}`; stream list: `{state:'selected'\|'cleared', index, value, href, label, selected, previous?, percent, source}`; puddle dialog: `{state:'open'\|'closed', open, source}`; frozen: `{state:'frozen'\|'active', frozen, percent, source}`; rain: `{state:'falling'\|'paused', paused, drops, percent, source}` | State transitions, including programmatic ones (empty state, breadcrumb, progress ring, spinner, sparkline, code block, divider, scroll area, wave divider, bubble loader and tide chart emit none). |
 | `waterflow:input` | slider: `{value, percent}`; field: `{value, length, percent}`; textarea: `{value, length, percent, lines}`; combobox: `{value, length, percent}`; number: `{value, number, min, max, step, percent}`; one-time code: `{value, length, filled, total, percent, activeIndex}`; search: `{value, length, percent, results}`; date: `{value, length, percent}`; time: `{value, length, percent, hour, minute, second}`; colour: `{value, hex, name, percent}`; file drop: `{files: [{name, size, type}], count, size, percent, over}`; dual-thumb range: `{value, values, min, max, percent, span, which, source}` | A control's value changed. |
 | `waterflow:complete` | one-time code: `{value, length}` | A one-time code became full (once per fill-to-complete transition). |
 | `waterflow:progress` | progress: `{value, min, max, percent, indeterminate}`; progress ring: `{value, min, max, percent, indeterminate}`; meter: adds `{zone, low, high, optimum}` (and `indeterminate:false`) | Progress, progress ring or meter value/zone changed. |
@@ -3612,7 +3679,10 @@ dispatched on `window`.)
 In `dist/waterflow.d.ts`, `WaterAvatarLevel` and `WaterStatLevel` name the
 avatar and stat level unions, `WaterImageZoomState`, `WaterBackToTopState`
 and `WaterSplitState` name the `'open' | 'closed'`, `'shown' | 'hidden'` and
-`'ready' | 'resized'` unions, `WaterControlKind` lists all 62 kinds, and
+`'ready' | 'resized'` unions, `WaterStickyState`, `WaterGaugeZone`,
+`WaterFrozenState` and `WaterRainState` add `'expanded' | 'condensed'`,
+`'low' | 'normal' | 'high'`, `'frozen' | 'active'` and `'falling' | 'paused'`,
+`WaterControlKind` lists all 73 kinds, and
 `WaterflowSelectionEventDetail`, `WaterflowEditEventDetail` and
 `WaterflowCopyEventDetail` type the data-grid and code-block events.
 
@@ -3651,7 +3721,7 @@ Set these custom properties on the root, a pool, or any ancestor:
 | `--wf-z-canvas` | `9000` | z-index of the shared canvas. |
 | `--wf-z-pool` | `9001` | z-index of pool wrappers; the fixed Back to top pool sits one above at `calc(var(--wf-z-pool) + 1)`. |
 | `--wf-w-base`, `--wf-w-mid`, `--wf-w-deep`, `--wf-w-light`, `--wf-w-hi`, `--wf-w-accent`, `--wf-w-ink`, `--wf-w-focus` | preset values | Theme tokens. The stylesheet defines all eight presets on `:root` / `[data-water-theme="…"]`; the library writes inline values on the root and on overridden pools. |
-| `--wf-scrim` | per kind (56–68%) | Quiet ink scrim painted over a text-bearing pool, below the control. Per-pool rules set button 66%, disclosure 66%, field 66%, tabs 57%, radios 56%, toast 58%, select 62%, toggle 58%, selectmenu 66%, textarea 66%, menu 68%, dialog 66%, tooltip 68%, badge 64%, card 62%, table 62%, combobox 66%, number 66%, code 66%, search 66%, date 66%, time 66%, color 66%, filedrop 66%, empty 64%, avatar 60%, progressring 62%, datagrid 64%, accordion 66%, list 62%, timeline 64%, stat 66%, sparkline 64%, codeblock 66%, carousel 62%, imagezoom 62%, divider 62%, scrollarea 64%, split 62%, backtotop 62%; override on a `.wf-pool--<kind>` to tune. |
+| `--wf-scrim` | per kind (56–68%) | Quiet ink scrim painted over a text-bearing pool, below the control. Per-pool rules set button 66%, disclosure 66%, field 66%, tabs 57%, radios 56%, toast 58%, select 62%, toggle 58%, selectmenu 66%, textarea 66%, menu 68%, dialog 66%, tooltip 68%, badge 64%, card 62%, table 62%, combobox 66%, number 66%, code 66%, search 66%, date 66%, time 66%, color 66%, filedrop 66%, empty 64%, avatar 60%, progressring 62%, datagrid 64%, accordion 66%, list 62%, timeline 64%, stat 66%, sparkline 64%, codeblock 66%, carousel 62%, imagezoom 62%, divider 62%, scrollarea 64%, split 62%, backtotop 62%, sticky 66%, driptooltip 66%, fountainmenu 68%, streamlist 62%, puddledialog 66%, frozen 64%, tidechart 64%; override on a `.wf-pool--<kind>` to tune. |
 | `--wf-placeholder` | `#ffffff` | Field placeholder colour (set on the field control, used by `::placeholder`). |
 | `--wf-ink`, `--wf-focus`, `--wf-teal-deep` | `#072a31`, `#fffdf4`, `#04505f` | Legacy fallbacks for focus outlines/halos and slider grip lines when the `--wf-w-*` tokens are not present. |
 
@@ -3727,6 +3797,8 @@ Generated DOM and state attributes you can style:
   the bubble sheet `.wf-bubbles__sheet` of `.wf-bubble` spans; the drip
   tooltip droplet `.wf-tooltip__drop`; the fountain menu's three
   `.wf-fountainmenu__jet` spouts; the stream-list ribbon
+  `.wf-streamlist__ribbon` (with the shared `.wf-list__lens`); and the rain
+  sheet `.wf-rain__sheet` of `.wf-rain__drop` spans. All are decorative
   (`aria-hidden="true"`) and sit inside a `data-water-ui` container.
 - `.wf-table__scroller` (the focusable horizontal scroll region wrapped around a
   Table, `role="region"` + `tabindex="0"`), `dialog[data-water-dialog]` and its
@@ -3762,10 +3834,14 @@ Generated DOM and state attributes you can style:
   `--wf-split-ratio` (left panel percentage, two decimals), and the Back to
   top pool reads `--wf-backtotop-right` / `--wf-backtotop-bottom` for its
   fixed corner offsets.
+  Bubble and rain lanes read `--wf-bubble-x`/`--wf-bubble-size`/`--wf-bubble-delay`/`--wf-bubble-drift`
+  and `--wf-rain-x`/`--wf-rain-delay`/`--wf-rain-dur`/`--wf-rain-len`.
   On the control: `data-water-state` (plus `aria-expanded`, `aria-busy`,
   `aria-valuenow`, `aria-pressed`, `data-water-copied="true"` on code blocks,
   `data-water-at-top="true"`/`data-water-at-bottom="true"` on scroll areas,
-  etc. where the kind uses them).
+  `data-water-condensed` on a condensed sticky header,
+  `data-water-frozen="true"` while frozen, `data-water-paused="true"` on a
+  paused rain layer, etc. where the kind uses them).
 
 Put `data-water-ui` on any of your own elements that must stay out of the
 snapshot; `data-water-no-capture` does the same for one element.
@@ -3823,18 +3899,18 @@ clipped table cells and long code lines are measured by scrolling their own
 scroller). Live sample cards on component pages are excluded there because
 the `contrast` section above samples the same controls through screenshots.
 
-Measured worst-pixel contrast (2026-12-20, `python tests/verify_final.py all` on
-the Batch 6 tree; 390×844 at DPR 1, headless Playwright on Windows; every named
+Measured worst-pixel contrast (2026-12-21, `python tests/verify_final.py all` on
+the Batch 7–8 tree; 390×844 at DPR 1, headless Playwright on Windows; every named
 case is sampled in all eight presets and both renderer modes). Themes in the
 table are in order: water, orange, grape, apple, berry, matcha, rose, midnight.
 
 | Browser | Page | Cases | WebGL2 min (eight themes, in order) | CSS fallback min (eight themes, in order) | Lowest case |
 | --- | --- | --- | --- | --- | --- |
-| Chromium | Demo (`/`) | 299 | 4.93 / 5.67 / 6.33 / 4.98 / 5.86 / 5.06 / 6.16 / 6.33 | 4.77 / 5.20 / 6.19 / 4.76 / 5.49 / 4.96 / 5.43 / 6.33 | `toc-current` 4.76 (apple, CSS fallback) / `field-value` 4.93 (water, WebGL2) |
+| Chromium | Demo (`/`) | 299 | 4.93 / 5.67 / 6.33 / 4.98 / 5.86 / 5.06 / 6.25 / 6.33 | 4.77 / 5.20 / 6.19 / 4.76 / 5.49 / 4.96 / 5.43 / 6.33 | `toc-current` 4.76 (apple, CSS fallback) / `sparkline-value` 4.93 (water, WebGL2) |
 | Chromium | Plain example | 228 | 4.89 / 5.17 / 5.17 / 4.95 / 5.17 / 5.05 / 5.17 / 5.17 | 4.98 / 5.17 / 5.17 / 4.95 / 5.17 / 5.17 / 5.17 / 5.17 | `tab-oolong` 4.95 (apple, CSS fallback) / `tea-badge-label` 4.89 (water, WebGL2) |
-| Firefox | Demo (`/`) | 299 | 4.93 / 5.63 / 6.36 / 4.98 / 5.69 / 5.06 / 6.08 / 6.36 | 4.76 / 5.16 / 6.13 / 4.69 / 5.48 / 4.95 / 5.40 / 6.36 | `toc-current` 4.69 (apple, CSS fallback) / `field-value` 4.93 (water, WebGL2) |
-| Firefox | Plain example | 228 | 5.17 / 5.17 / 5.17 / 5.17 / 5.17 / 5.17 / 5.17 / 5.17 | 4.91 / 5.17 / 5.17 / 4.86 / 5.17 / 5.08 / 5.17 / 5.17 | `toggle-ginger` 4.86 (apple, CSS fallback) / `kicker` 5.17 (apple, WebGL2) |
-| WebKit | Demo (`/`) | 299 | 4.93 / 5.67 / 6.40 / 4.98 / 5.46 / 5.06 / 5.60 / 6.40 | 4.84 / 5.18 / 6.14 / 4.75 / 5.57 / 4.95 / 5.48 / 6.40 | `toc-current` 4.75 (apple, CSS fallback) / `field-value` 4.93 (water, WebGL2) |
+| Firefox | Demo (`/`) | 299 | 4.93 / 5.66 / 6.36 / 4.98 / 5.86 / 5.06 / 5.88 / 6.36 | 4.76 / 5.16 / 6.13 / 4.69 / 5.48 / 4.95 / 5.40 / 6.36 | `toc-current` 4.69 (apple, CSS fallback) / `sparkline-value` 4.93 (water, WebGL2) |
+| Firefox | Plain example | 228 | 5.17 / 5.17 / 5.17 / 5.17 / 5.17 / 5.17 / 5.17 / 5.17 | 4.91 / 5.17 / 5.17 / 4.86 / 5.17 / 5.08 / 5.17 / 5.17 | `toggle-ginger` 4.86 (apple, CSS fallback) / `kicker` 5.17 (water, WebGL2) |
+| WebKit | Demo (`/`) | 299 | 4.93 / 5.67 / 6.01 / 4.98 / 5.57 / 5.06 / 5.95 / 6.40 | 4.84 / 5.18 / 6.14 / 4.75 / 5.57 / 4.95 / 5.48 / 6.40 | `toc-current` 4.75 (apple, CSS fallback) / `sparkline-value` 4.93 (water, WebGL2) |
 | WebKit | Plain example | 228 | 5.06 / 5.14 / 5.14 / 5.13 / 5.14 / 5.14 / 5.14 / 5.14 | 4.92 / 5.14 / 5.14 / 4.93 / 5.14 / 5.14 / 5.14 / 5.14 | `toggle-ginger` 4.92 (water, CSS fallback) / `tea-badge-label` 5.06 (water, WebGL2) |
 
 Each number is the lowest worst-pixel ratio in that browser / page / renderer
@@ -3927,24 +4003,24 @@ falling from ~0.22 ms to ~0.08 ms per frame; the captured window was
 1180×2180 for a 1180×10628 page at 1× instead of a downscaled full-height
 4096 px texture.
 
-Measured run (2026-12-20, `python tests/verify_final.py all` on the Batch 6 tree,
-5976.3 s, headless Playwright on Windows; one uninterrupted run, no section
+Measured run (2026-12-21, `python tests/verify_final.py all` on the Batch 7–8 tree,
+7125.5 s, headless Playwright on Windows; one uninterrupted run, no section
 re-runs or merges):
 
 | Browser | Library fixture checks | Gate checks | Demo checks | Plain example checks | Skipped | Failed |
 | --- | --- | --- | --- | --- | --- | --- |
-| Chromium | 138 passed | 43 passed | 1287 passed | 371 passed | 0 | 0 |
-| Firefox | 138 passed | 43 passed | 1287 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
-| WebKit | 138 passed | 43 passed | 1286 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
-| **Total** | **414 passed** | **129 passed** | **3860 passed + 2 skipped** | **1113 passed + 2 skipped** | **4** | **0** |
+| Chromium | 138 passed | 43 passed | 1430 passed | 371 passed | 0 | 0 |
+| Firefox | 138 passed | 43 passed | 1430 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
+| WebKit | 138 passed | 43 passed | 1429 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
+| **Total** | **414 passed** | **129 passed** | **4289 passed + 2 skipped** | **1113 passed + 2 skipped** | **4** | **0** |
 
-**5516 passed, 0 failed, 4 skipped across 69 sections.** All 69 sections
+**5945 passed, 0 failed, 4 skipped across 69 sections.** All 69 sections
 pass in all three engines in `verification/final/report.json` (generated
-`2026-12-20T16:32:17Z`; the full report is copied to
-`verification/final/report-batch6-full.json`). The gate's 43 checks per
+`2026-12-21T09:11:25Z`; the full report is copied to
+`verification/final/report-batch7-8-full.json`). The gate's 43 checks per
 browser include the Button spill-visible-before-host-melt checks at 390×844 and
 1280×900 and the CSS-fallback hold check. The full `all` run took
-5976.3 s. The 4 skipped checks are one touch swipe-drag on the slider
+7125.5 s. The 4 skipped checks are one touch swipe-drag on the slider
 per target in Firefox and WebKit: Playwright's continuous CDP touch-event stream
 is Chromium-only, so those runs verified a tap on the slider channel instead.
 WebKit's demo `keyboard` section also records one fewer check (55 vs 56)
@@ -3997,7 +4073,7 @@ Accessibility with the scrollspy marking it `aria-current="location"`; the
 the theme rail right of the TOC; the masthead toggle and hero Documentation link
 opening the Introduction; and the no-JavaScript launch page — no overlay, the
 hero, Dive in, links, colophon and theme dock visible with no overflow), a
-`pages` section (807 checks: all seventy-nine generated pages at 390 and
+`pages` section (939 checks: all seventy-nine generated pages at 390 and
 1280 px — HTTP 200, title, description, canonical, lang, one h1, eight theme
 chips, no horizontal overflow; every in-page anchor target exists; at 390 px
 rails hidden, a 44 px drawer toggle, the article fitting the viewport, bottom
@@ -4011,15 +4087,17 @@ grid with the toggle hidden, drawer closed, 76 px rail gutter, current marking,
 TOC and footer links; zero console errors per page; the internal-link crawl over
 all seventy-nine pages (every link points at one of the pages or the plain example,
 every target HTTP 200), `404.html` with the docs footer and no demo link, and
-the `/docs/getting-started/` redirect stub), and a `hover` section (41
+the `/docs/getting-started/` redirect stub), and a `hover` section (52
 checks: the water hover lens on the Select trigger and its portal option list,
 the Table of contents (resting on a link moves the lens to that row), Table,
 Card, Tabs, Button, Menu, Breadcrumb, Pagination, Tree view, Empty state, Data
 grid, Accordion, List, Timeline, Code block, Carousel, Image with zoom, Scroll
-area, Resizable split panels and Back to top — `hover > 0.7`, pointer-mapped
+area, Resizable split panels, Back to top, Sticky header, Drip tooltip,
+Fountain menu, Stream list and Puddle dialog — `hover > 0.7`, pointer-mapped
 `hoverU/V`, wake energy/steps and loop running; leaving eases the hover back
 to 0; display-only `progress`, `badge`, `meter`, `avatar`, `progressring`,
-`stat`, `sparkline` and `divider` stay at 0 with `hoverable: false`; a touch
+`stat`, `sparkline`, `divider`, `wave`, `gauge`, `bubbles`, `rain`, `tidechart`
+and `frozen` stay at 0 with `hoverable: false`; a touch
 tap never triggers hover; the CSS
 fallback
 applies `brightness(1.1) saturate(1.12)` to hoverable pools and `none` to
@@ -4204,7 +4282,7 @@ Repository layout:
 | `styles.css` | Launch page and docs styling: the shared hero/kit-card/colophon styles, the docs layer (top bar, grouped sidebar, three-column layout from 1280 px, off-canvas site index drawer, "On this page" rail, prose, code blocks, tables, cards, pager, linked footer, `404`) and the desktop theme rail in its reserved right gutter. |
 | `demo/demo.js` | The one module script every page loads: theme dock (bottom bar or desktop rail, adjusting the toast lift), site index wiring (jump select + static tablists; drawer on docs), copy buttons, focus trap, page-aware Waterflow init, launch on the launch page and demo fixture only, `window.waterflow`. |
 | `site/` | Generated documentation site (101 files: 82 HTML — the 79 manifest pages plus `404.html`, `/docs/getting-started/` and `examples/plain.html` — `sitemap.xml`, `robots.txt`, `_headers`, `_redirects`, copied `dist/`, `brand/`, `styles.css`, `demo/demo.css`, `demo/demo.js`; no demo page). Not in the npm tarball. |
-| `examples/plain.html` | Plain article page with the library dropped in (no `init()` call, `data-water-theme="orange"` on `<body>`); 64 controls, including Batch 6 panels for sparkline, code block, carousel, image with zoom, divider, scroll area, resizable split panels and back to top. |
+| `examples/plain.html` | Plain article page with the library dropped in (no `init()` call, `data-water-theme="orange"` on `<body>`); 75 controls, including Batch 6 panels for sparkline, code block, carousel, image with zoom, divider, scroll area, resizable split panels and back to top, and Batch 7–8 panels for sticky header, wave divider, water-level gauge, bubble loader, drip tooltip, fountain menu, stream list, puddle dialog, frozen (disabled) state, rain layer and tide chart. |
 | `tests/fixtures/` | `demo.html` (the demo template rendered by `node scripts/build-docs.mjs --fixture`; `demo` target of `tests/verify_final.py` — 77 live pools across 73 lazy bands, including Batch 6–8 specimens), `bare.html`, `two.html`, `lab.html`, `components.html`, `theme.html`, `global.html`, `launch-standalone.html`, `launch-global.html`, `limits.html` (dynamic disclosure panels, plain vs live `<output>` readouts, text-width field fill, textarea caret and snapshot form state) and `toast-options.html` fixtures used by the library and gate tests. |
 | `tests/verify_final.py` | Acceptance suite; writes `verification/final/report.json` and screenshots. |
 | `verification/final/`, `verification/bundler-smoke/`, `verification/prototype/` | Latest evidence, the esbuild/Rollup/Vite/webpack smoke report and screenshots, and the earlier prototype evidence. |

@@ -482,7 +482,11 @@
     .panel--bubbles,
     .panel--driptooltip,
     .panel--fountainmenu,
-    .panel--streamlist {
+    .panel--streamlist,
+    .panel--puddledialog,
+    .panel--frozen,
+    .panel--rain,
+    .panel--tidechart {
       background:
         radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
         linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
@@ -526,7 +530,11 @@
     .panel--bubbles h2,
     .panel--driptooltip h2,
     .panel--fountainmenu h2,
-    .panel--streamlist h2 { color: var(--wf-w-accent, #9cefe3); }
+    .panel--streamlist h2,
+    .panel--puddledialog h2,
+    .panel--frozen h2,
+    .panel--rain h2,
+    .panel--tidechart h2 { color: var(--wf-w-accent, #9cefe3); }
     .panel--date .panel__status,
     .panel--time .panel__status,
     .panel--filedrop .panel__status,
@@ -565,7 +573,11 @@
     .panel--bubbles .panel__status,
     .panel--driptooltip .panel__status,
     .panel--fountainmenu .panel__status,
-    .panel--streamlist .panel__status { color: var(--wf-w-accent, #9cefe3); }
+    .panel--streamlist .panel__status,
+    .panel--puddledialog .panel__status,
+    .panel--frozen .panel__status,
+    .panel--rain .panel__status,
+    .panel--tidechart .panel__status { color: var(--wf-w-accent, #9cefe3); }
     .panel--filedrop .plain-label,
     .panel--password .plain-label,
     .panel--calendar .plain-label,
@@ -1609,9 +1621,44 @@ pot.dataset.brew = 'ready';</code></pre>
       <p class="panel__status" id="tea-stream-status">SELECTED · DRAGON WELL</p>
     </section>
 
+    <section class="panel panel--puddledialog" aria-labelledby="tea-puddledialog-heading">
+      <h2 id="tea-puddledialog-heading">Puddle dialog</h2>
+      <p>A real modal with lobed corners and a spreading puddle backdrop.</p>
+      <button type="button" id="tea-puddle-trigger" data-water="puddledialog" aria-controls="tea-puddle-dialog" aria-describedby="tea-puddle-hint">Open puddle notes</button>
+      <dialog id="tea-puddle-dialog" aria-labelledby="tea-puddle-title" aria-describedby="tea-puddle-body">
+        <h3 id="tea-puddle-title">Puddle notes</h3>
+        <p id="tea-puddle-body">Warm the pot first, then pour all the water over the leaves and wait two minutes.</p>
+        <button type="button" class="plain-btn" data-dialog-close>Close</button>
+      </dialog>
+      <p class="panel__status" id="tea-puddle-hint">NATIVE MODAL · ESC OR BACKDROP CLOSES</p>
+    </section>
 
+    <section class="panel panel--frozen" aria-labelledby="tea-frozen-heading">
+      <h2 id="tea-frozen-heading">Frozen (disabled) state</h2>
+      <p>Locked in the ice pool: focusable, but clicks and keys stop in the capture phase until it is thawed.</p>
+      <button type="button" id="tea-frozen" data-water="frozen" aria-describedby="tea-frozen-status">Frozen kettle</button>
+      <p class="panel__status" id="tea-frozen-status">FROZEN · 18% · INPUT BLOCKED</p>
+    </section>
 
+    <section class="panel panel--rain" aria-labelledby="tea-rain-heading">
+      <h2 id="tea-rain-heading">Rain layer</h2>
+      <div class="wf-rain" id="tea-rain" data-water="rain" data-water-drops="18" role="img" aria-label="Rain falling over the tea garden">
+        <span class="wf-rain__caption">Rain over the tea garden</span>
+      </div>
+      <p class="panel__status" id="tea-rain-status">FALLING · 18 DROPS · 50% FILL</p>
+    </section>
 
+    <section class="panel panel--tidechart" aria-labelledby="tea-tidechart-heading">
+      <h2 id="tea-tidechart-heading">Tide chart</h2>
+      <figure class="wf-tide-chart" id="tea-tidechart" data-water="tidechart" aria-labelledby="tea-tidechart-label">
+        <span class="wf-tide-chart__title" id="tea-tidechart-label">Tide heights · 24 hours</span>
+        <svg viewBox="0 0 240 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <polyline points="0,62 24,48 48,54 72,30 96,42 120,20 144,38 168,56 192,34 216,58 240,44"></polyline>
+        </svg>
+        <figcaption><span>Low 0.4 m · 10:00</span><span>High 1.9 m · 14:00</span></figcaption>
+      </figure>
+      <p class="panel__status" id="tea-tidechart-status">READY · 11 POINTS · 4 HIGHS · 4 LOWS · 44% FILL</p>
+    </section>
 
     <p>
       When the cup is empty, tip the leaves out and let the pot dry upside down. The next
@@ -2130,6 +2177,27 @@ pot.dataset.brew = 'ready';</code></pre>
     teaStream.addEventListener('waterflow:state', function (event) {
       var d = event.detail;
       teaStreamStatus.textContent = d.state === 'cleared' ? 'NO ROW SELECTED' : 'SELECTED · ' + String(d.label || '').toUpperCase();
+    });
+
+    var teaPuddle = document.getElementById('tea-puddle-trigger');
+    var teaPuddleStatus = document.getElementById('tea-puddle-hint');
+    teaPuddle.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaPuddleStatus.textContent = (d.open ? 'OPEN' : 'CLOSED') + ' · ' + String(d.source || '').toUpperCase() + (d.open ? ' · 92%' : ' · 38%');
+    });
+
+    var teaFrozen = document.getElementById('tea-frozen');
+    var teaFrozenStatus = document.getElementById('tea-frozen-status');
+    teaFrozen.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaFrozenStatus.textContent = String(d.state || '').toUpperCase() + ' · ' + Math.round((d.percent || 0) * 100) + '% · ' + (d.frozen ? 'INPUT BLOCKED' : 'INPUT LIVE');
+    });
+
+    var teaRain = document.getElementById('tea-rain');
+    var teaRainStatus = document.getElementById('tea-rain-status');
+    teaRain.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaRainStatus.textContent = String(d.state || '').toUpperCase() + ' · ' + d.drops + ' DROPS · ' + Math.round((d.percent || 0) * 100) + '% FILL';
     });
   </script>
   <script type="module" src="../dist/waterflow.min.js"></script>
