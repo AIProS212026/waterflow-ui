@@ -7,7 +7,7 @@
 # waterflow-ui
 
 Water as an interface material. Waterflow UI is a small, zero-dependency component
-library: sixty-two real, accessible HTML controls — **button, slider, switch,
+library: seventy-three real, accessible HTML controls — **button, slider, switch,
 tabs, progress, toast, field, radios, disclosure, meter, checkbox, select,
 toggle group, textarea, menu, dialog, tooltip, badge, card, table, combobox,
 number stepper, one-time code, search, date picker, time picker, colour
@@ -33,19 +33,30 @@ left like a tide coming in.
   `<select>`, `<textarea>`, `<dialog>`, `<table>`, `<progress>`, `<meter>`,
   `<output>` or an ARIA widget (`tablist`, `progressbar`, `radiogroup`, `group`
   of `aria-pressed` buttons, `menu`, `combobox` + `listbox`, `tooltip`, `grid`,
-  `tree`, code, range and tag groups) — and the Batch 6 kinds keep their real
+  `tree`, code, range and tag groups) — the Batch 6 kinds keep their real
   `<figure>`, `<pre><code>`, `<img>`, `<svg role="img">` and `<button>`
-  content; keyboard, form and screen-reader behaviour stay intact — no fake
-  divs replace the real element. Usage is declarative: add `data-water` and
-  the library mounts the water around it (explicit `data-water="…"` opts into
-  the kinds that share a tag with another component — `checkbox`, `textarea`,
-  `menu`, `dialog`, `tooltip`, `badge`, `card`, `table`, `combobox`, `number`,
-  `code`, `search`, `date`, `time`, `color`, `filedrop`, `range`, `rating`,
-  `tag`, `password`, `calendar`, `breadcrumb`, `pagination`, `stepper`, `tree`,
-  `bottomtabs`, `commandpalette`, `toc`, `notifications`, `drawer`, `popover`,
-  `alert`, `skeleton`, `spinner`, `empty`, `avatar`, `progressring`,
-  `datagrid`, `accordion`, `list`, `timeline`, `stat`, `sparkline`, `codeblock`,
-  `carousel`, `imagezoom`, `divider`, `scrollarea`, `split`, `backtotop`;
+  content, and the Batch 7–8 kinds keep their real `<header>`/`<nav>`/`<div>`,
+  `<figure>` + `<svg>` + `<figcaption>`, `<ul>` of `<li>` rows holding real
+  `<a>`/`<button>`s, real `<button>`/`<a>` triggers (with a real
+  `[role="tooltip"]`, `[role="menu"]` list or native `<dialog>` source) and
+  real `<button>` hosts; keyboard, form and screen-reader behaviour stay
+  intact — no fake divs replace the real element. Usage is declarative: add
+  `data-water` and the library mounts the water around it (explicit
+  `data-water="…"` opts into the kinds that share a tag with another component
+  — `checkbox`, `textarea`, `menu`, `dialog`, `tooltip`, `badge`, `card`,
+  `table`, `combobox`, `number`, `code`, `search`, `date`, `time`, `color`,
+  `filedrop`, `range`, `rating`, `tag`, `password`, `calendar`, `breadcrumb`,
+  `pagination`, `stepper`, `tree`, `bottomtabs`, `commandpalette`, `toc`,
+  `notifications`, `drawer`, `popover`, `alert`, `skeleton`, `spinner`,
+  `empty`, `avatar`, `progressring`, `datagrid`, `accordion`, `list`,
+  `timeline`, `stat`, `sparkline`, `codeblock`, `carousel`, `imagezoom`,
+  `divider`, `scrollarea`, `split`, `backtotop`, the Batch 7 kinds `sticky`,
+  `wave`, `gauge`, `bubbles`, `driptooltip`, `fountainmenu`, `streamlist`,
+  and the Batch 8 kinds `puddledialog`, `frozen`, `rain`, `tidechart`;
+  `sticky` mounts on a `<header>`, `<nav>` or `<div>`, `wave` and `gauge` on
+  any non-`<input>` host, `driptooltip` on a `<button>` or `<a>`,
+  `fountainmenu`, `puddledialog` and `frozen` only on a `<button>`, and
+  `bubbles`, `streamlist`, `rain` and `tidechart` on any element;
   `accordion` mounts on each header `<button data-water="accordion" aria-expanded aria-controls>`
   (a bare `<input type="checkbox" data-water>` stays a Switch and a plain
   `<textarea data-water>` stays a Field).
@@ -238,7 +249,7 @@ declarative `data-water-launch` element and the event.
 
 ## Components
 
-All sixty-two are detected from the real element and its role/tag, with
+All seventy-three are detected from the real element and its role/tag, with
 explicit opt-ins where one tag serves several components: `data-water="checkbox"`
 (a bare `<input type="checkbox" data-water>` stays a Switch),
 `data-water="textarea"` (a plain `<textarea data-water>` stays the single-line
@@ -258,7 +269,15 @@ an `<ol>`/`<ul>`, `accordion` on each header `<button>` and the others on any
 `[data-water]` host), and the Batch 6 kinds `data-water="sparkline"`/`"codeblock"`/
 `"carousel"`/`"imagezoom"`/`"divider"`/`"scrollarea"`/`"split"`/`"backtotop"`
 (`backtotop` mounts only on a `<button>`; the others mount on any `[data-water]`
-host). There is no `data-water="swim"` style kind option.
+host), the Batch 7 kinds `data-water="sticky"`/`"wave"`/`"gauge"`/`"bubbles"`/
+`"driptooltip"`/`"fountainmenu"`/`"streamlist"` (`sticky` mounts on a
+`<header>`, `<nav>` or `<div>`, `wave` and `gauge` on any non-`<input>` host,
+`driptooltip` on a `<button>` or `<a>`, `fountainmenu` only on a `<button>`,
+and `bubbles` and `streamlist` on any `[data-water]` host), and the Batch 8
+kinds `data-water="puddledialog"`/`"frozen"`/`"rain"`/`"tidechart"`
+(`puddledialog` and `frozen` mount only on a `<button>`; `rain` and `tidechart`
+mount on any `[data-water]` host). There is no `data-water="swim"` style kind
+option.
 
 | Component | Real element | State attribute on control + pool | Event on the control (bubbles) |
 | --- | --- | --- | --- |
@@ -324,6 +343,13 @@ host). There is no `data-water="swim"` style kind option.
 | Scroll area | `<div class="wf-scrollarea" data-water="scrollarea" tabindex="0" role="region" aria-label="…">` with authored content; library appends `.wf-scrollarea__sheen--top`/`--bottom` | `data-water-state="ready"`, `data-water-at-top="true"` / `data-water-at-bottom="true"`, `--wf-fill` 0.34 | — none |
 | Resizable split panels | `<div class="wf-split" data-water="split" data-water-min="120" data-water-handle-label="…" role="group">` with two `.wf-split__panel`/`[data-water-panel]` children; library inserts `.wf-split__handle` (`role="separator"`, `tabindex="0"`, `aria-orientation="vertical"`, `aria-valuemin/max/now/text`, `aria-controls`) and writes `--wf-split-ratio` on the host | `data-water-state="ready\|resized"`, `--wf-split-ratio`, `--wf-fill` 0.30 | `waterflow:state` `{state:'resized', ratio, value, size, min, percent: 0.30, source}` |
 | Back to top | `<button type="button" class="wf-backtotop" data-water="backtotop" data-water-threshold="240" aria-label="Back to top">` with decorative `.wf-backtotop__icon` (optional `data-water-target`); the pool is fixed 56 × 56, offset by `--wf-backtotop-right`/`--wf-backtotop-bottom` | `data-water-state="hidden\|shown"`, `--wf-fill` 0 hidden / `0.12 + 0.88 × scroll progress` shown | `waterflow:state` `{state:'shown'\|'hidden', visible, progress, percent, source}` |
+| Sticky header | `<header class="wf-sticky-header" data-water="sticky" data-water-threshold="24">` (also `<nav>`/`<div>`) with any children; library wraps it in a sticky 24 px pool | `data-water-state="expanded\|condensed"`, `data-water-condensed` (empty attribute when condensed), `--wf-fill` 0.22/0.86 | `waterflow:state` `{state:'expanded'\|'condensed', condensed, top, threshold, percent, source}` |
+| Wave divider | `<div class="wf-wave" data-water="wave" role="img" aria-label="…">` with optional `.wf-wave__caption`; library appends `.wf-wave__stack` (`.wf-wave__layer--back\|--mid\|--front`) | `data-water-state="ready"`, `--wf-fill` 0.52 | — none (display-only) |
+| Water-level gauge | `<div class="wf-gauge" data-water="gauge" data-water-value="62" data-water-min="0" data-water-max="100" data-water-low="30" data-water-high="70" aria-label="…">` with optional `.wf-gauge__label`/`.wf-gauge__zone`; library sets `role="meter"` and appends `.wf-gauge__track` (5 ticks) + `.wf-gauge__readout` | `data-water-state`/`data-water-level="low\|normal\|high"`, `aria-valuemin`/`aria-valuemax`/`aria-valuenow`/`aria-valuetext`, `--wf-fill` `(value − min)/(max − min)` | `waterflow:state` `{state, zone, value, min, max, low, high, percent, source}` |
+| Bubble loader | `<div class="wf-bubbles" data-water="bubbles" data-water-count="7" role="status" aria-label="…">` with visible loading text; library appends `.wf-bubbles__sheet` of `.wf-bubble` spans | `data-water-state="loading"`, `role="status"`/`aria-label` defaults, `--wf-fill` 0.58 | — none (display-only) |
+| Drip tooltip | `<button\|a data-water="driptooltip" aria-describedby="…">` + `[role="tooltip"]` source (or `title`); library portals a `.wf-tooltip.wf-tooltip--drip` bubble with `.wf-tooltip__drop` | `data-water-state="hidden\|shown"`, `aria-describedby`, `title` | `waterflow:state` `{state:'shown'\|'hidden', open, source}` |
+| Fountain menu | `<button data-water="fountainmenu" aria-controls="…">` + `[role="menu"]` source list of `<a>`/`<button>` rows; library portals a `.wf-menu.wf-fountainmenu` panel with three `.wf-fountainmenu__jet` spouts | `data-water-state="closed\|open"`, `aria-haspopup`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, `--wf-fill` 0.30/0.92 | `waterflow:state` `{state:'open'\|'closed', open, source}` |
+| Stream list | `<ul class="wf-list" data-water="streamlist" role="list">` of `li.wf-list__item` holding `a.wf-list__row[href]`/`button.wf-list__row` (or `[data-water-row]`) with `.wf-list__title` and `.wf-list__trail`; library appends `.wf-list__lens` and `.wf-streamlist__ribbon` | `data-water-state="ready\|selected"`, `aria-current="true"` on links, `aria-pressed` on buttons, `data-water-selected`, `--wf-fill` 0.42 | `waterflow:state` `{state:'selected'\|'cleared', index, value, href, label, selected, previous?, percent, source}` |
 
 Every event carries its payload in `event.detail` and bubbles, so one listener
 on the root catches them all.
@@ -333,17 +359,20 @@ on the root catches them all.
 On a mouse pointer, every hoverable control kind responds like the Button:
 entering the pool drops a ripple and raises a local water lens (refraction
 dome, meniscus ring and glint) under the pointer, which tracks the pointer while
-it stays inside and eases out on leave. The eleven display-only kinds —
+it stays inside and eases out on leave. The seventeen display-only kinds —
 `progress`, `meter`, `toast`, `badge`, `skeleton`, `spinner`, `avatar`,
-`progressring`, `stat`, `sparkline` and `divider` — have no hover response
-(`hoverable: false` in `debug()`). The Batch 5 hoverable kinds — Empty state,
-Data grid, Accordion, List and Timeline — and the six new hoverable kinds —
-Code block, Carousel, Image with zoom, Scroll area, Resizable split panels and
-Back to top — respond to hover: the shared lens follows the pointer, and rows,
+`progressring`, `stat`, `sparkline`, `divider`, `wave`, `gauge`, `bubbles`,
+`tidechart`, `rain` and `frozen` — have no hover response (`hoverable: false`
+in `debug()`); the remaining 56 control kinds are hoverable. The Batch 5
+hoverable kinds — Empty state, Data grid, Accordion, List and Timeline — the
+Batch 6 hoverable kinds — Code block, Carousel, Image with zoom, Scroll area,
+Resizable split panels and Back to top — and the five new hoverable Batch 7–8
+kinds — Sticky header, Drip tooltip, Fountain menu, Stream list and Puddle
+dialog — respond to hover: the shared lens follows the pointer, and rows,
 cells, headers or the empty state's action move the pool focus row. Portals
-(the Select option list, menu,
-combobox, tooltip bubble, date/time/colour pickers, notification panel and
-popover panel) get the same hover lens on their own pool. The lens is
+(the Select option list, menu and fountain-menu panel, combobox, tooltip and
+drip-tooltip bubble, date/time/colour pickers, notification panel and popover
+panel) get the same hover lens on their own pool. The lens is
 mouse-only: touch pointers and keyboard focus never set `hover`, and click,
 press and keyboard behaviour are unchanged. In the CSS fallback the surface
 brightens (`filter: brightness(1.1) saturate(1.12)`); reduced motion drops the
@@ -378,8 +407,9 @@ without changing press behaviour: the pointer raises a local dome in the surface
 the pointer while it stays inside, and eases out when the pointer leaves;
 entering also drops a larger ripple. This applies to every control kind except
 the display-only `progress`, `meter`, `toast`, `badge`, `skeleton`, `spinner`,
-`avatar`, `progressring`, `stat`, `sparkline` and `divider` (which are status,
-loading, reading or display surfaces, not hoverable controls), plus the
+`avatar`, `progressring`, `stat`, `sparkline`, `divider`, `wave`, `gauge`,
+`bubbles`, `tidechart`, `rain` and `frozen` (which are status, loading,
+reading or display surfaces, not hoverable controls), plus the
 Select option-list portal under the pointer (see **Hover water** below, and the
 `hover` controls in `debug()`). While the
 Button's lens is active the water darkens slightly so the label keeps WCAG AA
@@ -2550,6 +2580,400 @@ wf.refresh();</code></pre>
   `percent`. `destroy()` cancels the pending animation frame, removes the
   listeners and restores the authored button.
 
+### Sticky header
+
+```html
+<header class="wf-sticky-header" data-water="sticky" data-water-threshold="24">
+  <div class="wf-sticky-header__row">
+    <p class="wf-sticky-header__title">Harbour forecast</p>
+    <span class="wf-sticky-header__meta">Expanded · 22%</span>
+  </div>
+</header>
+```
+
+- A real `<header>` (a `<nav>` or `<div>` also works) with `data-water="sticky"`
+  and any children you like (the sample uses `.wf-sticky-header__row`,
+  `.wf-sticky-header__title` and `.wf-sticky-header__meta`). The library wraps
+  it in a full-width 24 px pool at `position: sticky; top: 0` (z-index 6), so
+  it clings to the top of the viewport while its containing block scrolls
+  past. The host is hoverable: pointer movement feeds the hover lens.
+- `data-water-threshold` sets the scroll distance in pixels (default 24; `0`
+  condenses immediately; anything non-numeric or negative falls back to 24).
+  Scroll and resize listeners are passive and batched through
+  `requestAnimationFrame`. Below the threshold the header is `expanded` at 22%
+  fill; at or past it, `condensed` at 86% fill.
+- `data-water-state` is `expanded` or `condensed` on the control and pool, and
+  the condensed header carries the empty `data-water-condensed` attribute.
+  Fill is `0.22` expanded and `0.86` condensed over a 66% ink scrim; the
+  condensed meta line switches to the theme highlight colour. The pool, fill,
+  scrim and text follow `data-water-theme` without re-mounting.
+- `waterflow:state {state: 'expanded' | 'condensed', condensed, top, threshold,
+  percent, source}` bubbles from the header when the state flips (the initial
+  mount is silent; `source` is `scroll`, `resize` or `api`).
+  `setState(header, true | false | 'condensed' | 'expanded')` (`true` condenses,
+  `false` expands) drives either state and throws `Waterflow.setState: sticky
+  header state must be true, false, "expanded" or "condensed"` on anything
+  else; `getState(header)` returns `'expanded'` or `'condensed'`.
+- The host stays a real `<header>` (or the landmark you authored) with its own
+  heading and content; the pool wrapper only adds `aria-hidden` decoration,
+  sticky positioning never traps focus or changes tab order, and state is
+  carried in `data-water-state` and `data-water-condensed`, never colour alone.
+  `debug()` reports `state`, `condensed`, `threshold`, `top`, `percent` and
+  `focus`; `destroy()` cancels the pending frame, removes the window listeners
+  and restores the authored attributes on the header.
+
+### Wave divider
+
+```html
+<div class="wf-wave" data-water="wave" role="img" aria-label="Three-layer swell">
+  <span class="wf-wave__caption">Three-layer swell</span>
+</div>
+```
+
+- A display-only divider band: any non-`<input>` host (typically
+  `<div class="wf-wave" role="img" aria-label="…">`) with
+  `data-water="wave"` and optional children such as
+  `<span class="wf-wave__caption">`. The host becomes a full-width 24 px pool
+  with a 112 px minimum height; authored children stay above the waves at
+  `z-index: 1`, and the caption is the real author text.
+- On mount the library appends one decorative `span.wf-wave__stack`
+  (`aria-hidden="true"`, `data-water-ui`) inside the host holding three spans —
+  `.wf-wave__layer--back`, `--mid` and `--front` (each `aria-hidden="true"`) —
+  each a rounded swell tinted from the active theme's highlight, mid and base
+  tokens. They sway out of phase (`wf-wave-sway`, 6.5 s / 5.2 s / 4.4 s) and
+  hold still under `prefers-reduced-motion: reduce`.
+- The library sets `data-water-state="ready"` on the control and pool and fills
+  the pool to a constant `0.52`; no ink scrim is painted on this pool (it has
+  no per-kind scrim rule), and the fill recolours with the active theme.
+- Display-only: wave divider is on the no-hover list — no hover lens, no focus
+  target and no tab stop — and `setState`/`getState` throw
+  `Waterflow.setState: wave divider has no state — it is display-only` (with
+  the matching `Waterflow.getState` error). `debug()` reports `state: 'ready'`,
+  `layers: 3` and `percent: 0.52`; `destroy()` removes the generated stack and
+  the pool wrapper and restores the authored markup and attributes.
+
+### Water-level gauge
+
+```html
+<div class="wf-gauge" data-water="gauge"
+     data-water-value="62" data-water-min="0" data-water-max="100"
+     data-water-low="30" data-water-high="70" aria-label="Reservoir level">
+  <span class="wf-gauge__label">Reservoir</span>
+  <span class="wf-gauge__zone">normal</span>
+</div>
+```
+
+- A live level readout drawn as a vertical water gauge: any non-`<input>` host
+  (typically `<div class="wf-gauge" data-water="gauge">`) with optional
+  children such as `.wf-gauge__label` and `.wf-gauge__zone`. The pool is
+  capped at 260 px wide with a 24 px radius and a 190 px minimum host height.
+- Range and reading come from `data-water-min` (default `0`), `data-water-max`
+  (default `100`; a max not above min becomes `min + 100`),
+  `data-water-low` (default 25% of the span), `data-water-high` (default 75%)
+  and `data-water-value` (default the midpoint). Values are clamped to
+  `min..max`; low and high are clamped so `low ≤ high`. `setState(gauge,
+  number)` drives a new reading; the fill spans the pool from 0 to 1 as the
+  value runs from min to max (62 on 0–100 fills 62%).
+- On mount the library sets `role="meter"` on the host, defaults `aria-label`
+  to "Water level" only when neither `aria-label` nor `aria-labelledby` exists,
+  mirrors the range into `aria-valuemin`/`aria-valuemax`, and writes
+  `aria-valuenow` plus a spoken `aria-valuetext` ("62 of 100 · normal"). It
+  appends a decorative `.wf-gauge__track` (five `.wf-gauge__tick` marks) and a
+  percent `.wf-gauge__readout` to the pool (`aria-hidden="true"`,
+  `data-water-ui`).
+- `data-water-state` and `data-water-level` are `low` (below the low mark),
+  `normal` or `high` (above the high mark) on the control and pool; the fill
+  and pool tint by zone and the readout changes colour at the extremes. No ink
+  scrim is painted on this pool (it has no per-kind scrim rule): the label,
+  zone pill and readout use light ink with a text shadow, and the zone pill
+  and track paint their own ink tints.
+- `waterflow:state {state: zone, zone, value, min, max, low, high, percent,
+  source}` bubbles from the host when the value or zone changes via
+  `setState`. `setState(gauge, number)` clamps the number and throws
+  `Waterflow.setState: water-level gauge state must be a number` for anything
+  non-finite; `getState(gauge)` returns the current numeric value (`0` before
+  mount).
+- Display-only for pointer and keyboard: no hover lens, no focus ring, no tab
+  stop. The generated track, ticks and readout are `aria-hidden="true"` so
+  screen readers hear one clean value. `debug()` reports `state`, `zone`,
+  `value`, `min`, `max`, `low`, `high` and `percent`; `destroy()` removes the
+  track and readout with the pool and restores every authored attribute,
+  including `role` and `aria-*`.
+
+### Bubble loader
+
+```html
+<div class="wf-bubbles" data-water="bubbles" data-water-count="7"
+     role="status" aria-label="Loading tide report">
+  <span>Loading tide report…</span>
+</div>
+```
+
+- A display-only loading pool on any host (typically
+  `<div class="wf-bubbles" role="status" aria-label="…">`) with
+  `data-water="bubbles"` and your visible loading text; the host is a
+  full-width 24 px pool with a 132 px minimum height. No ink scrim is painted
+  on this pool (it has no per-kind scrim rule).
+- `data-water-count` sets how many bubbles are generated: default `7`, clamped
+  to `3`–`14`; a non-numeric value falls back to 7. Read once on mount. On
+  mount the library appends one decorative `span.wf-bubbles__sheet`
+  (`aria-hidden="true"`, `data-water-ui`) to the pool holding the generated
+  `.wf-bubble` spans (each `aria-hidden="true"`), each with its own lane, size
+  (6–17 px), stagger (up to 1.2 s) and drift via `--wf-bubble-x`,
+  `--wf-bubble-size`, `--wf-bubble-delay` and `--wf-bubble-drift`, rising with
+  `wf-bubble-rise` (2.6 s, infinite). Under `prefers-reduced-motion: reduce`
+  the animation is removed and the bubbles rest in the pool.
+- If the host has no `role`, the library sets `role="status"`; if it has no
+  accessible name it writes `aria-label="Loading"`. Both, plus
+  `data-water-state="loading"`, are restored on destroy.
+- Display-only: bubble loader is on the no-hover list — no hover lens, no focus
+  target and no tab stop — and `setState`/`getState` throw
+  `Waterflow.setState: bubble loader has no state — it is display-only` (with
+  the matching `Waterflow.getState` error). `debug()` reports
+  `state: 'loading'`, `bubbles` (count), `count` and `percent: 0.58`;
+  `destroy()` removes the generated sheet with the pool and restores every
+  authored attribute it changed (`role`, `aria-label`, `data-water-state`).
+
+### Drip tooltip
+
+```html
+<button type="button" data-water="driptooltip" aria-describedby="drip-tip">Drip rate</button>
+<span id="drip-tip" role="tooltip">One drop every four seconds.</span>
+```
+
+- A tooltip trigger — a real `<button>` or `<a>` with
+  `data-water="driptooltip"` — with a short description, dressed wetter than
+  the plain Tooltip. The source element is found through `aria-describedby`
+  (preferring `role="tooltip"`); if none exists a `title` attribute supplies
+  the text and is removed while mounted. The source is hidden while mounted
+  and restored on destroy; while the bubble is shown, `aria-describedby` points
+  at the bubble's id instead.
+- The bubble is a body-level
+  `.wf-pool--selectmenu.wf-menu.wf-tooltip.wf-tooltip--drip` (`role="tooltip"`,
+  fill `0.66`, `pointer-events: none`, 20 px radius, the shared 66% select-menu
+  ink scrim) with a generated `.wf-tooltip__drop` droplet perched on its top
+  edge (`aria-hidden="true"`); the trigger pool carries a constant `0.44` fill
+  over a 66% ink scrim. `data-water-state` is `hidden`/`shown` on the trigger
+  and pool. Placement, viewport clamping and flip-below behaviour are shared
+  with the tooltip engine.
+- Shown on mouse `pointerenter`, keyboard `focus` and `click` (tap); hidden on
+  mouse `pointerleave` when the trigger is not focused, `blur`, `Escape`, an
+  outside pointer press, scrolling or resizing. Focus never moves into the
+  bubble and the bubble never contains interactive content.
+- `waterflow:state {state: 'shown' | 'hidden', open, source}` bubbles from the
+  trigger. `setState(trigger, true | false | 'shown' | 'hidden')` shows or
+  hides and throws `Waterflow.setState: drip tooltip state must be true, false,
+  "shown" or "hidden"` on anything else; `getState(trigger)` returns `'shown'`
+  or `'hidden'`. `debug()` reports `state`, `open`, `source`, `bubbleId` and
+  `percent`; `destroy()` removes the bubble and restores the source, the
+  original `aria-describedby` and `title`.
+
+### Fountain menu
+
+```html
+<button type="button" data-water="fountainmenu" aria-controls="tide-fountain"
+        id="tide-fountain-trigger">
+  Tide actions
+</button>
+<ul id="tide-fountain" role="menu" aria-labelledby="tide-fountain-trigger">
+  <li role="none"><a role="menuitem" href="/docs/table/">Tide table</a></li>
+  <li role="none"><button type="button" role="menuitem" id="export-log">Export log</button></li>
+</ul>
+```
+
+- A real trigger `<button data-water="fountainmenu">` paired with a source list
+  (`role="menu"`, `<ul>` or `<menu>`) of `<a>`, `<button>` or
+  `[role="menuitem"]` items. The source is found through `aria-controls`, else
+  the next sibling list; a missing id is generated. While mounted the source
+  list is hidden and its items open in a body-level water panel
+  (`.wf-pool--selectmenu.wf-menu.wf-fountainmenu`, `role="menu"` named by the
+  trigger, 24 px radius) carrying three generated `.wf-fountainmenu__jet`
+  spouts along its top rim (`aria-hidden="true"`, `data-water-ui`).
+- The behaviour is the Menu engine: rows are real links or buttons with
+  `role="menuitem"` and `tabindex="-1"`, disabled rows carry
+  `disabled`/`aria-disabled="true"` and are skipped, activating a button row
+  clicks the original source button while a link row follows its real `href`,
+  and the panel reuses the select-menu rows (`.wf-selectmenu__option`,
+  `data-active`, lens from `--wf-menu-focus`, row fill
+  `0.26 + 0.68 × row / (rows − 1)`).
+- Trigger fill `--wf-fill` is `0.30` closed and `0.92` open;
+  `data-water-state` is `closed`/`open` on the trigger and pool, mirrored by
+  `aria-expanded`. The trigger carries `aria-haspopup="menu"`,
+  `aria-expanded`, `aria-controls` and, while a row is active,
+  `aria-activedescendant`. The trigger pool carries a 68% ink scrim; the
+  panel reuses the shared 66% select-menu scrim.
+- Keyboard: click, `Enter` or `Space` opens on the first enabled item;
+  `ArrowDown`/`ArrowUp` open on the first/last. While open arrows move
+  (wrapping, skipping disabled), `Home`/`End` jump, `Enter`/`Space` activate,
+  `Escape` closes and returns focus to the trigger, `Tab` closes and lets focus
+  move on, and printable keys run a 600 ms type-ahead. Focus stays on the
+  trigger with `aria-activedescendant` naming the active row; an outside
+  pointer down, a window scroll or resize, or a blur leaving the trigger closes
+  it.
+- Emits `waterflow:state {state:'open'|'closed', open, source}`.
+  `setState(trigger, true | false | 'open' | 'closed')` opens or closes
+  (opening with no start target leaves no active row until an arrow key or
+  pointer moves) and throws `Waterflow.setState: fountain menu state must be
+  true, false, "open" or "closed"` on anything else; `getState(trigger)`
+  returns a boolean. `debug()` reports `state`, `open`, `items`,
+  `activeIndex` and `percent`; `destroy()` removes the panel and restores the
+  trigger attributes and source-list visibility.
+
+### Stream list
+
+```html
+<ul class="wf-list" data-water="streamlist" role="list" aria-label="Harbour buoys">
+  <li class="wf-list__item">
+    <a class="wf-list__row" href="/stations/north" data-water-value="north" aria-current="true">
+      <span class="wf-list__title">North mole light</span>
+      <span class="wf-list__trail">Fl(2) 8s · 14 m</span>
+    </a>
+  </li>
+  <li class="wf-list__item">
+    <button type="button" class="wf-list__row" data-water-value="east" aria-pressed="false">
+      <span class="wf-list__title">East channel buoy</span>
+      <span class="wf-list__trail">Q(9) 15s · 6 m</span>
+    </button>
+  </li>
+</ul>
+```
+
+- A semantic list of interactive rows inside one water pool: any host with
+  `data-water="streamlist"` — typically `<ul class="wf-list" role="list">` of
+  `<li class="wf-list__item">` items — each row a real `<a href>` or
+  `<button>` (or an element with `role="link"`/`"button"`), marked
+  `.wf-list__row` or `[data-water-row]`, with `.wf-list__title` for the label
+  (else the whole row text), trailing meta in `.wf-list__trail` and an
+  optional `data-water-value` for the API value.
+- On mount the library wraps the host in a 24 px pool at a constant `0.42`
+  fill (instead of the plain list's 0.44) over a 62% ink scrim and appends two
+  decorative spans to the pool: the row lens `.wf-list__lens` and the 4 px
+  vertical ribbon `.wf-streamlist__ribbon` along the left edge (both
+  `aria-hidden="true"`, `data-water-ui`); the list gains 18 px of left padding
+  so text clears the ribbon.
+- Initial selection comes from authored `aria-current` (`true`/`page`/
+  `location`), `aria-pressed="true"` or `data-water-selected`. Clicking selects
+  with `aria-current="true"` on links and `aria-pressed="true"` on buttons,
+  sets `data-water-selected` on the selected row, and mirrors
+  `data-water-state="selected"` (or `ready` with no selection) on the control
+  and pool. Links navigate normally. Arrow Down/Up move focus to the next and
+  previous row, Home/End to the first and last; focus rings use a 3 px
+  `--wf-focus` outline with an ink halo.
+- Stream list is hoverable: a pointer over a row or focus inside moves the lens
+  (and the pool focus row) and a selection pulse stamps a ripple there.
+  `waterflow:state {state: 'selected' | 'cleared', index, value, href, label,
+  selected, previous, percent, source}` bubbles from the control with
+  `percent: 0.42` (`value` comes from `data-water-value`, falling back to the
+  row label).
+- `setState(list, state)` takes a row index, `data-water-value`, label, href,
+  row element (or its `li`), or `null` / `'none'` to clear; unknown input
+  throws `Waterflow.setState: list state must be a row index, value, label,
+  href, element or null` and a bad index throws `Waterflow.setState: list
+  index must be an integer from 0 to N-1`. `getState(list)` returns the
+  selected row's zero-based index, or `-1` when nothing is selected.
+  `debug()` reports `state`, `selectedIndex`, `selectedLabel`, `href`, `rows`,
+  `activeRow`, `percent: 0.42`, `focus` and `focusY`; `destroy()` removes the
+  lens and ribbon and restores every authored row attribute (`aria-current`,
+  `aria-pressed`, `tabindex`).
+
+
+```html
+  <p>The spring tide clears the lower reef at dawn.</p>
+  <button type="button" data-dialog-close>Close</button>
+</dialog>
+```
+
+  `<dialog>` found through `aria-controls`, else the next sibling `<dialog>`;
+  a missing id is generated. The trigger gets `aria-haspopup="dialog"`,
+  `aria-expanded` and `aria-controls`; the dialog gets
+- Opening uses native `showModal()` (top layer, inert background, focus
+  carries a lobed `border-radius` (`38px 30px 40px 32px / 34px 40px 32px 40px`)
+  and its `::backdrop` is a layered radial water pool built from the theme's
+  hi, mid and ink tokens. Closing uses native `.close()`. The trigger toggles.
+  Any `[data-dialog-close]` element inside closes it; clicking the backdrop
+  (the dialog element itself outside its content) closes it; `Escape` closes
+  with source `escape`; a native `.close()` syncs with source `native`.
+  Closing returns focus to the trigger.
+- Trigger fill is `0.38` closed and `0.92` open over a 66% ink scrim;
+  `data-water-state` is `closed`/`open` on the trigger and pool.
+- Emits `waterflow:state {state:'open'|'closed', open, source}` with source
+  `trigger`, `api`, `escape`, `backdrop`, `close-button` or `native`.
+  `setState(trigger, true | false | 'open' | 'closed')` opens with
+  `showModal()` or closes the dialog, throws `Waterflow: dialog element not
+  dialog state must be true, false, "open" or "closed"` on anything else;
+  `getState(trigger)` returns a boolean. `debug()` reports `state`, `open`,
+  `dialogId` and `percent`; `destroy()` closes an open dialog, restores the
+  authored dialog marker, id, style and trigger attributes.
+
+
+```html
+```
+
+  wraps it like Button (label inside `.wf-button__label`, rounded 999 px pool,
+  64% ink scrim) and immediately freezes it: `aria-disabled="true"`,
+  fill `0.18`. Thawed, the fill is `0.62`, the state is `active`, and
+  (or removed).
+  `dblclick`, `pointerdown`, `pointerup`, `mousedown`, `mouseup`, `touchstart`,
+  `touchend`, `keydown`, `keypress`, `keyup`, `beforeinput`, `input`, `change`,
+  `submit`, `dragstart` and `contextmenu`, calling `preventDefault()` on
+  cancelable events and stopping immediate propagation before the button's own
+  handlers can run. `Tab`, `Shift` and `Escape` always pass through, so the
+  button stays focusable and keyboard users can move past it; pointer hover
+  the `disabled` attribute.
+  boolean.
+- The same locking works on any mounted control:
+  `data-water-state` do not change.
+  boolean); `destroy()` removes the capture-phase listeners and restores the
+
+
+```html
+</div>
+```
+
+  becomes a full-width 24 px pool with a 156 px minimum height; no ink scrim
+  is painted on this pool (it has no per-kind scrim rule).
+- `data-water-drops` sets how many drops are generated: default `18`, clamped
+  `4`–`40`; a non-numeric value falls back to 18. Read once on mount. On mount
+- `data-water-state` on the control and pool is `falling` or `paused`. An
+  viewport (`data-water-paused="true"` on host and pool, drops
+  `animation-play-state: paused`) and resumes it as `falling` when it scrolls
+  back in. Under `prefers-reduced-motion: reduce` the fall animation is
+  removed, leaving still streaks. If you author a visible caption, do not put
+  `aria-hidden="true"` on the host — an `aria-hidden` pool hides the caption's
+  ink.
+- `waterflow:state {state: 'falling' | 'paused', paused, drops, percent,
+  source: 'visibility'}` bubbles from the host when the visibility-driven
+  display-only` (with the matching `Waterflow.getState` error). `debug()`
+  reports `state`, `paused`, `drops` and `percent: 0.5`; `destroy()`
+  disconnects the observer (decrementing the instance observer count), removes
+  the sheet with the pool and restores authored attributes.
+
+
+```html
+  <svg viewBox="0 0 240 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <polyline points="0,62 24,48 48,54 72,30 96,42 120,20 144,38 168,56 192,34 216,58 240,44"></polyline>
+  </svg>
+  <figcaption><span>Low 0.4 m · 10:00</span><span>High 1.9 m · 04:00</span></figcaption>
+</figure>
+```
+
+- A display-only tide curve inside a water figure: any host (typically
+  (`aria-hidden="true" focusable="false"` when the caption already states the
+  numbers, or `role="img"` + `aria-label` instead) and a `<figcaption>` with
+  the high/low readings. The host becomes a full-width 24 px pool at a
+  constant `0.44` fill over a 64% ink scrim.
+- On mount the library finds the first `svg` and its first `polyline, path`,
+  parses coordinate pairs from `points` (or `M`/`L` commands in `d`) and counts
+  local highs (a point whose y is smaller than both neighbours) and local lows
+  (larger than both), never counting the two endpoints. Fewer than two points
+  fall back to a flat two-point line (`[0, 0]`, `[1, 0]`).
+- The library sets `data-water-state="ready"` on the control and pool; the
+  caption repeats the readings in words so line shape and colour are never the
+  target, no tab stop and no motion — and `setState`/`getState` throw
+  matching `Waterflow.getState` error). `debug()` reports `state: 'ready'`,
+  `points`, `highs`, `lows` and `percent: 0.44`; `destroy()` removes the pool
+  wrapper and restores the authored figure and attributes.
+
 ## Themes
 
 Water colour is themeable. Eight juice-and-water presets ship in the CSS, the
@@ -2858,15 +3282,16 @@ working GPU take the GPU path.
 The documentation is a static site published at <https://waterflow-ui.pages.dev/>
 — the **launch page** on `/` and the docs under `/docs/`. It is generated from
 `docs/` by `node scripts/build-docs.mjs` (zero dependencies, Node ≥ 18) into
-`site/`: seventy-one HTML files (the sixty-eight manifest pages, `404.html`,
+`site/`: eighty-two HTML files (the seventy-nine manifest pages, `404.html`,
 the `/docs/getting-started/` redirect and `examples/plain.html`) plus
 `sitemap.xml`, `robots.txt`, `_headers`, `_redirects`, copies of `dist/`
 (7 files), `brand/` (5), `styles.css`, `demo/demo.css` and `demo/demo.js`
-(90 files in total). `node scripts/build-docs.mjs --check` fails if `site/` is
+(101 files in total). `node scripts/build-docs.mjs --check` fails if `site/` is
 out of date. `node scripts/build-docs.mjs --fixture` renders the demo template
-to `tests/fixtures/demo.html` for the test suites (the demo mounts 66 live
-pools — the 64 kit controls plus the site-index Select and Tabs — across 62
-lazy bands, and `examples/plain.html` carries 64 controls); there is **no
+to `tests/fixtures/demo.html` for the test suites (the demo mounts 77 live
+pools — the 75 kit controls (73 controls plus the extra two Accordion
+headers) plus the site-index Select and Tabs — across 73 lazy bands, and
+`examples/plain.html` carries 75 controls); there is **no
 standalone live demo page in `site/`**. Every page is a complete HTML document
 (`lang="en"`, its own title, meta description and trailing-slash canonical on
 `https://waterflow-ui.pages.dev/`), loads `dist/waterflow.css`, `styles.css` and
@@ -2883,7 +3308,7 @@ records where Waterflow's own decisions win over the UI UX Pro Max guidance).
 | Themes | `https://waterflow-ui.pages.dev/docs/themes/` | guide |
 | API reference | `https://waterflow-ui.pages.dev/docs/api/` | guide |
 | Browser support | `https://waterflow-ui.pages.dev/docs/browser-support/` | guide |
-| Button … Launch (01–63) | `https://waterflow-ui.pages.dev/docs/button/` … `https://waterflow-ui.pages.dev/docs/launch/` | one component page per control and for the launch screen |
+| Button … Launch (01–74) | `https://waterflow-ui.pages.dev/docs/button/` … `https://waterflow-ui.pages.dev/docs/launch/` | one component page per control and for the launch screen |
 
 ### The launch page (`/`)
 
@@ -2952,7 +3377,7 @@ records where Waterflow's own decisions win over the UI UX Pro Max guidance).
 ### Docs shell and navigation
 
 - **Three columns from 1280 px.** Inside `.doc-layout`: a sticky grouped
-  sidebar (`Get started` 4 links, `Components` 63, `Resources` 4 — Plain
+  sidebar (`Get started` 4 links, `Components` 74, `Resources` 4 — Plain
   example, GitHub repository, Author, Email; current page marked
   `aria-current="page"`), the article (706 px at 1280 px, 866 px at 1440 px),
   and a sticky **"On this page"** rail (176 px) listing the current page's h2
@@ -2963,7 +3388,7 @@ records where Waterflow's own decisions win over the UI UX Pro Max guidance).
   (`#docs-nav-toggle`, 44 px, `aria-controls="docs-nav"`, "Open site index")
   opens the `#docs-nav` drawer holding the static site index: a *Jump to a
   page* select and tabs (Get started / Components / Resources) with all
-  seventy-one destinations as real `<a href>` links, each ≥ 44 px tall. Tab
+  eighty-two destinations as real `<a href>` links, each ≥ 44 px tall. Tab
   stays inside the open drawer; Esc, the scrim or a link closes it and returns
   focus to the toggle. At 1000–1279 px the article keeps a 1180 px
   single-column cap with the drawer toggle; below 1000 px the dock is the
@@ -2975,7 +3400,7 @@ records where Waterflow's own decisions win over the UI UX Pro Max guidance).
   sticky topbar (brand mark linking `/`, renderer status pill on component
   pages), the theme dock, and a linked footer inside `#doc-main` with the
   project links (GitHub repository, Author, Email), the site links
-  (Documentation, Plain example), the guide sitemap and the 63 component
+  (Documentation, Plain example), the guide sitemap and the 74 component
   links; `404.html` emits the same `doc-footer()` above the theme dock. The
   site index's tabs and select in the docs drawer are wired by `demo.js`
   without mounting Waterflow, so guide pages stay water-free.
@@ -2990,14 +3415,14 @@ records where Waterflow's own decisions win over the UI UX Pro Max guidance).
   cards — and no live water sample: guide pages never mount the library. The
   Introduction (`/docs/`) is written text only — no control gallery.
 - **Component pages** (`/docs/button/` … `/docs/launch/`, one per control in
-  sidebar order plus the launch screen, numbered `01`–`63`): breadcrumb →
+  sidebar order plus the launch screen, numbered `01`–`74`): breadcrumb →
   kicker `Component 0N` + `<h1>` + lede → **What it does** → **Live sample**
   (`.kit-card.doc-sample#page`, also the page's Waterflow capture root,
   followed by the first markup code block with a Copy button) → **Use it for
   / Not for** → **Installation** → **Usage** (the options `<dl>`) →
   **Examples** (more code blocks) → **API reference** (`<table>` in a
   scrollable region) → **Accessibility** → previous/next pager. Each of the
-  sixty-two control pages mounts exactly one pool over one shared canvas;
+  seventy-three control pages mounts exactly one pool over one shared canvas;
   the accordion page mounts one pool per header (three pools). The topbar
   status pill reads `LIVE WATER`, or `STILL WATER · CSS` without WebGL2, where
   the sample keeps a CSS still-water surface and stays interactive.
@@ -3114,6 +3539,13 @@ Instance members:
 | Scroll area | *not supported* — throws `scroll area has no state — scroll it natively` | *not supported* — throws. |
 | Resizable split panels | a number or numeric string 0–100 (left panel percent), clamped to the allowed range and emitting `waterflow:state`; non-numeric throws | rounded percent given to the left panel (default 50) |
 | Back to top | *not supported* — throws `back to top has no state — it follows scroll` | *not supported* — throws. |
+| Sticky header | `true \| false \| 'condensed' \| 'expanded'` (`true` condenses, `false` expands) — drives the state directly; anything else throws | `'expanded' \| 'condensed'` |
+| Wave divider | *not supported* — throws `wave divider has no state — it is display-only` | *not supported* — throws. |
+| Water-level gauge | a finite number — clamped to the authored `min..max`, recomputes zone/fill/ARIA and emits `waterflow:state`; non-numbers throw | current numeric value (`0` before mount) |
+| Bubble loader | *not supported* — throws `bubble loader has no state — it is display-only` | *not supported* — throws. |
+| Drip tooltip | `true \| false \| 'shown' \| 'hidden'` | `'shown' \| 'hidden'` |
+| Fountain menu | `true \| false \| 'open' \| 'closed'` | `boolean` (open) |
+| Stream list | a row index, `data-water-value`, label, href, row element (or its `li`), or `null` / `'none'` to clear; unknown input throws (reuses the list state errors) | selected row index, or `-1` |
 
 Invalid targets, unknown states and out-of-range indices throw an `Error` with a
 message naming the problem (for example `Waterflow.setState: unknown tab "99"`,
@@ -3134,6 +3566,7 @@ message naming the problem (for example `Waterflow.setState: unknown tab "99"`,
 `Waterflow.setState: datagrid selection must be an array of row indices, row elements or "none"`,
 `Waterflow.setState: accordion state must be true, false, "open" or "closed"`,
 `Waterflow.setState: list state must be a row index, value, label, href, element or null`,
+`Waterflow.setState: list index must be an integer from 0 to N-1`,
 `Waterflow.setState: timeline state must be a revealed count, "all" or "none"`,
 `Waterflow.setState: unknown stat level "nope"`,
 `Waterflow.setState: sparkline has no state — it is display-only`,
@@ -3143,7 +3576,18 @@ message naming the problem (for example `Waterflow.setState: unknown tab "99"`,
 `Waterflow.setState: divider has no state — it is display-only`,
 `Waterflow.setState: scroll area has no state — scroll it natively`,
 `Waterflow.setState: split state must be a number from 0 to 100`,
-`Waterflow.setState: back to top has no state — it follows scroll`).
+`Waterflow.setState: back to top has no state — it follows scroll`,
+`Waterflow.setState: sticky header state must be true, false, "expanded" or "condensed"`,
+`Waterflow.setState: wave divider has no state — it is display-only`,
+`Waterflow.setState: water-level gauge state must be a number`,
+`Waterflow.setState: bubble loader has no state — it is display-only`,
+`Waterflow.setState: drip tooltip state must be true, false, "shown" or "hidden"`,
+`Waterflow.setState: fountain menu state must be true, false, "open" or "closed"`,
+`Waterflow.setState: puddle dialog state must be true, false, "open" or "closed"`,
+`Waterflow.setState: frozen state must be true, false, "frozen" or "thawed"`,
+`Waterflow.setFrozen: frozen must be true or false`,
+`Waterflow.setState: rain layer has no state — it is display-only`,
+`Waterflow.setState: tide chart has no state — it is display-only`).
 
 ## Events
 
@@ -3277,6 +3721,13 @@ Generated DOM and state attributes you can style:
   button wraps the image; the scroll-area sheen spans
   `.wf-scrollarea__sheen--top`/`--bottom`; and the split handle
   `.wf-split__handle` with generated panel ids where missing.
+- Batch 7–8 generated parts: the wave-divider stack `.wf-wave__stack` with
+  `.wf-wave__layer--back`/`--mid`/`--front`; the gauge track
+  `.wf-gauge__track` (five `.wf-gauge__tick` marks) and `.wf-gauge__readout`;
+  the bubble sheet `.wf-bubbles__sheet` of `.wf-bubble` spans; the drip
+  tooltip droplet `.wf-tooltip__drop`; the fountain menu's three
+  `.wf-fountainmenu__jet` spouts; the stream-list ribbon
+  (`aria-hidden="true"`) and sit inside a `data-water-ui` container.
 - `.wf-table__scroller` (the focusable horizontal scroll region wrapped around a
   Table, `role="region"` + `tabindex="0"`), `dialog[data-water-dialog]` and its
   `::backdrop` (the native modal panel opened by a Dialog trigger), and the
@@ -3535,7 +3986,7 @@ masthead toggle `<a href="/docs/">`), the colophon's project and site links and
 no demo link; finishing the launch drain opens `/docs/`; the docs Introduction
 is a written guide with code blocks and a table and no gallery, pool or launch
 overlay; the phone layout — rails hidden, 44 px drawer toggle, the drawer
-opening with 3 groups, 71 links, 3 tabs, the current Introduction and the Select
+opening with 3 groups, 82 links, 3 tabs, the current Introduction and the Select
 on `/docs/`, Escape closing it and returning focus; the Toast component page — 8
 ordered sections, pager, live sample interaction, footer and skip link; the
 1280 px three-column layout (sticky grouped sidebar, fluid article, sticky
@@ -3546,7 +3997,7 @@ Accessibility with the scrollspy marking it `aria-current="location"`; the
 the theme rail right of the TOC; the masthead toggle and hero Documentation link
 opening the Introduction; and the no-JavaScript launch page — no overlay, the
 hero, Dive in, links, colophon and theme dock visible with no overflow), a
-`pages` section (807 checks: all sixty-eight generated pages at 390 and
+`pages` section (807 checks: all seventy-nine generated pages at 390 and
 1280 px — HTTP 200, title, description, canonical, lang, one h1, eight theme
 chips, no horizontal overflow; every in-page anchor target exists; at 390 px
 rails hidden, a 44 px drawer toggle, the article fitting the viewport, bottom
@@ -3558,7 +4009,7 @@ hero pool, `/docs/` entries, colophon links and no live demo; one live
 interaction per component sample; at 1280 px every docs page is the three-column
 grid with the toggle hidden, drawer closed, 76 px rail gutter, current marking,
 TOC and footer links; zero console errors per page; the internal-link crawl over
-all sixty-eight pages (every link points at one of the pages or the plain example,
+all seventy-nine pages (every link points at one of the pages or the plain example,
 every target HTTP 200), `404.html` with the docs footer and no demo link, and
 the `/docs/getting-started/` redirect stub), and a `hover` section (41
 checks: the water hover lens on the Select trigger and its portal option list,
@@ -3595,10 +4046,10 @@ keeps progress moving with `requestAnimationFrame` never called, lands sticky su
 after idle), the demo destroy/restore and lazy-mounting scenarios (pre-destroy
 drives the eight Batch 1 controls into non-default state; destroy removes all
 pools, portals, the table scroller and generated hooks and restores the
-authored DOM; re-init mounts all 66 controls in kind order; the lazy scenario
+authored DOM; re-init mounts all 77 controls in kind order; the lazy scenario
 checks 4 eager pools at load — hero button, site-index Select/Tabs and toast
-dock — 61 deferred bands, per-band mounting on the same instance and canvas as
-each is scrolled to, no duplicate on re-scroll, and 66 mounted controls at the
+dock — 72 deferred bands, per-band mounting on the same instance and canvas as
+each is scrolled to, no duplicate on re-scroll, and 77 mounted controls at the
 end), the plain-script `tests/fixtures/global.html` fixture and `scripts/verify-package.mjs`), one `gate` section (43
 checks: the library launch screen on phone and desktop — every visit and
 reload, the modal dialog and inert page, the focused launch control asserted
@@ -3621,7 +4072,7 @@ the no-WebGL2 CSS mask fallback, the standalone ES module fixture
 fixture) and a `layout` section (51 checks on demo, 28 on plain) that checks
 320, 390, 768, 1280 and 1440 px (the docs shell's closed drawer and 44 px
 toggle at 320/768; the demo's single-column bands at every width with its
-one-column site index panel — full-width select, full-width tabs, the 63-link
+one-column site index panel — full-width select, full-width tabs, the 74-link
 panel stacked below; the hero's three 44 px project links at 390 px; at 1280
 and 1440 px the eight-theme dock as a vertical rail in the reserved 76 px
 right gutter, clear of the page column and the colophon, all 8 chips ≥44×44 px
@@ -3705,14 +4156,14 @@ exports and evaluates the global build in a DOM-less `vm` context plus its
 CommonJS and AMD branches.
 
 `scripts/build-docs.mjs` is a zero-dependency generator (Node ≥ 18,
-`node:fs`/`node:path`/`node:url` only): it renders the sixty-eight manifest pages
-from `docs/manifest.mjs` (the launch page, four guides and sixty-three
+`node:fs`/`node:path`/`node:url` only): it renders the seventy-nine manifest pages
+from `docs/manifest.mjs` (the launch page, four guides and seventy-four
 component pages), the component and guide modules in `docs/pages/` and the
 templates in `docs/templates/`, writes `site/404.html`, `site/sitemap.xml`,
 `site/robots.txt`, `site/_headers`, `site/_redirects` and the
 `/docs/getting-started/` redirect, copies `dist/`, `brand/`,
 `examples/plain.html`, `styles.css`, `demo/demo.css` and `demo/demo.js`, and
-prints the file count (90 files, 71 HTML). The demo template is no longer
+prints the file count (101 files, 82 HTML). The demo template is no longer
 built into `site/`: `--fixture` renders it to `tests/fixtures/demo.html` for
 the test suites. Edit the sources under `docs/`, `styles.css` or
 `demo/demo.js` and re-run it — never edit `site/` directly (and never while a
@@ -3748,13 +4199,13 @@ Repository layout:
 | `scripts/build-docs.mjs` | Zero-dependency docs-site generator (`docs/` + `styles.css` + `demo/demo.js` → `site/`); `--check` compares the generated files with `site/`; `--fixture` renders the demo template to `tests/fixtures/demo.html`. |
 | `scripts/verify-package.mjs` | Checks the package manifest, exports, dist, SSR import, UMD global/AMD/CommonJS vm builds and tarball contents. |
 | `dist/` | Built `waterflow.js`, `waterflow.min.js`, `waterflow.global.js`, `waterflow.global.min.js`, `waterflow.css`, `waterflow.min.css`, `waterflow.d.ts` — the npm payload. |
-| `docs/` | Docs content model: `manifest.mjs` (pages, sidebar, site constants), `pages/` (62 component modules + 5 guide/launch modules), `templates/` (shell, launch page, component, guide, demo template kept for the fixture, demo art). |
+| `docs/` | Docs content model: `manifest.mjs` (pages, sidebar, site constants), `pages/` (73 component modules + 5 guide/launch modules), `templates/` (shell, launch page, component, guide, demo template kept for the fixture, demo art). |
 | `docs/design-system/waterflow-ui/` | Persisted design system (`MASTER.md`, `tokens.css`, `tokens.json`, `OVERRIDES.md`) generated with the UI UX Pro Max skill; `OVERRIDES.md` lists where Waterflow's own decisions win. |
 | `styles.css` | Launch page and docs styling: the shared hero/kit-card/colophon styles, the docs layer (top bar, grouped sidebar, three-column layout from 1280 px, off-canvas site index drawer, "On this page" rail, prose, code blocks, tables, cards, pager, linked footer, `404`) and the desktop theme rail in its reserved right gutter. |
 | `demo/demo.js` | The one module script every page loads: theme dock (bottom bar or desktop rail, adjusting the toast lift), site index wiring (jump select + static tablists; drawer on docs), copy buttons, focus trap, page-aware Waterflow init, launch on the launch page and demo fixture only, `window.waterflow`. |
-| `site/` | Generated documentation site (90 files: 71 HTML — the 68 manifest pages plus `404.html`, `/docs/getting-started/` and `examples/plain.html` — `sitemap.xml`, `robots.txt`, `_headers`, `_redirects`, copied `dist/`, `brand/`, `styles.css`, `demo/demo.css`, `demo/demo.js`; no demo page). Not in the npm tarball. |
+| `site/` | Generated documentation site (101 files: 82 HTML — the 79 manifest pages plus `404.html`, `/docs/getting-started/` and `examples/plain.html` — `sitemap.xml`, `robots.txt`, `_headers`, `_redirects`, copied `dist/`, `brand/`, `styles.css`, `demo/demo.css`, `demo/demo.js`; no demo page). Not in the npm tarball. |
 | `examples/plain.html` | Plain article page with the library dropped in (no `init()` call, `data-water-theme="orange"` on `<body>`); 64 controls, including Batch 6 panels for sparkline, code block, carousel, image with zoom, divider, scroll area, resizable split panels and back to top. |
-| `tests/fixtures/` | `demo.html` (the demo template rendered by `node scripts/build-docs.mjs --fixture`; `demo` target of `tests/verify_final.py` — 66 live pools across 62 lazy bands, including Batch 6 specimens), `bare.html`, `two.html`, `lab.html`, `components.html`, `theme.html`, `global.html`, `launch-standalone.html`, `launch-global.html`, `limits.html` (dynamic disclosure panels, plain vs live `<output>` readouts, text-width field fill, textarea caret and snapshot form state) and `toast-options.html` fixtures used by the library and gate tests. |
+| `tests/fixtures/` | `demo.html` (the demo template rendered by `node scripts/build-docs.mjs --fixture`; `demo` target of `tests/verify_final.py` — 77 live pools across 73 lazy bands, including Batch 6–8 specimens), `bare.html`, `two.html`, `lab.html`, `components.html`, `theme.html`, `global.html`, `launch-standalone.html`, `launch-global.html`, `limits.html` (dynamic disclosure panels, plain vs live `<output>` readouts, text-width field fill, textarea caret and snapshot form state) and `toast-options.html` fixtures used by the library and gate tests. |
 | `tests/verify_final.py` | Acceptance suite; writes `verification/final/report.json` and screenshots. |
 | `verification/final/`, `verification/bundler-smoke/`, `verification/prototype/` | Latest evidence, the esbuild/Rollup/Vite/webpack smoke report and screenshots, and the earlier prototype evidence. |
 

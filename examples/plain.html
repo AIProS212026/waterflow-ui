@@ -475,7 +475,14 @@
     .panel--divider,
     .panel--scrollarea,
     .panel--split,
-    .panel--backtotop {
+    .panel--backtotop,
+    .panel--sticky,
+    .panel--wave,
+    .panel--gauge,
+    .panel--bubbles,
+    .panel--driptooltip,
+    .panel--fountainmenu,
+    .panel--streamlist {
       background:
         radial-gradient(circle at 12px 12px, rgba(244, 234, 215, 0.07) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
         linear-gradient(160deg, #0a3f4a 0%, #072a31 30%);
@@ -512,7 +519,14 @@
     .panel--divider h2,
     .panel--scrollarea h2,
     .panel--split h2,
-    .panel--backtotop h2 { color: var(--wf-w-accent, #9cefe3); }
+    .panel--backtotop h2,
+    .panel--sticky h2,
+    .panel--wave h2,
+    .panel--gauge h2,
+    .panel--bubbles h2,
+    .panel--driptooltip h2,
+    .panel--fountainmenu h2,
+    .panel--streamlist h2 { color: var(--wf-w-accent, #9cefe3); }
     .panel--date .panel__status,
     .panel--time .panel__status,
     .panel--filedrop .panel__status,
@@ -544,7 +558,14 @@
     .panel--divider .panel__status,
     .panel--scrollarea .panel__status,
     .panel--split .panel__status,
-    .panel--backtotop .panel__status { color: var(--wf-w-accent, #9cefe3); }
+    .panel--backtotop .panel__status,
+    .panel--sticky .panel__status,
+    .panel--wave .panel__status,
+    .panel--gauge .panel__status,
+    .panel--bubbles .panel__status,
+    .panel--driptooltip .panel__status,
+    .panel--fountainmenu .panel__status,
+    .panel--streamlist .panel__status { color: var(--wf-w-accent, #9cefe3); }
     .panel--filedrop .plain-label,
     .panel--password .plain-label,
     .panel--calendar .plain-label,
@@ -1505,6 +1526,93 @@ pot.dataset.brew = 'ready';</code></pre>
       <p class="panel__status" id="tea-backtotop-status">HIDDEN · 0% FILL</p>
     </section>
 
+    <section class="panel panel--sticky" aria-labelledby="tea-sticky-heading">
+      <h2 id="tea-sticky-heading">Sticky header</h2>
+      <p>A real header in a sticky pool. Past a 16 px scroll the header condenses and the water deepens from 22% to 86%.</p>
+      <header class="wf-sticky-header" id="tea-sticky" data-water="sticky" data-water-threshold="16">
+        <div class="wf-sticky-header__row">
+          <p class="wf-sticky-header__title">Tea shelf forecast</p>
+          <span class="wf-sticky-header__meta">Expanded · 22%</span>
+        </div>
+      </header>
+      <p class="panel__status" id="tea-sticky-status">EXPANDED · 22% · THRESHOLD 16 PX</p>
+    </section>
+
+    <section class="panel panel--wave" aria-labelledby="tea-wave-heading">
+      <h2 id="tea-wave-heading">Wave divider</h2>
+      <div class="wf-wave" id="tea-wave" data-water="wave" role="img" aria-label="Three-layer swell over a 52% pool">
+        <span class="wf-wave__caption">Three-layer steep</span>
+      </div>
+      <p class="panel__status" id="tea-wave-status">READY · 3 LAYERS · 52% FILL</p>
+    </section>
+
+    <section class="panel panel--gauge" aria-labelledby="tea-gauge-heading">
+      <h2 id="tea-gauge-heading">Water-level gauge</h2>
+      <div class="wf-gauge" id="tea-gauge" data-water="gauge" data-water-value="62" data-water-min="0" data-water-max="100" data-water-low="30" data-water-high="70" aria-label="Kettle level">
+        <span class="wf-gauge__label">Kettle</span>
+        <span class="wf-gauge__zone">normal</span>
+      </div>
+      <p class="panel__status" id="tea-gauge-status">NORMAL · 62 / 100 · 62% FILL</p>
+    </section>
+
+    <section class="panel panel--bubbles" aria-labelledby="tea-bubbles-heading">
+      <h2 id="tea-bubbles-heading">Bubble loader</h2>
+      <div class="wf-bubbles" id="tea-bubbles" data-water="bubbles" data-water-count="7" role="status" aria-label="Steeping the tea">
+        <span>Steeping the tea…</span>
+      </div>
+      <p class="panel__status" id="tea-bubbles-status">LOADING · 7 BUBBLES · 58% FILL</p>
+    </section>
+
+    <section class="panel panel--driptooltip" aria-labelledby="tea-driptooltip-heading">
+      <h2 id="tea-driptooltip-heading">Drip tooltip</h2>
+      <p>Hover, focus or tap the button for one short line of help under a droplet.</p>
+      <button type="button" id="tea-drip-trigger" data-water="driptooltip" aria-describedby="tea-drip-source">Drip rate</button>
+      <span class="plain-tip-source" id="tea-drip-source" role="tooltip">One drop every four seconds.</span>
+      <p class="panel__status" id="tea-driptooltip-status">HIDDEN · TRIGGER 44% · BUBBLE 66%</p>
+    </section>
+
+    <section class="panel panel--fountainmenu" aria-labelledby="tea-fountainmenu-heading">
+      <h2 id="tea-fountainmenu-heading">Fountain menu</h2>
+      <p>The same tea actions open in a fountain-dressed water panel with three jets on its rim.</p>
+      <button type="button" id="tea-fountain-trigger" data-water="fountainmenu" aria-controls="tea-fountain-list" aria-describedby="tea-fountain-hint">Fountain actions</button>
+      <ul id="tea-fountain-list" role="menu" aria-labelledby="tea-fountain-trigger">
+        <li role="none"><a role="menuitem" href="#tea-stream-heading">Stream list</a></li>
+        <li role="none"><a role="menuitem" href="#brew-notes">Brewing log</a></li>
+        <li role="none"><button type="button" role="menuitem" disabled>Order more leaf</button></li>
+      </ul>
+      <p class="panel__status" id="tea-fountain-hint">CLICK OR PRESS DOWN · ESC CLOSES</p>
+    </section>
+
+    <section class="panel panel--streamlist" aria-labelledby="tea-stream-heading">
+      <h2 id="tea-stream-heading">Stream list</h2>
+      <p class="plain-label" id="tea-stream-label">The shelf stream · three tins</p>
+      <ul class="wf-list" id="tea-stream-list" data-water="streamlist" role="list" aria-labelledby="tea-stream-label">
+        <li class="wf-list__item">
+          <a class="wf-list__row" href="#tea-stream-heading" data-water-value="dragon" aria-current="true">
+            <span class="wf-list__title">Dragon well</span>
+            <span class="wf-list__trail">120 g</span>
+          </a>
+        </li>
+        <li class="wf-list__item">
+          <button type="button" class="wf-list__row" data-water-value="golden" aria-pressed="false">
+            <span class="wf-list__title">Golden tips</span>
+            <span class="wf-list__trail">75 g</span>
+          </button>
+        </li>
+        <li class="wf-list__item">
+          <button type="button" class="wf-list__row" data-water-value="silver" aria-pressed="false">
+            <span class="wf-list__title">Silver needle</span>
+            <span class="wf-list__trail">240 g</span>
+          </button>
+        </li>
+      </ul>
+      <p class="panel__status" id="tea-stream-status">SELECTED · DRAGON WELL</p>
+    </section>
+
+
+
+
+
     <p>
       When the cup is empty, tip the leaves out and let the pot dry upside down. The next
       brew starts clean, and the water on this page settles back to stillness.
@@ -1988,6 +2096,40 @@ pot.dataset.brew = 'ready';</code></pre>
     teaBacktotop.addEventListener('waterflow:state', function (event) {
       var d = event.detail;
       teaBacktotopStatus.textContent = String(d.state || '').toUpperCase() + ' · ' + Math.round((d.percent || 0) * 100) + '% FILL';
+    });
+
+    var teaSticky = document.getElementById('tea-sticky');
+    var teaStickyStatus = document.getElementById('tea-sticky-status');
+    teaSticky.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaStickyStatus.textContent = String(d.state || '').toUpperCase() + ' · ' + Math.round((d.percent || 0) * 100) + '% · TOP ' + Math.round(d.top || 0) + ' PX';
+    });
+
+    var teaGauge = document.getElementById('tea-gauge');
+    var teaGaugeStatus = document.getElementById('tea-gauge-status');
+    teaGauge.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaGaugeStatus.textContent = String(d.zone || d.state || '').toUpperCase() + ' · ' + d.value + ' / ' + d.max + ' · ' + Math.round((d.percent || 0) * 100) + '% FILL';
+    });
+
+    var teaDrip = document.getElementById('tea-drip-trigger');
+    var teaDripStatus = document.getElementById('tea-driptooltip-status');
+    teaDrip.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaDripStatus.textContent = String(d.state || '').toUpperCase() + ' · ' + String(d.source || '').toUpperCase() + ' · BUBBLE ' + (d.open ? 66 : 44) + '%';
+    });
+
+    var teaFountain = document.getElementById('tea-fountain-trigger');
+    var teaFountainStatus = document.getElementById('tea-fountain-hint');
+    teaFountain.addEventListener('waterflow:state', function (event) {
+      teaFountainStatus.textContent = event.detail.open ? 'OPEN · 92% · ARROWS MOVE' : 'CLOSED · 30% · NO ACTIVE ROW';
+    });
+
+    var teaStream = document.getElementById('tea-stream-list');
+    var teaStreamStatus = document.getElementById('tea-stream-status');
+    teaStream.addEventListener('waterflow:state', function (event) {
+      var d = event.detail;
+      teaStreamStatus.textContent = d.state === 'cleared' ? 'NO ROW SELECTED' : 'SELECTED · ' + String(d.label || '').toUpperCase();
     });
   </script>
   <script type="module" src="../dist/waterflow.min.js"></script>

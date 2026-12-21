@@ -15,8 +15,8 @@ Sections flow/touch/keyboard/extras/fallback/layout/contrast/progress/perf run f
 The `docs` section checks the launch page (`/`), the written docs Introduction (`/docs/`) and one component
 page (`/docs/select/`) at phone, 1280 and 1440 widths: launch overlay -> drain -> `/docs/`, hero/colophon/theme
 dock, written-only Introduction, grouped sidebar and phone drawer, "On this page" rail and scrollspy, component
-anatomy and interaction.  The `pages` section sweeps all sixty-eight generated pages (`/` plus `/docs/` and its
-guides and sixty-three component pages) for metadata, anchors, sidebar/drawer/footer/TOC layout, written-only
+anatomy and interaction.  The `pages` section sweeps all seventy-nine generated pages (`/` plus `/docs/` and its
+guides and seventy-four component/launch pages) for metadata, anchors, sidebar/drawer/footer/TOC layout, written-only
 guides, component anatomy, prev/next pager, live interaction, console cleanliness and internal links.  The
 `hover` section checks the water hover response (pointer hover/leave, selectmenu portal, TOC pools, display-only
 kinds excluded, touch taps never hover, CSS filter fallback, reduced-motion) and saves hover screenshots.
@@ -243,7 +243,7 @@ ALL_KINDS = ["button", "slider", "switch", "tabs", "progress", "field", "radios"
 PLAIN_POOL_NAMES = ["button", "slider", "switch", "tabs", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion:2", "accordion:3", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop", "toast"]
 # The demo's site index mounts a live Select and Tabs inside #page, and the
 # toast dock mounts eagerly, before the lazily mounted kit bands; once every
-# band has scrolled into view the demo has sixty-six pools in this order
+# band has scrolled into view the demo has seventy-seven pools in this order
 # and the duplicate pools take the ":2" suffix (site index = first).
 DEMO_KINDS = ["select", "tabs", "toast", "button", "slider", "switch", "tabs", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion", "accordion", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop"]
 DEMO_POOL_NAMES = ["select", "tabs", "toast", "button", "slider", "switch", "tabs:2", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select:2", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion:2", "accordion:3", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop"]
@@ -1014,15 +1014,15 @@ def section_flow(browser, browser_name, target):
               f'{d["mode"]}/{d["reason"]}')
         kinds = [c["kind"] for c in d["controls"]]
         if target == "demo":
-            check(checks, "all sixty-six controls mounted in document order (site index Select and Tabs first, then the sixty-four kit controls)",
+            check(checks, "all seventy-seven controls mounted in document order (site index Select and Tabs first, then the seventy-five kit controls)",
                   kinds == DEMO_KINDS, kinds)
-            check(checks, "all sixty-six pools registered (site index Tabs/Select keep 'tabs'/'select', the kit copies 'tabs:2'/'select:2')",
+            check(checks, "all seventy-seven pools registered (site index Tabs/Select keep 'tabs'/'select', the kit copies 'tabs:2'/'select:2')",
                   sorted(d["pools"].keys()) == sorted(DEMO_POOL_NAMES),
                   sorted(d["pools"].keys()))
         else:
-            check(checks, "all sixty-four controls mounted in document order",
+            check(checks, "all seventy-five controls mounted in document order",
                   kinds == ALL_KINDS, kinds)
-            check(checks, "all sixty-four pools registered",
+            check(checks, "all seventy-five pools registered",
                   sorted(d["pools"].keys()) == sorted(PLAIN_POOL_NAMES),
                   sorted(d["pools"].keys()))
         if profile["status_pill"]:
@@ -2616,7 +2616,7 @@ def section_keyboard(browser, browser_name, target):
         if target == "demo" and active_id() != ids["slider"]:
             # The site index sits between the hero button and the slider:
             # Chromium and Firefox tab through the Live demo home link, the
-            # jump select, the active Components tab, the sixty-three component
+            # jump select, the active Components tab, the seventy-four component
             # links and the LiquidGlass credit, then the slider stage's own
             # "Slider page ->" docs link; WebKit skips anchors (Safari's
             # default), so it sees the select and the active tab only. The
@@ -2652,7 +2652,7 @@ def section_keyboard(browser, browser_name, target):
             ]
             if browser_name in ("chromium", "firefox"):
                 stops_ok = (
-                    len(stops) == 68
+                    len(stops) == 79
                     and stops[0]["tag"] == "A" and stops[0]["cls"] == "site-index__home" and stops[0]["href"] == "/"
                     and stops[1]["tag"] == "SELECT" and stops[1]["id"] == "site-jump"
                     and stops[2]["tag"] == "BUTTON" and stops[2]["id"] == "site-tab-components"
@@ -2663,7 +2663,7 @@ def section_keyboard(browser, browser_name, target):
                     and slider_anchor == ["#current"]
                     and [(h["href"], h["text"]) for h in hero_link_stops] == want_hero_links
                 )
-                stop_names = "the hero's GitHub repository, Author and Email links, the home link, jump select, active Components tab, sixty-three component links, the LiquidGlass credit, the Slider page link and the slider copy-link handle"
+                stop_names = "the hero's GitHub repository, Author and Email links, the home link, jump select, active Components tab, seventy-four component links, the LiquidGlass credit, the Slider page link and the slider copy-link handle"
             else:
                 stops_ok = (
                     len(stops) == 2
@@ -2684,10 +2684,10 @@ def section_keyboard(browser, browser_name, target):
                              links: links.length, linksInNav: links.every((a) => n.contains(a)),
                              selectInNav: !!n.querySelector('select[data-site-jump]') }; }"""
             )
-            check(checks, "the demo site index is wrapped in a <nav aria-label=\"Site index\"> landmark inside #site-index holding the live select and all 71 site-index links (68 destinations plus GitHub, Author and Email)",
+            check(checks, "the demo site index is wrapped in a <nav aria-label=\"Site index\"> landmark inside #site-index holding the live select and all 82 site-index links (78 destinations plus Plain example, GitHub, Author and Email)",
                   site_nav is not None and site_nav["tag"] == "NAV" and site_nav["label"] == "Site index"
                   and site_nav["insideSection"] is True and "stage__inner" in site_nav["parentCls"]
-                  and site_nav["links"] == 71
+                  and site_nav["links"] == 82
                   and site_nav["linksInNav"] is True and site_nav["selectInNav"] is True,
                   site_nav)
             anchor_info = page.evaluate(
@@ -2697,8 +2697,8 @@ def section_keyboard(browser, browser_name, target):
                              allLabels: as.every((a) => /^Copy link to /.test(a.getAttribute('aria-label') || '')),
                              hrefs: as.map((a) => a.getAttribute('href')) }; }"""
             )
-            check(checks, "demo heading copy-link handles (62) all carry data-copy-link, a named aria-label and an existing #target from Slider through Launch",
-                  anchor_info["count"] == 62 and anchor_info["allCopy"] is True and anchor_info["allTargets"] is True
+            check(checks, "demo heading copy-link handles (73) all carry data-copy-link, a named aria-label and an existing #target from Slider through Launch",
+                  anchor_info["count"] == 73 and anchor_info["allCopy"] is True and anchor_info["allTargets"] is True
                   and anchor_info["allLabels"] is True
                   and anchor_info["hrefs"] == ["#current", "#pool-switch", "#pool-tabs", "#pool-progress",
                                                 "#pool-toast", "#pool-field", "#pool-radios", "#pool-disclosure", "#pool-meter",
@@ -2714,7 +2714,10 @@ def section_keyboard(browser, browser_name, target):
                                                 "#pool-spinner", "#pool-empty-state", "#pool-avatar", "#pool-progress-ring",
                                                 "#pool-data-grid", "#pool-accordion", "#pool-list", "#pool-timeline",
                                                 "#pool-stat-tile", "#pool-sparkline", "#pool-code-block", "#pool-carousel", "#pool-image-zoom",
-                                                "#pool-divider", "#pool-scroll-area", "#pool-split-panels", "#pool-back-to-top", "#launch"],
+                                                "#pool-divider", "#pool-scroll-area", "#pool-split-panels", "#pool-back-to-top",
+                                                "#pool-sticky-header", "#pool-wave-divider", "#pool-water-level-gauge",
+                                                "#pool-bubble-loader", "#pool-drip-tooltip", "#pool-fountain-menu",
+                                                "#pool-stream-list", "#launch"],
                   anchor_info)
         order.append(active_id())
         check(checks, "Tab moves to the range slider", active_id() == ids["slider"], order[-1])
@@ -3502,7 +3505,7 @@ def section_extras(browser, browser_name, target):
               and m_sc["selectIndex"] == 0,
               m_sc)
 
-        # demo only: the 71-option, 3-group site index select uses the same water listbox and scrolls inside it
+        # demo only: the 82-option, 3-group site index select uses the same water listbox and scrolls inside it
         if target == "demo":
             scroll_to(page, "#site-jump")
             j_native = page.evaluate("(() => { const s = document.querySelector('#site-jump'); return { value: s.value, index: s.selectedIndex }; })()")
@@ -3512,11 +3515,11 @@ def section_extras(browser, browser_name, target):
             page.wait_for_timeout(170)
             j0 = select_menu(page, "#site-jump")
             data["selectMenu"]["siteJump"] = {"native": j_native, "open": j0}
-            check(checks, "extras: the site index select opens a 71-option grouped water listbox that fits the viewport and scrolls inside",
+            check(checks, "extras: the site index select opens an 82-option grouped water listbox that fits the viewport and scrolls inside",
                   j0["open"] is True and j0["parent"] == "BODY" and j0["role"] == "listbox"
                   and j0["ariaLabel"] == "Jump to a page" and j0["kind"] == "selectmenu" and j0["mode"] == "webgl"
                   and j0["expanded"] == "true" and j0["focused"] is True and j0["openMenus"] == 1
-                  and len(j0["options"]) == 71 and j0["groups"] == 3
+                  and len(j0["options"]) == 82 and j0["groups"] == 3
                   and j0["groupLabels"] == ["Get started", "Components", "Resources"]
                   and j0["groupAria"] == ["Get started", "Components", "Resources"]
                   and j0["selectedIndex"] == j_native["index"] and j0["selectedCount"] == 1
@@ -3914,7 +3917,7 @@ def exercise_css_controls(page, browser_name, ctx, profile, checks, label, butto
 
 def section_fallback(browser, browser_name, target):
     profile = PROFILES[target]
-    expected_pools = 66 if target == "demo" else 64
+    expected_pools = 77 if target == "demo" else 75
     checks, data, logs = [], {}, []
     t0 = time.time()
     print(f"\n== fallback · {browser_name} · {target} ==", flush=True)
@@ -3931,7 +3934,7 @@ def section_fallback(browser, browser_name, target):
         data["noWebgl2"] = {"mode": d["mode"], "reason": d["reason"], "surfaces": surf}
         check(checks, "no WebGL2: falls back to css/webgl2-unavailable",
               d["mode"] == "css" and d["reason"] == "webgl2-unavailable", f'{d["mode"]}/{d["reason"]}')
-        check(checks, f"no WebGL2: canvas hidden, all {expected_pools} CSS surfaces visible (62 kinds)",
+        check(checks, f"no WebGL2: canvas hidden, all {expected_pools} CSS surfaces visible (73 kinds)",
               surf["canvas"] is not None and surf["canvas"]["display"] == "none"
               and surf["poolCount"] == expected_pools
               and all(surf[k] and surf[k]["display"] != "none" and surf[k]["w"] > 1 and surf[k]["h"] > 1 for k in tuple(ALL_KINDS)),
@@ -4278,7 +4281,7 @@ def section_layout(browser, browser_name, target):
     t0 = time.time()
     print(f"\n== layout · {browser_name} · {target} ==", flush=True)
     is_demo = target == "demo"
-    expected_pools = 66 if is_demo else 64
+    expected_pools = 77 if is_demo else 75
 
     def _lum(css_rgb):
         nums = [float(x) for x in re.findall(r"-?\d+\.?\d*", css_rgb or "")][:3]
@@ -4335,7 +4338,7 @@ def section_layout(browser, browser_name, target):
 
     def stages_stacked(lay, root, colophon):
         st = lay.get("stages") or []
-        return (len(st) == 65
+        return (len(st) == 76
                 and all(abs(s["left"] - root["left"]) <= 2 and abs(s["width"] - root["width"]) <= 2 for s in st)
                 and all(abs(st[i]["top"] - st[i - 1]["bottom"]) <= 2 for i in range(1, len(st)))
                 and colophon is not None
@@ -4407,7 +4410,7 @@ def section_layout(browser, browser_name, target):
                   and "gradient" in (rv["heroBandBg"] or "").lower()
                   and band["top"] <= btn_pool["top"] + 2 and band["bottom"] >= btn_pool["bottom"] - 2
                   and rv["factWrap"] == "balance"
-                  and rv["factText"] == "SIXTY-TWO LIVE CONTROLS \u00b7 EIGHT THEMES \u00b7 ONE WEBGL2 CANVAS"
+                  and rv["factText"] == "SEVENTY-THREE LIVE CONTROLS \u00b7 EIGHT THEMES \u00b7 ONE WEBGL2 CANVAS"
                   and [(h["href"], h["text"]) for h in rv["heroLinks"]] == HERO_PROJECT_LINKS
                   and all(h["h"] >= 44 and h["w"] > 0 for h in rv["heroLinks"])
                   and rv["heroStage"] is not None and rv["tide"] is not None
@@ -4445,9 +4448,9 @@ def section_layout(browser, browser_name, target):
                   and nav390["hasNav"] is False and nav390["panel"] is None,
                   {"toggle": nav390["toggle"], "brand": nav390["brand"], "status": nav390["status"], "hasNav": nav390["hasNav"]})
             si390 = info["siteIndex"]
-            check(checks, "390 px: the site index stage sits between the hero and the intro — live select ≥44 px, 63 visible component links (≥44 px, one column), three tabs (Get started / Components / Resources), panels stacked under the tabs",
+            check(checks, "390 px: the site index stage sits between the hero and the intro — live select ≥44 px, 74 visible component links (≥44 px, one column), three tabs (Get started / Components / Resources), panels stacked under the tabs",
                   si390 is not None and si390["selectH"] >= 44
-                  and si390["linkCount"] == 63 and si390["minLinkH"] >= 44 and si390["linkCols"] == 1
+                  and si390["linkCount"] == 74 and si390["minLinkH"] >= 44 and si390["linkCols"] == 1
                   and len(si390["tabs"]) == 3 and [t["id"] for t in si390["tabs"]] == ["site-tab-guides", "site-tab-components", "site-tab-resources"]
                   and all(t["h"] >= 44 for t in si390["tabs"])
                   and sum(1 for t in si390["tabs"] if t["selected"] == "true") == 1
@@ -4455,7 +4458,7 @@ def section_layout(browser, browser_name, target):
                   and abs(lay["index"]["top"] - lay["hero"]["bottom"]) <= 2
                   and abs(lay["intro"]["top"] - lay["index"]["bottom"]) <= 2,
                   si390)
-            check(checks, "390 px: single-column bands — all 65 stages are as wide as the root and stack with no gaps from the hero to the colophon",
+            check(checks, "390 px: single-column bands — all 76 stages are as wide as the root and stack with no gaps from the hero to the colophon",
                   stages_stacked(lay, info["root"], lay["colophon"]),
                   {"root": info["root"], "colophon": lay["colophon"],
                    "stages": [(s["id"] or s["cls"], round(s["width"], 1), round(s["top"], 1)) for s in lay.get("stages") or []]})
@@ -4539,8 +4542,8 @@ def section_layout(browser, browser_name, target):
         if is_demo:
             m390 = info["layout"]
             si768 = info768["siteIndex"]
-            check(checks, "768 px: a capped 720 px stage with a single-column water kit, the site index stacked between hero and intro, and all 65 full-width stages stacked",
-                  700 <= info768["root"]["width"] <= 724 and lay768["kitColumns"] == 1 and lay768["kitCount"] == 60
+            check(checks, "768 px: a capped 720 px stage with a single-column water kit, the site index stacked between hero and intro, and all 76 full-width stages stacked",
+                  700 <= info768["root"]["width"] <= 724 and lay768["kitColumns"] == 1 and lay768["kitCount"] == 71
                   and abs(lay768["index"]["top"] - lay768["hero"]["bottom"]) <= 2
                   and abs(lay768["intro"]["top"] - lay768["index"]["bottom"]) <= 2
                   and si768 is not None and site_index_stacked(si768) and si768["linkCols"] == 1
@@ -4562,7 +4565,7 @@ def section_layout(browser, browser_name, target):
                   and n768["toggle"]["tag"] == "A" and n768["toggle"]["width"] >= 44 and n768["toggle"]["height"] >= 44
                   and n768["toggle"]["right"] <= info768["innerWidth"] + 0.5
                   and n768["hasNav"] is False and n768["panel"] is None
-                  and si768 is not None and si768["linkCols"] == 1 and si768["linkCount"] == 63,
+                  and si768 is not None and si768["linkCols"] == 1 and si768["linkCount"] == 74,
                   {"toggle": n768["toggle"], "hasNav": n768["hasNav"], "siteIndex": si768})
         else:
             check(checks, "768 px: plain article widens beyond the phone column and grows its heading",
@@ -4602,8 +4605,8 @@ def section_layout(browser, browser_name, target):
                        and abs(lay["kit"]["left"] - lay["hero"]["left"]) <= 2
                        and abs(lay["kit"]["right"] - lay["hero"]["right"]) <= 2
                        and abs(lay["kit"]["top"] - lay["current"]["bottom"]) <= 2)
-                check(checks, f"{vw} px: desktop single-column layout — every band spans the full stage width and stacks from hero to colophon (65 stages, one column of 60 cards, no side-by-side columns)",
-                      1160 <= infoD["root"]["width"] <= 1184 and one and lay["kitColumns"] == 1 and lay["kitCount"] == 60
+                check(checks, f"{vw} px: desktop single-column layout — every band spans the full stage width and stacks from hero to colophon (76 stages, one column of 71 cards, no side-by-side columns)",
+                      1160 <= infoD["root"]["width"] <= 1184 and one and lay["kitColumns"] == 1 and lay["kitCount"] == 71
                       and stages_stacked(lay, infoD["root"], lay["colophon"]),
                       {"root": infoD["root"]["width"], "hero": lay["hero"], "intro": lay["intro"],
                        "current": lay["current"], "kit": lay["kit"], "kitColumns": lay["kitColumns"],
@@ -4620,13 +4623,13 @@ def section_layout(browser, browser_name, target):
                        "slider": [sizes_of(info)["slider"], sizes_of(infoD)["slider"]]})
                 nd = infoD["nav"]
                 siD = infoD["siteIndex"]
-                check(checks, f"{vw} px: the demo site index is one full-width column (full-width select, full-width tabs, then the one-column 63-link panel stacked below) and the masthead documentation link stays visible — no rail, no drawer",
+                check(checks, f"{vw} px: the demo site index is one full-width column (full-width select, full-width tabs, then the one-column 74-link panel stacked below) and the masthead documentation link stays visible — no rail, no drawer",
                       nd is not None and nd["toggle"]["display"] != "none" and nd["toggle"]["width"] >= 44
                       and nd["toggle"]["tag"] == "A" and nd["toggle"]["href"] == "/docs/"
                       and nd["hasNav"] is False and nd["panel"] is None
                       and siD is not None and site_index_stacked(siD)
                       and siD["jumpBeforeTabs"] is True
-                      and siD["linkCols"] == 1 and siD["linkCount"] == 63 and siD["minLinkH"] >= 44
+                      and siD["linkCols"] == 1 and siD["linkCount"] == 74 and siD["minLinkH"] >= 44
                       and siD["selectH"] >= 44
                       and siD["box"]["width"] >= infoD["root"]["width"] * 0.85
                       and siD["box"]["left"] >= infoD["root"]["left"] - 1
@@ -5991,8 +5994,8 @@ def section_library(browser, browser_name):
         page.evaluate("async () => { window.__wfRe = window.__wfApi.init({ root: '#page' }); window.__wf = window.__wfRe; }")
         page.wait_for_function("() => window.__wfRe.debug().mode === 'webgl' && window.__wfRe.debug().reason === 'ready'", timeout=20000)
         d_re = page.evaluate("window.__wfRe.debug()")
-        check(checks, "demo re-init after destroy re-mounts all sixty-six controls (site index Select/Tabs + sixty-four kit controls)",
-              d_re["mode"] == "webgl" and d_re["reason"] == "ready" and d_re["elements"] == 66
+        check(checks, "demo re-init after destroy re-mounts all seventy-seven controls (site index Select/Tabs + seventy-five kit controls)",
+              d_re["mode"] == "webgl" and d_re["reason"] == "ready" and d_re["elements"] == 77
               and sorted(d_re["pools"].keys()) == sorted(DEMO_POOL_NAMES)
               # re-init rescans the now-plain DOM in document order (hero first, site index second),
               # unlike the first mount where the eager site index + toast dock mounted before deferred bands
@@ -6063,11 +6066,11 @@ def section_library(browser, browser_name):
               lazy0["elements"] == 4 and lazy0["poolNames"] == ["button", "select", "tabs", "toast"]
               and lazy0["kinds"] == ["button", "select", "tabs", "toast"]
               and lazy0["canvases"] == 1 and lazy0["instances"] == 1 and lazy0["same"] is True
-              and lazy0["bands"] == 62 and lazy0["mountedBands"] == 1 and lazy0["lazyBands"] == 61
+              and lazy0["bands"] == 73 and lazy0["mountedBands"] == 1 and lazy0["lazyBands"] == 72
               and lazy0["bandPools"] == 1 and lazy0["mountedBandPools"] == 1
-              and lazy0["lazyBandPools"] == 0 and lazy0["defer"] == 62 and lazy0["scrollY"] == 0,
+              and lazy0["lazyBandPools"] == 0 and lazy0["defer"] == 73 and lazy0["scrollY"] == 0,
               {k: lazy0[k] for k in ("elements", "poolNames", "kinds", "bands", "mountedBands", "lazyBands", "bandPools", "lazyBandPools", "defer")})
-        check(checks, "demo lazy: all sixty-one below-fold bands (the original bands included) keep plain, visible authored controls",
+        check(checks, "demo lazy: all seventy-two below-fold bands (the original bands included) keep plain, visible authored controls",
               lazy0["textareaPlain"] == {"pools": 0, "defer": 1, "visible": True, "disabled": False}
               and lazy0["cardPlain"] == {"pools": 0, "defer": 1, "visible": True}
               and len(lazy0["oldBands"]) == 8
@@ -6121,9 +6124,9 @@ def section_library(browser, browser_name):
               and lazy1["textareaReadout"] == "EMPTY · 0 LINES · 20%"
               and "textarea" in lazy1["poolNames"] and "textarea" in lazy1["kinds"]
               and lazy1["elements"] == lazy1["poolCount"] == 3 + lazy1["mountedBandPools"]
-              and 4 < lazy1["elements"] < 66
+              and 4 < lazy1["elements"] < 77
               and lazy1["canvases"] == 1 and lazy1["cardPools"] == 0
-              and lazy1["mountedBands"] > 1 and lazy1["lazyBands"] < 61,
+              and lazy1["mountedBands"] > 1 and lazy1["lazyBands"] < 72,
               {k: lazy1[k] for k in ("elements", "poolNames", "kinds", "mountedBands", "mountedBandPools", "lazyBands", "bandPools", "bandPoolClass", "bandDefer", "bandLazyAttr", "bandState", "cardPools")})
         # scroll away and back: the band never mounts twice
         page.evaluate("() => window.scrollTo(0, 0)")
@@ -6141,7 +6144,7 @@ def section_library(browser, browser_name):
               lazy2["bandPools"] == 1 and lazy2["logBodies"] == 1
               and lazy2["elements"] == lazy1["elements"] and lazy2["canvases"] == 1,
               lazy2)
-        # scroll every remaining band into view: all sixty-two bands finish mounted once
+        # scroll every remaining band into view: all seventy-three bands finish mounted once
         band_ids = page.evaluate("() => Array.from(document.querySelectorAll('#page [data-water-band]')).map((b) => b.id)")
         for bid in band_ids:
             page.evaluate("(id) => { const b = document.getElementById(id); if (b) b.scrollIntoView({block: 'center'}); }", bid)
@@ -6151,7 +6154,7 @@ def section_library(browser, browser_name):
             "&& document.querySelectorAll('#page [data-water-defer]').length === 0",
             timeout=10000,
         )
-        page.wait_for_function("() => window.waterflow.debug().elements === 66", timeout=10000)
+        page.wait_for_function("() => window.waterflow.debug().elements === 77", timeout=10000)
         page.wait_for_timeout(260)
         lazyf = page.evaluate(
             """() => {
@@ -6179,14 +6182,14 @@ def section_library(browser, browser_name):
             }"""
         )
         data["demoLazy"]["full"] = lazyf
-        check(checks, "demo lazy: after every band scrolls in, all sixty-six controls are mounted once on the same instance and canvas",
+        check(checks, "demo lazy: after every band scrolls in, all seventy-seven controls are mounted once on the same instance and canvas",
               lazyf["instId"] == lazy0["instId"] and lazyf["same"] is True and lazyf["instances"] == 1
-              and lazyf["elements"] == 66 and lazyf["poolCount"] == 66 and lazyf["controlCount"] == 66
+              and lazyf["elements"] == 77 and lazyf["poolCount"] == 77 and lazyf["controlCount"] == 77
               and lazyf["poolNames"] == sorted(DEMO_POOL_NAMES) and lazyf["kinds"] == sorted(DEMO_KINDS)
-              and lazyf["canvases"] == 1 and lazyf["poolsInDom"] == 66
-              and lazyf["bands"] == 62 and lazyf["mountedBands"] == 62
+              and lazyf["canvases"] == 1 and lazyf["poolsInDom"] == 77
+              and lazyf["bands"] == 73 and lazyf["mountedBands"] == 73
               and lazyf["lazyBands"] == 0 and lazyf["lazyMarked"] == 0 and lazyf["defer"] == 0
-              and lazyf["bandPools"] == 63 and lazyf["pagePools"] == 66,
+              and lazyf["bandPools"] == 74 and lazyf["pagePools"] == 77,
               {k: lazyf[k] for k in ("elements", "poolCount", "controlCount", "poolNames", "kinds", "bands", "mountedBands", "lazyBands", "lazyMarked", "defer", "bandPools", "pagePools", "poolsInDom")})
         check_console(checks, logs, "demo lazy: zero console errors")
 
@@ -8941,8 +8944,8 @@ def section_gate(browser, browser_name):
               and after["main"]["elements"] == 4 and after["instances"] == ["page"]
               and after["canvases"] == 1 and dafter["button"] is None and dafter["buttonInstanceError"] is None
               and after["diveWrapped"] is True and after["pools"] == 4
-              and after["indexLinks"] == 71 and after["indexVisibleLinks"] == 63
-              and after["indexHome"] == 1 and after["indexSelectOptions"] == 71,
+              and after["indexLinks"] == 82 and after["indexVisibleLinks"] == 74
+              and after["indexHome"] == 1 and after["indexSelectOptions"] == 82,
               {"after": {k: after[k] for k in ("cls", "overlay", "htmlOverflow", "pageInert", "pageAriaHidden", "siblingInert", "active", "element", "evt", "instances", "canvases")},
                "dbg": {k: dafter[k] for k in ("state", "finishReason", "drainProgress", "running", "destroyed", "remainingColumns", "columnCount", "button", "buttonInstanceError")},
                "timing": data["phone"]["timing"]})
@@ -9288,8 +9291,8 @@ def section_gate(browser, browser_name):
               and rm["dbg"]["running"] is False and rm["dbg"]["steps"] == 0 and rm["dbg"]["htmlOpen"] is False
               and rm["dbg"]["columns"] == 0 and rm["dbg"]["canvasSize"] is None and rm["element"] is None
               and rm["events"] == [{"reason": "reduced-motion", "theme": "water", "duration": 3300, "mode": "none"}]
-              and rm["indexLinks"] == 71 and rm["indexVisibleLinks"] == 63
-              and rm["indexSelectOptions"] == 71 and rm["replay"] is True
+              and rm["indexLinks"] == 82 and rm["indexVisibleLinks"] == 74
+              and rm["indexSelectOptions"] == 82 and rm["replay"] is True
               and rm["main"] == {"mode": "css", "reason": "reduced-motion"}
               and rm["stored"]["local"] is None and rm["stored"]["session"] == 0,
               rm)
@@ -9329,14 +9332,14 @@ def section_gate(browser, browser_name):
             "indexHomeVisible": page.locator("#site-index .site-index__home").is_visible(),
         }
         data["noJs"] = nojs
-        check(checks, "launch: with JavaScript disabled no launch exists and the whole page including all seventy-one site index links (all three tab panels shown, dead controls hidden) is visible",
+        check(checks, "launch: with JavaScript disabled no launch exists and the whole page including all eighty-two site index links (all three tab panels shown, dead controls hidden) is visible",
               nojs["overlay"] == 0 and "wf-launch-open" not in nojs["htmlClass"].split()
               and nojs["htmlOverflow"] != "hidden"
               and nojs["pageInert"] is False and nojs["pageVisible"] is True
               and nojs["introVisible"] is True and nojs["introTitle"] is True
               and nojs["heroTitleVisible"] is True and nojs["diveVisible"] is True
               and nojs["progressVisible"] is True and nojs["kitVisible"] is True
-              and nojs["replayVisible"] is True and nojs["docCount"] == 71 and nojs["docsVisible"] is True
+              and nojs["replayVisible"] is True and nojs["docCount"] == 82 and nojs["docsVisible"] is True
               and nojs["indexPanels"] == 3 and nojs["indexPanelsVisible"] is True
               and nojs["indexSelectHidden"] is True and nojs["indexTabsHidden"] is True
               and nojs["indexHomeVisible"] is True,
@@ -9371,7 +9374,7 @@ def section_gate(browser, browser_name):
               fail["overlay"] is False and "wf-launch-open" not in fail["cls"].split()
               and fail["htmlOverflow"] != "hidden"
               and fail["pageInert"] is False and fail["pageAriaHidden"] is None and fail["pageVisible"] is True
-              and fail["diveVisible"] is True and fail["replayVisible"] is True and fail["indexLinks"] == 71,
+              and fail["diveVisible"] is True and fail["replayVisible"] is True and fail["indexLinks"] == 82,
               fail)
         shot(page, browser_name, "gate", "launch-script-blocked.png")
 
@@ -10004,7 +10007,8 @@ DOC_KINDS = ["button", "slider", "switch", "tabs", "progress", "toast", "field",
              "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs",
              "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner",
              "empty", "avatar", "progressring", "datagrid", "accordion", "list", "timeline", "stat",
-             "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop", "launch"]
+             "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop",
+             "sticky", "wave", "gauge", "bubbles", "driptooltip", "fountainmenu", "streamlist", "launch"]
 DOC_NAMES = {"toggle": "Toggle group", "number": "Number stepper", "code": "One-time code", "date": "Date picker",
              "time": "Time picker", "color": "Colour picker", "filedrop": "File drop", "range": "Dual-thumb range",
              "tag": "Tag input", "password": "Password field", "tree": "Tree view", "bottomtabs": "Bottom tab bar",
@@ -10012,7 +10016,10 @@ DOC_NAMES = {"toggle": "Toggle group", "number": "Number stepper", "code": "One-
              "alert": "Alert banner", "skeleton": "Skeleton loader", "spinner": "Spinner",
              "empty": "Empty state", "progressring": "Progress ring", "datagrid": "Data grid", "stat": "Stat tile",
              "codeblock": "Code block", "imagezoom": "Image with zoom", "scrollarea": "Scroll area",
-             "split": "Resizable split panels", "backtotop": "Back to top"}
+             "split": "Resizable split panels", "backtotop": "Back to top",
+             "sticky": "Sticky header", "wave": "Wave divider", "gauge": "Water-level gauge",
+             "bubbles": "Bubble loader", "driptooltip": "Drip tooltip", "fountainmenu": "Fountain menu",
+             "streamlist": "Stream list"}
 DOC_SLUGS = {"toggle": "toggle-group", "code": "one-time-code", "date": "date-picker", "time": "time-picker",
              "color": "colour-picker", "filedrop": "file-drop", "range": "dual-range",
              "tag": "tag-input", "password": "password-field", "tree": "tree-view", "bottomtabs": "bottom-tab-bar",
@@ -10020,7 +10027,10 @@ DOC_SLUGS = {"toggle": "toggle-group", "code": "one-time-code", "date": "date-pi
              "alert": "alert-banner", "empty": "empty-state", "progressring": "progress-ring",
              "datagrid": "data-grid", "stat": "stat-tile",
              "codeblock": "code-block", "imagezoom": "image-zoom", "scrollarea": "scroll-area",
-             "split": "split-panels", "backtotop": "back-to-top"}
+             "split": "split-panels", "backtotop": "back-to-top",
+             "sticky": "sticky-header", "wave": "wave-divider", "gauge": "water-level-gauge",
+             "bubbles": "bubble-loader", "driptooltip": "drip-tooltip", "fountainmenu": "fountain-menu",
+             "streamlist": "stream-list"}
 # Cards visited by the Tab walk in section_keyboard (through the toggle group;
 # the eight batch-1 cards that follow are covered by the docs/pages sections).
 KIT_CARD_KINDS = ["switch", "tabs", "progress", "toast", "field", "radios", "disclosure", "meter", "checkbox",
@@ -10063,7 +10073,7 @@ SITE_PAGE_URLS = [spec["url"] for spec in PAGE_SPECS]
 NAV_EXPECT_HREFS = ["/", "/docs/", "/docs/themes/", "/docs/api/", "/docs/browser-support/"] + [
     "/docs/" + page_slug(kind) + "/" for kind in DOC_KINDS]
 NAV_EXPECT_NAMES = ["Live demo", "Getting started", "Themes", "API", "Browser support"] + [doc_name(kind) for kind in DOC_KINDS]
-NAV_GROUP_COUNTS = [1, 4, 63]
+NAV_GROUP_COUNTS = [1, 4, 74]
 NAV_GUIDE_HREFS = ["/docs/", "/docs/themes/", "/docs/api/", "/docs/browser-support/"]
 NAV_GUIDE_NAMES = ["Getting started", "Themes", "API", "Browser support"]
 NAV_COMPONENT_HREFS = ["/docs/" + page_slug(kind) + "/" for kind in DOC_KINDS]
@@ -13411,6 +13421,467 @@ def exercise_component(page, kind):
               and abs(back["fill"] - 0.12) <= 0.03
               and bool(back["debug"] and back["debug"]["progress"] == 0 and abs(back["debug"]["percent"] - 0.12) <= 0.002))
         return ok, {"init": init, "errors": errs, "scrolled": scrolled, "back": back}
+    if kind == "sticky":
+        page.evaluate("() => { window.__ev = []; document.querySelector('#tide-sticky').addEventListener('waterflow:state', (e) => window.__ev.push(e.detail)); }")
+        page.evaluate("() => window.waterflow.setState('#tide-sticky', 'expanded')")
+        page.wait_for_function("() => document.querySelector('#tide-sticky').getAttribute('data-water-state') === 'expanded'", timeout=4000)
+        page.wait_for_timeout(120)
+        page.evaluate("() => window.waterflow.setState('#tide-sticky', 'condensed')")
+        page.wait_for_function("() => document.querySelector('#tide-sticky').getAttribute('data-water-state') === 'condensed'", timeout=4000)
+        page.wait_for_timeout(160)
+        cond = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-sticky'); const pool = el.closest('.wf-pool');
+                return { state: el.getAttribute('data-water-state'), condensed: el.hasAttribute('data-water-condensed'),
+                    poolState: pool.getAttribute('data-water-state'),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#sticky-header-readout').textContent.trim(),
+                    got: window.waterflow.getState('#tide-sticky'),
+                    debug: (window.waterflow.debug().controls || []).find((c) => c.kind === 'sticky') || null,
+                    ev: window.__ev.slice() }; }'''
+        )
+        page.evaluate("() => window.waterflow.setState('#tide-sticky', 'expanded')")
+        page.wait_for_function("() => document.querySelector('#tide-sticky').getAttribute('data-water-state') === 'expanded'", timeout=4000)
+        page.wait_for_timeout(160)
+        exp = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-sticky'); const pool = el.closest('.wf-pool');
+                return { state: el.getAttribute('data-water-state'), condensed: el.hasAttribute('data-water-condensed'),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#sticky-header-readout').textContent.trim(),
+                    got: window.waterflow.getState('#tide-sticky') }; }'''
+        )
+        try:
+            page.evaluate("() => window.waterflow.setState('#tide-sticky', 'sideways')")
+            err = None
+        except Exception as exc:
+            err = str(exc)
+        ev_c = next((e for e in cond["ev"] if e.get("source") == "api" and e.get("state") == "condensed"), {})
+        ok = (cond["state"] == "condensed" and cond["condensed"] is True and cond["poolState"] == "condensed"
+              and abs(cond["fill"] - 0.86) <= 0.03 and cond["readout"].startswith("CONDENSED · 86% · TOP ")
+              and cond["got"] == "condensed"
+              and bool(cond["debug"] and cond["debug"]["state"] == "condensed" and cond["debug"]["condensed"] is True
+                       and cond["debug"]["threshold"] == 16 and abs(cond["debug"]["percent"] - 0.86) <= 0.002)
+              and ev_c.get("state") == "condensed" and ev_c.get("condensed") is True and ev_c.get("threshold") == 16
+              and abs(ev_c.get("percent", 0) - 0.86) <= 0.002 and ev_c.get("source") == "api"
+              and exp["state"] == "expanded" and exp["condensed"] is False and abs(exp["fill"] - 0.22) <= 0.03
+              and exp["readout"].startswith("EXPANDED · 22% · TOP ") and exp["got"] == "expanded"
+              and err is not None and 'sticky header state must be true, false, "expanded" or "condensed"' in err)
+        return ok, {"condensed": cond, "expanded": exp, "error": err}
+    if kind == "wave":
+        init = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-wave'); const pool = el.closest('.wf-pool');
+                const stack = el.querySelector('.wf-wave__stack');
+                const layers = stack ? Array.from(stack.querySelectorAll('.wf-wave__layer')) : [];
+                const dbg = (window.waterflow.debug().controls || []).find((c) => c.kind === 'wave') || null;
+                const out = { tag: el.tagName, state: el.getAttribute('data-water-state'), poolState: pool.getAttribute('data-water-state'),
+                    role: el.getAttribute('role'), label: el.getAttribute('aria-label'),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#wave-divider-readout').textContent.trim(),
+                    stackHidden: stack ? stack.getAttribute('aria-hidden') : null,
+                    classes: layers.map((l) => l.className), layerHidden: layers.map((l) => l.getAttribute('aria-hidden')),
+                    debug: dbg ? { state: dbg.state, layers: dbg.layers, percent: dbg.percent } : null };
+                try { window.waterflow.setState('#tide-wave', 'ready'); out.setState = null; } catch (e) { out.setState = String(e && e.message || e); }
+                try { window.waterflow.getState('#tide-wave'); out.getState = null; } catch (e) { out.getState = String(e && e.message || e); }
+                return out; }'''
+        )
+        ok = (init["state"] == "ready" and init["poolState"] == "ready" and init["role"] == "img"
+              and init["label"] == "Three-layer swell over a 52% pool"
+              and abs(init["fill"] - 0.52) <= 0.03
+              and init["readout"] == "READY · 3 LAYERS · 52% FILL"
+              and init["stackHidden"] == "true"
+              and len(init["classes"]) == 3
+              and all("wf-wave__layer--" + n in init["classes"][i] for i, n in enumerate(("back", "mid", "front")))
+              and all(v == "true" for v in init["layerHidden"])
+              and bool(init["debug"] and init["debug"]["state"] == "ready" and init["debug"]["layers"] == 3
+                       and abs(init["debug"]["percent"] - 0.52) <= 0.002)
+              and init["setState"] is not None and 'wave divider has no state' in init["setState"]
+              and init["getState"] is not None and 'wave divider has no state' in init["getState"])
+        return ok, init
+    if kind == "gauge":
+        page.evaluate("() => { window.__ev = []; document.querySelector('#tide-gauge').addEventListener('waterflow:state', (e) => window.__ev.push(e.detail)); }")
+        init = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-gauge'); const pool = el.closest('.wf-pool');
+                const dbg = (window.waterflow.debug().controls || []).find((c) => c.kind === 'gauge') || null;
+                return { tag: el.tagName, role: el.getAttribute('role'), label: el.getAttribute('aria-label'),
+                    state: el.getAttribute('data-water-state'), level: el.getAttribute('data-water-level'),
+                    now: el.getAttribute('aria-valuenow'), min: el.getAttribute('aria-valuemin'), max: el.getAttribute('aria-valuemax'),
+                    text: el.getAttribute('aria-valuetext'),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#water-level-gauge-readout').textContent.trim(),
+                    ticks: pool.querySelectorAll('.wf-gauge__track .wf-gauge__tick').length,
+                    trackHidden: (pool.querySelector('.wf-gauge__track') || {}).getAttribute ? pool.querySelector('.wf-gauge__track').getAttribute('aria-hidden') : null,
+                    gaugeReadout: (pool.querySelector('.wf-gauge__readout') || {}).textContent || '',
+                    got: window.waterflow.getState('#tide-gauge'),
+                    debug: dbg ? { state: dbg.state, zone: dbg.zone, value: dbg.value, min: dbg.min, max: dbg.max, low: dbg.low, high: dbg.high, percent: dbg.percent } : null }; }'''
+        )
+        page.evaluate("() => window.waterflow.setState('#tide-gauge', 80)")
+        page.wait_for_function("() => document.querySelector('#tide-gauge').getAttribute('data-water-state') === 'high'", timeout=4000)
+        page.wait_for_timeout(200)
+        high = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-gauge'); const pool = el.closest('.wf-pool');
+                return { state: el.getAttribute('data-water-state'), level: el.getAttribute('data-water-level'),
+                    now: el.getAttribute('aria-valuenow'), text: el.getAttribute('aria-valuetext'),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#water-level-gauge-readout').textContent.trim(),
+                    gaugeReadout: (pool.querySelector('.wf-gauge__readout') || {}).textContent || '',
+                    got: window.waterflow.getState('#tide-gauge'), ev: window.__ev.slice() }; }'''
+        )
+        page.evaluate("() => window.waterflow.setState('#tide-gauge', -20)")
+        page.wait_for_function("() => document.querySelector('#tide-gauge').getAttribute('data-water-state') === 'low'", timeout=4000)
+        page.wait_for_timeout(200)
+        low = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-gauge'); const pool = el.closest('.wf-pool');
+                return { state: el.getAttribute('data-water-state'), now: el.getAttribute('aria-valuenow'),
+                    text: el.getAttribute('aria-valuetext'), fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#water-level-gauge-readout').textContent.trim(),
+                    got: window.waterflow.getState('#tide-gauge') }; }'''
+        )
+        page.evaluate("() => window.waterflow.setState('#tide-gauge', 999)")
+        page.wait_for_function("() => document.querySelector('#tide-gauge').getAttribute('aria-valuenow') === '100'", timeout=4000)
+        page.wait_for_timeout(160)
+        cap = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-gauge');
+                return { state: el.getAttribute('data-water-state'), now: el.getAttribute('aria-valuenow'),
+                    readout: document.querySelector('#water-level-gauge-readout').textContent.trim(),
+                    got: window.waterflow.getState('#tide-gauge') }; }'''
+        )
+        try:
+            page.evaluate("() => window.waterflow.setState('#tide-gauge', 'high')")
+            err = None
+        except Exception as exc:
+            err = str(exc)
+        page.evaluate("() => window.waterflow.setState('#tide-gauge', 62)")
+        page.wait_for_function("() => document.querySelector('#tide-gauge').getAttribute('data-water-state') === 'normal'", timeout=4000)
+        ev_high = next((e for e in high["ev"] if e.get("source") == "api" and e.get("zone") == "high"), {})
+        ok = (init["role"] == "meter" and init["label"] == "Reservoir level"
+              and init["state"] == "normal" and init["level"] == "normal"
+              and init["now"] == "62" and init["min"] == "0" and init["max"] == "100"
+              and init["text"] == "62 of 100 · normal" and abs(init["fill"] - 0.62) <= 0.03
+              and init["readout"] == "NORMAL · 62 / 100 · 62%" and init["got"] == 62
+              and init["ticks"] == 5 and init["trackHidden"] == "true" and init["gaugeReadout"] == "62%"
+              and bool(init["debug"] and init["debug"]["zone"] == "normal" and init["debug"]["value"] == 62
+                       and init["debug"]["min"] == 0 and init["debug"]["max"] == 100 and init["debug"]["low"] == 30
+                       and init["debug"]["high"] == 70 and abs(init["debug"]["percent"] - 0.62) <= 0.002)
+              and high["state"] == "high" and high["level"] == "high" and high["now"] == "80"
+              and high["text"] == "80 of 100 · high" and abs(high["fill"] - 0.8) <= 0.03
+              and high["readout"] == "HIGH · 80 / 100 · 80% FILL" and high["gaugeReadout"] == "80%" and high["got"] == 80
+              and ev_high.get("state") == "high" and ev_high.get("zone") == "high" and ev_high.get("value") == 80
+              and ev_high.get("min") == 0 and ev_high.get("max") == 100 and ev_high.get("low") == 30
+              and ev_high.get("high") == 70 and abs(ev_high.get("percent", 0) - 0.8) <= 0.002
+              and low["state"] == "low" and low["now"] == "0" and low["text"] == "0 of 100 · low"
+              and abs(low["fill"]) <= 0.03 and low["readout"] == "LOW · 0 / 100 · 0% FILL" and low["got"] == 0
+              and cap["state"] == "high" and cap["now"] == "100" and cap["readout"] == "HIGH · 100 / 100 · 100% FILL"
+              and cap["got"] == 100
+              and err is not None and 'water-level gauge state must be a number' in err)
+        return ok, {"init": init, "high": high, "low": low, "cap": cap, "error": err, "ev": high["ev"]}
+    if kind == "bubbles":
+        init = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-bubbles'); const pool = el.closest('.wf-pool');
+                const sheet = pool.querySelector('.wf-bubbles__sheet');
+                const bubbles = sheet ? Array.from(sheet.querySelectorAll('.wf-bubble')) : [];
+                const dbg = (window.waterflow.debug().controls || []).find((c) => c.kind === 'bubbles') || null;
+                const out = { tag: el.tagName, state: el.getAttribute('data-water-state'), poolState: pool.getAttribute('data-water-state'),
+                    role: el.getAttribute('role'), label: el.getAttribute('aria-label'),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#bubble-loader-readout').textContent.trim(),
+                    sheetHidden: sheet ? sheet.getAttribute('aria-hidden') : null,
+                    bubbles: bubbles.length, bubbleHidden: bubbles.map((b) => b.getAttribute('aria-hidden')),
+                    debug: dbg ? { state: dbg.state, bubbles: dbg.bubbles, count: dbg.count, percent: dbg.percent } : null };
+                try { window.waterflow.setState('#tide-bubbles', 'ready'); out.setState = null; } catch (e) { out.setState = String(e && e.message || e); }
+                try { window.waterflow.getState('#tide-bubbles'); out.getState = null; } catch (e) { out.getState = String(e && e.message || e); }
+                return out; }'''
+        )
+        ok = (init["state"] == "loading" and init["poolState"] == "loading" and init["role"] == "status"
+              and init["label"] == "Loading tide report"
+              and abs(init["fill"] - 0.58) <= 0.03
+              and init["readout"] == "LOADING · 7 BUBBLES · 58% FILL"
+              and init["sheetHidden"] == "true" and init["bubbles"] == 7
+              and all(v == "true" for v in init["bubbleHidden"])
+              and bool(init["debug"] and init["debug"]["state"] == "loading" and init["debug"]["bubbles"] == 7
+                       and init["debug"]["count"] == 7 and abs(init["debug"]["percent"] - 0.58) <= 0.002)
+              and init["setState"] is not None and 'bubble loader has no state' in init["setState"]
+              and init["getState"] is not None and 'bubble loader has no state' in init["getState"])
+        return ok, init
+    if kind == "driptooltip":
+        page.evaluate("() => { window.__ev = []; document.querySelector('#tide-drip-trigger').addEventListener('waterflow:state', (e) => window.__ev.push(e.detail)); }")
+        init = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-drip-trigger'); const pool = el.closest('.wf-pool');
+                const src = document.querySelector('#tide-drip-source');
+                return { tag: el.tagName, type: el.type, state: el.getAttribute('data-water-state'),
+                    poolState: pool.getAttribute('data-water-state'),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#drip-tooltip-readout').textContent.trim(),
+                    describedby: el.getAttribute('aria-describedby'),
+                    sourceHidden: src ? src.hasAttribute('hidden') : false,
+                    bubbles: document.querySelectorAll('.wf-tooltip').length,
+                    got: window.waterflow.getState('#tide-drip-trigger') }; }'''
+        )
+        page.locator("#tide-drip-trigger").focus()
+        page.wait_for_function("() => document.querySelector('#tide-drip-trigger').getAttribute('data-water-state') === 'shown'", timeout=4000)
+        page.wait_for_timeout(200)
+        shown = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-drip-trigger'); const pool = el.closest('.wf-pool');
+                const bubble = document.querySelector('.wf-tooltip.wf-tooltip--drip');
+                const src = document.querySelector('#tide-drip-source');
+                const dbg = (window.waterflow.debug().controls || []).find((c) => c.kind === 'driptooltip') || null;
+                return { state: el.getAttribute('data-water-state'), poolState: pool.getAttribute('data-water-state'),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#drip-tooltip-readout').textContent.trim(),
+                    describedby: el.getAttribute('aria-describedby'), sourceHidden: src ? src.hasAttribute('hidden') : false,
+                    bubble: bubble ? { role: bubble.getAttribute('role'), open: bubble.hasAttribute('data-water-open'),
+                        cls: bubble.className, text: (bubble.querySelector('.wf-tooltip__text') || {}).textContent || '',
+                        drop: !!bubble.querySelector('.wf-tooltip__drop'),
+                        fill: parseFloat(bubble.style.getPropertyValue('--wf-fill')), id: bubble.id } : null,
+                    got: window.waterflow.getState('#tide-drip-trigger'),
+                    debug: dbg ? { state: dbg.state, open: dbg.open, source: dbg.source, bubbleId: dbg.bubbleId, percent: dbg.percent } : null,
+                    ev: window.__ev.slice() }; }'''
+        )
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => document.querySelector('#tide-drip-trigger').getAttribute('data-water-state') === 'hidden'", timeout=4000)
+        page.wait_for_timeout(160)
+        hidden = page.evaluate(
+            r'''() => ({ state: document.querySelector('#tide-drip-trigger').getAttribute('data-water-state'),
+                readout: document.querySelector('#drip-tooltip-readout').textContent.trim(),
+                describedby: document.querySelector('#tide-drip-trigger').getAttribute('aria-describedby'),
+                got: window.waterflow.getState('#tide-drip-trigger'), ev: window.__ev.slice() })'''
+        )
+        page.evaluate("() => window.waterflow.setState('#tide-drip-trigger', 'shown')")
+        page.wait_for_function("() => document.querySelector('#tide-drip-trigger').getAttribute('data-water-state') === 'shown'", timeout=4000)
+        page.wait_for_timeout(160)
+        api = page.evaluate(
+            r'''() => ({ readout: document.querySelector('#drip-tooltip-readout').textContent.trim(),
+                got: window.waterflow.getState('#tide-drip-trigger'),
+                poolState: document.querySelector('#tide-drip-trigger').closest('.wf-pool').getAttribute('data-water-state') })'''
+        )
+        page.evaluate("() => window.waterflow.setState('#tide-drip-trigger', false)")
+        page.wait_for_function("() => document.querySelector('#tide-drip-trigger').getAttribute('data-water-state') === 'hidden'", timeout=4000)
+        page.wait_for_timeout(160)
+        api_hidden = page.evaluate("() => ({ readout: document.querySelector('#drip-tooltip-readout').textContent.trim(), got: window.waterflow.getState('#tide-drip-trigger') })")
+        try:
+            page.evaluate("() => window.waterflow.setState('#tide-drip-trigger', 'half')")
+            err = None
+        except Exception as exc:
+            err = str(exc)
+        ev_show = next((e for e in shown["ev"] if e.get("state") == "shown"), {})
+        ev_hide = next((e for e in hidden["ev"] if e.get("state") == "hidden"), {})
+        bub = shown["bubble"] or {}
+        ok = (init["tag"] == "BUTTON" and init["type"] == "button" and init["state"] == "hidden"
+              and init["poolState"] == "hidden" and abs(init["fill"] - 0.44) <= 0.03
+              and init["readout"] == "HIDDEN · TRIGGER 44% · BUBBLE 66%"
+              and init["describedby"] == "tide-drip-source" and init["sourceHidden"] is True
+              and init["bubbles"] == 0 and init["got"] == "hidden"
+              and shown["state"] == "shown" and shown["poolState"] == "shown"
+              and abs(shown["fill"] - 0.44) <= 0.03
+              and shown["readout"] == "SHOWN · TIDE-DRIP-SOURCE · BUBBLE 66%"
+              and bub and bub.get("role") == "tooltip" and bub.get("open") is True
+              and "wf-tooltip--drip" in (bub.get("cls") or "") and bub.get("text") == "One drop every four seconds."
+              and bub.get("drop") is True and abs(bub.get("fill") - 0.66) <= 0.03
+              and shown["describedby"] == bub.get("id") and shown["sourceHidden"] is True
+              and shown["got"] == "shown"
+              and ev_show.get("state") == "shown" and ev_show.get("open") is True and ev_show.get("source") == "tide-drip-source"
+              and bool(shown["debug"] and shown["debug"]["state"] == "shown" and shown["debug"]["open"] is True
+                       and shown["debug"]["source"] == "tide-drip-source" and shown["debug"]["bubbleId"] == bub.get("id")
+                       and abs(shown["debug"]["percent"] - 0.44) <= 0.002)
+              and hidden["state"] == "hidden" and hidden["readout"] == "HIDDEN · TIDE-DRIP-SOURCE · BUBBLE 44%"
+              and hidden["describedby"] == "tide-drip-source" and hidden["got"] == "hidden"
+              and ev_hide.get("state") == "hidden" and ev_hide.get("open") is False and ev_hide.get("source") == "tide-drip-source"
+              and api["readout"] == "SHOWN · TIDE-DRIP-SOURCE · BUBBLE 66%" and api["got"] == "shown" and api["poolState"] == "shown"
+              and api_hidden["readout"] == "HIDDEN · TIDE-DRIP-SOURCE · BUBBLE 44%" and api_hidden["got"] == "hidden"
+              and err is not None and 'drip tooltip state must be true, false, "shown" or "hidden"' in err)
+        return ok, {"init": init, "shown": shown, "hidden": hidden, "api": api, "apiHidden": api_hidden, "error": err}
+    if kind == "fountainmenu":
+        page.evaluate("() => { window.__ev = []; document.querySelector('#tide-fountain-trigger').addEventListener('waterflow:state', (e) => window.__ev.push(e.detail)); }")
+        init = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-fountain-trigger'); const pool = el.closest('.wf-pool');
+                const src = document.querySelector('#tide-fountain-list');
+                return { tag: el.tagName, type: el.type, state: el.getAttribute('data-water-state'),
+                    poolState: pool.getAttribute('data-water-state'), expanded: el.getAttribute('aria-expanded'),
+                    controls: el.getAttribute('aria-controls'), sourceHidden: src ? src.hasAttribute('hidden') : false,
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#fountain-menu-readout').textContent.trim(),
+                    got: window.waterflow.getState('#tide-fountain-trigger') }; }'''
+        )
+        page.locator("#tide-fountain-trigger").click()
+        page.wait_for_function("() => document.querySelector('#tide-fountain-trigger').getAttribute('data-water-state') === 'open'", timeout=4000)
+        page.wait_for_timeout(260)
+        opened = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-fountain-trigger'); const pool = el.closest('.wf-pool');
+                const panel = document.querySelector('.wf-menu.wf-fountainmenu');
+                const opts = panel ? Array.from(panel.querySelectorAll('.wf-selectmenu__option')) : [];
+                const dbg = (window.waterflow.debug().controls || []).find((c) => c.kind === 'fountainmenu') || null;
+                return { state: el.getAttribute('data-water-state'), poolState: pool.getAttribute('data-water-state'),
+                    expanded: el.getAttribute('aria-expanded'), fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#fountain-menu-readout').textContent.trim(),
+                    panel: panel ? { role: panel.getAttribute('role'), jets: panel.querySelectorAll('.wf-fountainmenu__jet').length,
+                        options: opts.length, labels: opts.map((o) => o.textContent.trim()),
+                        disabled: opts.map((o) => o.getAttribute('aria-disabled')) } : null,
+                    got: window.waterflow.getState('#tide-fountain-trigger'),
+                    debug: dbg ? { state: dbg.state, open: dbg.open, items: dbg.items, activeIndex: dbg.activeIndex, percent: dbg.percent } : null,
+                    ev: window.__ev.slice() }; }'''
+        )
+        page.keyboard.press("ArrowDown")
+        page.wait_for_timeout(160)
+        active = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-fountain-trigger');
+                const panel = document.querySelector('.wf-menu.wf-fountainmenu');
+                const rows = panel ? Array.from(panel.querySelectorAll('.wf-selectmenu__option')) : [];
+                const on = rows.findIndex((r) => r.hasAttribute('data-active'));
+                return { activeIndex: on, activedescendant: el.getAttribute('aria-activedescendant'),
+                    rowId: on >= 0 ? rows[on].id : null,
+                    debug: ((window.waterflow.debug().controls || []).find((c) => c.kind === 'fountainmenu') || {}).activeIndex }; }'''
+        )
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => document.querySelector('#tide-fountain-trigger').getAttribute('data-water-state') === 'closed'", timeout=4000)
+        page.wait_for_timeout(200)
+        closed = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-fountain-trigger'); const pool = el.closest('.wf-pool');
+                return { state: el.getAttribute('data-water-state'), poolState: pool.getAttribute('data-water-state'),
+                    expanded: el.getAttribute('aria-expanded'), fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#fountain-menu-readout').textContent.trim(),
+                    focused: document.activeElement === el, got: window.waterflow.getState('#tide-fountain-trigger'),
+                    panels: document.querySelectorAll('.wf-menu.wf-fountainmenu[data-water-open]').length,
+                    ev: window.__ev.slice() }; }'''
+        )
+        page.evaluate("() => window.waterflow.setState('#tide-fountain-trigger', 'open')")
+        page.wait_for_function("() => document.querySelector('#tide-fountain-trigger').getAttribute('data-water-state') === 'open'", timeout=4000)
+        page.wait_for_timeout(160)
+        api = page.evaluate("() => ({ readout: document.querySelector('#fountain-menu-readout').textContent.trim(), got: window.waterflow.getState('#tide-fountain-trigger') })")
+        page.evaluate("() => window.waterflow.setState('#tide-fountain-trigger', false)")
+        page.wait_for_function("() => document.querySelector('#tide-fountain-trigger').getAttribute('data-water-state') === 'closed'", timeout=4000)
+        try:
+            page.evaluate("() => window.waterflow.setState('#tide-fountain-trigger', 'half')")
+            err = None
+        except Exception as exc:
+            err = str(exc)
+        ev_open = next((e for e in opened["ev"] if e.get("state") == "open"), {})
+        ev_close = next((e for e in closed["ev"] if e.get("state") == "closed"), {})
+        pan = opened["panel"] or {}
+        ok = (init["tag"] == "BUTTON" and init["state"] == "closed" and init["poolState"] == "closed"
+              and init["expanded"] == "false" and init["controls"] == "tide-fountain-list"
+              and init["sourceHidden"] is True and abs(init["fill"] - 0.30) <= 0.03
+              and init["readout"] == "CLOSED · 30% · NO ACTIVE ROW" and init["got"] is False
+              and opened["state"] == "open" and opened["poolState"] == "open" and opened["expanded"] == "true"
+              and abs(opened["fill"] - 0.92) <= 0.03
+              and opened["readout"] == "OPEN · 92% · ARROWS MOVE" and opened["got"] is True
+              and pan.get("role") == "menu" and pan.get("jets") == 3 and pan.get("options") == 3
+              and pan.get("labels") == ["Lagoon chart", "Tide table", "Export log"]
+              and pan.get("disabled") == [None, None, "true"]
+              and bool(opened["debug"] and opened["debug"]["state"] == "open" and opened["debug"]["open"] is True
+                       and opened["debug"]["items"] == 3 and opened["debug"]["activeIndex"] == -1
+                       and abs(opened["debug"]["percent"] - 0.92) <= 0.002)
+              and ev_open.get("state") == "open" and ev_open.get("open") is True and ev_open.get("source") == "trigger"
+              and active["activeIndex"] == 0 and active["debug"] == 0
+              and active["rowId"] is not None and active["activedescendant"] == active["rowId"]
+              and closed["state"] == "closed" and closed["poolState"] == "closed" and closed["expanded"] == "false"
+              and abs(closed["fill"] - 0.30) <= 0.03 and closed["readout"] == "CLOSED · 30% · NO ACTIVE ROW"
+              and closed["focused"] is True and closed["got"] is False and closed["panels"] == 0
+              and ev_close.get("state") == "closed" and ev_close.get("open") is False and ev_close.get("source") == "escape"
+              and api["readout"] == "OPEN · 92% · ARROWS MOVE" and api["got"] is True
+              and err is not None and 'fountain menu state must be true, false, "open" or "closed"' in err)
+        return ok, {"init": init, "opened": opened, "active": active, "closed": closed, "api": api, "error": err}
+    if kind == "streamlist":
+        page.evaluate("() => { window.__ev = []; document.querySelector('#tide-stream-list').addEventListener('waterflow:state', (e) => window.__ev.push(e.detail)); }")
+        init = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-stream-list'); const pool = el.closest('.wf-pool');
+                const rows = Array.from(el.querySelectorAll('.wf-list__row'));
+                const ribbon = pool.querySelector('.wf-streamlist__ribbon');
+                const dbg = (window.waterflow.debug().controls || []).find((c) => c.kind === 'streamlist') || null;
+                return { tag: el.tagName, role: el.getAttribute('role'), labelledby: el.getAttribute('aria-labelledby'),
+                    state: el.getAttribute('data-water-state'), poolState: pool.getAttribute('data-water-state'),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    readout: document.querySelector('#stream-list-readout').textContent.trim(),
+                    rows: rows.length, tags: rows.map((r) => r.tagName),
+                    current: rows.map((r) => r.getAttribute('aria-current')),
+                    pressed: rows.map((r) => r.getAttribute('aria-pressed')),
+                    ribbon: ribbon ? { hidden: ribbon.getAttribute('aria-hidden'), ui: ribbon.hasAttribute('data-water-ui') } : null,
+                    lens: !!pool.querySelector('.wf-list__lens'),
+                    got: window.waterflow.getState('#tide-stream-list'),
+                    debug: dbg ? { state: dbg.state, selectedIndex: dbg.selectedIndex, selectedLabel: dbg.selectedLabel,
+                        href: dbg.href, rows: dbg.rows, activeRow: dbg.activeRow, percent: dbg.percent } : null }; }'''
+        )
+        page.locator("#tide-stream-list .wf-list__row").nth(1).click()
+        page.wait_for_function("() => document.querySelector('#stream-list-readout').textContent.trim() === 'SELECTED · EAST CHANNEL BUOY'", timeout=4000)
+        page.wait_for_timeout(200)
+        clicked = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-stream-list'); const pool = el.closest('.wf-pool');
+                const rows = Array.from(el.querySelectorAll('.wf-list__row'));
+                return { state: el.getAttribute('data-water-state'), poolState: pool.getAttribute('data-water-state'),
+                    readout: document.querySelector('#stream-list-readout').textContent.trim(),
+                    current: rows.map((r) => r.getAttribute('aria-current')),
+                    pressed: rows.map((r) => r.getAttribute('aria-pressed')),
+                    selected: rows.map((r) => r.hasAttribute('data-water-selected')),
+                    got: window.waterflow.getState('#tide-stream-list'), ev: window.__ev.slice() }; }'''
+        )
+        page.evaluate("() => window.waterflow.setState('#tide-stream-list', 'south')")
+        page.wait_for_function("() => document.querySelector('#stream-list-readout').textContent.trim() === 'SELECTED · SOUTH REEF CARDINALS'", timeout=4000)
+        page.wait_for_timeout(180)
+        south = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-stream-list');
+                const rows = Array.from(el.querySelectorAll('.wf-list__row'));
+                return { state: el.getAttribute('data-water-state'),
+                    readout: document.querySelector('#stream-list-readout').textContent.trim(),
+                    pressed: rows.map((r) => r.getAttribute('aria-pressed')),
+                    selected: rows.map((r) => r.hasAttribute('data-water-selected')),
+                    got: window.waterflow.getState('#tide-stream-list'), ev: window.__ev.slice() }; }'''
+        )
+        page.evaluate("() => window.waterflow.setState('#tide-stream-list', null)")
+        page.wait_for_function("() => document.querySelector('#stream-list-readout').textContent.trim() === 'NO ROW SELECTED'", timeout=4000)
+        page.wait_for_timeout(160)
+        cleared = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-stream-list'); const pool = el.closest('.wf-pool');
+                const rows = Array.from(el.querySelectorAll('.wf-list__row'));
+                return { state: el.getAttribute('data-water-state'), poolState: pool.getAttribute('data-water-state'),
+                    readout: document.querySelector('#stream-list-readout').textContent.trim(),
+                    pressed: rows.map((r) => r.getAttribute('aria-pressed')),
+                    current: rows.map((r) => r.getAttribute('aria-current')),
+                    got: window.waterflow.getState('#tide-stream-list'), ev: window.__ev.slice() }; }'''
+        )
+        page.evaluate("() => window.waterflow.setState('#tide-stream-list', 0)")
+        page.wait_for_function("() => document.querySelector('#stream-list-readout').textContent.trim() === 'SELECTED · NORTH MOLE LIGHT'", timeout=4000)
+        page.wait_for_timeout(140)
+        try:
+            page.evaluate("() => window.waterflow.setState('#tide-stream-list', 'nowhere')")
+            err = None
+        except Exception as exc:
+            err = str(exc)
+        try:
+            page.evaluate("() => window.waterflow.setState('#tide-stream-list', 9)")
+            err2 = None
+        except Exception as exc:
+            err2 = str(exc)
+        ev_click = next((e for e in clicked["ev"] if e.get("source") == "click"), {})
+        ev_south = next((e for e in south["ev"] if e.get("source") == "api" and e.get("value") == "south"), {})
+        ev_clear = next((e for e in cleared["ev"] if e.get("state") == "cleared"), {})
+        ok = (init["tag"] == "UL" and init["role"] == "list" and init["labelledby"] == "stream-label"
+              and init["state"] == "selected" and init["poolState"] == "selected"
+              and abs(init["fill"] - 0.42) <= 0.03
+              and init["readout"] == "SELECTED · NORTH MOLE LIGHT"
+              and init["rows"] == 3 and init["tags"] == ["A", "BUTTON", "BUTTON"]
+              and init["current"][0] == "true" and init["pressed"] == [None, "false", "false"]
+              and bool(init["ribbon"] and init["ribbon"]["hidden"] == "true" and init["ribbon"]["ui"] is True)
+              and init["lens"] is True and init["got"] == 0
+              and bool(init["debug"] and init["debug"]["state"] == "selected" and init["debug"]["selectedIndex"] == 0
+                       and init["debug"]["selectedLabel"] == "North mole light"
+                       and init["debug"]["href"] == "#live-sample" and init["debug"]["rows"] == 3
+                       and abs(init["debug"]["percent"] - 0.42) <= 0.002)
+              and clicked["state"] == "selected" and clicked["readout"] == "SELECTED · EAST CHANNEL BUOY"
+              and clicked["pressed"] == [None, "true", "false"]
+              and clicked["selected"] == [False, True, False] and clicked["got"] == 1
+              and ev_click.get("state") == "selected" and ev_click.get("index") == 1 and ev_click.get("value") == "east"
+              and ev_click.get("label") == "East channel buoy" and ev_click.get("href") is None
+              and ev_click.get("previous") == 0 and abs(ev_click.get("percent", 0) - 0.42) <= 0.002
+              and ev_click.get("source") == "click"
+              and south["readout"] == "SELECTED · SOUTH REEF CARDINALS" and south["pressed"] == [None, "false", "true"]
+              and south["selected"] == [False, False, True] and south["got"] == 2
+              and ev_south.get("state") == "selected" and ev_south.get("index") == 2
+              and ev_south.get("label") == "South reef cardinals" and ev_south.get("source") == "api"
+              and cleared["state"] == "ready" and cleared["poolState"] == "ready"
+              and cleared["readout"] == "NO ROW SELECTED" and cleared["got"] == -1
+              and cleared["pressed"] == [None, "false", "false"] and cleared["current"] == [None, None, None]
+              and ev_clear.get("state") == "cleared" and ev_clear.get("index") == -1 and ev_clear.get("value") is None
+              and ev_clear.get("selected") is False and ev_clear.get("source") == "api"
+              and err is not None and 'list state must be a row index, value, label, href, element or null' in err
+              and err2 is not None and 'list state must be a row index, value, label, href, element or null' in err2)
+        return ok, {"init": init, "clicked": clicked, "south": south, "cleared": cleared, "error": err, "error2": err2}
     if kind == "launch":
         page.locator("#replay-launch").click()
         page.wait_for_function("() => window.__wfLaunch && window.__wfLaunch.debug().state === 'ready'", timeout=15000)
@@ -13727,7 +14198,7 @@ def _doc_intro_checks(checks, label, info):
           and info["launchOverlay"] is False and info["launchApi"] == "undefined"
           and info["install"] is True and len(blocks) >= 3 and len(tables) >= 1
           and _doc_code_ok(blocks) and _doc_tables_ok(tables)
-          and "sixty-two real, accessible HTML controls" in (info["bodyText"] or "")
+          and "seventy-three real, accessible HTML controls" in (info["bodyText"] or "")
           and info["missingAnchors"] == []
           and info["toc"]["links"] == ["#" + i for i in info["h2s"] if i]
           and info["toc"]["missing"] == [] and all(bool(i) for i in info["h2s"])
@@ -13883,7 +14354,7 @@ def section_docs(browser, browser_name, target="demo"):
                   and intro390["launchOverlay"] is False and intro390["launchApi"] == "undefined"
                   and intro390["install"] is True and len(intro390["codeBlocks"]) >= 3 and len(intro390["tables"]) >= 1
                   and _doc_code_ok(intro390["codeBlocks"]) and _doc_tables_ok(intro390["tables"])
-                  and "sixty-two real, accessible HTML controls" in (intro390["bodyText"] or ""),
+                  and "seventy-three real, accessible HTML controls" in (intro390["bodyText"] or ""),
                   {"blocks": len(intro390["codeBlocks"]), "tables": len(intro390["tables"]),
                    "pools": intro390["pools"], "instances": intro390["instances"]})
             check(checks, "docs phone: Introduction hides the sidebar and On-this-page rail, shows the 44 px drawer toggle, keeps the TOC in sync with the h2s and fits 390 px",
@@ -13908,16 +14379,16 @@ def section_docs(browser, browser_name, target="demo"):
             page.wait_for_timeout(260)
             opened = page.evaluate(NEW_PAGE_JS)
             nav = opened["nav"] or {}
-            check(checks, "docs phone: the drawer opens with 3 groups (Get started / Components / Resources), 71 links, 3 tabs, the current Introduction marked and the Select on /docs/",
+            check(checks, "docs phone: the drawer opens with 3 groups (Get started / Components / Resources), 82 links, 3 tabs, the current Introduction marked and the Select on /docs/",
                   nav.get("open") == "true" and (opened["toggle"] or {}).get("expanded") == "true"
                   and nav.get("panelVis") == "visible" and nav.get("scrimVis") == "visible"
                   and nav.get("groups") == ["Get started", "Components", "Resources"]
-                  and nav.get("links") == 71 and nav.get("current") == ["/docs/"]
+                  and nav.get("links") == 82 and nav.get("current") == ["/docs/"]
                   and len(nav.get("tabs") or []) == 3
                   and [t["text"] for t in nav.get("tabs") or []] == ["Get started", "Components", "Resources"]
                   and [t["selected"] for t in nav.get("tabs") or []] == ["true", "false", "false"]
-                  and [p["links"] for p in nav.get("panels") or []] == [4, 63, 4]
-                  and nav.get("select") and nav["select"]["options"] == 71 and nav["select"]["value"] == "/docs/"
+                  and [p["links"] for p in nav.get("panels") or []] == [4, 74, 4]
+                  and nav.get("select") and nav["select"]["options"] == 82 and nav["select"]["value"] == "/docs/"
                   and nav.get("home") == {"href": "/", "current": None},
                   {"open": nav.get("open"), "groups": nav.get("groups"), "links": nav.get("links"),
                    "tabs": nav.get("tabs"), "panels": nav.get("panels"), "select": nav.get("select")})
@@ -14018,10 +14489,10 @@ def section_docs(browser, browser_name, target="demo"):
                   and intro1280["docSampleCount"] == 0 and intro1280["poolsInArticle"] == 0 and intro1280["instances"] == 0,
                   {"url": intro1280["url"], "h1": intro1280["h1"], "pools": intro1280["poolsInArticle"],
                    "instances": intro1280["instances"]})
-            check(checks, "docs desktop 1280: Introduction uses the three-column layout — sticky grouped sidebar (3 groups, 71 links, Introduction current), fluid article, sticky On this page rail, toggle hidden",
+            check(checks, "docs desktop 1280: Introduction uses the three-column layout — sticky grouped sidebar (3 groups, 82 links, Introduction current), fluid article, sticky On this page rail, toggle hidden",
                   _doc_three_col(intro1280)
                   and intro1280["sidebar"]["groups"] == ["Get started", "Components", "Resources"]
-                  and intro1280["sidebar"]["links"] == 71 and intro1280["sidebar"]["current"] == ["Introduction"]
+                  and intro1280["sidebar"]["links"] == 82 and intro1280["sidebar"]["current"] == ["Introduction"]
                   and intro1280["sidebar"]["plain"] is True and len(intro1280["sidebar"]["externals"]) == 3
                   and all("noopener" in e["rel"] for e in intro1280["sidebar"]["externals"])
                   and intro1280["toc"]["title"] == "On this page"
@@ -14162,7 +14633,7 @@ def section_docs(browser, browser_name, target="demo"):
 
 
 # --------------------------------------------------------------------------
-# Section: pages (all 68 generated pages — launch, 4 guides, 63 components)
+# Section: pages (all 79 generated pages — launch, 4 guides, 73 components + Launch)
 # --------------------------------------------------------------------------
 
 def section_pages(browser, browser_name, target="demo"):
@@ -14176,7 +14647,7 @@ def section_pages(browser, browser_name, target="demo"):
         {"slug": "browser-support", "url": "/docs/browser-support/", "title": "Browser support — Waterflow UI", "h1": "Browser support", "nav": "Browser support"},
     ]
     content_expect = {
-        "/docs/": ["Waterflow.init", "waterflow.js", "waterflow.css", "data-water", "WebGL2", "sixty-two real, accessible HTML controls"],
+        "/docs/": ["Waterflow.init", "waterflow.js", "waterflow.css", "data-water", "WebGL2", "seventy-three real, accessible HTML controls"],
         "/docs/themes/": ["data-water-theme", "Water", "Orange", "Grape", "Apple", "Berry", "Matcha", "Rose", "Midnight"],
         "/docs/api/": ["setState", "waterflow:state", "waterflow:launched", "--wf-z-canvas", "Waterflow.init", "Waterflow.launch", "data-water-theme"],
         "/docs/browser-support/": ["Chromium", "Firefox", "WebKit", "WebGL2", "prefers-reduced-motion"],
@@ -14192,7 +14663,7 @@ def section_pages(browser, browser_name, target="demo"):
     allowed_internal = set(page_urls) | {"/examples/plain.html"}
     comp_urls = {c["url"]: c for c in comps}
     internal_seen = set()
-    check(checks, "pages: manifest covers 68 generated pages (1 launch + 4 guides + 63 component pages)", len(page_urls) == 68 and len(set(page_urls)) == 68, len(page_urls))
+    check(checks, "pages: manifest covers 79 generated pages (1 launch + 4 guides + 74 component/launch pages)", len(page_urls) == 79 and len(set(page_urls)) == 79, len(page_urls))
 
     def meta_ok(info, status, title, h1_text, url, aria=None):
         h1_ok = len(info["h1"]) == 1 and info["h1"][0]["text"].replace(" ", "") == h1_text.replace(" ", "") if aria is None else (
@@ -14301,7 +14772,7 @@ def section_pages(browser, browser_name, target="demo"):
                         info["bodyPage"] == "docs" and info["bodyDoc"] == spec["slug"]
                         and info["skip"] == {"href": "#doc-main", "text": "Skip to content"}
                         and sidebar and sidebar.get("groups") == ["Get started", "Components", "Resources"]
-                        and sidebar.get("links") == 71
+                        and sidebar.get("links") == 82
                         and sidebar.get("current") == [spec["nav"]] and sidebar.get("currentHrefs") == [url]
                         and sidebar.get("plain") is True
                         and len(sidebar.get("externals") or []) == 3
@@ -14312,12 +14783,12 @@ def section_pages(browser, browser_name, target="demo"):
                         and info["nav"] and nav.get("open") == "false"
                         and nav.get("panelVis") == "hidden" and nav.get("scrimVis") == "hidden"
                         and nav.get("groups") == ["Get started", "Components", "Resources"]
-                        and nav.get("links") == 71 and nav.get("current") == [url]
+                        and nav.get("links") == 82 and nav.get("current") == [url]
                         and len(nav.get("tabs") or []) == 3
-                        and [p.get("links") for p in nav.get("panels") or []] == [4, 63, 4]
-                        and nav.get("select") and nav["select"].get("options") == 71 and nav["select"].get("value") == url
+                        and [p.get("links") for p in nav.get("panels") or []] == [4, 74, 4]
+                        and nav.get("select") and nav["select"].get("options") == 82 and nav["select"].get("value") == url
                         and nav.get("home") == {"href": "/", "current": None}
-                        and footer and footer.get("inMain") is True and footer.get("navLinks") == 67
+                        and footer and footer.get("inMain") is True and footer.get("navLinks") == 78
                         and _doc_project_links(info) == [h for h, _ in FOOTER_PROJECT_LINKS]
                         and "/docs/" in [l["href"] for l in footer.get("links", [])]
                         and "/examples/plain.html" in [l["href"] for l in footer.get("links", [])]
@@ -14369,7 +14840,7 @@ def section_pages(browser, browser_name, target="demo"):
                               and _doc_code_ok(blocks) and len(blocks) >= code_min[url]
                               and _doc_tables_ok(tables) and len(tables) >= table_min[url]
                               and not tokens
-                              and (url != "/docs/" or (info["install"] is True and "sixty-two real, accessible HTML controls" in (info["bodyText"] or ""))),
+                              and (url != "/docs/" or (info["install"] is True and "seventy-three real, accessible HTML controls" in (info["bodyText"] or ""))),
                               {"guide": info["isGuide"], "blocks": len(blocks), "tables": len(tables),
                                "tokens": tokens, "pools": info["pools"], "instances": info["instances"],
                                "install": info["install"], "status": info["status"]})
@@ -14378,7 +14849,7 @@ def section_pages(browser, browser_name, target="demo"):
         # ---- internal link crawl + site files
         internal_seen.update(page_urls)
         unknown = sorted(h for h in internal_seen if h not in allowed_internal)
-        check(checks, "pages: every internal link on the sixty-eight pages points at one of the sixty-eight pages or the plain example",
+        check(checks, "pages: every internal link on the seventy-nine pages points at one of the seventy-nine pages or the plain example",
               unknown == [], unknown[:10])
         with open_page(browser, browser_name, viewport=(390, 844), dpr=1, logs=[], scenario="pages-links") as (ctx, page):
             bad = []
@@ -14595,6 +15066,10 @@ def section_hover(browser, browser_name, target="demo"):
                 ("scroll-area", "scrollarea", "#page .wf-pool--scrollarea", 0.5, 0.5),
                 ("split-panels", "split", "#page .wf-pool--split", 0.5, 0.5),
                 ("back-to-top", "backtotop", "#page .wf-pool--backtotop", 0.5, 0.5),
+                ("sticky-header", "sticky", "#page .wf-pool--sticky", 0.5, 0.5),
+                ("drip-tooltip", "driptooltip", "#page .wf-pool--driptooltip", 0.5, 0.5),
+                ("fountain-menu", "fountainmenu", "#page .wf-pool--fountainmenu", 0.5, 0.5),
+                ("stream-list", "streamlist", "#page .wf-pool--streamlist", 0.5, 0.5),
             ]:
                 open_comp(page, slug)
                 s, pt = _hover_final_probe(page, kind, sel, fx, fy)
@@ -14614,7 +15089,8 @@ def section_hover(browser, browser_name, target="demo"):
             # ---- display-only kinds stay without hover --------------------
             for slug, kind in (("progress", "progress"), ("badge", "badge"), ("meter", "meter"),
                                ("avatar", "avatar"), ("progress-ring", "progressring"), ("stat-tile", "stat"),
-                               ("sparkline", "sparkline"), ("divider", "divider")):
+                               ("sparkline", "sparkline"), ("divider", "divider"),
+                               ("wave-divider", "wave"), ("water-level-gauge", "gauge"), ("bubble-loader", "bubbles")):
                 open_comp(page, slug)
                 loc = page.locator(f"#page .wf-pool--{kind}").first
                 loc.scroll_into_view_if_needed()
@@ -14668,14 +15144,17 @@ def section_hover(browser, browser_name, target="demo"):
             f_stat = css_filter("stat-tile", "stat", "#page .wf-pool--stat")
             f_spark = css_filter("sparkline", "sparkline", "#page .wf-pool--sparkline")
             f_div = css_filter("divider", "divider", "#page .wf-pool--divider")
+            f_stream = css_filter("stream-list", "streamlist", "#page .wf-pool--streamlist")
+            f_wave = css_filter("wave-divider", "wave", "#page .wf-pool--wave")
             check(checks, "hover · CSS fallback: hovering a hoverable pool applies brightness(1.1) saturate(1.12); display-only pools keep filter none",
                   f_sel is not None and "brightness(1.1)" in f_sel and "saturate(1.12)" in f_sel
                   and f_empty is not None and "brightness(1.1)" in f_empty and "saturate(1.12)" in f_empty
+                  and f_stream is not None and "brightness(1.1)" in f_stream and "saturate(1.12)" in f_stream
                   and f_prog == "none" and f_badge == "none" and f_stat == "none"
-                  and f_spark == "none" and f_div == "none",
-                  {"select": f_sel, "progress": f_prog, "badge": f_badge, "empty": f_empty, "stat": f_stat,
-                   "sparkline": f_spark, "divider": f_div},
-                  "select/empty brightness(1.1) saturate(1.12); progress/badge/stat/sparkline/divider none")
+                  and f_spark == "none" and f_div == "none" and f_wave == "none",
+                  {"select": f_sel, "empty": f_empty, "streamlist": f_stream, "progress": f_prog, "badge": f_badge,
+                   "stat": f_stat, "sparkline": f_spark, "divider": f_div, "wave": f_wave},
+                  "select/empty/streamlist brightness(1.1) saturate(1.12); progress/badge/stat/sparkline/divider/wave none")
             page.mouse.move(2, 2)
             check_console(checks, logs, "hover · CSS fallback: zero console errors")
 

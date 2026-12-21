@@ -219,7 +219,11 @@
 .wf-pool--divider::before,
 .wf-pool--scrollarea::before,
 .wf-pool--split::before,
-.wf-pool--backtotop::before {
+.wf-pool--backtotop::before,
+.wf-pool--sticky::before,
+.wf-pool--driptooltip::before,
+.wf-pool--fountainmenu::before,
+.wf-pool--streamlist::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -366,6 +370,16 @@
 }
 .wf-pool--backtotop::before {
   border-radius: 50%;
+  --wf-scrim: 62%;
+}
+.wf-pool--sticky::before {
+  border-radius: 24px;
+  --wf-scrim: 66%;
+}
+.wf-pool--driptooltip::before { --wf-scrim: 66%; }
+.wf-pool--fountainmenu::before { --wf-scrim: 68%; }
+.wf-pool--streamlist::before {
+  border-radius: 24px;
   --wf-scrim: 62%;
 }
 
@@ -810,7 +824,14 @@
 .wf-css-surface--divider,
 .wf-css-surface--scrollarea,
 .wf-css-surface--split,
-.wf-css-surface--backtotop {
+.wf-css-surface--backtotop,
+.wf-css-surface--sticky,
+.wf-css-surface--wave,
+.wf-css-surface--gauge,
+.wf-css-surface--bubbles,
+.wf-css-surface--driptooltip,
+.wf-css-surface--fountainmenu,
+.wf-css-surface--streamlist {
   background:
     radial-gradient(80% 90% at 20% 0%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 50%),
     linear-gradient(180deg, rgba(216, 245, 240, 0.18) 0%, rgba(12, 92, 104, 0.36) 42%, rgba(3, 44, 56, 0.6) 100%);
@@ -1078,7 +1099,14 @@
 .wf-pool--divider .wf-css-fill,
 .wf-pool--scrollarea .wf-css-fill,
 .wf-pool--split .wf-css-fill,
-.wf-pool--backtotop .wf-css-fill {
+.wf-pool--backtotop .wf-css-fill,
+.wf-pool--sticky .wf-css-fill,
+.wf-pool--wave .wf-css-fill,
+.wf-pool--gauge .wf-css-fill,
+.wf-pool--bubbles .wf-css-fill,
+.wf-pool--driptooltip .wf-css-fill,
+.wf-pool--fountainmenu .wf-css-fill,
+.wf-pool--streamlist .wf-css-fill {
   background:
     radial-gradient(90% 70% at 24% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 46%),
     linear-gradient(180deg, rgba(158, 244, 232, 0.58) 0%, rgba(42, 174, 174, 0.72) 40%, rgba(6, 96, 112, 0.92) 100%);
@@ -2235,7 +2263,9 @@
 
 .wf-pool--menu,
 .wf-pool--dialog,
-.wf-pool--tooltip {
+.wf-pool--tooltip,
+.wf-pool--driptooltip,
+.wf-pool--fountainmenu {
   display: inline-block;
   vertical-align: middle;
 }
@@ -2316,6 +2346,8 @@
 :where(.wf-pool--menu) > [data-water],
 :where(.wf-pool--dialog) > [data-water],
 :where(.wf-pool--tooltip) > [data-water],
+:where(.wf-pool--driptooltip) > [data-water],
+:where(.wf-pool--fountainmenu) > [data-water],
 :where(.wf-pool--commandpalette) > [data-water],
 :where(.wf-pool--drawer) > [data-water],
 :where(.wf-pool--popover) > [data-water] {
@@ -2357,6 +2389,8 @@
 :where(.wf-pool--menu) > [data-water]:focus-visible,
 :where(.wf-pool--dialog) > [data-water]:focus-visible,
 :where(.wf-pool--tooltip) > [data-water]:focus-visible,
+:where(.wf-pool--driptooltip) > [data-water]:focus-visible,
+:where(.wf-pool--fountainmenu) > [data-water]:focus-visible,
 :where(.wf-pool--commandpalette) > [data-water]:focus-visible,
 :where(.wf-pool--drawer) > [data-water]:focus-visible,
 :where(.wf-pool--popover) > [data-water]:focus-visible,
@@ -7825,6 +7859,474 @@ dialog[data-water-dialog] [data-drawer-close] {
   box-shadow: 0 0 0 5px var(--wf-ink, var(--wf-w-ink, #072a31));
 }
 
+/* --------------------------------------------------------------------------
+   Batch 7 & 8 — Sticky header, Wave divider, Water-level gauge, Bubble
+   -------------------------------------------------------------------------- */
+
+/* ---- Sticky header ---- */
+
+.wf-pool--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: block;
+  width: 100%;
+  border-radius: 24px;
+}
+
+.wf-pool--sticky .wf-css-surface {
+  border-radius: 24px;
+}
+
+:where(.wf-pool--sticky) > [data-water] {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 24px;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  text-shadow: 0 1px 2px rgba(2, 26, 34, 0.66);
+}
+
+.wf-sticky-header__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wf-sticky-header__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.wf-sticky-header__meta {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.92;
+}
+
+.wf-pool--sticky[data-water-state="condensed"] .wf-sticky-header__meta {
+  color: var(--wf-w-hi, #b8fff4);
+  opacity: 1;
+}
+
+/* ---- Wave divider ---- */
+
+.wf-pool--wave {
+  display: block;
+  width: 100%;
+  border-radius: 24px;
+}
+
+.wf-pool--wave .wf-css-surface {
+  border-radius: 24px;
+}
+
+:where(.wf-pool--wave) > [data-water] {
+  position: relative;
+  z-index: 2;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 112px;
+  margin: 0;
+  padding: 18px 20px;
+  overflow: hidden;
+  border-radius: 24px;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  text-shadow: 0 1px 2px rgba(2, 26, 34, 0.66);
+}
+
+.wf-pool--wave > [data-water] > :not(.wf-wave__stack) {
+  position: relative;
+  z-index: 1;
+}
+
+.wf-wave__stack {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.wf-wave__layer {
+  position: absolute;
+  left: -12%;
+  width: 124%;
+  height: 72%;
+  border-radius: 46% 54% 0 0 / 62% 56% 0 0;
+  pointer-events: none;
+  animation: wf-wave-sway 6.5s ease-in-out infinite alternate;
+}
+
+.wf-wave__layer--back {
+  bottom: -34%;
+  background: color-mix(in srgb, var(--wf-w-hi, #b8fff4) 34%, transparent);
+  opacity: 0.55;
+}
+
+.wf-wave__layer--mid {
+  bottom: -42%;
+  left: -4%;
+  width: 116%;
+  background: color-mix(in srgb, var(--wf-w-mid, #27b0b3) 52%, transparent);
+  opacity: 0.62;
+  border-radius: 56% 44% 0 0 / 58% 66% 0 0;
+  animation-duration: 5.2s;
+  animation-direction: alternate-reverse;
+}
+
+.wf-wave__layer--front {
+  bottom: -50%;
+  left: -14%;
+  width: 128%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--wf-w-light, #9ef2e8) 48%, transparent),
+    color-mix(in srgb, var(--wf-w-base, #0c8b96) 78%, transparent)
+  );
+  opacity: 0.74;
+  border-radius: 48% 52% 0 0 / 70% 62% 0 0;
+  animation-duration: 4.4s;
+}
+
+@keyframes wf-wave-sway {
+  from {
+    transform: translate3d(-2.5%, 0, 0) rotate(-1.2deg);
+  }
+  to {
+    transform: translate3d(2.5%, -3px, 0) rotate(1.2deg);
+  }
+}
+
+.wf-wave__caption {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ---- Water-level gauge ---- */
+
+.wf-pool--gauge {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  border-radius: 24px;
+}
+
+.wf-pool--gauge .wf-css-surface {
+  border-radius: 24px;
+}
+
+:where(.wf-pool--gauge) > [data-water] {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 190px;
+  margin: 0;
+  padding: 14px 52px 14px 16px;
+  border-radius: 24px;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  text-shadow: 0 1px 2px rgba(2, 26, 34, 0.66);
+}
+
+.wf-gauge__label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.92;
+}
+
+.wf-gauge__zone {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wf-w-ink, #072a31) 34%, transparent);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.wf-gauge__track {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 3;
+  display: block;
+  width: 22px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wf-w-ink, #072a31) 34%, transparent);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--wf-w-hi, #b8fff4) 40%, transparent),
+    0 2px 8px rgba(2, 26, 34, 0.32);
+  pointer-events: none;
+}
+
+.wf-gauge__ticks {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 0;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.wf-gauge__tick {
+  display: block;
+  height: 2px;
+  margin: 0 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wf-w-hi, #b8fff4) 62%, transparent);
+}
+
+.wf-gauge__readout {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: baseline;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(2, 26, 34, 0.72);
+  pointer-events: none;
+}
+
+.wf-pool--gauge[data-water-state="low"] .wf-gauge__readout {
+  color: #ffe2c4;
+}
+
+.wf-pool--gauge[data-water-state="high"] .wf-gauge__readout {
+  color: #d7fff6;
+}
+
+/* ---- Bubble loader ---- */
+
+.wf-pool--bubbles {
+  display: block;
+  width: 100%;
+  border-radius: 24px;
+}
+
+.wf-pool--bubbles .wf-css-surface {
+  border-radius: 24px;
+}
+
+:where(.wf-pool--bubbles) > [data-water] {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 132px;
+  margin: 0;
+  padding: 16px;
+  border-radius: 24px;
+  color: #fffdf6;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(2, 26, 34, 0.66);
+}
+
+.wf-bubbles__sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.wf-bubble {
+  position: absolute;
+  left: var(--wf-bubble-x, 50%);
+  bottom: 10%;
+  width: var(--wf-bubble-size, 10px);
+  height: var(--wf-bubble-size, 10px);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.92) 0 18%, transparent 36%),
+    radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 76%, transparent), color-mix(in srgb, var(--wf-w-base, #0c8b96) 48%, transparent) 72%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #ffffff 46%, transparent);
+  opacity: 0.8;
+  animation: wf-bubble-rise 2.6s ease-in infinite;
+  animation-delay: var(--wf-bubble-delay, 0ms);
+}
+
+@keyframes wf-bubble-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.86;
+  }
+  100% {
+    transform: translate3d(var(--wf-bubble-drift, 6px), -112px, 0) scale(1.08);
+    opacity: 0;
+  }
+}
+
+/* ---- Drip tooltip + Fountain menu portals ---- */
+
+.wf-pool--selectmenu.wf-tooltip--drip {
+  border-radius: 20px;
+  overflow: visible;
+}
+
+.wf-pool--selectmenu.wf-tooltip--drip .wf-css-surface {
+  border-radius: 20px;
+}
+
+.wf-tooltip__drop {
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  z-index: 3;
+  display: block;
+  width: 11px;
+  height: 15px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 86%, transparent), color-mix(in srgb, var(--wf-w-mid, #27b0b3) 82%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transform: translateX(-50%) rotate(45deg);
+  pointer-events: none;
+}
+
+.wf-pool--selectmenu.wf-fountainmenu {
+  overflow: visible;
+  border-radius: 24px;
+}
+
+.wf-fountainmenu__jet {
+  position: absolute;
+  bottom: 100%;
+  z-index: 0;
+  display: block;
+  width: 9px;
+  height: 24px;
+  border-radius: 50% 50% 42% 42%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wf-w-hi, #b8fff4) 84%, transparent), color-mix(in srgb, var(--wf-w-base, #0c8b96) 46%, transparent));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--wf-w-hi, #b8fff4) 42%, transparent);
+  opacity: 0.86;
+  pointer-events: none;
+}
+
+.wf-fountainmenu__jet:nth-of-type(1) {
+  left: 18%;
+  height: 18px;
+}
+
+.wf-fountainmenu__jet:nth-of-type(2) {
+  left: 48%;
+  height: 26px;
+}
+
+.wf-fountainmenu__jet:nth-of-type(3) {
+  left: 78%;
+  height: 21px;
+}
+
+/* ---- Stream list ---- */
+
+.wf-pool--streamlist {
+  display: block;
+  width: 100%;
+  border-radius: 24px;
+}
+
+.wf-pool--streamlist .wf-css-surface {
+  border-radius: 24px;
+}
+
+.wf-pool--streamlist .wf-list {
+  padding-left: 18px;
+}
+
+.wf-streamlist__ribbon {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 8px;
+  z-index: 1;
+  display: block;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--wf-w-hi, #b8fff4) 82%, transparent),
+    color-mix(in srgb, var(--wf-w-base, #0c8b96) 62%, transparent)
+  );
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.wf-pool--streamlist .wf-list__row:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px var(--wf-ink, var(--wf-w-ink, #072a31));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* Hidden helpers for authored/generated parts with explicit display rules. */
 .wf-palette__empty[hidden],
 .wf-notif__source[hidden],
@@ -7913,7 +8415,9 @@ dialog[data-water-dialog] [data-drawer-close] {
   .wf-toast-drop,
   .wf-skeleton__line,
   .wf-spinner__ring,
-  .wf-sparkline__line {
+  .wf-sparkline__line,
+  .wf-wave__layer,
+  .wf-bubble {
     animation: none !important;
   }
   .wf-carousel__track {

@@ -64,7 +64,14 @@ export type WaterControlKind =
   | 'divider'
   | 'scrollarea'
   | 'split'
-  | 'backtotop';
+  | 'backtotop'
+  | 'sticky'
+  | 'wave'
+  | 'gauge'
+  | 'bubbles'
+  | 'driptooltip'
+  | 'fountainmenu'
+  | 'streamlist';
 export type WaterButtonState = 'idle' | 'loading' | 'success';
 export type WaterToastState = 'shown' | 'hidden';
 export type WaterDisclosureState = 'open' | 'closed';
@@ -107,6 +114,9 @@ export type WaterStatLevel = 'positive' | 'negative' | 'neutral';
 export type WaterImageZoomState = 'open' | 'closed';
 export type WaterBackToTopState = 'shown' | 'hidden';
 export type WaterSplitState = 'ready' | 'resized';
+export type WaterStickyState = 'expanded' | 'condensed';
+export type WaterGaugeZone = 'low' | 'normal' | 'high';
+export type WaterRainState = 'falling' | 'paused';
 export type WaterMode = 'webgl' | 'css';
 export type WaterThemePreset = 'water' | 'orange' | 'grape' | 'apple' | 'berry' | 'matcha' | 'rose' | 'midnight';
 /** A preset name, a hex colour ("#ff7a00"), or a token object. */
@@ -302,6 +312,10 @@ export interface WaterflowControlDebug {
     | WaterImageZoomState
     | WaterBackToTopState
     | WaterSplitState
+    | WaterStickyState
+    | WaterGaugeZone
+    | WaterRainState
+    | 'loading'
     | 'revealed'
     | 'searched'
     | 'cleared'
@@ -547,6 +561,9 @@ export interface WaterflowStateEventDetail {
     | WaterImageZoomState
     | WaterBackToTopState
     | WaterSplitState
+    | WaterStickyState
+    | WaterGaugeZone
+    | WaterRainState
     | 'revealed'
     | 'read'
     | 'dismissed'

@@ -1,5 +1,5 @@
 export default {
-  lede: 'Waterflow UI is a small, zero-dependency component library where water is the interface material: sixty-two real, accessible HTML controls sitting in shallow pools that bend a live snapshot of the page, plus a full-viewport launch screen that drains away to reveal it.',
+  lede: 'Waterflow UI is a small, zero-dependency component library where water is the interface material: seventy-three real, accessible HTML controls sitting in shallow pools that bend a live snapshot of the page, plus a full-viewport launch screen that drains away to reveal it.',
 
   blocks: [
     { h2: 'What you get', id: 'what-you-get' },

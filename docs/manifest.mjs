@@ -15,7 +15,7 @@ export const SITE = {
   license: 'MIT',
 };
 
-/** The sixty-two controls, in documentation order (numbers 01–62). */
+/** The seventy-three controls, in documentation order (numbers 01–73). */
 export const COMPONENTS = [
   {
     slug: 'button',
@@ -389,17 +389,59 @@ export const COMPONENTS = [
     name: 'Back to top',
     summary: 'A fixed circular water button that appears after a scroll threshold, fills with scroll progress and glides back to the top.',
   },
+  {
+    slug: 'sticky-header',
+    num: '63',
+    name: 'Sticky header',
+    summary: 'A real header that clings to the top of the viewport and condenses past a threshold — the pool deepens from 22% to 86% as it tightens.',
+  },
+  {
+    slug: 'wave-divider',
+    num: '64',
+    name: 'Wave divider',
+    summary: 'A display-only band of three layered CSS water waves with staggered drift and a readable caption over a 52% pool.',
+  },
+  {
+    slug: 'water-level-gauge',
+    num: '65',
+    name: 'Water-level gauge',
+    summary: 'A live readout of a level between min and max — low, normal or high zone sets the state, the tint and the meter’s aria-valuetext.',
+  },
+  {
+    slug: 'bubble-loader',
+    num: '66',
+    name: 'Bubble loader',
+    summary: 'A display-only loading pool where generative bubbles rise at staggered speeds and sizes, with role=status and reduced-motion support.',
+  },
+  {
+    slug: 'drip-tooltip',
+    num: '67',
+    name: 'Drip tooltip',
+    summary: 'A tooltip trigger whose portalled water bubble grows a droplet as it opens — a wetter bubble than the plain tooltip, with the same focus and Escape handling.',
+  },
+  {
+    slug: 'fountain-menu',
+    num: '68',
+    name: 'Fountain menu',
+    summary: 'A menu trigger whose portalled water panel opens with three fountain jets at its rim — the same keyboard menu engine in fountain dress.',
+  },
+  {
+    slug: 'stream-list',
+    num: '69',
+    name: 'Stream list',
+    summary: 'An interactive list over one pool with a flowing ribbon along its edge — the same roving rows, selection and trailing meta as the plain list.',
+  },
 ];
 
-/** The launch screen — page 63, documented beside the components. */
+/** The launch screen — page 74, documented beside the components. */
 export const LAUNCH = {
   slug: 'launch',
-  num: '63',
+  num: '74',
   name: 'Launch',
   summary: 'A full-viewport water launch screen — the Button spills for 500 ms before melting — that drains in uneven fingers to reveal the page.',
 };
 
-/** Components 01–63 in pager order. */
+/** Components 01–74 in pager order. */
 export const COMPONENT_PAGES = [...COMPONENTS, LAUNCH];
 
 /** The four guide pages (the Introduction is /docs/). */
@@ -459,6 +501,13 @@ const KIND_SLUGS = {
   scrollarea: 'scroll-area',
   split: 'split-panels',
   backtotop: 'back-to-top',
+  sticky: 'sticky-header',
+  wave: 'wave-divider',
+  gauge: 'water-level-gauge',
+  bubbles: 'bubble-loader',
+  driptooltip: 'drip-tooltip',
+  fountainmenu: 'fountain-menu',
+  streamlist: 'stream-list',
 };
 export const slugOfKind = (kind) => KIND_SLUGS[kind] || kind;
 export const componentHref = (slug) => `/docs/${slug}/`;
@@ -472,7 +521,7 @@ export const RESOURCES = [
   { label: 'Email', href: 'mailto:Maplemule10001@gmail.com', external: true },
 ];
 
-/** Sidebar: three groups — Get started, Components (63 pages), Resources. */
+/** Sidebar: three groups — Get started, Components (74 pages), Resources. */
 export const SIDEBAR = [
   {
     title: 'Get started',

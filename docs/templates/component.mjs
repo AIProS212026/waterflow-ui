@@ -1,5 +1,5 @@
 /**
- * Component page template: /docs/<slug>/ for the sixty-two controls and the
+ * Component page template: /docs/<slug>/ for the seventy-three controls and the
  * launch screen (page 63). LiquidGlass-style anatomy:
  *
  *   breadcrumb → kicker + h1 + lede → description (What it does) → live

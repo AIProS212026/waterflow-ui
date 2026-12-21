@@ -44,7 +44,7 @@ const CHECK = process.argv.includes('--check');
 const FIXTURE = process.argv.includes('--fixture');
 
 const LAUNCH_DESCRIPTION =
-  'Waterflow UI opens with a water launch screen and a single way in: press Dive in and the documentation opens. Sixty-two real, accessible HTML controls whose pools bend a live snapshot of the page, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass.';
+  'Waterflow UI opens with a water launch screen and a single way in: press Dive in and the documentation opens. Seventy-three real, accessible HTML controls whose pools bend a live snapshot of the page, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass.';
 
 /** Copy a directory tree into the output file map (posix relative paths). */
 function addTree(files, absDir, relDir) {

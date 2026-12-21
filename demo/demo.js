@@ -1694,3 +1694,53 @@ if (backtotopEl && backtotopReadoutEl) {
     backtotopReadoutEl.textContent = `${String(d.state || '').toUpperCase()} · ${Math.round((d.percent || 0) * 100)}% FILL`;
   });
 }
+
+/* Batch 7 readouts — keep the demo cards reporting live state. */
+const stickyEl = document.getElementById('tide-sticky');
+const stickyReadoutEl = document.getElementById('sticky-header-readout');
+if (stickyEl && stickyReadoutEl) {
+  stickyEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    stickyReadoutEl.textContent = `${String(d.state || '').toUpperCase()} · ${Math.round((d.percent || 0) * 100)}% · TOP ${Math.round(d.top || 0)} PX`;
+  });
+}
+
+const gaugeEl = document.getElementById('tide-gauge');
+const gaugeReadoutEl = document.getElementById('water-level-gauge-readout');
+if (gaugeEl && gaugeReadoutEl) {
+  gaugeEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    gaugeReadoutEl.textContent = `${String(d.zone || d.state || '').toUpperCase()} · ${d.value} / ${d.max} · ${Math.round((d.percent || 0) * 100)}% FILL`;
+  });
+}
+
+const dripEl = document.getElementById('tide-drip-trigger');
+const dripReadoutEl = document.getElementById('drip-tooltip-readout');
+if (dripEl && dripReadoutEl) {
+  dripEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    dripReadoutEl.textContent = `${String(d.state || '').toUpperCase()} · ${String(d.source || '').toUpperCase()} · BUBBLE ${d.open ? 66 : 44}%`;
+  });
+}
+
+const fountainEl = document.getElementById('tide-fountain-trigger');
+const fountainReadoutEl = document.getElementById('fountain-menu-readout');
+if (fountainEl && fountainReadoutEl) {
+  fountainEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    fountainReadoutEl.textContent = d.open ? 'OPEN · 92% · ARROWS MOVE' : 'CLOSED · 30% · NO ACTIVE ROW';
+  });
+}
+
+const streamEl = document.getElementById('tide-stream-list');
+const streamReadoutEl = document.getElementById('stream-list-readout');
+if (streamEl && streamReadoutEl) {
+  streamEl.addEventListener('waterflow:state', (event) => {
+    const d = event.detail;
+    if (d.state === 'cleared') {
+      streamReadoutEl.textContent = 'NO ROW SELECTED';
+      return;
+    }
+    streamReadoutEl.textContent = `SELECTED · ${String(d.label || '').toUpperCase()}`;
+  });
+}

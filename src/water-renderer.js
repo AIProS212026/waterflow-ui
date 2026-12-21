@@ -133,6 +133,13 @@ const KIND_INDEX = Object.freeze({
   scrollarea: 60,
   split: 61,
   backtotop: 62,
+  sticky: 63,
+  wave: 64,
+  gauge: 65,
+  bubbles: 66,
+  driptooltip: 67,
+  fountainmenu: 68,
+  streamlist: 69,
 });
 
 function compileShader(gl, type, source) {

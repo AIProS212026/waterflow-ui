@@ -80,6 +80,13 @@ import dividerMod from '../pages/divider.mjs';
 import scrollAreaMod from '../pages/scroll-area.mjs';
 import splitPanelsMod from '../pages/split-panels.mjs';
 import backToTopMod from '../pages/back-to-top.mjs';
+import stickyHeaderMod from '../pages/sticky-header.mjs';
+import waveDividerMod from '../pages/wave-divider.mjs';
+import waterLevelGaugeMod from '../pages/water-level-gauge.mjs';
+import bubbleLoaderMod from '../pages/bubble-loader.mjs';
+import dripTooltipMod from '../pages/drip-tooltip.mjs';
+import fountainMenuMod from '../pages/fountain-menu.mjs';
+import streamListMod from '../pages/stream-list.mjs';
 
 const MODULES = {
   button: buttonMod,
@@ -144,6 +151,13 @@ const MODULES = {
   'scroll-area': scrollAreaMod,
   'split-panels': splitPanelsMod,
   'back-to-top': backToTopMod,
+  'sticky-header': stickyHeaderMod,
+  'wave-divider': waveDividerMod,
+  'water-level-gauge': waterLevelGaugeMod,
+  'bubble-loader': bubbleLoaderMod,
+  'drip-tooltip': dripTooltipMod,
+  'fountain-menu': fountainMenuMod,
+  'stream-list': streamListMod,
 };
 
 const CSS_KINDS = {
@@ -171,6 +185,13 @@ const CSS_KINDS = {
   'scroll-area': 'scrollarea',
   'split-panels': 'split',
   'back-to-top': 'backtotop',
+  'sticky-header': 'sticky',
+  'wave-divider': 'wave',
+  'water-level-gauge': 'gauge',
+  'bubble-loader': 'bubbles',
+  'drip-tooltip': 'driptooltip',
+  'fountain-menu': 'fountainmenu',
+  'stream-list': 'streamlist',
 };
 const cssKind = (slug) => CSS_KINDS[slug] || slug;
 
@@ -296,6 +317,20 @@ const INTROS = {
     'Two panels and a draggable water seam. Drag it, or focus the separator and use the arrow keys — 2% a step, Shift 10%, Home and End, double-click resets.',
   'back-to-top':
     'A fixed circular button that fades in past the threshold and fills with scroll progress from 12% to 100% — click it to glide back to the top.',
+  'sticky-header':
+    'A real header that clings to the top of its container. Scroll past the threshold and the pool deepens from an expanded 22% to a condensed 86%.',
+  'wave-divider':
+    'Three layered CSS waves over a 52% pool. The layers sway out of phase, hold still under reduced motion, and stay purely decorative.',
+  'water-level-gauge':
+    'A live level between min and max. The zone — low, normal or high — sets the tint, the state and the spoken aria-valuetext; script sets the value.',
+  'bubble-loader':
+    'A display-only loading pool with generative bubbles rising at staggered sizes and speeds. Reduced motion stops the rise; role=status carries the message.',
+  'drip-tooltip':
+    'A tooltip trigger with a droplet perched on the bubble. Hover, focus or tap to raise it; the bubble grows from 44% to 66% as it opens.',
+  'fountain-menu':
+    'A menu trigger whose portalled water panel opens with three fountain jets on its rim — the same keyboard menu engine in fountain dress.',
+  'stream-list':
+    'An interactive list with a flowing ribbon along its pool edge. A lens tracks the hovered row, arrows move focus and selecting a row marks it.',
 };
 
 /** Full-width bands 03–38, in document order (one control each). */
@@ -360,6 +395,13 @@ const POOLS = [
   { slug: 'scroll-area', kind: 'scrollarea', num: '60', label: 'SCROLL AREA', labelledby: 'scrollarea-card-title', titleId: 'scrollarea-card-title', ink: false },
   { slug: 'split-panels', kind: 'split', num: '61', label: 'RESIZABLE SPLIT PANELS', labelledby: 'split-card-title', titleId: 'split-card-title', ink: true },
   { slug: 'back-to-top', kind: 'backtotop', num: '62', label: 'BACK TO TOP', labelledby: 'backtotop-card-title', titleId: 'backtotop-card-title', ink: true },
+  { slug: 'sticky-header', kind: 'sticky', num: '63', label: 'STICKY HEADER', labelledby: 'sticky-header-card-title', titleId: 'sticky-header-card-title', ink: false },
+  { slug: 'wave-divider', kind: 'wave', num: '64', label: 'WAVE DIVIDER', labelledby: 'wave-divider-card-title', titleId: 'wave-divider-card-title', ink: false },
+  { slug: 'water-level-gauge', kind: 'gauge', num: '65', label: 'WATER-LEVEL GAUGE', labelledby: 'water-level-gauge-card-title', titleId: 'water-level-gauge-card-title', ink: false },
+  { slug: 'bubble-loader', kind: 'bubbles', num: '66', label: 'BUBBLE LOADER', labelledby: 'bubble-loader-card-title', titleId: 'bubble-loader-card-title', ink: false },
+  { slug: 'drip-tooltip', kind: 'driptooltip', num: '67', label: 'DRIP TOOLTIP', labelledby: 'drip-tooltip-card-title', titleId: 'drip-tooltip-card-title', ink: false },
+  { slug: 'fountain-menu', kind: 'fountainmenu', num: '68', label: 'FOUNTAIN MENU', labelledby: 'fountain-menu-card-title', titleId: 'fountain-menu-card-title', ink: false },
+  { slug: 'stream-list', kind: 'streamlist', num: '69', label: 'STREAM LIST', labelledby: 'stream-list-card-title', titleId: 'stream-list-card-title', ink: true },
 ];
 
 /**
@@ -405,6 +447,7 @@ const DEMO_LIVE_REWRITES = {
   'empty-state': [['href="#live-sample"', 'href="#pool-empty-state"']],
   list: [['href="#live-sample"', 'href="#pool-list"']],
   timeline: [['href="#live-sample"', 'href="#pool-timeline"']],
+  'stream-list': [['href="#live-sample"', 'href="#pool-stream-list"']],
 };
 
 function kitSection(cfg) {
@@ -447,7 +490,7 @@ ${HERO_FRAME_INNER}    </div>
        ============================================================ -->
   <section class="stage stage--index" id="site-index" aria-labelledby="site-index-title">
     <div class="stage__inner">
-      <p class="kit-eyebrow" aria-hidden="true">SITE INDEX · SIXTY-EIGHT PAGES</p>
+      <p class="kit-eyebrow" aria-hidden="true">SITE INDEX · SEVENTY-NINE PAGES</p>
       <h2 class="kit-title" id="site-index-title">Find your way</h2>
       <p class="kit-intro">Switch the tabs to browse every page as real links, or use the jump list to go straight there. The same index sits in the docs sidebar and phone drawer.</p>
       <nav class="site-index-nav" aria-label="Site index">
@@ -463,7 +506,7 @@ ${indent(siteIndex({ prefix: 'site', currentHref: '/', live: true, context: 'dem
     <div class="stage__inner">
       <p class="intro-eyebrow" aria-hidden="true">DOCUMENTATION · A NOTE ON THE MATERIAL</p>
       <h2 class="intro-title" id="intro-title">The material is water.</h2>
-      <p class="intro-lead">A small component library where water is the interface material: sixty-two real, accessible HTML controls sit in shallow pools that bend a live snapshot of the page, and a launch screen drains to reveal it. The site index above is built from the library's own Tabs and Select — with real links inside.</p>
+      <p class="intro-lead">A small component library where water is the interface material: seventy-three real, accessible HTML controls sit in shallow pools that bend a live snapshot of the page, and a launch screen drains to reveal it. The site index above is built from the library's own Tabs and Select — with real links inside.</p>
       <ul class="intro-points">
         <li><strong>Real controls.</strong> Native HTML, keys, screen readers.</li>
         <li><strong>Never stuck.</strong> CSS still water without WebGL2.</li>
@@ -493,14 +536,14 @@ ${CURRENT_FRAME_INNER}      </div>
 ${POOLS.map(kitSection).join('\n\n')}
 
   <!-- ============================================================
-       STAGE 63 — THE LAUNCH SCREEN
+       STAGE 74 — THE LAUNCH SCREEN
        The welcome screen is part of the library: Waterflow.launch()
        runs it on load (demo.js) with the library's own Button component
        as its start control, and the button below runs it again.
        ============================================================ -->
   <section class="stage stage--launch" id="launch" aria-labelledby="launch-stage-title">
     <div class="stage__inner">
-      <p class="kit-eyebrow" aria-hidden="true">63 / THE LAUNCH SCREEN</p>
+      <p class="kit-eyebrow" aria-hidden="true">74 / THE LAUNCH SCREEN</p>
       <h2 class="kit-title" id="launch-stage-title">Drain to reveal${anchorHandle('launch', 'Launch')}</h2>
       <p class="kit-intro">The welcome screen you just passed through is part of the library: one call, the library's own Button component over a sheet of water that tears into uneven fingers and falls off the bottom edge.</p>
       <div class="launch-replay-row">

@@ -125,8 +125,15 @@ EXPECTED_COMPONENTS = [
     ("scroll-area", "60", "Scroll area"),
     ("split-panels", "61", "Resizable split panels"),
     ("back-to-top", "62", "Back to top"),
+    ("sticky-header", "63", "Sticky header"),
+    ("wave-divider", "64", "Wave divider"),
+    ("water-level-gauge", "65", "Water-level gauge"),
+    ("bubble-loader", "66", "Bubble loader"),
+    ("drip-tooltip", "67", "Drip tooltip"),
+    ("fountain-menu", "68", "Fountain menu"),
+    ("stream-list", "69", "Stream list"),
 ]
-EXPECTED_LAUNCH = ("launch", "63", "Launch")
+EXPECTED_LAUNCH = ("launch", "74", "Launch")
 EXPECTED_GUIDES = [
     ("getting-started", "/docs/", "Introduction"),
     ("themes", "/docs/themes/", "Themes"),
@@ -169,6 +176,13 @@ SLUG_KIND = {
     "scroll-area": "scrollarea",
     "split-panels": "split",
     "back-to-top": "backtotop",
+    "sticky-header": "sticky",
+    "wave-divider": "wave",
+    "water-level-gauge": "gauge",
+    "bubble-loader": "bubbles",
+    "drip-tooltip": "driptooltip",
+    "fountain-menu": "fountainmenu",
+    "stream-list": "streamlist",
 }
 
 
@@ -197,6 +211,7 @@ KIND_INDEX = {
     "accordion": 51, "list": 52, "timeline": 53, "stat": 54,
     "sparkline": 55, "codeblock": 56, "carousel": 57, "imagezoom": 58,
     "divider": 59, "scrollarea": 60, "split": 61, "backtotop": 62,
+    "sticky": 63, "wave": 64, "gauge": 65, "bubbles": 66, "driptooltip": 67,
 }
 INDEX_KIND = {v: k for k, v in KIND_INDEX.items()}
 
@@ -283,6 +298,7 @@ EXPECTED_SCRIMS = {
     "accordion": 66, "list": 62, "timeline": 64, "stat": 66,
     "sparkline": 64, "codeblock": 66, "carousel": 62, "imagezoom": 62,
     "divider": 62, "scrollarea": 64, "split": 62, "backtotop": 62,
+    "sticky": 66, "driptooltip": 66, "fountainmenu": 68, "streamlist": 62,
 }
 TEXT_KINDS = set(EXPECTED_SCRIMS)
 FOCUS_KINDS = {
@@ -313,7 +329,7 @@ INTERACTIVE_KINDS = {
     "empty", "datagrid", "accordion", "list", "timeline",
     "codeblock", "carousel", "imagezoom", "scrollarea", "split", "backtotop",
 }
-SHADER_ACCENT_INDICES = list(range(0, 10)) + list(range(11, 63))
+SHADER_ACCENT_INDICES = list(range(0, 10)) + list(range(11, 74))
 SHADER_PLAIN_INDICES = [10]  # checkbox keeps the plain shape/tint path
 
 EXPECTED_FILL_CONST = {
@@ -376,6 +392,13 @@ EXPECTED_FILL_CONST = {
     "WF_SCROLLAREA_FILL": 0.34,
     "WF_SPLIT_FILL": 0.30,
     "WF_BACKTOTOP_FILL": {"base": 0.12, "span": 0.88},
+    "WF_STICKY_FILL": {"expanded": 0.22, "condensed": 0.86},
+    "WF_WAVE_FILL": 0.52,
+    "WF_GAUGE_FILL": {"min": 0.0, "max": 1.0},
+    "WF_BUBBLES_FILL": 0.58,
+    "WF_DRIPTOOLTIP_FILL": {"trigger": 0.44, "bubble": 0.66},
+    "WF_FOUNTAINMENU_FILL": {"closed": 0.30, "open": 0.92},
+    "WF_STREAMLIST_FILL": 0.42,
 }
 
 # Browser fill math mirror (docs/style-contract.md section 5.3).
@@ -442,6 +465,13 @@ FILLS = {
     "scrollarea": 0.34,
     "split": 0.30,
     "backtotop": {"base": 0.12, "span": 0.88},
+    "sticky": {"expanded": 0.22, "condensed": 0.86},
+    "wave": 0.52,
+    "gauge": {"min": 0.0, "max": 1.0},
+    "bubbles": 0.58,
+    "driptooltip": {"trigger": 0.44, "bubble": 0.66},
+    "fountainmenu": {"closed": 0.30, "open": 0.92},
+    "streamlist": 0.42,
 }
 
 # Owner-frozen decisions (docs/style-contract.md section 9.5) — do not retune.
@@ -514,6 +544,13 @@ AXE_EXPECTED_TAGS = {
     "scrollarea": "DIV",
     "split": "DIV",
     "backtotop": "BUTTON",
+    "sticky": "HEADER",
+    "wave": "DIV",
+    "gauge": "DIV",
+    "bubbles": "DIV",
+    "driptooltip": "BUTTON",
+    "fountainmenu": "BUTTON",
+    "streamlist": "UL",
 }
 
 UA_ANDROID = (
@@ -1391,7 +1428,7 @@ def static_docs(rec: Recorder, probe):
                 issues.append("intro table")
             if 'id="install"' not in article:
                 issues.append("install anchor")
-            if "sixty-two real, accessible HTML controls" not in article:
+            if "seventy-three real, accessible HTML controls" not in article:
                 issues.append("intro copy")
         if issues:
             bad_guides.append((gd["slug"], issues))
@@ -1920,10 +1957,16 @@ def run_destroy_restore(rec: Recorder, b: str, page, slug: str, kind: str):
               if (n.nodeType !== 1) return null;
               // demo/demo.js (the page script, not the library) keeps aria-valuetext
               // on slider/progress/meter and data-water-on on the switch readout in
-              // sync; ignore those page-owned attributes on both sides.
+              // sync; ignore those page-owned attributes on both sides. The same
+              // page script rewrites the text of the authored
+              // <output class="kit-card__readout"> elements on waterflow:state
+              // (e.g. a visibility pause), so compare those readouts
+              // by element/attributes and non-empty text rather than exact wording.
               const pageOwned = new Set(['aria-valuetext', 'data-water-on']);
               const attrs = Array.from(n.attributes).filter((a) => !pageOwned.has(a.name)).map((a) => [a.name, a.value]).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
-              const kids = Array.from(n.childNodes).map(walk).filter(Boolean);
+              const kids = (n.classList && n.classList.contains('kit-card__readout'))
+                ? ['#readout', (n.textContent || '').trim() ? 'text' : '']
+                : Array.from(n.childNodes).map(walk).filter(Boolean);
               return [n.tagName, attrs, kids];
             };
             return JSON.stringify(walk(el));
@@ -3532,6 +3575,238 @@ def run_state(rec: Recorder, b: str, page, slug: str, kind: str):
         rec.check(g, pre + "setState throws (follows scroll)", (not bad["ok"]) and "back to top has no state" in bad.get("error", ""), bad.get("error"), "throws back to top has no state")
         bad = page.evaluate("() => __drift.callResult('getState')")
         rec.check(g, pre + "getState throws", (not bad["ok"]) and "back to top has no state" in bad.get("error", ""), bad.get("error"), "throws back to top has no state")
+    elif kind == "sticky":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "expanded fill is .22", init["fill"], 0.22, 0.02)
+        rec.eq(g, pre + "initial sticky fields",
+               [init["ctrl"]["state"], init["ctrl"]["condensed"], init["ctrl"]["threshold"], init["ctrl"]["top"], init["ctrl"]["percent"]],
+               ["expanded", False, 16, 0, 0.22])
+        rec.eq(g, pre + "expanded state on header and pool without data-water-condensed",
+               page.evaluate("() => [__drift.el().tagName, __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), __drift.el().hasAttribute('data-water-condensed'), window.waterflow.getState(__drift.el())]"),
+               ["HEADER", "expanded", "expanded", False, "expanded"])
+        page.evaluate("() => { window.__drift.skEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.skEv.push(e.detail)); return true; }")
+        page.evaluate("() => window.scrollTo(0, 400)")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'condensed'; }", timeout=3500)
+        rec.check(g, pre + "scrolling past the threshold condenses to .86 with data-water-condensed",
+                  wait_fill(page, kind, 0.86, 0.03) and page.evaluate("() => [__drift.ctrl().condensed, __drift.ctrl().top, __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), __drift.el().hasAttribute('data-water-condensed')]") == [True, 400, "condensed", "condensed", True],
+                  page.evaluate("() => ({ fill: __drift.fill(), ctrl: __drift.ctrl() })"), {"fill": 0.86, "condensed": True, "top": 400})
+        ev = page.evaluate("() => window.__drift.skEv.slice(-1)[0] || null")
+        rec.check(g, pre + "scroll event reports condensed with top/threshold/percent and source scroll",
+                  bool(ev and ev.get("state") == "condensed" and ev.get("condensed") is True and ev.get("top") == 400 and ev.get("threshold") == 16 and abs(ev.get("percent", 0) - 0.86) < 0.001 and ev.get("source") == "scroll"), ev,
+                  {"state": "condensed", "top": 400, "threshold": 16, "source": "scroll"})
+        page.evaluate("() => window.scrollTo(0, 0)")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'expanded'; }", timeout=3500)
+        rec.check(g, pre + "scrolling back to the top expands to .22 again",
+                  wait_fill(page, kind, 0.22, 0.03) and page.evaluate("() => [__drift.ctrl().condensed, __drift.ctrl().top, __drift.el().hasAttribute('data-water-condensed')]") == [False, 0, False],
+                  page.evaluate("() => ({ fill: __drift.fill(), ctrl: __drift.ctrl() })"), {"fill": 0.22, "condensed": False})
+        ev = page.evaluate("() => window.__drift.skEv.slice(-1)[0] || null")
+        rec.check(g, pre + "expanded scroll event reports state expanded with source scroll",
+                  bool(ev and ev.get("state") == "expanded" and ev.get("condensed") is False and ev.get("top") == 0 and abs(ev.get("percent", 0) - 0.22) < 0.001 and ev.get("source") == "scroll"), ev,
+                  {"state": "expanded", "source": "scroll"})
+        r = page.evaluate("() => __drift.callResult('setState', 'condensed')")
+        rec.check(g, pre + "setState('condensed') accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "API condensed fill is .86", wait_fill(page, kind, 0.86, 0.03), page.evaluate("() => __drift.fill()"), 0.86)
+        rec.eq(g, pre + "API condensed sets state attrs, data-water-condensed and getState",
+               page.evaluate("() => [__drift.ctrl().state, __drift.ctrl().condensed, __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), __drift.el().hasAttribute('data-water-condensed'), window.waterflow.getState(__drift.el())]"),
+               ["condensed", True, "condensed", "condensed", True, "condensed"])
+        ev = page.evaluate("() => window.__drift.skEv.slice(-1)[0] || null")
+        rec.check(g, pre + "API event reports condensed with source api",
+                  bool(ev and ev.get("state") == "condensed" and ev.get("condensed") is True and ev.get("threshold") == 16 and ev.get("top") == 0 and abs(ev.get("percent", 0) - 0.86) < 0.001 and ev.get("source") == "api"), ev,
+                  {"state": "condensed", "condensed": True, "source": "api"})
+        r = page.evaluate("() => __drift.callResult('setState', false)")
+        rec.check(g, pre + "setState(false) accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "expanded fill returns to .22", wait_fill(page, kind, 0.22, 0.03), page.evaluate("() => __drift.fill()"), 0.22)
+        rec.eq(g, pre + "setState(false) removes data-water-condensed and reports expanded",
+               page.evaluate("() => [__drift.ctrl().state, __drift.el().hasAttribute('data-water-condensed'), window.waterflow.getState(__drift.el())]"),
+               ["expanded", False, "expanded"])
+        bad = page.evaluate("() => __drift.callResult('setState', 'half')")
+        rec.check(g, pre + "invalid state throws sticky header message",
+                  (not bad["ok"]) and 'Waterflow.setState: sticky header state must be true, false, "expanded" or "condensed"' in bad.get("error", ""), bad.get("error"),
+                  "throws sticky header state must be true, false, ...")
+    elif kind == "wave":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .52", init["fill"], 0.52, 0.02)
+        rec.eq(g, pre + "wave fields", [init["ctrl"]["state"], init["ctrl"]["layers"], init["ctrl"]["percent"]], ["ready", 3, 0.52])
+        rec.eq(g, pre + "three-layer stack is generated inside the host, decorative and marked data-water-ui",
+               page.evaluate("() => { const s = __drift.el().querySelector('.wf-wave__stack'); const layers = s ? Array.from(s.querySelectorAll('.wf-wave__layer')) : []; return [__drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), __drift.el().getAttribute('role'), __drift.el().getAttribute('aria-label'), !!s, s && s.getAttribute('aria-hidden'), s && s.hasAttribute('data-water-ui'), layers.map((l) => l.className.replace('wf-wave__layer ', '')), layers.every((l) => l.getAttribute('aria-hidden') === 'true')]; }"),
+               ["ready", "ready", "img", "Three-layer swell over a 52% pool", True, "true", True, ["wf-wave__layer--back", "wf-wave__layer--mid", "wf-wave__layer--front"], True])
+        bad = page.evaluate("() => __drift.callResult('setState', 'ready')")
+        rec.check(g, pre + "setState throws (display-only)",
+                  (not bad["ok"]) and "wave divider has no state" in bad.get("error", ""), bad.get("error"), "wave divider has no state \u2014 it is display-only")
+        bad = page.evaluate("() => __drift.callResult('getState')")
+        rec.check(g, pre + "getState throws",
+                  (not bad["ok"]) and "wave divider has no state" in bad.get("error", ""), bad.get("error"), "wave divider has no state \u2014 it is display-only")
+    elif kind == "gauge":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "initial fill is .62", init["fill"], 0.62, 0.02)
+        rec.eq(g, pre + "initial gauge fields",
+               [init["ctrl"]["state"], init["ctrl"]["zone"], init["ctrl"]["value"], init["ctrl"]["min"], init["ctrl"]["max"], init["ctrl"]["low"], init["ctrl"]["high"], init["ctrl"]["percent"]],
+               ["normal", "normal", 62, 0, 100, 30, 70, 0.62])
+        rec.eq(g, pre + "role=meter ARIA mirrors the authored range and zone",
+               page.evaluate("() => [__drift.el().getAttribute('role'), __drift.el().getAttribute('aria-label'), __drift.el().getAttribute('aria-valuemin'), __drift.el().getAttribute('aria-valuemax'), __drift.el().getAttribute('aria-valuenow'), __drift.el().getAttribute('aria-valuetext'), __drift.el().getAttribute('data-water-state'), __drift.el().getAttribute('data-water-level'), __drift.pool().getAttribute('data-water-state')]"),
+               ["meter", "Reservoir level", "0", "100", "62", "62 of 100 \u00b7 normal", "normal", "normal", "normal"])
+        rec.eq(g, pre + "generated track, five ticks and percent readout are decorative",
+               page.evaluate("() => { const p = __drift.pool(); const t = p.querySelector('.wf-gauge__track'); const ro = p.querySelector('.wf-gauge__readout'); const ticks = t ? t.querySelectorAll('.wf-gauge__tick') : []; return [!!t, t && t.getAttribute('aria-hidden'), t && t.hasAttribute('data-water-ui'), ticks.length, Array.from(ticks).every((x) => x.getAttribute('aria-hidden') === 'true'), ro ? [ro.getAttribute('aria-hidden'), ro.hasAttribute('data-water-ui'), ro.textContent] : null]; }"),
+               [True, "true", True, 5, True, ["true", True, "62%"]])
+        page.evaluate("() => { window.__drift.gaEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.gaEv.push(e.detail)); return true; }")
+        r = page.evaluate("() => __drift.callResult('setState', 80)")
+        rec.check(g, pre + "setState(80) accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "high fill is .80", wait_fill(page, kind, 0.80, 0.03), page.evaluate("() => __drift.fill()"), 0.80)
+        rec.eq(g, pre + "80 reads high with aria-valuenow/valuetext and readout 80%",
+               page.evaluate("() => [__drift.ctrl().state, __drift.ctrl().zone, __drift.ctrl().value, __drift.el().getAttribute('data-water-state'), __drift.el().getAttribute('data-water-level'), __drift.el().getAttribute('aria-valuenow'), __drift.el().getAttribute('aria-valuetext'), __drift.pool().querySelector('.wf-gauge__readout').textContent, window.waterflow.getState(__drift.el())]"),
+               ["high", "high", 80, "high", "high", "80", "80 of 100 \u00b7 high", "80%", 80])
+        ev = page.evaluate("() => window.__drift.gaEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state high carries zone/value/min/max/low/high/percent and source api",
+                  bool(ev and ev.get("state") == "high" and ev.get("zone") == "high" and ev.get("value") == 80 and ev.get("min") == 0 and ev.get("max") == 100 and ev.get("low") == 30 and ev.get("high") == 70 and abs(ev.get("percent", 0) - 0.80) < 0.001 and ev.get("source") == "api"), ev,
+                  {"state": "high", "value": 80, "percent": 0.80, "source": "api"})
+        r = page.evaluate("() => __drift.callResult('setState', 10)")
+        rec.check(g, pre + "setState(10) accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "low fill is .10", wait_fill(page, kind, 0.10, 0.03), page.evaluate("() => __drift.fill()"), 0.10)
+        rec.eq(g, pre + "10 reads low with aria-valuetext",
+               page.evaluate("() => [__drift.ctrl().zone, __drift.ctrl().value, __drift.el().getAttribute('data-water-state'), __drift.el().getAttribute('aria-valuenow'), __drift.el().getAttribute('aria-valuetext'), __drift.pool().querySelector('.wf-gauge__readout').textContent]"),
+               ["low", 10, "low", "10", "10 of 100 \u00b7 low", "10%"])
+        ev = page.evaluate("() => window.__drift.gaEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state low carries zone low and percent .10",
+                  bool(ev and ev.get("state") == "low" and ev.get("zone") == "low" and ev.get("value") == 10 and abs(ev.get("percent", 0) - 0.10) < 0.001 and ev.get("source") == "api"), ev,
+                  {"state": "low", "value": 10, "percent": 0.10, "source": "api"})
+        r = page.evaluate("() => __drift.callResult('setState', 150)")
+        rec.check(g, pre + "setState(150) clamps to the max at fill 1",
+                  r["ok"] and wait_fill(page, kind, 1.0, 0.03) and page.evaluate("() => [__drift.ctrl().value, __drift.ctrl().zone, __drift.el().getAttribute('aria-valuenow'), __drift.el().getAttribute('aria-valuetext'), __drift.pool().querySelector('.wf-gauge__readout').textContent]") == [100, "high", "100", "100 of 100 \u00b7 high", "100%"],
+                  page.evaluate("() => ({ fill: __drift.fill(), ctrl: __drift.ctrl() })"), {"value": 100, "zone": "high", "fill": 1})
+        r = page.evaluate("() => __drift.callResult('setState', 62)")
+        rec.check(g, pre + "restoring setState(62) accepted", r["ok"] and wait_fill(page, kind, 0.62, 0.03), r, {"ok": True})
+        bad = page.evaluate("() => __drift.callResult('setState', 'high')")
+        rec.check(g, pre + "non-numeric state throws water-level gauge message",
+                  (not bad["ok"]) and "Waterflow.setState: water-level gauge state must be a number" in bad.get("error", ""), bad.get("error"),
+                  "throws water-level gauge state must be a number")
+    elif kind == "bubbles":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .58", init["fill"], 0.58, 0.02)
+        rec.eq(g, pre + "bubbles fields", [init["ctrl"]["state"], init["ctrl"]["bubbles"], init["ctrl"]["count"], init["ctrl"]["percent"]], ["loading", 7, 7, 0.58])
+        rec.eq(g, pre + "status semantics kept and seven decorative bubbles generated on the pool",
+               page.evaluate("() => { const sheet = __drift.pool().querySelector('.wf-bubbles__sheet'); const bubbles = sheet ? Array.from(sheet.querySelectorAll('.wf-bubble')) : []; return [__drift.el().getAttribute('role'), __drift.el().getAttribute('aria-label'), __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), !!sheet, sheet && sheet.getAttribute('aria-hidden'), sheet && sheet.hasAttribute('data-water-ui'), bubbles.length, bubbles.every((b) => b.getAttribute('aria-hidden') === 'true' && b.style.getPropertyValue('--wf-bubble-x') !== '' && b.style.getPropertyValue('--wf-bubble-size') !== '' && b.style.getPropertyValue('--wf-bubble-delay') !== '' && b.style.getPropertyValue('--wf-bubble-drift') !== '')]; }"),
+               ["status", "Loading tide report", "loading", "loading", True, "true", True, 7, True])
+        bad = page.evaluate("() => __drift.callResult('setState', 'ready')")
+        rec.check(g, pre + "setState throws (display-only)",
+                  (not bad["ok"]) and "bubble loader has no state" in bad.get("error", ""), bad.get("error"), "bubble loader has no state \u2014 it is display-only")
+        bad = page.evaluate("() => __drift.callResult('getState')")
+        rec.check(g, pre + "getState throws",
+                  (not bad["ok"]) and "bubble loader has no state" in bad.get("error", ""), bad.get("error"), "bubble loader has no state \u2014 it is display-only")
+    elif kind == "driptooltip":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "trigger fill is .44", init["fill"], 0.44, 0.02)
+        rec.eq(g, pre + "initial driptooltip fields",
+               [init["ctrl"]["state"], init["ctrl"]["open"], init["ctrl"]["source"], init["ctrl"]["bubbleId"], init["ctrl"]["percent"]],
+               ["hidden", False, "tide-drip-source", None, 0.44])
+        rec.eq(g, pre + "source span is hidden while mounted and aria-describedby points at it",
+               page.evaluate("() => { const s = document.getElementById('tide-drip-source'); return [__drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), __drift.el().getAttribute('aria-describedby'), !!s && s.hasAttribute('hidden'), s && s.getAttribute('role')]; }"),
+               ["hidden", "hidden", "tide-drip-source", True, "tooltip"])
+        page.evaluate("() => { window.__drift.dtEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.dtEv.push(e.detail)); return true; }")
+        r = page.evaluate("() => __drift.callResult('setState', 'shown')")
+        rec.check(g, pre + "setState('shown') accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'shown'; }", timeout=3000)
+        rec.eq(g, pre + "getState returns shown", page.evaluate("() => window.waterflow.getState(__drift.el())"), "shown")
+        rec.check(g, pre + "trigger fill stays .44", wait_fill(page, kind, 0.44, 0.02), page.evaluate("() => __drift.fill()"), 0.44)
+        rec.eq(g, pre + "bubble is a body-level drip tooltip portal with role=tooltip, drop and text",
+               page.evaluate("() => { const b = document.querySelector('body > .wf-pool--selectmenu.wf-tooltip.wf-tooltip--drip[role=\"tooltip\"]'); const c = __drift.ctrl(); if (!b) return null; const drop = b.querySelector('.wf-tooltip__drop'); const text = b.querySelector('.wf-tooltip__text'); return [b.hasAttribute('data-water-open'), b.id === c.bubbleId, /^wf-tip-/.test(b.id), !!drop && drop.getAttribute('aria-hidden') === 'true', text ? text.textContent : null, b.style.getPropertyValue('--wf-fill').trim()]; }"),
+               [True, True, True, True, "One drop every four seconds.", "0.6600"])
+        rec.check(g, pre + "aria-describedby points at the bubble while shown and state attrs say shown",
+                  page.evaluate("() => { const b = document.querySelector('body > .wf-pool--selectmenu.wf-tooltip.wf-tooltip--drip[role=\"tooltip\"]'); return [__drift.el().getAttribute('aria-describedby') === b.id, __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state')]; }") == [True, "shown", "shown"],
+                  page.evaluate("() => ({ described: __drift.el().getAttribute('aria-describedby'), state: __drift.el().getAttribute('data-water-state') })"), [True, "shown", "shown"])
+        ev = page.evaluate("() => window.__drift.dtEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state shown carries state/open and the tooltip source id",
+                  bool(ev and ev.get("state") == "shown" and ev.get("open") is True and ev.get("source") == "tide-drip-source"), ev,
+                  {"state": "shown", "open": True, "source": "tide-drip-source"})
+        r = page.evaluate("() => __drift.callResult('setState', false)")
+        rec.check(g, pre + "setState(false) accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'hidden'; }", timeout=3000)
+        rec.eq(g, pre + "getState returns hidden", page.evaluate("() => window.waterflow.getState(__drift.el())"), "hidden")
+        rec.check(g, pre + "bubble closes and aria-describedby is restored",
+                  page.evaluate("() => { const b = document.querySelector('body > .wf-pool--selectmenu.wf-tooltip.wf-tooltip--drip'); return [b ? b.hasAttribute('data-water-open') : null, __drift.el().getAttribute('aria-describedby'), __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state')]; }") == [False, "tide-drip-source", "hidden", "hidden"],
+                  page.evaluate("() => ({ described: __drift.el().getAttribute('aria-describedby'), state: __drift.el().getAttribute('data-water-state') })"), [False, "tide-drip-source", "hidden", "hidden"])
+        ev = page.evaluate("() => window.__drift.dtEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state hidden carries state/open and the tooltip source id",
+                  bool(ev and ev.get("state") == "hidden" and ev.get("open") is False and ev.get("source") == "tide-drip-source"), ev,
+                  {"state": "hidden", "open": False, "source": "tide-drip-source"})
+        bad = page.evaluate("() => __drift.callResult('setState', 'peek')")
+        rec.check(g, pre + "invalid state throws drip tooltip message",
+                  (not bad["ok"]) and 'Waterflow.setState: drip tooltip state must be true, false, "shown" or "hidden"' in bad.get("error", ""), bad.get("error"),
+                  "throws drip tooltip state must be true, false, ...")
+    elif kind == "fountainmenu":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "closed fill is .30", init["fill"], 0.30, 0.03)
+        rec.eq(g, pre + "initial fountainmenu fields",
+               [init["ctrl"]["state"], init["ctrl"]["open"], init["ctrl"]["items"], init["ctrl"]["activeIndex"], init["ctrl"]["percent"]],
+               ["closed", False, 3, -1, 0.30])
+        rec.eq(g, pre + "trigger ARIA and hidden source list at mount",
+               page.evaluate("() => [__drift.el().getAttribute('aria-haspopup'), __drift.el().getAttribute('aria-expanded'), __drift.el().getAttribute('aria-controls'), __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), document.getElementById('tide-fountain-list').hasAttribute('hidden')]"),
+               ["menu", "false", "tide-fountain-list", "closed", "closed", True])
+        page.evaluate("() => { window.__drift.fmEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.fmEv.push(e.detail)); return true; }")
+        r = page.evaluate("() => __drift.callResult('setState', 'open')")
+        rec.check(g, pre + "setState('open') accepted", r["ok"], r, {"ok": True})
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=3000)
+        rec.check(g, pre + "open fill is .92", wait_fill(page, kind, 0.92, 0.03), page.evaluate("() => __drift.fill()"), 0.92)
+        rec.eq(g, pre + "aria-expanded and state follow open",
+               page.evaluate("() => [__drift.el().getAttribute('aria-expanded'), __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state'), __drift.ctrl().items, window.waterflow.getState(__drift.el())]"),
+               ["true", "open", "open", 3, True])
+        rec.eq(g, pre + "portal is a body-level fountain menu with three decorative jets and real menuitem rows",
+               page.evaluate("() => { const m = document.querySelector('body > .wf-pool--selectmenu.wf-menu.wf-fountainmenu[role=\"menu\"]'); if (!m) return null; const jets = Array.from(m.querySelectorAll('.wf-fountainmenu__jet')); const rows = Array.from(m.querySelectorAll('.wf-selectmenu__option')); return [m.hasAttribute('data-water-open'), m.getAttribute('data-water-kind'), jets.length, jets.every((j) => j.getAttribute('aria-hidden') === 'true'), rows.map((r) => [r.tagName, r.getAttribute('role'), r.getAttribute('tabindex')]), rows.map((r) => r.disabled === true || r.getAttribute('aria-disabled') === 'true'), rows.every((r) => r.id && r.id.startsWith(m.id + '-item-'))]; }"),
+               [True, "selectmenu", 3, True, [["A", "menuitem", "-1"], ["A", "menuitem", "-1"], ["BUTTON", "menuitem", "-1"]], [False, False, True], True])
+        ev = page.evaluate("() => window.__drift.fmEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state open carries state/open/source api",
+                  bool(ev and ev.get("state") == "open" and ev.get("open") is True and ev.get("source") == "api"), ev, {"state": "open", "open": True, "source": "api"})
+        r = page.evaluate("() => __drift.callResult('setState', false)")
+        rec.check(g, pre + "setState(false) accepted", r["ok"], r, {"ok": True})
+        rec.check(g, pre + "closed fill returns to .30", wait_fill(page, kind, 0.30, 0.03), page.evaluate("() => __drift.fill()"), 0.30)
+        rec.eq(g, pre + "closing clears aria-expanded, active row and getState",
+               page.evaluate("() => [__drift.ctrl().open, __drift.ctrl().activeIndex, __drift.el().getAttribute('aria-expanded'), __drift.el().hasAttribute('aria-activedescendant'), window.waterflow.getState(__drift.el())]"),
+               [False, -1, "false", False, False])
+        ev = page.evaluate("() => window.__drift.fmEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state closed carries state/open/source api",
+                  bool(ev and ev.get("state") == "closed" and ev.get("open") is False and ev.get("source") == "api"), ev, {"state": "closed", "open": False, "source": "api"})
+        bad = page.evaluate("() => __drift.callResult('setState', 'ajar')")
+        rec.check(g, pre + "invalid state throws fountain menu message",
+                  (not bad["ok"]) and 'Waterflow.setState: fountain menu state must be true, false, "open" or "closed"' in bad.get("error", ""), bad.get("error"),
+                  "throws fountain menu state must be true, false, ...")
+    elif kind == "streamlist":
+        init = state_initial(rec, g, pre, page, kind)
+        rec.close(g, pre + "constant fill is .42", init["fill"], 0.42, 0.02)
+        rec.eq(g, pre + "initial selection read from aria-current",
+               [init["ctrl"]["state"], init["ctrl"]["selectedIndex"], init["ctrl"]["selectedLabel"], init["ctrl"]["href"], init["ctrl"]["rows"], init["ctrl"]["activeRow"], init["ctrl"]["percent"]],
+               ["selected", 0, "North mole light", "#live-sample", 3, 0, 0.42])
+        rec.eq(g, pre + "lens and ribbon are decorative and click-through",
+               page.evaluate("() => { const l = __drift.pool().querySelector('.wf-list__lens'); const r = __drift.pool().querySelector('.wf-streamlist__ribbon'); return [l ? [l.getAttribute('aria-hidden'), l.hasAttribute('data-water-ui'), getComputedStyle(l).pointerEvents] : null, r ? [r.getAttribute('aria-hidden'), r.hasAttribute('data-water-ui'), getComputedStyle(r).pointerEvents] : null]; }"),
+               [["true", True, "none"], ["true", True, "none"]])
+        page.evaluate("() => { window.__drift.slEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.slEv.push(e.detail)); return true; }")
+        page.evaluate("() => __drift.el().querySelector('[data-water-value=\"east\"]').click()")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.selectedIndex === 1; }", timeout=2500)
+        rec.eq(g, pre + "clicking the east button selects it with aria-pressed and data-water-selected",
+               page.evaluate("() => { const east = document.querySelector('#tide-stream-list [data-water-value=\"east\"]'); const north = document.querySelector('#tide-stream-list [data-water-value=\"north\"]'); return [__drift.ctrl().selectedLabel, east.getAttribute('aria-pressed'), east.hasAttribute('data-water-selected'), north.hasAttribute('aria-current'), north.hasAttribute('data-water-selected')]; }"),
+               ["East channel buoy", "true", True, False, False])
+        ev = page.evaluate("() => window.__drift.slEv.slice(-1)[0] || null")
+        rec.check(g, pre + "waterflow:state carries selected with index/value/href/label/previous/percent/source click",
+                  bool(ev and ev.get("state") == "selected" and ev.get("index") == 1 and ev.get("value") == "east" and ev.get("href") is None and ev.get("label") == "East channel buoy" and ev.get("selected") is True and ev.get("previous") == 0 and abs(ev.get("percent", 0) - 0.42) < 0.001 and ev.get("source") == "click"), ev,
+                  {"state": "selected", "index": 1, "value": "east", "label": "East channel buoy", "previous": 0, "source": "click"})
+        r = page.evaluate("() => __drift.callResult('setState', 'south')")
+        rec.check(g, pre + "setState('south') selects by data-water-value", r["ok"] and page.evaluate("() => [__drift.ctrl().selectedIndex, __drift.ctrl().selectedLabel, window.waterflow.getState(__drift.el())]") == [2, "South reef cardinals", 2], r, {"ok": True})
+        ev = page.evaluate("() => window.__drift.slEv.slice(-1)[0] || null")
+        rec.check(g, pre + "API selection reports source api",
+                  bool(ev and ev.get("state") == "selected" and ev.get("value") == "south" and ev.get("index") == 2 and ev.get("previous") == 1 and abs(ev.get("percent", 0) - 0.42) < 0.001 and ev.get("source") == "api"), ev, {"value": "south", "source": "api"})
+        r = page.evaluate("() => __drift.callResult('setState', null)")
+        rec.check(g, pre + "setState(null) clears the selection",
+                  r["ok"] and page.evaluate("() => [__drift.ctrl().state, __drift.ctrl().selectedIndex, __drift.pool().getAttribute('data-water-state'), document.querySelectorAll('#tide-stream-list [data-water-selected]').length, Array.from(document.querySelectorAll('#tide-stream-list .wf-list__row')).map((b) => b.getAttribute('aria-pressed') || b.getAttribute('aria-current'))]") == ["ready", -1, "ready", 0, [None, "false", "false"]], r, {"ok": True})
+        ev = page.evaluate("() => window.__drift.slEv.slice(-1)[0] || null")
+        rec.check(g, pre + "clearing event reports state cleared and value null",
+                  bool(ev and ev.get("state") == "cleared" and ev.get("index") == -1 and ev.get("value") is None and ev.get("selected") is False and abs(ev.get("percent", 0) - 0.42) < 0.001 and ev.get("source") == "api"), ev, {"state": "cleared", "value": None})
+        bad = page.evaluate("() => __drift.callResult('setState', 'nope')")
+        rec.check(g, pre + "unknown row throws Waterflow.setState",
+                  (not bad["ok"]) and "Waterflow.setState: list state must be a row index, value, label, href, element or null" in bad.get("error", ""), bad.get("error"), "throws list state must be a row index, ...")
+        bad = page.evaluate("() => __drift.callResult('setState', 99)")
+        rec.check(g, pre + "out-of-range row throws Waterflow.setState",
+                  (not bad["ok"]) and "Waterflow.setState: list state must be a row index, value, label, href, element or null" in bad.get("error", ""), bad.get("error"), "throws list state must be a row index, ...")
+        r = page.evaluate("() => __drift.callResult('setState', 0)")
+        rec.check(g, pre + "restoring setState(0) accepted",
+                  r["ok"] and page.evaluate("() => [__drift.ctrl().selectedIndex, document.querySelector('#tide-stream-list [data-water-value=\"north\"]').getAttribute('aria-current'), document.querySelector('#tide-stream-list [data-water-value=\"north\"]').hasAttribute('data-water-selected')]") == [0, "true", True], r, {"ok": True})
 
     # CSS custom property mirrors the fill for every CSS-fill kind except Tabs
     # (its indicator is driven by --wf-tab-x/--wf-tab-w and the pool fill stays 0).
@@ -3592,6 +3867,9 @@ FOCUS_TARGETS = {
     "scrollarea": '#page .wf-pool[data-water-kind="scrollarea"] > [data-water]',
     "split": '#page .wf-pool[data-water-kind="split"] .wf-split__handle',
     "backtotop": '#page .wf-pool[data-water-kind="backtotop"] > [data-water]',
+    "driptooltip": '#page .wf-pool[data-water-kind="driptooltip"] > [data-water]',
+    "fountainmenu": '#page .wf-pool[data-water-kind="fountainmenu"] > [data-water]',
+    "streamlist": '#page .wf-pool[data-water-kind="streamlist"] a.wf-list__row',
 }
 
 
@@ -3722,7 +4000,7 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
 
     target = FOCUS_TARGETS[kind]
     kf = keyboard_focus(page, target)
-    link_kinds = ("card", "breadcrumb", "pagination", "bottomtabs", "toc", "empty", "list", "timeline")
+    link_kinds = ("card", "breadcrumb", "pagination", "bottomtabs", "toc", "empty", "list", "timeline", "streamlist")
     if kind in link_kinds and browser_name == "webkit" and not kf.get("ok"):
         # WebKit's engine default leaves links out of the sequential Tab order
         # (verify_final records the same convention: "WebKit skips links on
@@ -4467,6 +4745,110 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
         page.evaluate("() => { window.__drift.btCalls = []; window.__drift.btOrig = window.scrollTo; window.scrollTo = function(o) { window.__drift.btCalls.push(o && typeof o === 'object' ? { top: o.top, behavior: o.behavior } : { y: o }); }; __drift.el().click(); window.scrollTo = window.__drift.btOrig; return true; }")
         exp_beh_k = page.evaluate("() => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'")
         rec.eq(g, pre + "Enter activates the button and scrolls to the top", page.evaluate("() => window.__drift.btCalls"), [{"top": 0, "behavior": exp_beh_k}])
+    elif kind == "driptooltip":
+        # Tab scrolls the trigger into view; the tooltip opens on focus but the
+        # resulting scroll event hides it again (scroll is a documented hide
+        # source). Once the scroll has settled, focusing the trigger shows it.
+        page.evaluate("() => { __drift.el().blur(); __drift.el().focus(); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'shown'; }", timeout=2500)
+        rec.eq(g, pre + "keyboard focus shows the drip tooltip bubble while focus stays on the trigger",
+               page.evaluate("() => { const b = document.querySelector('body > .wf-pool--selectmenu.wf-tooltip.wf-tooltip--drip[role=\"tooltip\"]'); const c = __drift.ctrl(); return [document.activeElement === __drift.el(), c.state, c.open, !!b && b.hasAttribute('data-water-open'), !!b && __drift.el().getAttribute('aria-describedby') === b.id, document.getElementById('tide-drip-source').hasAttribute('hidden')]; }"),
+               [True, "shown", True, True, True, True])
+        page.evaluate("() => { window.__drift.dtKeyEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.dtKeyEv.push(e.detail)); return true; }")
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'hidden'; }", timeout=2500)
+        rec.eq(g, pre + "Escape hides the bubble, restores aria-describedby and keeps focus on the trigger",
+               page.evaluate("() => { const b = document.querySelector('body > .wf-pool--selectmenu.wf-tooltip.wf-tooltip--drip'); return [document.activeElement === __drift.el(), __drift.ctrl().state, __drift.ctrl().open, !!b && b.hasAttribute('data-water-open'), __drift.el().getAttribute('aria-describedby'), __drift.el().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-state')]; }"),
+               [True, "hidden", False, False, "tide-drip-source", "hidden", "hidden"])
+        ev = page.evaluate("() => window.__drift.dtKeyEv.slice(-1)[0] || null")
+        rec.check(g, pre + "Escape emits waterflow:state hidden with the tooltip source id",
+                  bool(ev and ev.get("state") == "hidden" and ev.get("open") is False and ev.get("source") == "tide-drip-source"), ev,
+                  {"state": "hidden", "open": False, "source": "tide-drip-source"})
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'shown'; }", timeout=2500)
+        rec.check(g, pre + "Enter on the focused trigger re-shows the bubble",
+                  page.evaluate("() => { const b = document.querySelector('body > .wf-pool--selectmenu.wf-tooltip.wf-tooltip--drip'); const c = __drift.ctrl(); return c.state === 'shown' && c.open === true && !!b && b.hasAttribute('data-water-open') && __drift.el().getAttribute('aria-describedby') === b.id; }"),
+                  page.evaluate("() => ({ state: __drift.ctrl().state, described: __drift.el().getAttribute('aria-describedby') })"),
+                  {"state": "shown", "described": "bubble id"})
+        page.evaluate("() => { __drift.el().blur(); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'hidden'; }", timeout=2500)
+        rec.eq(g, pre + "blurring the trigger hides the bubble again",
+               page.evaluate("() => [__drift.ctrl().state, __drift.ctrl().open, __drift.el().getAttribute('aria-describedby')]"),
+               ["hidden", False, "tide-drip-source"])
+        page.evaluate("() => { __drift.el().focus(); return true; }")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'shown'; }", timeout=2500)
+        page.evaluate("() => __drift.callResult('setState', false)")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'hidden'; }", timeout=2500)
+    elif kind == "fountainmenu":
+        page.evaluate("() => { window.__drift.fmKeyEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.fmKeyEv.push(e.detail)); return true; }")
+        page.keyboard.press("ArrowDown")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true && c.activeIndex === 0; }", timeout=2500)
+        rec.eq(g, pre + "ArrowDown opens the fountain menu on the first item with aria-activedescendant",
+               page.evaluate("() => { const m = document.querySelector('body > .wf-pool--selectmenu.wf-menu.wf-fountainmenu[role=\"menu\"]'); return [document.activeElement === __drift.el(), __drift.ctrl().open, __drift.ctrl().activeIndex, __drift.el().getAttribute('aria-expanded'), !!m && m.hasAttribute('data-water-open'), !!m && __drift.el().getAttribute('aria-activedescendant') === m.id + '-item-0', __drift.el().getAttribute('aria-controls') === (m ? m.id : '')]; }"),
+               [True, True, 0, "true", True, True, True])
+        ev = page.evaluate("() => window.__drift.fmKeyEv.slice(-1)[0] || null")
+        rec.check(g, pre + "keyboard open event reports source keyboard",
+                  bool(ev and ev.get("state") == "open" and ev.get("open") is True and ev.get("source") == "keyboard"), ev,
+                  {"state": "open", "open": True, "source": "keyboard"})
+        page.keyboard.press("ArrowDown")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.activeIndex === 1; }", timeout=2500)
+        rec.check(g, pre + "ArrowDown moves the active item to the second row",
+                  page.evaluate("() => { const m = document.querySelector('body > .wf-pool--selectmenu.wf-fountainmenu'); return __drift.ctrl().activeIndex === 1 && __drift.el().getAttribute('aria-activedescendant') === m.id + '-item-1' && document.activeElement === __drift.el(); }"),
+                  page.evaluate("() => [__drift.ctrl().activeIndex, __drift.el().getAttribute('aria-activedescendant')]"), [1, "item-1"])
+        page.keyboard.press("ArrowDown")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.activeIndex === 0; }", timeout=2500)
+        rec.check(g, pre + "ArrowDown wraps past the disabled third row back to the first",
+                  page.evaluate("() => { const m = document.querySelector('body > .wf-pool--selectmenu.wf-fountainmenu'); return __drift.ctrl().activeIndex === 0 && __drift.el().getAttribute('aria-activedescendant') === m.id + '-item-0'; }"),
+                  page.evaluate("() => [__drift.ctrl().activeIndex, __drift.el().getAttribute('aria-activedescendant')]"), [0, "item-0"])
+        page.keyboard.press("End")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.activeIndex === 1; }", timeout=2500)
+        rec.check(g, pre + "End jumps to the last enabled item, skipping the disabled one",
+                  page.evaluate("() => { const m = document.querySelector('body > .wf-pool--selectmenu.wf-fountainmenu'); return __drift.ctrl().activeIndex === 1 && __drift.el().getAttribute('aria-activedescendant') === m.id + '-item-1'; }"),
+                  page.evaluate("() => [__drift.ctrl().activeIndex, __drift.el().getAttribute('aria-activedescendant')]"), [1, "item-1"])
+        page.keyboard.press("Home")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.activeIndex === 0; }", timeout=2500)
+        rec.check(g, pre + "Home returns to the first enabled item",
+                  page.evaluate("() => { const m = document.querySelector('body > .wf-pool--selectmenu.wf-fountainmenu'); return __drift.ctrl().activeIndex === 0 && __drift.el().getAttribute('aria-activedescendant') === m.id + '-item-0'; }"),
+                  page.evaluate("() => [__drift.ctrl().activeIndex, __drift.el().getAttribute('aria-activedescendant')]"), [0, "item-0"])
+        page.keyboard.press("Escape")
+        page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === false; }", timeout=2500)
+        rec.eq(g, pre + "Escape closes the menu, restores trigger ARIA and returns focus",
+               page.evaluate("() => { const m = document.querySelector('body > .wf-pool--selectmenu.wf-fountainmenu'); return [document.activeElement === __drift.el(), __drift.ctrl().open, __drift.ctrl().activeIndex, __drift.el().getAttribute('aria-expanded'), __drift.el().hasAttribute('aria-activedescendant'), __drift.el().getAttribute('aria-controls'), !!m && m.hasAttribute('data-water-open')]; }"),
+               [True, False, -1, "false", False, "tide-fountain-list", False])
+        ev = page.evaluate("() => window.__drift.fmKeyEv.slice(-1)[0] || null")
+        rec.check(g, pre + "Escape close event reports source escape",
+                  bool(ev and ev.get("state") == "closed" and ev.get("open") is False and ev.get("source") == "escape"), ev,
+                  {"state": "closed", "open": False, "source": "escape"})
+    elif kind == "streamlist":
+        active = page.evaluate("() => { const a = document.activeElement; return a ? { tag: a.tagName, value: a.getAttribute('data-water-value'), href: a.getAttribute('href') } : null; }")
+        rec.check(g, pre + "the first row link holds focus after Tab", bool(active and active["tag"] == "A" and active["value"] == "north" and active["href"] == "#live-sample"), active, {"tag": "A", "value": "north", "href": "#live-sample"})
+        page.evaluate("() => { window.__drift.slKeyEv = []; __drift.el().addEventListener('waterflow:state', (e) => window.__drift.slKeyEv.push(e.detail)); return true; }")
+        page.keyboard.press("ArrowDown")
+        page.wait_for_function("() => document.activeElement && document.activeElement.getAttribute('data-water-value') === 'east'", timeout=2500)
+        rec.eq(g, pre + "ArrowDown moves focus to the next row without changing the selection",
+               page.evaluate("() => { const c = __drift.ctrl(); const row = document.querySelector('#tide-stream-list [data-water-value=\"east\"]'); return [document.activeElement.getAttribute('data-water-value'), c.activeRow, c.selectedIndex, row.hasAttribute('data-water-selected')]; }"),
+               ["east", 1, 0, False])
+        page.keyboard.press("End")
+        page.wait_for_function("() => document.activeElement && document.activeElement.getAttribute('data-water-value') === 'south'", timeout=2500)
+        rec.eq(g, pre + "End moves focus to the last row", page.evaluate("() => document.activeElement.getAttribute('data-water-value')"), "south")
+        page.keyboard.press("Home")
+        page.wait_for_function("() => document.activeElement && document.activeElement.getAttribute('data-water-value') === 'north'", timeout=2500)
+        rec.eq(g, pre + "Home returns to the first row", page.evaluate("() => document.activeElement.getAttribute('data-water-value')"), "north")
+        page.keyboard.press("ArrowUp")
+        page.wait_for_function("() => document.activeElement && document.activeElement.getAttribute('data-water-value') === 'south'", timeout=2500)
+        rec.eq(g, pre + "ArrowUp wraps to the last row", page.evaluate("() => document.activeElement.getAttribute('data-water-value')"), "south")
+        page.locator('#tide-stream-list [data-water-value="east"]').click()
+        page.wait_for_function("() => __drift.ctrl().selectedIndex === 1", timeout=2500)
+        rec.eq(g, pre + "clicking a row button selects it with aria-pressed and data-water-selected",
+               page.evaluate("() => { const east = document.querySelector('#tide-stream-list [data-water-value=\"east\"]'); const north = document.querySelector('#tide-stream-list [data-water-value=\"north\"]'); return [__drift.ctrl().selectedLabel, east.getAttribute('aria-pressed'), east.hasAttribute('data-water-selected'), north.getAttribute('aria-current'), north.hasAttribute('data-water-selected')]; }"),
+               ["East channel buoy", "true", True, None, False])
+        ev = page.evaluate("() => window.__drift.slKeyEv.slice(-1)[0] || null")
+        rec.check(g, pre + "clicking a row emits waterflow:state selected with source click",
+                  bool(ev and ev.get("state") == "selected" and ev.get("index") == 1 and ev.get("value") == "east" and ev.get("previous") == 0 and ev.get("source") == "click"), ev,
+                  {"state": "selected", "index": 1, "value": "east", "previous": 0, "source": "click"})
+        r = page.evaluate("() => __drift.callResult('setState', 0)")
+        rec.check(g, pre + "setState(0) restores the initial selection",
+                  r["ok"] and page.evaluate("() => [__drift.ctrl().selectedIndex, document.querySelector('#tide-stream-list [data-water-value=\"north\"]').getAttribute('aria-current'), document.querySelector('#tide-stream-list [data-water-value=\"north\"]').hasAttribute('data-water-selected')]") == [0, "true", True], r, {"ok": True})
 
 
 def run_component_pages(rec: Recorder, browser, browser_name: str, base: str, manifest):
@@ -5305,6 +5687,8 @@ DOCS_LAYOUT_JS = """() => {
     navOpen: document.getElementById('docs-nav') ? document.getElementById('docs-nav').dataset.open : null,
     drawerGroups: document.querySelectorAll('.docs-nav .site-index__panel-title').length,
     drawerLinks: document.querySelectorAll('.docs-nav .site-index__link').length,
+    drawerPanels: Array.from(document.querySelectorAll('.docs-nav .site-index__panel')).map((p) => p.querySelectorAll('.site-index__link').length),
+    drawerOptions: document.querySelectorAll('.docs-nav select[data-site-jump] option').length,
     drawerTabs: document.querySelectorAll('.docs-nav [role="tab"]').length,
     drawerCurrent: Array.from(document.querySelectorAll('.docs-nav a.site-index__link[aria-current="page"]')).map((a) => a.getAttribute('href')),
     dock: dr ? { l: dr.left, r: dr.right, t: dr.top, b: dr.bottom, w: dr.width, h: dr.height } : null,
@@ -5330,12 +5714,12 @@ def run_docs_layout(rec: Recorder, browser, browser_name: str, base: str):
             a, d, t = desk["article"] or {}, desk["dock"] or {}, desk["toggle"] or {}
             s, toc = desk["sidebar"] or {}, desk["toc"] or {}
             project = [(l["href"], l["h"], l["w"]) for l in desk["footerLinks"] if l["href"] in PROJECT_HREFS]
-            rec.check(g, "1280px docs: three-column grid — sticky grouped sidebar (Get started / Components / Resources, 71 links, Toast current), wider article, sticky 'On this page' rail with all 8 section links, drawer toggle hidden",
+            rec.check(g, "1280px docs: three-column grid — sticky grouped sidebar (Get started / Components / Resources, 82 links, Toast current), wider article, sticky 'On this page' rail with all 8 section links, drawer toggle hidden",
                       desk["overflow"] <= 1 and desk["padRight"] == "76px"
                       and desk["layoutDisplay"] == "grid"
                       and s.get("disp") not in (None, "none") and s.get("pos") == "sticky"
                       and 190 <= s.get("w", 0) <= 230
-                      and s.get("groups") == EXPECTED_SIDEBAR_GROUPS and s.get("links") == 71
+                      and s.get("groups") == EXPECTED_SIDEBAR_GROUPS and s.get("links") == 82
                       and s.get("current") == ["Toast"] and s.get("plain") is True
                       and len(s.get("externals") or []) == 3
                       and all("noopener" in (e.get("rel") or "") for e in s.get("externals") or [])
@@ -5459,15 +5843,17 @@ def run_docs_layout(rec: Recorder, browser, browser_name: str, base: str):
             page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'true'", timeout=4000)
             page.wait_for_timeout(300)
             opened = page.evaluate(DOCS_LAYOUT_JS)
-            rec.check(g, "390px docs: the topbar toggle opens the drawer — 3 groups (Get started / Components / Resources), 71 links, 3 tabs, current page marked; panel and scrim visible, toggle aria-expanded=true",
+            rec.check(g, "390px docs: the topbar toggle opens the drawer — 3 groups (Get started / Components / Resources), 82 links in panels [4, 74, 4], 82 jump options, 3 tabs, current page marked; panel and scrim visible, toggle aria-expanded=true",
                       opened["navOpen"] == "true" and opened["panelVis"] == "visible" and opened["scrimVis"] == "visible"
                       and (opened["toggle"] or {}).get("expanded") == "true"
-                      and opened["drawerGroups"] == 3 and opened["drawerLinks"] == 71 and opened["drawerTabs"] == 3
+                      and opened["drawerGroups"] == 3 and opened["drawerLinks"] == 82 and opened["drawerTabs"] == 3
+                      and opened["drawerPanels"] == [4, 74, 4] and opened["drawerOptions"] == 82
                       and opened["drawerCurrent"] == ["/docs/toast/"],
                       {"open": opened["navOpen"], "panelVis": opened["panelVis"], "scrimVis": opened["scrimVis"],
                        "groups": opened["drawerGroups"], "links": opened["drawerLinks"], "tabs": opened["drawerTabs"],
+                       "panels": opened["drawerPanels"], "options": opened["drawerOptions"],
                        "current": opened["drawerCurrent"]},
-                      "open, visible, 3 groups/71 links/3 tabs, current marked")
+                      "open, visible, 3 groups/82 links/[4, 74, 4] panels/82 options/3 tabs, current marked")
             page.keyboard.press("Escape")
             page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'false'", timeout=4000)
             try:
@@ -6494,16 +6880,17 @@ def static_hover(rec: Recorder):
 
     m = re.search(r"const WF_NO_HOVER_KINDS = new Set\(\[([^\]]*)\]\);", instance)
     no_hover = sorted(re.findall(r"'([a-z-]+)'", m.group(1))) if m else []
-    rec.eq(g, "WF_NO_HOVER_KINDS = display-only kinds (progress, meter, toast, badge, skeleton, spinner)",
+    rec.eq(g, "WF_NO_HOVER_KINDS = display-only kinds (" + ", ".join(EXPECTED_NO_HOVER_KINDS) + ")",
            no_hover, sorted(EXPECTED_NO_HOVER_KINDS))
     rec.check(g, "WF_NO_HOVER_KINDS is a strict subset of the registered kinds",
               set(no_hover) < set(REGISTRY_KINDS), sorted(set(no_hover) - set(REGISTRY_KINDS)), "subset")
     hoverable_kinds = sorted(set(REGISTRY_KINDS) - set(no_hover))
-    rec.check(g, "every control kind not on the display-only list is hoverable (41 controls + selectmenu portal)",
-              len(hoverable_kinds) == len(CONTROL_KINDS) - len(EXPECTED_NO_HOVER_KINDS) + 1
+    hoverable_controls = len(CONTROL_KINDS) - len(EXPECTED_NO_HOVER_KINDS)
+    rec.check(g, f"every control kind not on the display-only list is hoverable ({hoverable_controls} controls + selectmenu portal)",
+              len(hoverable_kinds) == hoverable_controls + 1
               and PORTAL_KIND in hoverable_kinds,
               {"hoverable": len(hoverable_kinds), "controls": len(CONTROL_KINDS), "portal": PORTAL_KIND in hoverable_kinds},
-              len(CONTROL_KINDS) - len(EXPECTED_NO_HOVER_KINDS) + 1)
+              hoverable_controls + 1)
 
     rec.check(g, "instance: wfHoverable(kind) reads WF_NO_HOVER_KINDS; wfHoverWakeWeight scales non-button wakes",
               "function wfHoverable(kind)" in instance and "!WF_NO_HOVER_KINDS.has(kind)" in instance
@@ -6755,6 +7142,10 @@ def run_hover(rec: Recorder, browser, browser_name: str, base: str):
                 ("scroll-area", "scrollarea", "#page .wf-pool--scrollarea", 0.5, 0.5),
                 ("split-panels", "split", "#page .wf-pool--split", 0.5, 0.5),
                 ("back-to-top", "backtotop", "#page .wf-pool--backtotop", 0.5, 0.5),
+                ("sticky-header", "sticky", "#page .wf-pool--sticky", 0.5, 0.5),
+                ("drip-tooltip", "driptooltip", "#page .wf-pool--driptooltip", 0.5, 0.5),
+                ("fountain-menu", "fountainmenu", "#page .wf-pool--fountainmenu", 0.5, 0.5),
+                ("stream-list", "streamlist", "#page .wf-pool--streamlist", 0.5, 0.5),
             ]:
                 page.goto(f"{base}/docs/{slug}/", wait_until="load")
                 wait_instance(page, mode="webgl", reason="ready")
@@ -6828,12 +7219,15 @@ def run_hover(rec: Recorder, browser, browser_name: str, base: str):
             f_badge = css_filter("badge", "badge", "#page .wf-pool--badge")
             f_empty = css_filter("empty-state", "empty", "#page .wf-pool--empty")
             f_stat = css_filter("stat-tile", "stat", "#page .wf-pool--stat")
+            f_drip = css_filter("drip-tooltip", "driptooltip", "#page .wf-pool--driptooltip")
+            f_wave = css_filter("wave-divider", "wave", "#page .wf-pool--wave")
             rec.check(g, "CSS fallback: hovering a hoverable pool applies the brightness/saturate filter; display-only pools keep filter none",
                       f_sel is not None and "brightness(1.1)" in f_sel and "saturate(1.12)" in f_sel
                       and f_empty is not None and "brightness(1.1)" in f_empty and "saturate(1.12)" in f_empty
-                      and f_prog == "none" and f_badge == "none" and f_stat == "none",
-                      {"select": f_sel, "empty": f_empty, "progress": f_prog, "badge": f_badge, "stat": f_stat},
-                      "select/empty brightness(1.1) saturate(1.12); progress/badge/stat none")
+                      and f_drip is not None and "brightness(1.1)" in f_drip and "saturate(1.12)" in f_drip
+                      and f_prog == "none" and f_badge == "none" and f_stat == "none" and f_wave == "none",
+                      {"select": f_sel, "empty": f_empty, "drip": f_drip, "progress": f_prog, "badge": f_badge, "stat": f_stat, "wave": f_wave},
+                      "select/empty/drip brightness(1.1) saturate(1.12); progress/badge/stat/wave none")
             page.mouse.move(2, 2)
             check_console_clean(rec, browser_name, "hover css", logs_css)
     except Exception:

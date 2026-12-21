@@ -128,7 +128,7 @@ float shapeRadius(vec2 halfP) {
   if (uKind == 14 || uKind == 19) return min(26.0, min(halfP.x, halfP.y));
   if (uKind == 20) return min(24.0, min(halfP.x, halfP.y));
   if (uKind == 31 || uKind == 33 || uKind == 34 || uKind == 37) return min(24.0, min(halfP.x, halfP.y));
-  if (uKind == 47 || uKind == 50 || uKind == 51 || uKind == 52 || uKind == 53 || uKind == 54 || uKind == 55 || uKind == 56 || uKind == 57 || uKind == 58 || uKind == 59 || uKind == 60 || uKind == 61) return min(24.0, min(halfP.x, halfP.y));
+  if (uKind == 47 || uKind == 50 || uKind == 51 || uKind == 52 || uKind == 53 || uKind == 54 || uKind == 55 || uKind == 56 || uKind == 57 || uKind == 58 || uKind == 59 || uKind == 60 || uKind == 61 || uKind == 63 || uKind == 64 || uKind == 65 || uKind == 66 || uKind == 69 || uKind == 72 || uKind == 73) return min(24.0, min(halfP.x, halfP.y));
   if (uKind == 40 || uKind == 44 || uKind == 45) return min(24.0, min(halfP.x, halfP.y));
   return halfP.y;
 }
@@ -137,7 +137,7 @@ float sdPoolShape(vec2 p, vec2 halfP) {
   if (uKind == 48 || uKind == 49 || uKind == 62) {
     return length(p) - min(halfP.x, halfP.y);
   }
-  if (uKind == 13 || uKind == 14 || uKind == 19 || uKind == 20 || uKind == 28 || uKind == 31 || uKind == 33 || uKind == 34 || uKind == 37 || uKind == 40 || uKind == 44 || uKind == 45 || uKind == 47 || uKind == 50 || uKind == 51 || uKind == 52 || uKind == 53 || uKind == 54 || uKind == 55 || uKind == 56 || uKind == 57 || uKind == 58 || uKind == 59 || uKind == 60 || uKind == 61) {
+  if (uKind == 13 || uKind == 14 || uKind == 19 || uKind == 20 || uKind == 28 || uKind == 31 || uKind == 33 || uKind == 34 || uKind == 37 || uKind == 40 || uKind == 44 || uKind == 45 || uKind == 47 || uKind == 50 || uKind == 51 || uKind == 52 || uKind == 53 || uKind == 54 || uKind == 55 || uKind == 56 || uKind == 57 || uKind == 58 || uKind == 59 || uKind == 60 || uKind == 61 || uKind == 63 || uKind == 64 || uKind == 65 || uKind == 66 || uKind == 69 || uKind == 72 || uKind == 73) {
     return sdRoundBox(p, halfP, shapeRadius(halfP));
   }
   return sdCapsule(p, halfP);
@@ -336,9 +336,20 @@ void main() {
   if (uKind == 60) deepAmt = max(deepAmt, 0.54);
   if (uKind == 61) deepAmt = max(deepAmt, 0.52);
   if (uKind == 62) deepAmt = max(deepAmt, 0.5);
+  if (uKind == 63) deepAmt = max(deepAmt, 0.54);
+  if (uKind == 64) deepAmt = max(deepAmt, 0.5);
+  if (uKind == 65) deepAmt = max(deepAmt, 0.52);
+  if (uKind == 66) deepAmt = max(deepAmt, 0.54);
+  if (uKind == 67) deepAmt = max(deepAmt, 0.56);
+  if (uKind == 68) deepAmt = max(deepAmt, 0.56);
+  if (uKind == 69) deepAmt = max(deepAmt, 0.56);
+  if (uKind == 70) deepAmt = max(deepAmt, 0.58);
+  if (uKind == 71) deepAmt = max(deepAmt, 0.5);
+  if (uKind == 72) deepAmt = max(deepAmt, 0.52);
+  if (uKind == 73) deepAmt = max(deepAmt, 0.54);
   // Pools that carry text keep their highlights quieter so labels stay legible
   // under the scrim without draining the colour out of the water.
-  float textQuiet = (uKind == 0 || uKind == 3 || uKind == 5 || uKind == 6 || uKind == 7 || uKind == 8 || uKind == 11 || uKind == 12 || uKind == 13 || uKind == 14 || uKind == 15 || uKind == 16 || uKind == 17 || uKind == 18 || uKind == 19 || uKind == 20 || uKind == 21 || uKind == 22 || uKind == 23 || uKind == 24 || uKind == 25 || uKind == 26 || uKind == 27 || uKind == 28 || uKind == 30 || uKind == 31 || uKind == 32 || uKind == 33 || uKind == 34 || uKind == 35 || uKind == 36 || uKind == 37 || uKind == 38 || uKind == 39 || uKind == 40 || uKind == 41 || uKind == 42 || uKind == 43 || uKind == 44 || uKind == 47 || uKind == 48 || uKind == 49 || uKind == 50 || uKind == 51 || uKind == 52 || uKind == 53 || uKind == 54 || uKind == 55 || uKind == 56 || uKind == 57 || uKind == 58 || uKind == 59 || uKind == 60 || uKind == 61 || uKind == 62) ? 1.0 : 0.0;
+  float textQuiet = (uKind == 0 || uKind == 3 || uKind == 5 || uKind == 6 || uKind == 7 || uKind == 8 || uKind == 11 || uKind == 12 || uKind == 13 || uKind == 14 || uKind == 15 || uKind == 16 || uKind == 17 || uKind == 18 || uKind == 19 || uKind == 20 || uKind == 21 || uKind == 22 || uKind == 23 || uKind == 24 || uKind == 25 || uKind == 26 || uKind == 27 || uKind == 28 || uKind == 30 || uKind == 31 || uKind == 32 || uKind == 33 || uKind == 34 || uKind == 35 || uKind == 36 || uKind == 37 || uKind == 38 || uKind == 39 || uKind == 40 || uKind == 41 || uKind == 42 || uKind == 43 || uKind == 44 || uKind == 47 || uKind == 48 || uKind == 49 || uKind == 50 || uKind == 51 || uKind == 52 || uKind == 53 || uKind == 54 || uKind == 55 || uKind == 56 || uKind == 57 || uKind == 58 || uKind == 59 || uKind == 60 || uKind == 61 || uKind == 62 || uKind == 63 || uKind == 65 || uKind == 66 || uKind == 67 || uKind == 68 || uKind == 69 || uKind == 70 || uKind == 71 || uKind == 73) ? 1.0 : 0.0;
 
   vec3 col = refr;
   col *= mix(vec3(1.0), uTint, deepAmt * 0.66);
@@ -977,6 +988,75 @@ void main() {
     col += hiMix(0.35) * exp(-brd * brd) * (0.14 + 0.22 * fill);
     col *= mix(0.92, 1.0, fill);
   }
+
+  // --- sticky header: a thin top sheen that deepens when condensed ----------
+  if (uKind == 63) {
+    float sk = smoothstep(0.22, 0.0, luv.y);
+    col += hiSoft() * sk * (0.05 + 0.08 * fill + 0.05 * uCurrent);
+    float sx2 = (luv.x - 0.5) * aspect;
+    col += hiMix(0.3) * exp(-sx2 * sx2 * 1.4) * 0.025;
+  }
+
+  // --- wave divider: layered sine crests across the strip -------------------
+  if (uKind == 64) {
+    float wy = 0.5 + 0.16 * sin(luv.x * 9.0 + uTime * 0.8) + 0.07 * sin(luv.x * 17.0 - uTime * 1.1);
+    float wd = (luv.y - wy) * 18.0;
+    col += hiMix(0.35) * exp(-wd * wd) * (0.08 + 0.1 * uCurrent);
+    col += hiSoft() * smoothstep(0.55, 0.0, luv.y) * 0.035;
+  }
+
+  // --- water-level gauge: concentric depth rings around the vessel centre ---
+  if (uKind == 65) {
+    vec2 gq = (luv - vec2(0.5, 0.5)) * 2.0;
+    float gr = length(gq);
+    float gd = (gr - (0.55 + 0.18 * fill)) * 9.0;
+    col += hiMix(0.35) * exp(-gd * gd) * (0.08 + 0.12 * fill);
+    col += hiSoft() * exp(-gr * gr * 3.0) * 0.03;
+  }
+
+  // --- bubble loader: soft rising bubble glints ------------------------------
+  if (uKind == 66) {
+    for (int i = 0; i < 3; i++) {
+      float fi = float(i);
+      vec2 bp = vec2(0.28 + 0.22 * fi + 0.04 * sin(uTime * 0.9 + fi * 2.1), fract(0.2 + 0.27 * fi + uTime * 0.09) - 0.1);
+      float bd = length((luv - bp) * vec2(aspect, 1.0));
+      col += hiMix(0.4) * smoothstep(0.075, 0.02, bd) * (0.1 + 0.08 * uCurrent);
+      col += vec3(1.0, 0.99, 0.94) * smoothstep(0.032, 0.0, length(luv - bp - vec2(-0.022, -0.03))) * 0.16;
+    }
+  }
+
+  // --- drip tooltip: a hanging droplet below the top edge --------------------
+  if (uKind == 67) {
+    vec2 dq = (luv - vec2(0.5, 0.72)) * vec2(aspect * 0.9, 1.0);
+    float dd = length(dq);
+    col += hiMix(0.4) * smoothstep(0.16, 0.04, dd) * (0.09 + 0.12 * fill);
+    vec2 dr = luv - vec2(0.5, 0.22);
+    col += hiSoft() * exp(-dot(dr, dr) * 40.0) * 0.04;
+  }
+
+  // --- fountain menu: three upward jets at the trigger -----------------------
+  if (uKind == 68) {
+    for (int i = -1; i <= 1; i++) {
+      float fi = float(i);
+      float fx = (luv.x - 0.5) * aspect - fi * 0.16;
+      float fr = (luv.y - (0.45 + 0.12 * cos(fi * 1.4))) * 1.8;
+      col += hiSoft() * exp(-fx * fx * 34.0 - fr * fr * 6.0) * (0.06 + 0.08 * fill + 0.05 * uCurrent);
+    }
+    float crest = (luv.y - 0.36) * 22.0;
+    col += hiMix(0.35) * exp(-crest * crest) * 0.06;
+  }
+
+  // --- stream list: flowing vertical current streaks -------------------------
+  if (uKind == 69) {
+    float stx = (luv.x - 0.12) * aspect * 1.2 + 0.08 * sin(luv.y * 5.0 + uTime * 0.5);
+    col += hiSoft() * exp(-stx * stx * 7.0) * (0.04 + 0.06 * fill);
+    float sty = fract(luv.y * 2.0 - uTime * 0.12);
+    col += hiMix(0.3) * smoothstep(0.16, 0.0, abs(sty - 0.5)) * 0.025;
+  }
+
+
+
+
 
   // --- hover lens: a meniscus ring, a soft centre and a small glint --------
   if (hoverAmt > 0.001) {
