@@ -636,6 +636,10 @@
       color: var(--soft);
       font-size: 14px;
     }
+    .post__foot p { margin: 0 0 10px; }
+    .post__foot a { color: var(--teal); text-underline-offset: 3px; }
+    .post__foot a:hover { color: #b23a18; }
+    .post__foot a:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
     .toast-dock {
       position: fixed;
       left: 0;
@@ -648,12 +652,20 @@
       pointer-events: none;
     }
     .toast-dock .wf-pool--toast { max-width: min(100%, 380px); }
-    /* This page has no theme dock, so the library's fixed bottom tab bar sits
-       in the thumb zone (--demo-toast-lift defaults to the demo dock's height
-       otherwise); the toast dock lifts above the bar. */
+    /* This page has no theme dock (--demo-toast-lift defaults to the demo
+       dock's height otherwise). The bottom tab bar is demonstrated inside its
+       own panel here, so the library's fixed placement never floats over the
+       article copy while reading. */
     body { --demo-toast-lift: 0px; }
-    body:has(.wf-pool--bottomtabs) .toast-dock { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 96px); }
-    body:has(.wf-pool--bottomtabs) .post { padding-bottom: 260px; }
+    .panel--bottomtabs .wf-pool--bottomtabs {
+      position: relative;
+      left: auto;
+      right: auto;
+      bottom: auto;
+      z-index: 2;
+      width: 100%;
+      margin: 0;
+    }
 
     /* Wide screens: a roomier reading column, larger type and panels, while
        the phone layout above stays exactly as it is. */
@@ -706,15 +718,21 @@
     <p class="post__lede">
       This page is an ordinary article: hand-written HTML and CSS, no bundler, no framework,
       no JavaScript of its own beyond a handful of small listeners. Waterflow UI is dropped in with
-      one stylesheet and one module script, and it finds the thirty-eight ordinary form elements below by
-      itself. All of them are real controls — a button, a range, a checkbox switch, a checkbox, a
-      select, a toggle group, a tablist, a progress element, a text field, a textarea, a radio group,
-      a disclosure button, a meter, a menu trigger, a dialog trigger, a tooltip trigger, a badge, a
-      card, a sortable table, a combobox, a number stepper, a one-time code, a search field, a date
-      picker, a time picker, a colour picker, a file drop, a dual-thumb range, a rating, a tag input,
-      a password field, a calendar, a breadcrumb, a pagination nav, a stepper, a tree view, a bottom
-      tab bar and a polite live region — and the water is drawn in a single canvas laid over a
-      snapshot of this article.
+      one stylesheet and one module script, and it finds all seventy-three ordinary form elements
+      below — the complete Waterflow UI control set — by itself. All of them are real controls — a
+      button, a slider, a switch, tabs, a progress element, a toast region, a text field, a radio
+      group, a disclosure button, a meter, a checkbox, a select, a toggle group, a textarea, a menu,
+      a dialog, a tooltip, a badge, a card, a sortable table, a combobox, a number stepper, a
+      one-time code, a search field, a date picker, a time picker, a colour picker, a file drop, a
+      dual-thumb range, a rating, a tag input, a password field, a calendar, a breadcrumb, a
+      pagination nav, a stepper, a tree view, a bottom tab bar, a command palette, a table of
+      contents, a notification centre, a drawer, a popover, an alert banner, a skeleton loader, a
+      spinner, an empty state, an avatar, a progress ring, a data grid, an accordion, a list, a
+      timeline, a stat tile, a sparkline, a code block, a carousel, an image with zoom, a divider, a
+      scroll area, resizable split panels, a back-to-top button, a sticky header, a wave divider, a
+      water-level gauge, a bubble loader, a drip tooltip, a fountain menu, a stream list, a puddle
+      dialog, a frozen state, a rain layer and a tide chart — and the water is drawn in a single
+      canvas laid over a snapshot of this article.
     </p>
 
     <section class="panel panel--brew" aria-labelledby="brew-heading">
@@ -1673,17 +1691,20 @@ pot.dataset.brew = 'ready';</code></pre>
       </div>
     </section>
 
-    <p class="post__foot">
-      Built with waterflow-ui — button, slider, switch, tabs, progress, toast, field, radios,
-      disclosure, meter, checkbox, select, toggle group, textarea, menu, dialog, tooltip, badge,
-      card, table, combobox, number stepper, one-time code, search, date picker, time picker,
-      colour picker, file drop, dual-thumb range, rating, tag input, password field, calendar,
-      breadcrumb, pagination, stepper, tree view, bottom tab bar, command palette, table of
-      contents, notification centre, drawer, popover, alert banner, skeleton loader, spinner,
-      empty state, avatar, progress ring, data grid, accordion, list, timeline, stat tile,
-      sparkline, code block, carousel, image with zoom, divider, scroll area, resizable split
-      panels and back to top, nothing else.
-    </p>
+    <footer class="post__foot">
+      <p>
+        Built with Waterflow UI — <a href="/docs/button/">button</a>,
+        <a href="/docs/slider/">slider</a>, <a href="/docs/file-drop/">file drop</a>,
+        <a href="/docs/time-picker/">time picker</a> and
+        <a href="/docs/tide-chart/">tide chart</a>, out of 73 controls.
+        <a href="/docs/#components">Browse all 74 pages in the docs →</a>
+      </p>
+      <p>
+        <a href="/docs/">Documentation</a> ·
+        <a href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer">GitHub repository</a> ·
+        <a href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer">Author</a>
+      </p>
+    </footer>
   </article>
 
   <div class="toast-dock" data-water-ui>

@@ -9,7 +9,7 @@
 export const SITE = {
   name: 'Waterflow UI',
   url: 'https://waterflow-ui.pages.dev',
-  version: '0.1.1',
+  version: '0.2.0',
   tagline: 'Water as interface material',
   credit: { label: 'LiquidGlass', href: 'https://liquidglass.onemorethink.dev/' },
   license: 'MIT',
@@ -171,7 +171,7 @@ export const COMPONENTS = [
     slug: 'time-picker',
     num: '26',
     name: 'Time picker',
-    summary: 'A real time input enhanced with portalled water hour, minute and optional second columns — arrow keys adjust, Done commits.',
+    summary: 'A real time input enhanced with portalled water hour, minute and optional second columns — 24-hour by default or an AM/PM period column with data-water-format="12h"; arrow keys adjust, Done commits.',
   },
   {
     slug: 'colour-picker',
@@ -183,7 +183,7 @@ export const COMPONENTS = [
     slug: 'file-drop',
     num: '28',
     name: 'File drop',
-    summary: 'A real file input inside a rippling drop zone — drag files in, see every name and size, and flag over-limit drops.',
+    summary: 'A real file input inside a rippling drop zone — drag files in, see every name and size, remove any file individually, and flag over-limit drops.',
   },
   {
     slug: 'dual-range',
@@ -546,28 +546,81 @@ export const RESOURCES = [
   { label: 'Plain example', href: '/examples/plain.html' },
   { label: 'GitHub repository', href: 'https://github.com/AIProS212026/waterflow-ui', external: true },
   { label: 'Author', href: 'https://github.com/AIProS212026', external: true },
-  { label: 'Email', href: 'mailto:Maplemule10001@gmail.com', external: true },
 ];
 
-/** Sidebar: three groups — Get started, Components (74 pages), Resources. */
+/**
+ * The five component groups used by the docs sidebar and the landing index.
+ * Every one of the 73 controls and the launch screen (page 74) belongs to
+ * exactly one group; the previous/next pager still follows COMPONENT_PAGES
+ * order (01–74).
+ */
+export const COMPONENT_GROUPS = [
+  {
+    title: 'Forms',
+    slugs: [
+      'button', 'slider', 'switch', 'field', 'radios', 'checkbox', 'select', 'toggle-group',
+      'textarea', 'combobox', 'number', 'one-time-code', 'search', 'date-picker', 'time-picker',
+      'colour-picker', 'file-drop', 'dual-range', 'rating', 'tag-input', 'password-field',
+      'calendar', 'frozen-state',
+    ],
+  },
+  {
+    title: 'Overlays',
+    slugs: [
+      'menu', 'dialog', 'tooltip', 'command-palette', 'drawer', 'popover', 'image-zoom',
+      'drip-tooltip', 'fountain-menu', 'puddle-dialog', 'launch',
+    ],
+  },
+  {
+    title: 'Navigation',
+    slugs: [
+      'tabs', 'disclosure', 'breadcrumb', 'pagination', 'stepper', 'tree-view', 'bottom-tab-bar',
+      'table-of-contents', 'scroll-area', 'back-to-top', 'sticky-header',
+    ],
+  },
+  {
+    title: 'Feedback',
+    slugs: [
+      'progress', 'toast', 'meter', 'notification-centre', 'alert-banner', 'skeleton', 'spinner',
+      'empty-state', 'progress-ring', 'water-level-gauge', 'bubble-loader',
+    ],
+  },
+  {
+    title: 'Display',
+    slugs: [
+      'badge', 'card', 'table', 'avatar', 'data-grid', 'accordion', 'list', 'timeline', 'stat-tile',
+      'sparkline', 'code-block', 'carousel', 'divider', 'split-panels', 'wave-divider', 'stream-list',
+      'rain-layer', 'tide-chart',
+    ],
+  },
+];
+
+/** Sidebar: Get started, the five component groups (74 pages), Resources. */
 export const SIDEBAR = [
   {
     title: 'Get started',
     items: GUIDES.map((g) => ({ label: g.nav, href: g.url })),
   },
-  {
-    title: 'Components',
-    items: COMPONENT_PAGES.map((c) => ({ label: c.name, num: c.num, href: componentHref(c.slug) })),
-  },
+  ...COMPONENT_GROUPS.map((group) => ({
+    title: group.title,
+    items: COMPONENT_PAGES.filter((c) => group.slugs.includes(c.slug)).map((c) => ({ label: c.name, num: c.num, href: componentHref(c.slug) })),
+  })),
   {
     title: 'Resources',
     items: RESOURCES,
   },
 ];
 
+/** Every docs destination (guides + the 74 component pages), in pager order. */
+export const DOC_PAGES = [
+  ...GUIDES.map((g) => ({ label: g.nav, href: g.url, name: g.name, summary: g.summary })),
+  ...COMPONENT_PAGES.map((c) => ({ label: c.name, href: componentHref(c.slug), num: c.num, summary: c.summary })),
+];
+
 /**
- * Every generated HTML page. `/` is the launch page only — it has no live
- * demo behind it and its single destination is the Introduction at /docs/.
+ * Every generated HTML page. `/` is the library-first landing page: the
+ * launch screen drains into the five-pool gallery (button, slider, switch,
+ * field, date picker), with Documentation (/docs/) as the primary next step.
  */
 export const ALL_PAGES = [
   { kind: 'launch', slug: 'home', url: '/', out: 'index.html', title: 'Waterflow UI — water as interface material', nav: '/' },

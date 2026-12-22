@@ -1496,7 +1496,8 @@
   }
 }
 
-.wf-toast-drops {
+.wf-toast-drops,
+.wf-water-drops {
   position: fixed;
   inset: 0;
   z-index: calc(var(--wf-z-pool, 9001) - 1);
@@ -1506,7 +1507,26 @@
   user-select: none;
 }
 
-.wf-toast-drop {
+/* Modal dialogs sit in the top layer, so the drops layer joins them there as a
+   manual popover: same fixed full-viewport canvas, raised above the backdrop. */
+.wf-water-drops[popover] {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wf-toast-drop,
+.wf-water-drop {
   position: absolute;
   left: 0;
   top: 0;
@@ -1550,6 +1570,22 @@
 
 .wf-pool--toast[data-water-arrive] > [data-water] {
   animation: wf-toast-text-in var(--wf-toast-arrive-ms, 500ms) linear both;
+}
+
+/* Every other popup or dialog opens with the toast's water motion: drops fall,
+   merge and the pool swells open while its content fades in. The library marks
+   the overlay with data-water-arrive and --wf-arrive-ms; reduced motion and the
+   still-water CSS fallback never set it. Portals carry .wf-pool--selectmenu,
+   modal panels, drawers and the image viewer are <dialog data-water-dialog>. */
+.wf-pool--selectmenu[data-water-arrive],
+dialog[data-water-dialog][data-water-arrive] {
+  transform-origin: 50% 50%;
+  animation: wf-toast-pool-open var(--wf-arrive-ms, 500ms) linear both;
+}
+
+.wf-pool--selectmenu[data-water-arrive] > :not(.wf-css-surface):not(.wf-css-fill),
+dialog[data-water-dialog][data-water-arrive] > * {
+  animation: wf-toast-text-in var(--wf-arrive-ms, 500ms) linear both;
 }
 
 /* --------------------------------------------------------------------------
@@ -3485,6 +3521,11 @@ dialog[data-water-dialog] a:focus-visible {
   min-height: 0;
 }
 
+/* 12-hour mode adds a Period (AM/PM) column at the end of the row. */
+.wf-timepicker[data-water-format="12h"] .wf-timepicker__col[data-col="period"] {
+  flex: 0 0 56px;
+}
+
 .wf-timepicker__col-label {
   flex: 0 0 auto;
   padding: 2px 0 0;
@@ -3706,7 +3747,7 @@ dialog[data-water-dialog] a:focus-visible {
 
 .wf-drop__content {
   position: relative;
-  z-index: 2;
+  z-index: 6;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3793,6 +3834,48 @@ dialog[data-water-dialog] a:focus-visible {
   flex: 0 0 auto;
   color: #cfe9e5;
   font-variant-numeric: tabular-nums;
+}
+
+/* Per-file remove control. The content layer sits above the transparent
+   native input so this button takes pointer and touch events itself; the rest
+   of the content stays click-through (pointer-events: none) so tapping the
+   card still opens the file picker. */
+.wf-drop__remove {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -8px -8px -8px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(7, 42, 49, 0.56);
+  background: color-mix(in srgb, var(--wf-w-ink, #072a31) 56%, transparent);
+  color: #ffffff;
+  font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.wf-drop__remove:hover {
+  background: color-mix(in srgb, var(--wf-w-ink, #072a31) 78%, transparent);
+}
+
+.wf-drop__remove:focus-visible {
+  outline: 3px solid var(--wf-focus, var(--wf-w-focus, #fffdf4));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--wf-ink, var(--wf-w-ink, #072a31));
 }
 
 .wf-pool--filedrop[data-water-state="over"] .wf-drop__meta {
@@ -8618,7 +8701,12 @@ dialog[data-water-dialog="puddle"]::backdrop {
   }
   .wf-pool--toast[data-water-arrive],
   .wf-pool--toast[data-water-arrive] > [data-water],
+  .wf-pool--selectmenu[data-water-arrive],
+  .wf-pool--selectmenu[data-water-arrive] > :not(.wf-css-surface):not(.wf-css-fill),
+  dialog[data-water-dialog][data-water-arrive],
+  dialog[data-water-dialog][data-water-arrive] > *,
   .wf-toast-drop,
+  .wf-water-drop,
   .wf-skeleton__line,
   .wf-spinner__ring,
   .wf-sparkline__line,
@@ -8633,7 +8721,8 @@ dialog[data-water-dialog="puddle"]::backdrop {
   .wf-carousel__track {
     scroll-behavior: auto;
   }
-  .wf-toast-drops {
+  .wf-toast-drops,
+  .wf-water-drops {
     display: none !important;
   }
   .wf-pool--progress[data-water-state="indeterminate"] .wf-css-fill {

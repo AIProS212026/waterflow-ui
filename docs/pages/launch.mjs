@@ -69,6 +69,6 @@ const launch = Waterflow.launch({
     'While up, the overlay is a modal dialog: <code>role="dialog"</code>, <code>aria-modal="true"</code>, labelled by the title and described by the copy. Every other child of <code>&lt;body&gt;</code> is made <code>inert</code> and <code>aria-hidden="true"</code>, and <code>html.wf-launch-open</code> is set.',
     'The start control is the library\'s Button component — a native <code>&lt;button type="button" data-water&gt;</code> — focused on open. <kbd>Tab</kbd> stays on it; a tap on the water backdrop refocuses it so <kbd>Enter</kbd> / <kbd>Space</kbd> still launch. <kbd>Escape</kbd> dismisses the screen at once with reason <code>\'skipped\'</code>, removing the overlay and restoring focus and the page.',
     'When the drain ends, <code>inert</code> / <code>aria-hidden</code> and focus are restored: focus goes to <code>focusTarget</code>, else the previously focused element, else <code>main</code> / <code>[role="main"]</code>.',
-    'Under <code>prefers-reduced-motion: reduce</code> the screen is skipped with reason <code>\'reduced-motion\'</code>; with JavaScript disabled no overlay is created and the page is simply visible.',
+    'Under <code>prefers-reduced-motion: reduce</code> the screen is skipped with reason <code>\'reduced-motion\'</code>; without WebGL2 the overlay renders on the CSS still-water fallback and the drain still runs; with JavaScript disabled no overlay is created and the page is simply visible.',
   ],
 };

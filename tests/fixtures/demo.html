@@ -5,18 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#072a31" />
   <title>Waterflow UI — live water components demo (test fixture)</title>
-  <meta name="description" content="Waterflow UI opens with a water launch screen and a single way in: press Dive in and the documentation opens. Seventy-three real, accessible HTML controls whose pools bend a live snapshot of the page, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass." />
+  <meta name="description" content="Waterflow UI opens with a water launch screen that drains into a gallery of five live pools — button, slider, switch, field and date picker — with Documentation as the clear next step. Seventy-three real, accessible HTML controls whose pools bend a live snapshot of the page, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass." />
   <link rel="canonical" href="https://waterflow-ui.pages.dev/tests/fixtures/demo.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Waterflow UI" />
   <meta property="og:title" content="Waterflow UI — live water components demo (test fixture)" />
-  <meta property="og:description" content="Waterflow UI opens with a water launch screen and a single way in: press Dive in and the documentation opens. Seventy-three real, accessible HTML controls whose pools bend a live snapshot of the page, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass." />
+  <meta property="og:description" content="Waterflow UI opens with a water launch screen that drains into a gallery of five live pools — button, slider, switch, field and date picker — with Documentation as the clear next step. Seventy-three real, accessible HTML controls whose pools bend a live snapshot of the page, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass." />
   <meta property="og:url" content="https://waterflow-ui.pages.dev/tests/fixtures/demo.html" />
   <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
   <link rel="stylesheet" href="/dist/waterflow.min.css" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/demo/demo.css" />
   <noscript><style>
+.doc-search { display: none !important; }
+/* Legacy demo fixture only: reveal the site-index panels and hide the
+   script-only jump select and tablist without JavaScript. */
 .site-index [role="tablist"],
 .site-index__jump-label,
 .site-index__select { display: none !important; }
@@ -37,6 +40,7 @@ body[data-page="docs"] .docs-nav {
 }
 body[data-page="docs"] .docs-nav__scrim,
 body[data-page="docs"] .docs-nav__close,
+body[data-page="docs"] .docs-nav__search,
 body[data-page="docs"] .docs-nav__toggle { display: none !important; }
 body[data-page="docs"] .docs-nav__panel {
   position: static !important;
@@ -201,23 +205,12 @@ body[data-page="docs"] .doc-sidebar {
         <option value="/docs/button/">Button</option>
                     <option value="/docs/slider/">Slider</option>
                     <option value="/docs/switch/">Switch</option>
-                    <option value="/docs/tabs/">Tabs</option>
-                    <option value="/docs/progress/">Progress</option>
-                    <option value="/docs/toast/">Toast</option>
                     <option value="/docs/field/">Field</option>
                     <option value="/docs/radios/">Radios</option>
-                    <option value="/docs/disclosure/">Disclosure</option>
-                    <option value="/docs/meter/">Meter</option>
                     <option value="/docs/checkbox/">Checkbox</option>
                     <option value="/docs/select/">Select</option>
                     <option value="/docs/toggle-group/">Toggle group</option>
                     <option value="/docs/textarea/">Textarea</option>
-                    <option value="/docs/menu/">Menu</option>
-                    <option value="/docs/dialog/">Dialog</option>
-                    <option value="/docs/tooltip/">Tooltip</option>
-                    <option value="/docs/badge/">Badge</option>
-                    <option value="/docs/card/">Card</option>
-                    <option value="/docs/table/">Table</option>
                     <option value="/docs/combobox/">Combobox</option>
                     <option value="/docs/number/">Number stepper</option>
                     <option value="/docs/one-time-code/">One-time code</option>
@@ -231,22 +224,44 @@ body[data-page="docs"] .doc-sidebar {
                     <option value="/docs/tag-input/">Tag input</option>
                     <option value="/docs/password-field/">Password field</option>
                     <option value="/docs/calendar/">Calendar</option>
+                    <option value="/docs/frozen-state/">Frozen (disabled) state</option>
+                    <option value="/docs/menu/">Menu</option>
+                    <option value="/docs/dialog/">Dialog</option>
+                    <option value="/docs/tooltip/">Tooltip</option>
+                    <option value="/docs/command-palette/">Command palette</option>
+                    <option value="/docs/drawer/">Drawer</option>
+                    <option value="/docs/popover/">Popover</option>
+                    <option value="/docs/image-zoom/">Image with zoom</option>
+                    <option value="/docs/drip-tooltip/">Drip tooltip</option>
+                    <option value="/docs/fountain-menu/">Fountain menu</option>
+                    <option value="/docs/puddle-dialog/">Puddle dialog</option>
+                    <option value="/docs/launch/">Launch</option>
+                    <option value="/docs/tabs/">Tabs</option>
+                    <option value="/docs/disclosure/">Disclosure</option>
                     <option value="/docs/breadcrumb/">Breadcrumb</option>
                     <option value="/docs/pagination/">Pagination</option>
                     <option value="/docs/stepper/">Stepper</option>
                     <option value="/docs/tree-view/">Tree view</option>
                     <option value="/docs/bottom-tab-bar/">Bottom tab bar</option>
-                    <option value="/docs/command-palette/">Command palette</option>
                     <option value="/docs/table-of-contents/">Table of contents</option>
+                    <option value="/docs/scroll-area/">Scroll area</option>
+                    <option value="/docs/back-to-top/">Back to top</option>
+                    <option value="/docs/sticky-header/">Sticky header</option>
+                    <option value="/docs/progress/">Progress</option>
+                    <option value="/docs/toast/">Toast</option>
+                    <option value="/docs/meter/">Meter</option>
                     <option value="/docs/notification-centre/">Notification centre</option>
-                    <option value="/docs/drawer/">Drawer</option>
-                    <option value="/docs/popover/">Popover</option>
                     <option value="/docs/alert-banner/">Alert banner</option>
                     <option value="/docs/skeleton/">Skeleton loader</option>
                     <option value="/docs/spinner/">Spinner</option>
                     <option value="/docs/empty-state/">Empty state</option>
-                    <option value="/docs/avatar/">Avatar</option>
                     <option value="/docs/progress-ring/">Progress ring</option>
+                    <option value="/docs/water-level-gauge/">Water-level gauge</option>
+                    <option value="/docs/bubble-loader/">Bubble loader</option>
+                    <option value="/docs/badge/">Badge</option>
+                    <option value="/docs/card/">Card</option>
+                    <option value="/docs/table/">Table</option>
+                    <option value="/docs/avatar/">Avatar</option>
                     <option value="/docs/data-grid/">Data grid</option>
                     <option value="/docs/accordion/">Accordion</option>
                     <option value="/docs/list/">List</option>
@@ -255,29 +270,17 @@ body[data-page="docs"] .doc-sidebar {
                     <option value="/docs/sparkline/">Sparkline</option>
                     <option value="/docs/code-block/">Code block</option>
                     <option value="/docs/carousel/">Carousel</option>
-                    <option value="/docs/image-zoom/">Image with zoom</option>
                     <option value="/docs/divider/">Divider</option>
-                    <option value="/docs/scroll-area/">Scroll area</option>
                     <option value="/docs/split-panels/">Resizable split panels</option>
-                    <option value="/docs/back-to-top/">Back to top</option>
-                    <option value="/docs/sticky-header/">Sticky header</option>
                     <option value="/docs/wave-divider/">Wave divider</option>
-                    <option value="/docs/water-level-gauge/">Water-level gauge</option>
-                    <option value="/docs/bubble-loader/">Bubble loader</option>
-                    <option value="/docs/drip-tooltip/">Drip tooltip</option>
-                    <option value="/docs/fountain-menu/">Fountain menu</option>
                     <option value="/docs/stream-list/">Stream list</option>
-                    <option value="/docs/puddle-dialog/">Puddle dialog</option>
-                    <option value="/docs/frozen-state/">Frozen (disabled) state</option>
                     <option value="/docs/rain-layer/">Rain layer</option>
                     <option value="/docs/tide-chart/">Tide chart</option>
-                    <option value="/docs/launch/">Launch</option>
                   </optgroup>
                   <optgroup label="Resources">
         <option value="/examples/plain.html">Plain example</option>
                     <option value="https://github.com/AIProS212026/waterflow-ui">GitHub repository</option>
                     <option value="https://github.com/AIProS212026">Author</option>
-                    <option value="mailto:Maplemule10001@gmail.com">Email</option>
                   </optgroup>
                     </select>
                   </div>
@@ -303,23 +306,12 @@ body[data-page="docs"] .doc-sidebar {
         <li><a class="site-index__link" href="/docs/button/"><span class="site-index__name">Button</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/slider/"><span class="site-index__name">Slider</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/switch/"><span class="site-index__name">Switch</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/tabs/"><span class="site-index__name">Tabs</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/progress/"><span class="site-index__name">Progress</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/toast/"><span class="site-index__name">Toast</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/field/"><span class="site-index__name">Field</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/radios/"><span class="site-index__name">Radios</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/disclosure/"><span class="site-index__name">Disclosure</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/meter/"><span class="site-index__name">Meter</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/checkbox/"><span class="site-index__name">Checkbox</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/select/"><span class="site-index__name">Select</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/toggle-group/"><span class="site-index__name">Toggle group</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/textarea/"><span class="site-index__name">Textarea</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/menu/"><span class="site-index__name">Menu</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/dialog/"><span class="site-index__name">Dialog</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/tooltip/"><span class="site-index__name">Tooltip</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/badge/"><span class="site-index__name">Badge</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/card/"><span class="site-index__name">Card</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/table/"><span class="site-index__name">Table</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/combobox/"><span class="site-index__name">Combobox</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/number/"><span class="site-index__name">Number stepper</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/one-time-code/"><span class="site-index__name">One-time code</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
@@ -333,22 +325,44 @@ body[data-page="docs"] .doc-sidebar {
                     <li><a class="site-index__link" href="/docs/tag-input/"><span class="site-index__name">Tag input</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/password-field/"><span class="site-index__name">Password field</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/calendar/"><span class="site-index__name">Calendar</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/frozen-state/"><span class="site-index__name">Frozen (disabled) state</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/menu/"><span class="site-index__name">Menu</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/dialog/"><span class="site-index__name">Dialog</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/tooltip/"><span class="site-index__name">Tooltip</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/command-palette/"><span class="site-index__name">Command palette</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/drawer/"><span class="site-index__name">Drawer</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/popover/"><span class="site-index__name">Popover</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/image-zoom/"><span class="site-index__name">Image with zoom</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/drip-tooltip/"><span class="site-index__name">Drip tooltip</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/fountain-menu/"><span class="site-index__name">Fountain menu</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/puddle-dialog/"><span class="site-index__name">Puddle dialog</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/launch/"><span class="site-index__name">Launch</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/tabs/"><span class="site-index__name">Tabs</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/disclosure/"><span class="site-index__name">Disclosure</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/breadcrumb/"><span class="site-index__name">Breadcrumb</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/pagination/"><span class="site-index__name">Pagination</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/stepper/"><span class="site-index__name">Stepper</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/tree-view/"><span class="site-index__name">Tree view</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/bottom-tab-bar/"><span class="site-index__name">Bottom tab bar</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/command-palette/"><span class="site-index__name">Command palette</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/table-of-contents/"><span class="site-index__name">Table of contents</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/scroll-area/"><span class="site-index__name">Scroll area</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/back-to-top/"><span class="site-index__name">Back to top</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/sticky-header/"><span class="site-index__name">Sticky header</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/progress/"><span class="site-index__name">Progress</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/toast/"><span class="site-index__name">Toast</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/meter/"><span class="site-index__name">Meter</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/notification-centre/"><span class="site-index__name">Notification centre</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/drawer/"><span class="site-index__name">Drawer</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/popover/"><span class="site-index__name">Popover</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/alert-banner/"><span class="site-index__name">Alert banner</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/skeleton/"><span class="site-index__name">Skeleton loader</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/spinner/"><span class="site-index__name">Spinner</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/empty-state/"><span class="site-index__name">Empty state</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/avatar/"><span class="site-index__name">Avatar</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/progress-ring/"><span class="site-index__name">Progress ring</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/water-level-gauge/"><span class="site-index__name">Water-level gauge</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/bubble-loader/"><span class="site-index__name">Bubble loader</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/badge/"><span class="site-index__name">Badge</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/card/"><span class="site-index__name">Card</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/table/"><span class="site-index__name">Table</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
+                    <li><a class="site-index__link" href="/docs/avatar/"><span class="site-index__name">Avatar</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/data-grid/"><span class="site-index__name">Data grid</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/accordion/"><span class="site-index__name">Accordion</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/list/"><span class="site-index__name">List</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
@@ -357,23 +371,12 @@ body[data-page="docs"] .doc-sidebar {
                     <li><a class="site-index__link" href="/docs/sparkline/"><span class="site-index__name">Sparkline</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/code-block/"><span class="site-index__name">Code block</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/carousel/"><span class="site-index__name">Carousel</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/image-zoom/"><span class="site-index__name">Image with zoom</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/divider/"><span class="site-index__name">Divider</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/scroll-area/"><span class="site-index__name">Scroll area</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/split-panels/"><span class="site-index__name">Resizable split panels</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/back-to-top/"><span class="site-index__name">Back to top</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/sticky-header/"><span class="site-index__name">Sticky header</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/wave-divider/"><span class="site-index__name">Wave divider</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/water-level-gauge/"><span class="site-index__name">Water-level gauge</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/bubble-loader/"><span class="site-index__name">Bubble loader</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/drip-tooltip/"><span class="site-index__name">Drip tooltip</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/fountain-menu/"><span class="site-index__name">Fountain menu</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/stream-list/"><span class="site-index__name">Stream list</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/puddle-dialog/"><span class="site-index__name">Puddle dialog</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/frozen-state/"><span class="site-index__name">Frozen (disabled) state</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/rain-layer/"><span class="site-index__name">Rain layer</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="/docs/tide-chart/"><span class="site-index__name">Tide chart</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="/docs/launch/"><span class="site-index__name">Launch</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                   </ul>
                 </div>
                 <div class="site-index__panel" role="tabpanel" id="site-panel-resources" aria-labelledby="site-tab-resources" hidden>
@@ -382,7 +385,6 @@ body[data-page="docs"] .doc-sidebar {
         <li><a class="site-index__link" href="/examples/plain.html"><span class="site-index__name">Plain example</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer"><span class="site-index__name">GitHub repository</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                     <li><a class="site-index__link" href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer"><span class="site-index__name">Author</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
-                    <li><a class="site-index__link" href="mailto:Maplemule10001@gmail.com" target="_blank" rel="noopener noreferrer"><span class="site-index__name">Email</span><span class="site-index__arrow" aria-hidden="true">→</span></a></li>
                   </ul>
                 </div>
                 </div>
@@ -998,10 +1000,20 @@ body[data-page="docs"] .doc-sidebar {
         <div class="kit-live">
           <h2 class="kit-card__title" id="time-card-title"><a class="kit-card__link" href="/docs/time-picker/" id="card-link-time-picker">Time picker</a><a class="kit-anchor" href="#pool-time-picker" data-copy-link aria-label="Copy link to Time picker demo" title="Copy link"><svg class="kit-anchor__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10.6 13.4a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.4 10.6a4 4 0 0 0-5.66 0L4.91 13.43a4 4 0 0 0 5.66 5.66l1.1-1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></h2>
           <p class="kit-intro">A real time input with portalled water columns. Arrow keys adjust hours and minutes, Left/Right switches column, Enter or Done commits.</p>
-          <label class="kit-card__label" id="time-label" for="tide-time">Slack water at</label>
-          <input type="time" id="tide-time" data-water="time" value="18:30" step="300" aria-describedby="time-hint" />
-          <output class="kit-card__readout" id="time-readout" data-water-ui for="tide-time">18:30 · 86%</output>
-          <p class="kit-card__hint" id="time-hint" data-water-ui>DOWN OPENS · ↑↓ ADJUST · ←→ COLUMN · ENTER COMMITS</p>
+          <div class="kit-time-pair">
+            <div class="kit-time-field">
+              <label class="kit-card__label" id="time-label" for="tide-time">Slack water at · 24-hour</label>
+              <input type="time" id="tide-time" data-water="time" value="18:30" step="300" aria-describedby="time-hint" />
+              <output class="kit-card__readout" id="time-readout" data-water-ui for="tide-time">18:30 · 86%</output>
+            </div>
+            <div class="kit-time-field">
+              <label class="kit-card__label" id="time-label-12" for="tide-time-12">Slack water at · 12-hour</label>
+              <input type="time" id="tide-time-12" data-water="time" data-water-format="12h" value="06:30" step="300" aria-describedby="time-hint-12" />
+              <output class="kit-card__readout" id="time-readout-12" data-water-ui for="tide-time-12">6:30 AM · 86%</output>
+            </div>
+          </div>
+          <p class="kit-card__hint" id="time-hint" data-water-ui>DEFAULT 24-HOUR · DOWN OPENS · ↑↓ ADJUST · ←→ COLUMN · ENTER COMMITS</p>
+          <p class="kit-card__hint" id="time-hint-12" data-water-ui>12-HOUR FORMAT · HOUR / MINUTE / PERIOD COLUMNS · STORED VALUE STAYS 24-HOUR</p>
         </div>
       </div>
     </div>
@@ -1039,7 +1051,7 @@ body[data-page="docs"] .doc-sidebar {
           <label class="kit-card__label" id="filedrop-label" for="tide-files">Tide logs</label>
           <input type="file" id="tide-files" data-water="filedrop" multiple data-water-prompt="Drop tide logs here or tap to browse" data-water-max-files="4" data-water-max-size="5242880" aria-describedby="filedrop-hint" />
           <output class="kit-card__readout" id="filedrop-readout" data-water-ui for="tide-files">NO FILES · 0 B · 18%</output>
-          <p class="kit-card__hint" id="filedrop-hint" data-water-ui>UP TO 4 FILES · 5.0 MB TOTAL · DRAG OR BROWSE</p>
+          <p class="kit-card__hint" id="filedrop-hint" data-water-ui>UP TO 4 FILES · 5.0 MB TOTAL · TAP × ON A ROW TO REMOVE IT</p>
         </div>
       </div>
     </div>
@@ -2301,14 +2313,14 @@ body[data-page="docs"] .doc-sidebar {
   </div>
 
   <div class="theme-dock" id="theme-dock" role="group" aria-label="Water colour theme" data-water-ui>
-    <button type="button" class="theme-dock__btn" data-theme="water" aria-pressed="true"><span class="theme-dock__swatch theme-dock__swatch--water" aria-hidden="true"></span><span class="theme-dock__label">Water</span></button>
-    <button type="button" class="theme-dock__btn" data-theme="orange" aria-pressed="false"><span class="theme-dock__swatch theme-dock__swatch--orange" aria-hidden="true"></span><span class="theme-dock__label">Orange</span></button>
-    <button type="button" class="theme-dock__btn" data-theme="grape" aria-pressed="false"><span class="theme-dock__swatch theme-dock__swatch--grape" aria-hidden="true"></span><span class="theme-dock__label">Grape</span></button>
-    <button type="button" class="theme-dock__btn" data-theme="apple" aria-pressed="false"><span class="theme-dock__swatch theme-dock__swatch--apple" aria-hidden="true"></span><span class="theme-dock__label">Apple</span></button>
-    <button type="button" class="theme-dock__btn" data-theme="berry" aria-pressed="false"><span class="theme-dock__swatch theme-dock__swatch--berry" aria-hidden="true"></span><span class="theme-dock__label">Berry</span></button>
-    <button type="button" class="theme-dock__btn" data-theme="matcha" aria-pressed="false"><span class="theme-dock__swatch theme-dock__swatch--matcha" aria-hidden="true"></span><span class="theme-dock__label">Matcha</span></button>
-    <button type="button" class="theme-dock__btn" data-theme="rose" aria-pressed="false"><span class="theme-dock__swatch theme-dock__swatch--rose" aria-hidden="true"></span><span class="theme-dock__label">Rose</span></button>
-    <button type="button" class="theme-dock__btn" data-theme="midnight" aria-pressed="false"><span class="theme-dock__swatch theme-dock__swatch--midnight" aria-hidden="true"></span><span class="theme-dock__label">Midnight</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="water" aria-pressed="true" aria-label="Water theme"><span class="theme-dock__swatch theme-dock__swatch--water" aria-hidden="true"></span><span class="theme-dock__label">Water</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="orange" aria-pressed="false" aria-label="Orange theme"><span class="theme-dock__swatch theme-dock__swatch--orange" aria-hidden="true"></span><span class="theme-dock__label">Orange</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="grape" aria-pressed="false" aria-label="Grape theme"><span class="theme-dock__swatch theme-dock__swatch--grape" aria-hidden="true"></span><span class="theme-dock__label">Grape</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="apple" aria-pressed="false" aria-label="Apple theme"><span class="theme-dock__swatch theme-dock__swatch--apple" aria-hidden="true"></span><span class="theme-dock__label">Apple</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="berry" aria-pressed="false" aria-label="Berry theme"><span class="theme-dock__swatch theme-dock__swatch--berry" aria-hidden="true"></span><span class="theme-dock__label">Berry</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="matcha" aria-pressed="false" aria-label="Matcha theme"><span class="theme-dock__swatch theme-dock__swatch--matcha" aria-hidden="true"></span><span class="theme-dock__label">Matcha</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="rose" aria-pressed="false" aria-label="Rose theme"><span class="theme-dock__swatch theme-dock__swatch--rose" aria-hidden="true"></span><span class="theme-dock__label">Rose</span></button>
+    <button type="button" class="theme-dock__btn" data-theme="midnight" aria-pressed="false" aria-label="Midnight theme"><span class="theme-dock__swatch theme-dock__swatch--midnight" aria-hidden="true"></span><span class="theme-dock__label">Midnight</span></button>
   </div>
 </main>
 <script type="module" src="/demo/demo.js"></script>

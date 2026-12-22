@@ -5,8 +5,9 @@
  * Zero dependencies, Node >= 18. Reads the content model in docs/ and writes
  * the complete static site to site/:
  *
- *   /                      launch page — the launch screen, hero and colophon;
- *                          every way forward leads to /docs/
+ *   /                      landing page — launch screen drains into five
+ *                          live pools, Documentation primary action and the
+ *                          full grouped component index
  *   /docs/                 Introduction (written guide, no live demo)
  *   /docs/<slug>/          74 component pages (73 live controls + launch) plus
  *                          the themes, api and browser-support guides
@@ -47,7 +48,7 @@ const CHECK = process.argv.includes('--check');
 const FIXTURE = process.argv.includes('--fixture');
 
 const LAUNCH_DESCRIPTION =
-  'Waterflow UI opens with a water launch screen and a single way in: press Dive in and the documentation opens. Seventy-three real, accessible HTML controls whose pools bend a live snapshot of the page, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass.';
+  'Waterflow UI opens with a water launch screen that drains into a gallery of five live pools — button, slider, switch, field and date picker — with Documentation as the clear next step. Seventy-three real, accessible HTML controls whose pools bend a live snapshot of the page, eight theme presets and a CSS still-water fallback. With thanks to LiquidGlass.';
 
 /** Copy a directory tree into the output file map (posix relative paths). */
 function addTree(files, absDir, relDir) {
@@ -64,6 +65,7 @@ function addStatic(files) {
   addTree(files, path.join(ROOT, 'dist'), 'dist');
   addTree(files, path.join(ROOT, 'brand'), 'brand');
   addTree(files, path.join(ROOT, 'examples'), 'examples');
+  addTree(files, path.join(ROOT, 'fonts'), 'fonts');
   const stylesCss = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
   const demoCss = fs.readFileSync(path.join(ROOT, 'demo', 'demo.css'), 'utf8');
   const demoJs = fs.readFileSync(path.join(ROOT, 'demo', 'demo.js'), 'utf8');
@@ -169,6 +171,9 @@ const HEADERS = `/*
   Cache-Control: public, max-age=3600
 
 /brand/*
+  Cache-Control: public, max-age=86400
+
+/fonts/*
   Cache-Control: public, max-age=86400
 `;
 

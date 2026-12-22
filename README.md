@@ -85,13 +85,13 @@ left like a tide coming in.
   (`dist/waterflow.global.js` — global, CommonJS or AMD) for pages without
   modules or a bundler.
 
-**Status:** version 0.1.1.
+**Status:** version 0.2.0.
 
-**Documentation site:** <https://waterflow-ui.pages.dev/> — the **launch page** on
-`/` (the library launch screen over the hero on every visit; every way forward —
-the "Tap to launch" button after its drain, the hero **Dive in** button, the
-Documentation link and the masthead toggle — opens the docs Introduction at
-`/docs/`) and the **documentation** under
+**Documentation site:** <https://waterflow-ui.pages.dev/> — the **landing page**
+on `/` is a dark water gallery of five live pools (button, slider, switch,
+field, date picker) that the library launch screen drains into on every visit,
+with **Documentation** as the primary action and a linked index of all 74 pages
+in the body. The **documentation** lives under
 <https://waterflow-ui.pages.dev/docs/>: four guides
 ([Introduction](https://waterflow-ui.pages.dev/docs/),
 [themes](https://waterflow-ui.pages.dev/docs/themes/),
@@ -99,12 +99,14 @@ Documentation link and the masthead toggle — opens the docs Introduction at
 [browser support](https://waterflow-ui.pages.dev/docs/browser-support/)) and one
 page per control plus the launch screen
 (<https://waterflow-ui.pages.dev/docs/button/> …
-<https://waterflow-ui.pages.dev/docs/launch/>) with a live sample and its markup,
-what it does, use it for / not for, installation, usage, examples, an API
-reference table and accessibility notes. From 1280 px docs pages show a grouped
-left sidebar, the article and an "On this page" rail; below that the sidebar
-opens from the topbar toggle. There is no standalone live demo page in the
-built site — the demo template is kept as the test fixture
+<https://waterflow-ui.pages.dev/docs/launch/>): library breadcrumb, live sample
+first with its markup, what it does, use it for / not for, usage, examples, an
+API reference table and accessibility notes. From 1280 px docs pages show a
+grouped left sidebar (Get started / Forms / Overlays / Navigation / Feedback /
+Display / Resources), the article and an "On this page" rail; below that the
+grouped index opens from the topbar toggle, and a live library Command palette
+searches every page from the topbar or Ctrl/Cmd+K. There is no standalone live
+demo page in the built site — the demo template is kept as the test fixture
 `tests/fixtures/demo.html`. Plain consumer example:
 <https://waterflow-ui.pages.dev/examples/plain.html>.
 
@@ -579,6 +581,29 @@ the text through `role="status"`. The library guarantees `role="status"`,
 - If the element already has text when mounted, it is shown immediately.
 - Give it a stable box (e.g. inside a fixed dock) so its size does not shift the
   page while it appears.
+
+### Overlay opening water effect
+
+Every component that opens a popup, menu, tooltip, drawer or dialog plays the
+same water arrival as the Toast: a handful of drops fall from above the control,
+converge on its slot and the pool opens from a small blob into its resting shape
+while its content fades in. The opening reuses the shared keyframes
+(`wf-toast-drop-fall`, `wf-toast-pool-open`, `wf-toast-text-in`) and covers
+**all sixteen overlay kinds**: Dialog, Puddle dialog, Image with zoom,
+Menu, Fountain menu, Tooltip, Drip tooltip, Popover, Select listbox, Combobox
+listbox, Date picker, Time picker, Colour picker, Command palette, Notification
+centre and Drawer (plus the Launch overlay's own button fill). A fixed,
+`aria-hidden`, `pointer-events: none` layer `.wf-water-drops` (marked
+`data-water-ui`, holding `.wf-water-drop` spans styled with the active theme's
+`--wf-w-*` tokens) is appended to `<body>` — or to the top layer for a modal
+`<dialog>` — just under the pool layer and removed when the arrival ends. The
+opening pool carries `data-water-arrive` and `--wf-arrive-ms` (500 ms).
+
+- Focus, keyboard handling, dismissal, positioning and ARIA are unchanged.
+- Under `prefers-reduced-motion: reduce` the motion is skipped entirely and the
+  overlay appears in place; in CSS still-water mode (no WebGL2) the overlay also
+  opens without the drop motion. The control still opens.
+- `destroy()` clears an in-flight arrival layer, attribute and timer.
 
 ### Field
 
@@ -1227,6 +1252,18 @@ water. The explicit `data-water="checkbox"` matters: a bare
   `input` and `change`, and emits `waterflow:input {value, length, percent,
   hour, minute, second}` and `waterflow:state {state:'selected'|'cleared',
   value, percent, hour, minute, second}`.
+- **12-hour or 24-hour display.** The panel is 24-hour by default (Hour
+  00–23, Minute, optional Second; the native value stays `HH:MM[:SS]`). Add
+  `data-water-format="12h"` to the input — accepted spellings: `12h`, `12`,
+  `12hr`, `12-hour`, `h12`, `ampm`, `am/pm`, `am-pm`,
+  `12-hour-format`; anything else keeps 24h — for an AM/PM panel: the dialog is
+  named *&lt;label&gt; time picker (12-hour)*, a **Period** column (AM/PM)
+  follows the hours, Hour lists 01–12, and the live display reads `6:30 AM`.
+  Commits, native `.value`, the `input`/`change` events and
+  `waterflow:input`/`waterflow:state` still carry the 24-hour value and
+  `hour` (07 + PM + 30 commits `19:30`); `getState`/`setState` are
+  unchanged. Keyboard, focus, `aria-selected` and dismissal work the same in
+  both formats.
 - `setState(field, "06:45" | "06:45:30" | "")` writes directly (seconds are
   kept only in seconds mode) and throws on anything else; `getState(field)`
   returns the time string. `destroy()` removes the portal and restores the
@@ -1295,12 +1332,22 @@ water. The explicit `data-water="checkbox"` matters: a bare
 - `--wf-fill = 0.18 + 0.74 × clamp(max(count / maxFiles, totalSize / maxSize),
   0, 1)` (empty 18%, at either limit 92%); `data-water-state` is `empty`,
   `filled`, `over` or `invalid`. Sizes format in B/KB/MB/GB/TB.
+- **Remove one file.** Every file row carries a 44 × 44 remove button
+  (`.wf-drop__remove`, accessible name `Remove <name>`). Click, tap or
+  activate it from the keyboard to drop just that file: the library rebuilds the
+  native `FileList` through `DataTransfer` (when available), fires native
+  `input` + `change`, emits `waterflow:input {files, count, size, percent,
+  over, removed: {name, size, type}}` and `waterflow:state {state, count,
+  size, percent, over, removed}`, announces `Removed <name>. <n> files
+  selected, <size>` in the polite live region, and moves focus to the next (or
+  previous) remove button, or back to the input when none remain. Removing from
+  an over-limit selection re-validates the fill, state and meta line at once.
 - `waterflow:input {files: [{name, size, type}], count, size, percent, over}`
   and `waterflow:state {state, count, size, percent, over}` bubble after a drop
-  or native pick. `getState(field)` returns the selected file names array;
-  `setState` throws `Waterflow.setState: filedrop has no state — files are owned
-  by the native input`. `destroy()` removes the generated content and status
-  region.
+  or native pick (with `removed` added on a removal). `getState(field)`
+  returns the selected file names array; `setState` throws
+  `Waterflow.setState: filedrop has no state — files are owned by the native
+  input`. `destroy()` removes the generated content and status region.
 
 ### Dual-thumb range
 
@@ -3341,168 +3388,130 @@ working GPU take the GPU path.
 
 ## Documentation site
 
-The documentation is a static site published at <https://waterflow-ui.pages.dev/>
-— the **launch page** on `/` and the docs under `/docs/`. It is generated from
-`docs/` by `node scripts/build-docs.mjs` (zero dependencies, Node ≥ 18) into
-`site/`: eighty-two HTML files (the seventy-nine manifest pages, `404.html`,
-the `/docs/getting-started/` redirect and `examples/plain.html`) plus
-`sitemap.xml`, `robots.txt`, `_headers`, `_redirects`, copies of `dist/`
-(7 files), `brand/` (5), `styles.css`, `demo/demo.css` and `demo/demo.js`
-(101 files in total). `node scripts/build-docs.mjs --check` fails if `site/` is
-out of date. `node scripts/build-docs.mjs --fixture` renders the demo template
-to `tests/fixtures/demo.html` for the test suites (the demo mounts 77 live
-pools — the 75 kit controls (73 controls plus the extra two Accordion
-headers) plus the site-index Select and Tabs — across 73 lazy bands, and
-`examples/plain.html` carries 75 controls); there is **no
-standalone live demo page in `site/`**. Every page is a complete HTML document
+The documentation is a static site published at <https://waterflow-ui.pages.dev/>.
+It is generated from `docs/` by `node scripts/build-docs.mjs` (zero
+dependencies, Node ≥ 18) into `site/`, and `node scripts/build-docs.mjs --check`
+fails if `site/` is out of date. Every generated page is a complete HTML document
 (`lang="en"`, its own title, meta description and trailing-slash canonical on
-`https://waterflow-ui.pages.dev/`), loads `dist/waterflow.css`, `styles.css` and
-the single module script `demo/demo.js`, carries the eight-theme dock
-(`#theme-dock`: a fixed bottom bar below 1000 px, a right-edge vertical rail in
-a reserved 76 px gutter from 1000 px) and the `brand/favicon.svg` icon. Design tokens and the
-design-system notes live in `docs/design-system/waterflow-ui/` (`OVERRIDES.md`
-records where Waterflow's own decisions win over the UI UX Pro Max guidance).
+`https://waterflow-ui.pages.dev/`), loads `dist/waterflow.min.css`,
+`styles.css` and the single module script `demo/demo.js`, and carries the
+`brand/favicon.svg` icon. `node scripts/build-docs.mjs --fixture` renders the
+kept demo template to `tests/fixtures/demo.html` for the test suites; there is
+**no standalone live demo page in `site/`**.
 
-| Page | URL | Kind |
-| --- | --- | --- |
-| Launch page | `https://waterflow-ui.pages.dev/` | launch screen over the hero and colophon; every entry opens `/docs/` |
-| Introduction | `https://waterflow-ui.pages.dev/docs/` | guide |
-| Themes | `https://waterflow-ui.pages.dev/docs/themes/` | guide |
-| API reference | `https://waterflow-ui.pages.dev/docs/api/` | guide |
-| Browser support | `https://waterflow-ui.pages.dev/docs/browser-support/` | guide |
-| Button … Launch (01–74) | `https://waterflow-ui.pages.dev/docs/button/` … `https://waterflow-ui.pages.dev/docs/launch/` | one component page per control and for the launch screen |
-
-### The launch page (`/`)
-
-- **What is on the page.** The hero poster, the colophon and the theme dock —
-  nothing else. There is no live demo, site index or control gallery behind
-  the launch screen. The masthead holds the brand lockup, the renderer status
-  pill (`WAKING WATER` → `LIVE WATER`) and the 44 px "Open the documentation"
-  link (`a.docs-nav__toggle[href="/docs/"]`); the hero reads **"Water that
-  flows."** (`WATER` / `THAT.` / `flows.`, `h1` accessible name "Water that
-  flows."), the **Dive in** button (`#dive-button`, the one live water pool on
-  the page), the **Documentation →** link (`a.hero-docs__link[href="/docs/"]`)
-  and one row of project links (`.hero-links`: GitHub repository, Author,
-  Email — 44 px targets, the external two `target="_blank"
-  rel="noopener noreferrer"`); the colophon carries the project links and the
-  site links (`Documentation` → `/docs/`, `Plain example` →
-  `/examples/plain.html`). `#page` is the capture root of the page's single
-  shared canvas.
-- **One way forward: `/docs/`.** Every entry leads to the docs Introduction:
-  the overlay's "Tap to launch" button after its drain (`onFinish` with
-  `reason: 'done'` assigns `/docs/`), the hero **Dive in** button (click
-  assigns `/docs/`), the hero Documentation link and the masthead toggle
-  (plain links to `/docs/`). Skipping the launch (`Escape` or the controller's
-  `skip()`) stays on the launch page so the hero is readable; **Dive in** and
-  the links remain the way in.
-- **Launch screen — "Tap to launch" — every visit, every reload, on the
-  launch page and the demo fixture only.** The page opens through the
-  library's own `Waterflow.launch()` call (`demo/demo.js`) — the same public
-  entry point documented under [Launch screen](#launch-screen) — with
-  `title: 'Water'`, `accent: 'flow'`, `theme: 'water'`, `duration: 3300`,
-  `once: false`, `focusTarget: '#page'` and the launch-page copy ("… the
-  documentation opens."). The overlay is a modal dialog (`role="dialog"`,
-  `aria-modal="true"`) with the library's Button component — the same
-  component as **Dive in** — focused over a live water sheet. Press
-  click/tap/`Enter`/`Space`: the Button component fills its pool (520 ms,
-  labels `Filling N%` → `Spilled!`), then the whole screen drains for 3300 ms —
-  in WebGL2 the water sheet tears into uneven vertical fingers (narrow columns
-  clear first) while rivulets, drops and thin trails run ahead and clear
-  last, falling off the bottom edge; without WebGL2 layered CSS masks move at
-  different speeds so it drips instead of sliding. The title, copy and button
-  liquefy in place (stretched downward, mask-dripped, faded, with a
-  pre-blurred static ghost cross-fading over the title and copy) while the
-  page behind is `inert` + `aria-hidden`, stays completely still and is
-  revealed through widening gaps. When the drain ends the overlay removes
-  itself, focus moves to `#page`, and `window` receives `waterflow:launched`
-  with `{reason: 'done', theme: 'water', duration: 3300, mode: 'webgl' | 'css'}`
-  — on the launch page that event's `detail.reason === 'done'` sends the
-  visitor to `/docs/`. `Escape` (or `controller.skip()`) dismisses the screen
-  at once — no fill or drain — with `reason: 'skipped'`, restoring focus and
-  the page. The screen is shown on **every visit and every reload**
-  (`once: false`); it stores no flag. It fails open by design:
-  - **No JavaScript:** the overlay is created by JavaScript, so none exists;
-    the hero and colophon are visible and the Documentation link and masthead
-    toggle still go to `/docs/`.
-  - **`prefers-reduced-motion: reduce`:** `launch()` skips the screen — no
-    overlay is built — and finishes with reason `'reduced-motion'` (no
-    redirect; the visitor stays on the launch page).
-  - **No WebGL2:** the launch switches to its CSS water fallback (layered
-    `.wf-launch__strip` masks with streams and drops); the Button component
-    still fills in its CSS surface and drains the overlay.
-  - **Module script blocked or crashed:** the launch never runs, so the plain
-    launch page is what loads.
-  The other pages never auto-launch; `/docs/launch/` has its own **Replay
-  launch** button that runs the same `Waterflow.launch()` with
-  `focusTarget: '#replay-launch'`.
-
-### Docs shell and navigation
-
-- **Three columns from 1280 px.** Inside `.doc-layout`: a sticky grouped
-  sidebar (`Get started` 4 links, `Components` 74, `Resources` 4 — Plain
-  example, GitHub repository, Author, Email; current page marked
-  `aria-current="page"`), the article (706 px at 1280 px, 866 px at 1440 px),
-  and a sticky **"On this page"** rail (176 px) listing the current page's h2
-  sections. The docs drawer toggle is hidden from 1280 px. The eight-theme
-  rail sits in its reserved 76 px right gutter and never covers the article or
-  the rail.
-- **Below 1280 px.** The sidebar and rail are hidden and the topbar toggle
-  (`#docs-nav-toggle`, 44 px, `aria-controls="docs-nav"`, "Open site index")
-  opens the `#docs-nav` drawer holding the static site index: a *Jump to a
-  page* select and tabs (Get started / Components / Resources) with all
-  eighty-two destinations as real `<a href>` links, each ≥ 44 px tall. Tab
-  stays inside the open drawer; Esc, the scrim or a link closes it and returns
-  focus to the toggle. At 1000–1279 px the article keeps a 1180 px
-  single-column cap with the drawer toggle; below 1000 px the dock is the
-  bottom bar.
-- **No-JavaScript fallback.** A `<noscript>` stylesheet hides the dead select
-  and tab controls, reveals every link panel and turns the sidebar and drawer
-  into a plain in-flow index — every destination stays a real link.
-- **Docs shell on every docs page.** Skip to content (`href="#doc-main"`),
-  sticky topbar (brand mark linking `/`, renderer status pill on component
-  pages), the theme dock, and a linked footer inside `#doc-main` with the
-  project links (GitHub repository, Author, Email), the site links
-  (Documentation, Plain example), the guide sitemap and the 74 component
-  links; `404.html` emits the same `doc-footer()` above the theme dock. The
-  site index's tabs and select in the docs drawer are wired by `demo.js`
-  without mounting Waterflow, so guide pages stay water-free.
-
-### Guides and component pages
-
-- **Guides** (`/docs/`, `/docs/themes/`, `/docs/api/`, `/docs/browser-support/`):
-  a lead, the "On this page" rail listing the h2s, prose, code blocks (label +
-  `Copy` button; clicking copies the snippet, announces `Copied: <label>` in
-  the visually hidden polite live region `#doc-copy-status` and resets after
-  about 1.8 s), tables inside focusable horizontal-scroll regions and link
-  cards — and no live water sample: guide pages never mount the library. The
-  Introduction (`/docs/`) is written text only — no control gallery.
-- **Component pages** (`/docs/button/` … `/docs/launch/`, one per control in
-  sidebar order plus the launch screen, numbered `01`–`74`): breadcrumb →
-  kicker `Component 0N` + `<h1>` + lede → **What it does** → **Live sample**
-  (`.kit-card.doc-sample#page`, also the page's Waterflow capture root,
-  followed by the first markup code block with a Copy button) → **Use it for
-  / Not for** → **Installation** → **Usage** (the options `<dl>`) →
-  **Examples** (more code blocks) → **API reference** (`<table>` in a
-  scrollable region) → **Accessibility** → previous/next pager. Each of the
-  seventy-three control pages mounts exactly one pool over one shared canvas;
-  the accordion page mounts one pool per header (three pools). The topbar
-  status pill reads `LIVE WATER`, or `STILL WATER · CSS` without WebGL2, where
-  the sample keeps a CSS still-water surface and stays interactive.
-  `/docs/launch/` mounts nothing until **Replay launch** is pressed: that runs
-  the library's launch modal over the page (`#doc-main` inert + `aria-hidden`,
-  focus on the launch button), Esc/skip closes it with reason `'skipped'`,
-  removes the overlay, clears `wf-launch-open` and returns focus to
-  `#replay-launch`.
-- **Contrast**: docs text runs are sampled from rendered pixels at 390 px in
-  the Water and Midnight themes, with and without WebGL2, on four docs pages
-  (`/docs/`, `/docs/themes/`, `/docs/button/`, `/docs/api/`), against WCAG AA
-  (4.5:1 normal, 3:1 large) — the same text-hidden screenshot sampler the
-  `contrast` section uses on the demo fixture and plain example. The live
-  sample card on component pages is excluded there because the `contrast`
-  section already samples the same controls in every theme and renderer.
-- **Plain example on wide screens.** From 900 px the article widens to an 840 px
-  centred column with larger type, panel padding and control readouts; below
-  900 px it is unchanged.
+- **Self-hosted typefaces.** Instrument Serif (display headings, 400 normal +
+  italic) and Instrument Sans (UI, labels, body; variable 400–700 + italic) live
+  under `fonts/` with their SIL OFL licence files (`OFL-InstrumentSerif.txt`,
+  `OFL-InstrumentSans.txt`). `styles.css` declares `@font-face` rules against
+  `/fonts/…ttf`; `build-docs` copies `fonts/` into `site/fonts/` and
+  `_headers` caches `/fonts/*`. Code keeps the system mono stack. The launch
+  overlay reads `--font-display`, `--font-serif`, `--font-sans` and
+  `--font-mono`.
+- **Landing page `/` — library first.** The launch screen drains into the page
+  itself (no redirect): a dark water hero holds five live pools — button
+  (`#gallery-button`, readout `READY · PRESS TO FILL` → `FILLING · …%` →
+  `SPILLED · …%`), slider (`#current-range`), switch (`#mode-switch`), field
+  (`#log-field`) and date picker (`#tide-date`) — with **Documentation** as
+  the primary action (plus a secondary `#components` jump), one sentence of
+  launch copy on the button and no fallback notes (they live in the docs). Below
+  the hero, the grouped linked index (`#index`) lists all 74 pages across the
+  five component families; the footer is compact (five component links +
+  `All 74 pages → /docs/#components`, GitHub repository and Author once, no
+  email). `Escape` skips the launch to the same landing. There is no colophon
+  poster, demo page or email link anywhere on the site.
+- **Launch on every visit (landing + fixture only).** `/` calls
+  `Waterflow.launch()` with `title: 'Water'`, `accent: 'flow'`,
+  `theme: 'water'`, `duration: 3300`, `once: false`, `focusTarget:
+  '#page'`, `text: 'Press the button to fill the pool and open the page.'`
+  and `note: ''`. Pressing the launch button fills its pool (520 ms) and
+  drains the screen (3300 ms) in ragged per-column fingers; when the drain ends
+  the overlay removes itself, focus lands on `#page` — which now shows the
+  five-pool gallery — and `waterflow:launched` fires with
+  `{ reason: 'done', theme: 'water', duration: 3300, mode }`. `Escape` (or
+  `controller.skip()`) dismisses at once with reason `'skipped'`. Without
+  JavaScript, with `prefers-reduced-motion: reduce` (skipped, reason
+  `'reduced-motion'`) or with the module script blocked, the landing is simply
+  visible. Other pages never auto-launch; `/docs/launch/` keeps **Replay
+  launch**.
+- **Docs chrome follows all eight themes.** The docs `body.doc-body` derives
+  `--doc-bg`, `--doc-surface`, `--doc-surface-2`, `--doc-topbar-bg`,
+  `--doc-border`, `--doc-border-strong` and `--doc-focus` from the active
+  `--wf-w-*` tokens with `color-mix()`, so topbar, sidebar, drawer, article
+  glow, kickers, links, inline code and footer recolour with the theme dock
+  (bottom bar below 1000 px with readable 10–11 px labels and content bottom
+  padding so it never covers copy; right rail from 1000 px in a reserved gutter).
+- **Grouped sidebar — 7 groups, 81 links.** From 1280 px the sticky left sidebar
+  `#doc-sidebar` lists **Get started** (4 guides), **Forms** (23), **Overlays**
+  (11), **Navigation** (11), **Feedback** (11), **Display** (18) and
+  **Resources** (3: Plain example, GitHub repository, Author). Every page is in
+  exactly one group, current page marked `aria-current="page"`, and the
+  previous/next pager still follows `COMPONENT_PAGES` order (01–74). Below
+  1280 px the topbar toggle `#docs-nav-toggle` opens the `#docs-nav` drawer
+  with the same grouped links, a **Search pages and controls…** button
+  (`#docs-nav-search`) and the drawer stacked above the theme dock.
+- **Sidebar scroll and focus retention.** Sidebar, drawer and palette link
+  clicks store the scroller position and a one-shot marker in `sessionStorage`
+  (`wf:docs:sidebar-scroll`, `wf:docs:drawer-scroll`, `wf:docs:nav-source`).
+  On the next docs page the sidebar restores that scroll position, keeps the
+  current link centred and moves focus to it without scrolling the page; the
+  phone drawer does the same when it opens. The previous/next pager
+  intentionally clears the marker, so following the pager resets the sidebar to
+  the top — the pager links themselves are unchanged.
+- **Library Breadcrumb.** Every docs page (guides, control pages, the launch
+  page) opens with `.doc-breadcrumb[data-water-root]` holding the library's own
+  `nav.wf-breadcrumb[data-water="breadcrumb"][aria-label="Breadcrumb"]`,
+  mounted via the library with the same links as before (Docs → page, or just
+  Introduction on `/docs/`); the current item is `aria-current="page"` and
+  its links navigate normally.
+- **Live Command palette search.** The topbar trigger
+  `#docs-search-trigger` is a real library Command palette
+  (`data-water="commandpalette"`, `aria-controls="docs-palette"`);
+  `#docs-palette` is a `dialog.wf-palette` listing all 78 docs pages as
+  options (`01 · Button` style labels, `data-water-keywords` from group,
+  number, href and summary). Typing filters, arrows move, Enter/click follows
+  the link, Esc closes. The phone drawer's search button opens the same palette.
+  One Ctrl/Cmd+K handler per docs page opens the docs palette — a sample
+  Command palette on a component page never steals the shortcut.
+- **Self-contained live samples; sample first.** Component pages open with the
+  **Live sample** above **What it does** — section order: Live sample → What it
+  does → Use it for / Not for → Usage → Examples → API reference → Accessibility
+  — with the markup code block directly under the sample. Installation is not
+  repeated on each page: the lede links once to **Installation & setup** on
+  `/docs/#install`. Every docs sample is self-contained: a capture-phase click
+  handler cancels the default action for anchors inside `#page` or inside a
+  body-level library portal, so nav-like samples (breadcrumb, command palette,
+  menu links, pagination, bottom tabs, table of contents, empty-state action,
+  timeline link…) never change `location`, the hash or the sidebar's current
+  page — they update the sample's own readout instead. Links in the docs chrome
+  (library breadcrumb, palette, sidebar/drawer, pager, footer) still navigate.
+  When a sample opens a portal, `.doc-sample` receives
+  `data-portal-open="true"` and reserves bottom margin
+  (`clamp(300px, 56vh, 460px)`) so the date picker calendar and other popups
+  never cover the following content.
+- **Component pages and dark plates.** `.kit-card.doc-sample#page` is the
+  sample capture root; the page also mounts its breadcrumb and search instances
+  (`window.waterflowDocs = { page, breadcrumb, search }`, `window.waterflow`
+  is the main instance on control pages). Each control page mounts one pool over
+  its sample canvas (the accordion page mounts three header pools); kinds 47–73
+  carry dark-plate rules so labels, readouts and hints read as cream text with
+  accent readouts on the dark live card. The topbar status pill reads
+  `LIVE WATER`, or `STILL WATER · CSS` without WebGL2.
+- **Compact footer everywhere.** Landing, docs pages, the custom 404 and the
+  plain example list at most five component links plus `All 74 pages →
+  /docs/#components`, the GitHub repository and the author once each — never
+  all 73 controls and never an email address.
+- **Guides.** `/docs/`, `/docs/themes/`, `/docs/api/`,
+  `/docs/browser-support/` carry the same topbar, breadcrumb, sidebar, drawer,
+  palette, footer and dock; prose, code blocks with Copy buttons, tables in
+  focusable scroll regions and link cards. The Introduction holds the single
+  Installation & setup block (`#install`) and the grouped **Component index**
+  (`#components`). Guide pages mount only the breadcrumb and palette instances.
+- **Plain example.** `/examples/plain.html` keeps the cream article look and
+  every one of the 73 controls; its intro names the complete control set, its
+  footer follows the compact footer rule with a way back to `/docs/` and
+  `/docs/#components`, and the bottom tab bar is demonstrated in its own panel
+  (`position: relative`) so it never floats over the article copy. From 900 px
+  the article widens to an 840 px centred column.
 
 ## Options
 
@@ -3535,7 +3544,7 @@ import Waterflow, { init, getInstances, launch, version } from 'waterflow-ui';
 - `Waterflow.launch(options?)` → `WaterflowLaunch` controller for the
   full-viewport launch screen (self-contained; uses a private unregistered
   instance for its Button component — see [Launch screen](#launch-screen))
-- `Waterflow.version` → `"0.1.1"`
+- `Waterflow.version` → `"0.2.0"`
 
 Instance members:
 
@@ -4003,25 +4012,25 @@ falling from ~0.22 ms to ~0.08 ms per frame; the captured window was
 1180×2180 for a 1180×10628 page at 1× instead of a downscaled full-height
 4096 px texture.
 
-Measured run (2026-12-22 MYT / 2026-12-21 UTC, `python tests/verify_final.py all` on the
-optimization-pass tree, 6262.5 s, headless Playwright on Windows; one uninterrupted
-run, no section re-runs or merges):
+Measured run (2026-12-22 MYT, `python tests/verify_final.py all` on the review-pass
+tree, 7936.0 s, headless Playwright on Windows; one uninterrupted run, no section
+re-runs or merges):
 
 | Browser | Library fixture checks | Gate checks | Demo checks | Plain example checks | Skipped | Failed |
 | --- | --- | --- | --- | --- | --- | --- |
-| Chromium | 138 passed | 43 passed | 1430 passed | 371 passed | 0 | 0 |
-| Firefox | 138 passed | 43 passed | 1430 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
-| WebKit | 138 passed | 43 passed | 1429 passed + 1 skipped | 371 passed + 1 skipped | 2 | 0 |
-| **Total** | **414 passed** | **129 passed** | **4289 passed + 2 skipped** | **1113 passed + 2 skipped** | **4** | **0** |
+| Chromium | 138 passed | 43 passed | 1624 passed | 373 passed | 0 | 0 |
+| Firefox | 138 passed | 43 passed | 1624 passed + 1 skipped | 373 passed + 1 skipped | 2 | 0 |
+| Webkit | 138 passed | 43 passed | 1623 passed + 1 skipped | 373 passed + 1 skipped | 2 | 0 |
+| **Total** | **414 passed** | **129 passed** | **4871 passed + 2 skipped** | **1119 passed + 2 skipped** | **4** | **0** |
 
-**5945 passed, 0 failed, 4 skipped across 69 sections.** All 69 sections
+**6533 passed, 0 failed, 4 skipped across 69 sections.** All 69 sections
 pass in all three engines in `verification/final/report.json` (generated
-`2026-12-21T18:28:14Z`; the full report is copied to
-`verification/final/report-opt-full.json`; the earlier Batches 7–8 report is
-kept as `verification/final/report-batch7-8-full.json`). The gate's 43 checks
+`2026-12-22T15:33:25Z`; the full report is copied to `verification/final/report-review-full.json`;
+the earlier optimization-pass report is kept as
+`verification/final/report-opt-full.json`). The gate's 43 checks
 per browser include the Button spill-visible-before-host-melt checks at
 390×844 and 1280×900 and the CSS-fallback hold check. The full `all` run took
-6262.5 s. The 4 skipped checks are one touch swipe-drag on the slider
+7936.0 s. The 4 skipped checks are one touch swipe-drag on the slider
 per target in Firefox and WebKit: Playwright's continuous CDP touch-event stream
 is Chromium-only, so those runs verified a tap on the slider channel instead.
 WebKit's demo `keyboard` section also records one fewer check (55 vs 56)
@@ -4052,58 +4061,95 @@ toast shown — both are removed once it settles, dismissing clears both, and
 still-water CSS hover brightening and the CSS multi-drop arrival, and that
 reduced motion skips the drops and opening while the message stays readable in
 place — and that custom drops/speed settings are ignored there too (no drops, no
-arrival attribute, no animation) — plus, on the demo target of every browser,
-a `docs` section (26 checks: the launch page `/` — metadata, one
-`Water that flows.` h1, eight-theme dock, the auto-played WebGL launch overlay,
-Escape skipping it on `/` with focus restored to `#page`, the hero title
-measuring 161.28 / 181.44 / 200 px at 1280 / 1440 / 1920, the 76 px theme-rail
-gutter, one live pool (the hero "Dive in" button), every entry linking to
-`/docs/` (the overlay drain, Dive in, the hero Documentation link and the
-masthead toggle `<a href="/docs/">`), the colophon's project and site links and
-no demo link; finishing the launch drain opens `/docs/`; the docs Introduction
-is a written guide with code blocks and a table and no gallery, pool or launch
-overlay; the phone layout — rails hidden, 44 px drawer toggle, the drawer
-opening with 3 groups, 82 links, 3 tabs, the current Introduction and the Select
-on `/docs/`, Escape closing it and returning focus; the Toast component page — 8
-ordered sections, pager, live sample interaction, footer and skip link; the
-1280 px three-column layout (sticky grouped sidebar, fluid article, sticky
-"On this page" rail, toggle hidden), a sidebar link opening `/docs/select/` with
-current marking and live sample interaction, an On-this-page link jumping to
-Accessibility with the scrollspy marking it `aria-current="location"`; the
-1440 px layout with a wider article (sidebar 210 / article 866 / rail 176) and
-the theme rail right of the TOC; the masthead toggle and hero Documentation link
-opening the Introduction; and the no-JavaScript launch page — no overlay, the
-hero, Dive in, links, colophon and theme dock visible with no overflow), a
-`pages` section (939 checks: all seventy-nine generated pages at 390 and
-1280 px — HTTP 200, title, description, canonical, lang, one h1, eight theme
-chips, no horizontal overflow; every in-page anchor target exists; at 390 px
-rails hidden, a 44 px drawer toggle, the article fitting the viewport, bottom
-dock, static sidebar/drawer current link, TOC = h2s and footer links; guides
-written-only (no live sample or pool, never auto-launch, prose + code blocks +
-tables + key terms) and component pages with the eight ordered sections, pager
-and their live sample mounted; the launch page's overlay and, after Escape, the
-hero pool, `/docs/` entries, colophon links and no live demo; one live
-interaction per component sample; at 1280 px every docs page is the three-column
-grid with the toggle hidden, drawer closed, 76 px rail gutter, current marking,
-TOC and footer links; zero console errors per page; the internal-link crawl over
-all seventy-nine pages (every link points at one of the pages or the plain example,
+arrival attribute, no animation) — plus, on the demo target of every browser, a `docs` section (58 checks: the landing page `/` on a phone — metadata, the
+`Water that flows.` h1, gallery copy, eight-theme dock, the auto-played ready
+WebGL launch overlay (tap to launch, fill-the-pool copy, enter/space hint) and
+the five live gallery tiles (Button, Slider, Switch, Field, Date picker) with
+their links, readouts and controls; Escape skipping the overlay on `/` with
+focus restored to `#page`, and the landing gallery staying live afterwards — 5
+pools / 1 canvas / 1 instance, the five tiles and controls, the grouped
+75-link index ("Seventy-four pages, five families."), the 13-link footer inside
+`#page` with the GitHub repository and Author once and no email, and no
+colophon or demo link; the hero Documentation button opening `/docs/`; the
+written-only Introduction (no live sample, breadcrumb + search only,
+`seventy-three real, accessible HTML controls`, at least 5 code blocks, a
+table, `#install` and `#components`, 15-link footer, no email); the phone
+layout — rails hidden, 44 px drawer toggle, TOC = h2s, article fits 390 px;
+the drawer opening with seven groups (Get started, Forms, Overlays, Navigation,
+Feedback, Display, Resources), 81 links, no tabs or select, the current
+Introduction marked and focused, the whole index inside the scrolling panel,
+Escape closing it and returning focus to the toggle; a drawer link opening
+`/docs/time-picker/` with the current marking and the rounded drawer scroll
+stored, reopening restoring that scroll, keeping the current link in view and
+focusing it; the drawer's Search all pages button closing the drawer and
+opening the docs Command palette focused in its input (78 options, Time picker
+current), typing "time" narrowing to One-time code, Time picker and Timeline
+with the first option active, Enter opening One-time code with the palette
+closed and the index marking the new page current, Ctrl+K reopening the
+palette, "toast" leaving the Toast option alone and clicking it opening
+`/docs/toast/`; the Toast component page — seven ordered sections with the live
+sample first, `.doc-setup` link, pager, live sample interaction, footer and
+skip link; the 1280 px launch — one 168 px hero title at 1280 / 1440 / 1920,
+the 76 px rail gutter and the vertical 8-chip theme rail right of the page
+column, the launch drain finishing on `/` with the 5-pool gallery live, focus
+back on `#page`, the 75-link index and 13-link footer; the 1280 px
+three-column layout (sticky seven-group sidebar with 81 links, fluid article,
+sticky "On this page" rail, toggle hidden), the 8-theme dock repainting the
+topbar, sidebar title, current link, kicker, footer links, TOC links and
+search trigger distinctly per theme; a sidebar link opening
+`/docs/time-picker/` with the sidebar's rounded scroll kept, the current link
+scrolled into view inside the rail and focused without page scroll, and the
+pager next link opening `/docs/colour-picker/` with the sidebar reset to the
+top, body focus and no saved nav/sidebar/drawer scroll; a sidebar link opening
+`/docs/select/` with current marking, the seven-section page, live sample
+interaction, an On-this-page link jumping to Accessibility with the scrollspy
+marking it `aria-current="location"`, and the 1440 px layout with a wider
+article and the theme rail right of the TOC; the overlay opening water arrival
+on all sixteen overlay/portal samples (one arriving sheet — a DIALOG for dialog
+kinds — at 500 ms with `wf-toast-pool-open` plus one five-drop water layer on
+`body`, both cleared by 840 ms while the overlay stays open; none under reduced
+motion or the CSS fallback while the Select still opens); and the no-JavaScript
+landing — no overlay, the hero, Documentation button, plain-example top link,
+five gallery tiles and controls, full index, 13-link footer and eight-theme
+dock visible with no overflow), a `pages` section (1096 checks: all
+seventy-nine generated pages at 390 and 1280 px — HTTP 200, title,
+description, canonical, lang, one h1, eight theme chips, no horizontal
+overflow; every in-page anchor target exists; at 390 px rails hidden, a 44 px
+drawer toggle, the article fitting the viewport, bottom dock, static
+sidebar/drawer current link, TOC = h2s and footer links; guides written-only —
+breadcrumb + search only (2 instances / 2 pools / 2 canvases), never
+auto-launch, prose + code blocks + tables + key terms; component pages with the
+seven ordered sections (live sample first), the `.doc-setup` link, mounted
+breadcrumb, API tables, pager and their live sample mounted; one live
+interaction per component sample; every link inside a live sample inert
+(clicking each keeps the URL and the current sidebar page unchanged), and the
+links inside the Menu and Popover portals inert too; the landing page's launch
+overlay and, after Escape, the five-pool gallery, 75-link index and 13-link
+footer; at 1280 px every docs page is the three-column grid with the toggle
+hidden, drawer closed, 76 px rail gutter, current marking, TOC and footer
+links; zero console errors per page; the internal-link crawl over all
+seventy-nine pages (every link points at one of the pages or the plain example,
 every target HTTP 200), `404.html` with the docs footer and no demo link, and
-the `/docs/getting-started/` redirect stub), and a `hover` section (52
-checks: the water hover lens on the Select trigger and its portal option list,
-the Table of contents (resting on a link moves the lens to that row), Table,
-Card, Tabs, Button, Menu, Breadcrumb, Pagination, Tree view, Empty state, Data
-grid, Accordion, List, Timeline, Code block, Carousel, Image with zoom, Scroll
-area, Resizable split panels, Back to top, Sticky header, Drip tooltip,
-Fountain menu, Stream list and Puddle dialog — `hover > 0.7`, pointer-mapped
-`hoverU/V`, wake energy/steps and loop running; leaving eases the hover back
-to 0; display-only `progress`, `badge`, `meter`, `avatar`, `progressring`,
-`stat`, `sparkline`, `divider`, `wave`, `gauge`, `bubbles`, `rain`, `tidechart`
-and `frozen` stay at 0 with `hoverable: false`; a touch
-tap never triggers hover; the CSS
-fallback
-applies `brightness(1.1) saturate(1.12)` to hoverable pools and `none` to
-display-only; reduced motion keeps the filter with no transition and no JS lens).
-
+the `/docs/getting-started/` redirect stub; and the plain example at 390 and
+1280 px — HTTP 200, orange theme, 9-link footer (5 component links, index,
+docs, GitHub + Author once, no email), 75 pools / 1 canvas, an in-flow 4-tab
+bottom bar clear of the closing paragraph and scrolled out of the viewport at
+the bottom, and importing the library by hand booting its single WebGL
+instance), and a `hover` section (52 checks:
+the water hover lens on the Select trigger and its portal option list, the Table
+of contents (resting on a link moves the lens to that row), Table, Card, Tabs,
+Button, Menu, Breadcrumb, Pagination, Tree view, Empty state, Data grid,
+Accordion, List, Timeline, Code block, Carousel, Image with zoom, Scroll area,
+Resizable split panels, Back to top, Sticky header, Drip tooltip, Fountain
+menu, Stream list and Puddle dialog — `hover > 0.7`, pointer-mapped `hoverU/V`,
+wake energy/steps and loop running; leaving eases the Select trigger, its
+portal list and the Table of contents back to 0; display-only `progress`,
+`badge`, `meter`, `avatar`, `progressring`, `stat`, `sparkline`, `divider`,
+`wave`, `gauge`, `bubbles`, `rain`, `tidechart` and `frozen` stay at 0 with
+`hoverable: false`; a touch tap never triggers hover; the CSS fallback applies
+`brightness(1.1) saturate(1.12)` to hoverable pools (Select, Empty state,
+Stream list) and `none` to display-only ones; reduced motion keeps the filter
+with no transition and no JS lens; zero console errors at every stage).
 
 Per browser: one `library` section (138 checks: `bare.html`, `two.html`, `lab.html`, `components.html`, `theme.html`,
 `toast-options.html` (init `toastDrops`/`toastSpeed`/`toastMs` applied and clamped — 99→12 drops, 0→0.25× gives a 2000 ms arrival — and non-numeric init values falling back to 5 drops / 500 ms; per-element `data-water-drops`/`data-water-speed` and per-call `showToast(target, message, { drops, speed, duration })` overriding them; single drop centred with width 16 px; fractions rounding; out-of-range values clamping; non-numeric values falling through one level; a 0.25× arrival staying click-through past 520 ms then ending fully legible and dismissing on click; and duration precedence with `data-water-duration`/`toastMs` where `duration: 0` stays open and a short duration hides before the arrival ends and clears the overlay, attribute and `--wf-toast-arrive-ms`),
@@ -4125,10 +4171,12 @@ keeps progress moving with `requestAnimationFrame` never called, lands sticky su
 after idle), the demo destroy/restore and lazy-mounting scenarios (pre-destroy
 drives the eight Batch 1 controls into non-default state; destroy removes all
 pools, portals, the table scroller and generated hooks and restores the
-authored DOM; re-init mounts all 77 controls in kind order; the lazy scenario
+authored DOM; re-init mounts all 78 controls in document order (the Time picker band
+contributes its 24-hour and 12-hour fields); the lazy scenario
 checks 4 eager pools at load — hero button, site-index Select/Tabs and toast
-dock — 72 deferred bands, per-band mounting on the same instance and canvas as
-each is scrolled to, no duplicate on re-scroll, and 77 mounted controls at the
+dock — 72 deferred bands (74 deferred inputs: the Time picker band has two), per-band
+mounting on the same instance and canvas as
+each is scrolled to, no duplicate on re-scroll, and 78 mounted controls at the
 end), the plain-script `tests/fixtures/global.html` fixture and `scripts/verify-package.mjs`), one `gate` section (43
 checks: the library launch screen on phone and desktop — every visit and
 reload, the modal dialog and inert page, the focused launch control asserted
@@ -4218,8 +4266,9 @@ Known limits:
 
 Measured first on the Batches 7–8 tree, then cut what the measurements
 justified. Behaviour, look, accessibility, all eight themes and the hover
-water on every hoverable part are unchanged; the version stays `0.1.1` and
-nothing was published, packed or deployed.
+water on every hoverable part are unchanged; the version stayed `0.1.1` for
+that pass (the following review pass bumps it to `0.2.0`) and nothing was
+published, packed or deployed by it.
 
 ### What was measured
 
@@ -4448,18 +4497,18 @@ builds, verifies the ESM exports and evaluates the global build in a DOM-less
 
 `scripts/build-docs.mjs` is a zero-dependency generator (Node ≥ 18,
 `node:fs`/`node:path`/`node:url` only): it renders the seventy-nine manifest pages
-from `docs/manifest.mjs` (the launch page, four guides and seventy-four
+from `docs/manifest.mjs` (the landing page, four guides and seventy-four
 component pages), the component and guide modules in `docs/pages/` and the
 templates in `docs/templates/`, writes `site/404.html`, `site/sitemap.xml`,
 `site/robots.txt`, `site/_headers`, `site/_redirects` and the
-`/docs/getting-started/` redirect, copies `dist/`, `brand/` and
+`/docs/getting-started/` redirect, copies `dist/`, `brand/`, `fonts/` and
 `examples/plain.html` verbatim, writes minified site copies of `styles.css`,
 `demo/demo.css` and `demo/demo.js` (the repository sources stay readable), and
-prints the file count (101 files, 82 HTML). The demo template is no longer
+prints the file count (107 files, 82 HTML). The demo template is no longer
 built into `site/`: `--fixture` renders it to `tests/fixtures/demo.html` for
-the test suites. Edit the sources under `docs/`, `styles.css` or
-`demo/demo.js` and re-run it — never edit `site/` directly (and never while a
-browser test is running).
+the test suites. Edit the sources under `docs/`, `styles.css`,
+`demo/demo.js` or `fonts/` and re-run it — never edit `site/` directly (and
+never while a browser test is running).
 
 `python tests/verify_final.py` needs Playwright for Python with Chromium,
 Firefox and WebKit installed, plus an HTTP server on the repository root
@@ -4483,6 +4532,7 @@ Repository layout:
 | `src/water-renderer.js`, `src/shaders.js`, `src/wave-sim.js` | WebGL2 renderer, GLSL shaders, per-pool wave simulation. |
 | `src/theme.js` | Theme presets (`water`, `orange`, `grape`, `apple`, `berry`, `matcha`, `rose`, `midnight`), custom colour derivation, token/shader maps. |
 | `src/capture.js` | DOM → SVG `<foreignObject>` → backdrop canvas snapshot. |
+| `fonts/` | Self-hosted Instrument Serif (Regular, Italic) and Instrument Sans (Variable, Italic Variable) TTFs plus their SIL OFL licence files; copied to `site/fonts/` by `build-docs`. |
 | `src/launch.js` | Full-viewport launch screen: private Waterflow instance hosting the library Button component as the start control, inline brand mark (themed through `--wf-w-*`), per-column WebGL2 drain shader, CSS mask fallback, overlay lifecycle/focus/events, `[data-water-launch]` auto-mount. |
 | `brand/` | Logo files (packaged in the npm tarball): `mark.svg` (themes via `--wf-w-*`), `mark-mono.svg` (one-ink stamp, usable only at 48 px or more), `favicon.svg` (fixed Water palette, does not follow the theme), `lockup-light.svg` (light surfaces, README top) and `lockup-dark.svg` (dark colour schemes). |
 | `src/waterflow.css` | Pools, theme tokens, scrims, CSS still-water fallback, control chrome, focus rings, launch overlay and its CSS drain fallback. |
@@ -4492,13 +4542,13 @@ Repository layout:
 | `scripts/vendor/` | Vendored Terser 5.51.4 single-file bundle (`terser.min.js`, BSD-2-Clause, `terser.LICENSE`) used by `scripts/minify.mjs` at build time only; not part of the npm tarball. |
 | `scripts/verify-package.mjs` | Checks the package manifest, exports, dist, SSR import, UMD global/AMD/CommonJS vm builds and tarball contents. |
 | `dist/` | Built `waterflow.js`, `waterflow.min.js`, `waterflow.global.js`, `waterflow.global.min.js`, `waterflow.css`, `waterflow.min.css`, `waterflow.d.ts` — the npm payload. |
-| `docs/` | Docs content model: `manifest.mjs` (pages, sidebar, site constants), `pages/` (78 page modules: 74 component modules + 4 guide modules — the launch home page `/` is rendered without a module, so the manifest has 79 pages), `templates/` (shell, launch page, component, guide, demo template kept for the fixture, demo art). |
+| `docs/` | Docs content model: `manifest.mjs` (pages, seven-group sidebar, component groups, site constants), `pages/` (78 page modules: 74 component modules + 4 guide modules — the landing page `/` is rendered from the launch template, so the manifest has 79 pages), `templates/` (shell with grouped sidebar/drawer/palette/footer/breadcrumb, landing gallery template, component, guide, demo template kept for the fixture, demo art). |
 | `docs/design-system/waterflow-ui/` | Persisted design system (`MASTER.md`, `tokens.css`, `tokens.json`, `OVERRIDES.md`) generated with the UI UX Pro Max skill; `OVERRIDES.md` lists where Waterflow's own decisions win. |
-| `styles.css` | Launch page and docs styling: the shared hero/kit-card/colophon styles, the docs layer (top bar, grouped sidebar, three-column layout from 1280 px, off-canvas site index drawer, "On this page" rail, prose, code blocks, tables, cards, pager, linked footer, `404`) and the desktop theme rail in its reserved right gutter. |
-| `demo/demo.js` | The one module script every page loads: theme dock (bottom bar or desktop rail, adjusting the toast lift), site index wiring (jump select + static tablists; drawer on docs), copy buttons, focus trap, page-aware Waterflow init, launch on the launch page and demo fixture only, `window.waterflow`. |
+| `styles.css` | `@font-face` rules for the self-hosted Instrument Serif/Sans; landing page styling (dark hero, five-pool gallery, grouped index, compact footer); docs layer (theme-following chrome via `--doc-*` color-mix tokens, topbar, grouped sidebar, three-column layout from 1280 px, grouped off-canvas drawer, Command palette dialog, "On this page" rail, prose, code blocks, tables, cards, pager, compact footer, `404`); dark-plate rules for kinds 47–73; portal spacing; readable theme dock. |
+| `demo/demo.js` | The one module script every page loads: eight-theme dock; docs drawer, sidebar scroll/focus retention and pager reset; library Command palette search wiring (topbar trigger, drawer search, Ctrl/Cmd+K); self-contained sample click/readout handlers and portal-open spacing; copy buttons and focus trap; multi-instance Waterflow init (main sample, breadcrumb, search); time-picker 12h readout; landing gallery (button readout, slider, switch, field, date picker); launch on the landing page and demo fixture only; `window.waterflow`, `window.waterflowDocs`. |
 | `site/` | Generated documentation site (101 files: 82 HTML — the 79 manifest pages plus `404.html`, `/docs/getting-started/` and `examples/plain.html` — `sitemap.xml`, `robots.txt`, `_headers`, `_redirects`, copied `dist/` and `brand/`, minified site copies of `styles.css`, `demo/demo.css`, `demo/demo.js`; no demo page). Not in the npm tarball. |
 | `examples/plain.html` | Plain article page with the library dropped in (no `init()` call, `data-water-theme="orange"` on `<body>`); 75 controls, including Batch 6 panels for sparkline, code block, carousel, image with zoom, divider, scroll area, resizable split panels and back to top, and Batch 7–8 panels for sticky header, wave divider, water-level gauge, bubble loader, drip tooltip, fountain menu, stream list, puddle dialog, frozen (disabled) state, rain layer and tide chart. |
-| `tests/fixtures/` | `demo.html` (the demo template rendered by `node scripts/build-docs.mjs --fixture`; `demo` target of `tests/verify_final.py` — 77 live pools across 73 lazy bands, including Batch 6–8 specimens), `bare.html`, `two.html`, `lab.html`, `components.html`, `theme.html`, `global.html`, `launch-standalone.html`, `launch-global.html`, `limits.html` (dynamic disclosure panels, plain vs live `<output>` readouts, text-width field fill, textarea caret and snapshot form state) and `toast-options.html` fixtures used by the library and gate tests. |
+| `tests/fixtures/` | `demo.html` (the demo template rendered by `node scripts/build-docs.mjs --fixture`; `demo` target of `tests/verify_final.py` — 78 live pools across 73 lazy bands, including Batch 6–8 specimens and the Time picker band's 24-hour and 12-hour fields), `bare.html`, `two.html`, `lab.html`, `components.html`, `theme.html`, `global.html`, `launch-standalone.html`, `launch-global.html`, `limits.html` (dynamic disclosure panels, plain vs live `<output>` readouts, text-width field fill, textarea caret and snapshot form state) and `toast-options.html` fixtures used by the library and gate tests. |
 | `tests/verify_final.py` | Acceptance suite; writes `verification/final/report.json` and screenshots. |
 | `verification/final/`, `verification/bundler-smoke/`, `verification/prototype/` | Latest evidence, the esbuild/Rollup/Vite/webpack smoke report and screenshots, and the earlier prototype evidence. |
 

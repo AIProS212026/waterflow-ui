@@ -507,6 +507,23 @@ function wfTagParse(raw) {
     .filter(Boolean);
 }
 
+/** Read the documented time-format attribute: "12h" (and its aliases) picks
+ *  the am/pm picker display; anything else keeps the 24-hour default. */
+function wfTimeTwelveHour(raw) {
+  const value = String(raw == null ? '' : raw).trim().toLowerCase();
+  return (
+    value === '12h' ||
+    value === '12' ||
+    value === '12hr' ||
+    value === '12-hour' ||
+    value === 'h12' ||
+    value === 'ampm' ||
+    value === 'am/pm' ||
+    value === 'am-pm' ||
+    value === '12-hour-format'
+  );
+}
+
 /** Parse "HH:MM" or "HH:MM:SS" into integer parts, else null. */
 function wfParseTimeValue(raw) {
   if (typeof raw !== 'string') return null;
@@ -1546,6 +1563,9 @@ export class WaterflowInstance {
         control.selectMenu.blurTimer = 0;
       }
       if (control.kind === 'number' && control.number) this._stopNumberHold(control);
+    }
+    if (this._overlayArrivals) {
+      for (const el of Array.from(this._overlayArrivals.keys())) this._clearOverlayArrival(el);
     }
 
     if (this._themeObserver) {
@@ -2713,7 +2733,7 @@ export class WaterflowInstance {
         open: false,
         activeIndex: -1,
         optionEls: [],
-        lastPointerAt: -1e9,
+        pointerHandled: false,
         menuPointerAt: -1e9,
         blurTimer: 0,
         typeahead: '',
@@ -3677,6 +3697,109 @@ export class WaterflowInstance {
     this._removeToastDrops(control);
   }
 
+  /** Overlay arrival — the same falling-drops + pool-open motion the Toast
+   *  uses, shared by every popup and dialog (portals, native dialogs, drawers,
+   *  palettes, tooltips and popovers). Reduced motion and the still-water CSS
+   *  fallback skip the motion entirely; the overlay appears in place. */
+  _startOverlayArrival(control, el) {
+    if (!el || this.state.destroyed) return;
+    const reduceMotion = !!this.state.reducedMotion || !!(this.mq && this.mq.matches);
+    if (reduceMotion || this.state.mode !== 'webgl') return;
+    this._clearOverlayArrival(el);
+    // Drop the finished animation before re-adding the marker so a quick
+    // reopen restarts the opening instead of keeping it at its end state.
+    void el.offsetWidth;
+    const rect = el.getBoundingClientRect();
+    if (!(rect.width > 10 && rect.height > 10)) return;
+    const arriveMs = WF_TOAST_ARRIVE_MS;
+    el.style.setProperty('--wf-arrive-ms', `${arriveMs}ms`);
+    el.setAttribute('data-water-arrive', '');
+    const layer = this._spawnArrivalDrops(control, el, rect, WF_TOAST_DROP_COUNT);
+    if (!this._overlayArrivals) this._overlayArrivals = new Map();
+    const entry = { timer: 0, layer };
+    entry.timer = window.setTimeout(() => {
+      if (this._overlayArrivals && this._overlayArrivals.get(el) === entry) this._clearOverlayArrival(el);
+      else {
+        el.removeAttribute('data-water-arrive');
+        el.style.removeProperty('--wf-arrive-ms');
+        if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
+      }
+    }, arriveMs + 20);
+    this._overlayArrivals.set(el, entry);
+  }
+
+  /** Falling-drops overlay for one overlay opening. Same geometry, theme and
+   *  timing as the toast arrival; the layer is portalled to <body> (above the
+   *  canvas, under the popup) and raised to the top layer with the Popover API
+   *  when the overlay is a modal <dialog> so the drops fall over its backdrop. */
+  _spawnArrivalDrops(control, targetEl, rect, count) {
+    if (!document.body || !rect) return null;
+    const n = wfToastDropCount(count, WF_TOAST_DROP_COUNT);
+    const table = wfToastDropTable(n);
+    const vw = window.innerWidth || document.documentElement.clientWidth || rect.width;
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height * 0.5;
+    const spread = Math.max(36, Math.min(rect.width * 0.4, 150));
+    const layer = document.createElement('div');
+    layer.className = 'wf-water-drops';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.setAttribute('data-water-ui', '');
+    const activeTheme = control.pool.theme || this.state.theme || wfResolveTheme('water');
+    const vars = wfThemeCssVars(activeTheme);
+    for (const prop of WF_THEME_CSS_VARS) layer.style.setProperty(prop, vars[prop]);
+    const targetZ = parseFloat(window.getComputedStyle(targetEl).zIndex);
+    if (Number.isFinite(targetZ)) layer.style.setProperty('--wf-z-pool', String(targetZ));
+    for (let i = 0; i < n; i++) {
+      const drop = document.createElement('span');
+      drop.className = 'wf-water-drop';
+      const w = table.widths[i];
+      const h = Math.round(w * 1.45);
+      const x0 = wfClamp(cx + table.lanes[i] * spread, 10, Math.max(10, vw - 10));
+      const x1 = cx + table.merge[i];
+      const y0 = WF_TOAST_DROP_START_Y - (i % 3) * 8;
+      const y1 = cy + (i % 2 ? 2 : 0);
+      drop.style.setProperty('--wf-drop-w', `${w}px`);
+      drop.style.setProperty('--wf-drop-h', `${h}px`);
+      drop.style.setProperty('--wf-drop-x0', `${wfRound(x0, 1)}px`);
+      drop.style.setProperty('--wf-drop-x1', `${wfRound(x1, 1)}px`);
+      drop.style.setProperty('--wf-drop-y0', `${wfRound(y0, 1)}px`);
+      drop.style.setProperty('--wf-drop-y1', `${wfRound(y1, 1)}px`);
+      drop.style.setProperty('--wf-drop-delay', `${table.delays[i]}ms`);
+      drop.style.setProperty('--wf-drop-dur', `${table.durs[i]}ms`);
+      layer.appendChild(drop);
+    }
+    document.body.appendChild(layer);
+    if (targetEl.tagName === 'DIALOG' && typeof layer.showPopover === 'function') {
+      layer.setAttribute('popover', 'manual');
+      try {
+        layer.showPopover();
+      } catch {
+        layer.removeAttribute('popover');
+      }
+    }
+    return layer;
+  }
+
+  _clearOverlayArrival(el) {
+    if (!el) return;
+    const entry = this._overlayArrivals && this._overlayArrivals.get(el);
+    if (entry) {
+      if (entry.timer) window.clearTimeout(entry.timer);
+      const layer = entry.layer;
+      if (layer) {
+        try {
+          if (typeof layer.hidePopover === 'function' && layer.matches(':popover-open')) layer.hidePopover();
+        } catch {
+          /* popover cleanup is best effort */
+        }
+        if (layer.parentNode) layer.parentNode.removeChild(layer);
+      }
+      this._overlayArrivals.delete(el);
+    }
+    if (el.style) el.style.removeProperty('--wf-arrive-ms');
+    el.removeAttribute('data-water-arrive');
+  }
+
   _hideToast(control) {
     if (control.toastTimer) {
       window.clearTimeout(control.toastTimer);
@@ -4441,7 +4564,7 @@ export class WaterflowInstance {
     this._on(el, 'mousedown', (event) => {
       if (event.button !== 0) return;
       event.preventDefault();
-      control.selectMenu.lastPointerAt = Date.now();
+      control.selectMenu.pointerHandled = true;
       try {
         el.focus({ preventScroll: true });
       } catch {
@@ -4457,7 +4580,7 @@ export class WaterflowInstance {
         if (event.touches && event.touches.length > 1) return;
         // Stop the platform picker/wheel and drive the water list instead.
         event.preventDefault();
-        control.selectMenu.lastPointerAt = Date.now();
+        control.selectMenu.pointerHandled = true;
         try {
           el.focus({ preventScroll: true });
         } catch {
@@ -4472,8 +4595,13 @@ export class WaterflowInstance {
       if (this.state.destroyed) return;
       const menu = control.selectMenu;
       // Pointer clicks were already handled on mousedown/touchstart; only
-      // synthetic clicks (assistive tech, element.click()) reach here.
-      if (Date.now() - menu.lastPointerAt < 700) return;
+      // synthetic clicks (assistive tech, element.click()) reach here. The flag
+      // (not a time window) marks the click that completes a pointer press, so
+      // a slow first open never lets its own trailing click toggle the list shut.
+      if (menu.pointerHandled) {
+        menu.pointerHandled = false;
+        return;
+      }
       event.preventDefault();
       if (menu.open) this._closeSelectMenu(control);
       else this._openSelectMenu(control);
@@ -4673,7 +4801,7 @@ export class WaterflowInstance {
 
     this._on(menuEl, 'mousedown', (event) => {
       menu.menuPointerAt = Date.now();
-      menu.lastPointerAt = Date.now();
+      menu.pointerHandled = true;
       // Keep focus on the real <select> (the combobox) while the pointer works
       // inside the portalled listbox.
       event.preventDefault();
@@ -4937,6 +5065,7 @@ export class WaterflowInstance {
       this.state.needsRender = true;
       this._ensureLoop();
     }
+    this._startOverlayArrival(control, menu.el);
   }
 
   _closeSelectMenu(control) {
@@ -4948,6 +5077,7 @@ export class WaterflowInstance {
     }
     if (!menu.open) return;
     menu.open = false;
+    this._clearOverlayArrival(menu.el);
     control.poolEl.removeAttribute('data-water-open');
     if (menu.el) {
       menu.el.removeAttribute('data-water-open');
@@ -6159,6 +6289,7 @@ export class WaterflowInstance {
       this.state.needsRender = true;
       this._ensureLoop();
     }
+    if (menu.el) this._startOverlayArrival(control, menu.el);
     dispatchWaterEvent(control.el, 'waterflow:state', { state: 'open', open: true, source: opts.source || 'trigger' });
     void opts;
   }
@@ -6167,6 +6298,7 @@ export class WaterflowInstance {
     const menu = control.menu;
     if (!menu || !menu.open) return;
     menu.open = false;
+    this._clearOverlayArrival(menu.el);
     control.poolEl.removeAttribute('data-water-open');
     if (menu.el) {
       menu.el.removeAttribute('data-water-open');
@@ -6504,6 +6636,7 @@ export class WaterflowInstance {
   _syncDialogClosed(control, source) {
     const d = control.dialog;
     d.open = false;
+    this._clearOverlayArrival(d.el);
     this._syncDialogState(control);
     control.current = 1;
     control.surgeDir = -1;
@@ -6540,6 +6673,7 @@ export class WaterflowInstance {
       }
       d.open = true;
       this._syncDialogState(control);
+      this._startOverlayArrival(control, d.el);
       control.current = 1;
       control.surgeDir = 1;
       control.pool.flowPhase += 1.2;
@@ -6729,6 +6863,7 @@ export class WaterflowInstance {
       const fills = tp.fills || (tp.fills = control.kind === 'driptooltip' ? WF_DRIPTOOLTIP_FILL : WF_TOOLTIP_FILL);
       tp.el.style.setProperty('--wf-fill', fills.bubble.toFixed(4));
       this._positionTooltip(control);
+      this._startOverlayArrival(control, tp.el);
       tp.focusTarget = 0.5;
       tp.focusDisplay = 0.5;
       tp.current = 1;
@@ -6767,6 +6902,7 @@ export class WaterflowInstance {
     }
     tp.shown = false;
     tp.presenceTarget = 0;
+    this._clearOverlayArrival(tp.el);
     if (tp.el) tp.el.removeAttribute('data-water-open');
     control.el.setAttribute('data-water-state', 'hidden');
     control.poolEl.setAttribute('data-water-state', 'hidden');
@@ -7405,6 +7541,7 @@ export class WaterflowInstance {
     this._renderComboboxActive(control);
     this._positionListPanel(control, cb, 140);
     this._syncComboboxGeometry(control, { initial: true });
+    this._startOverlayArrival(control, cb.el);
     cb.current = 1;
     cb.surgeDir = 1;
     control.current = 1;
@@ -7445,6 +7582,7 @@ export class WaterflowInstance {
     cb.open = false;
     cb.activeIndex = -1;
     cb.query = '';
+    this._clearOverlayArrival(cb.el);
     control.poolEl.removeAttribute('data-water-open');
     control.el.setAttribute('aria-expanded', 'false');
     control.el.removeAttribute('aria-activedescendant');
@@ -8610,7 +8748,7 @@ export class WaterflowInstance {
       fillTarget: WF_DATE_FILL.empty,
       current: 0,
       surgeDir: 1,
-      lastPointerAt: -1e9,
+      pointerHandled: false,
       internal: false,
       min: wfParseIsoDate(el.min),
       max: wfParseIsoDate(el.max),
@@ -8636,7 +8774,7 @@ export class WaterflowInstance {
     this._on(el, 'pointerdown', (event) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       event.preventDefault();
-      dp.lastPointerAt = Date.now();
+      dp.pointerHandled = true;
       try {
         el.focus({ preventScroll: true });
       } catch {
@@ -8647,7 +8785,10 @@ export class WaterflowInstance {
     });
     this._on(el, 'click', (event) => {
       event.preventDefault();
-      if (Date.now() - dp.lastPointerAt < 700) return;
+      if (dp.pointerHandled) {
+        dp.pointerHandled = false;
+        return;
+      }
       if (dp.open) this._closeDate(control, { source: 'trigger' });
       else this._openDate(control);
     });
@@ -8986,6 +9127,7 @@ export class WaterflowInstance {
     this._renderDatePanel(control);
     this._positionListPanel(control, dp, 332, 360);
     this._syncDateGeometry(control, { initial: true });
+    this._startOverlayArrival(control, dp.el);
     dp.current = 1;
     dp.surgeDir = 1;
     control.current = 1;
@@ -9025,6 +9167,7 @@ export class WaterflowInstance {
     if (!dp || !dp.open) return;
     dp.open = false;
     dp.activeIndex = -1;
+    this._clearOverlayArrival(dp.el);
     control.poolEl.removeAttribute('data-water-open');
     if (dp.el) dp.el.removeAttribute('data-water-open');
     control.el.setAttribute('aria-expanded', 'false');
@@ -9239,7 +9382,34 @@ export class WaterflowInstance {
   }
 
   _timePart(tm, col) {
+    if (tm.twelveHour) {
+      if (col === 0) {
+        const h = tm.pending.hour % 12;
+        return h === 0 ? 12 : h;
+      }
+      if (col === tm.periodCol) return tm.pending.hour >= 12 ? 1 : 0;
+      if (col === 1) return tm.pending.minute;
+      return tm.pending.second;
+    }
     return col === 0 ? tm.pending.hour : col === 1 ? tm.pending.minute : tm.pending.second;
+  }
+
+  /** Panel text: 24-hour HH:MM[:SS] by default, 12-hour h:MM[:SS] AM/PM when the
+   *  page author asked for data-water-format="12h". The native value stays 24h. */
+  _timeDisplayFormat(tm) {
+    const p = tm.pending;
+    if (!tm.twelveHour) return this._timeFormat(p, tm.hasSeconds);
+    const hour = p.hour % 12 === 0 ? 12 : p.hour % 12;
+    return `${hour}:${wfPad2(p.minute)}${tm.hasSeconds ? `:${wfPad2(p.second)}` : ''} ${p.hour >= 12 ? 'PM' : 'AM'}`;
+  }
+
+  /** Panel width bounds for the visible columns (hour, minute, optional second,
+   *  optional AM/PM period). */
+  _timePanelSize(tm) {
+    const cols = 2 + (tm.hasSeconds ? 1 : 0) + (tm.twelveHour ? 1 : 0);
+    if (cols >= 4) return [312, 368];
+    if (cols === 3) return [264, 316];
+    return [220, 270];
   }
 
   _timeSnapPending(control) {
@@ -9267,6 +9437,7 @@ export class WaterflowInstance {
     const stepSeconds = Number.isFinite(stepRaw) && stepRaw > 0 ? stepRaw : 60;
     const initial = wfParseTimeValue(String(el.value == null ? '' : el.value));
     const hasSeconds = stepSeconds < 60 || (initial ? initial.hasSeconds : false);
+    const twelveHour = wfTimeTwelveHour(el.getAttribute('data-water-format'));
     const tm = {
       id: `wf-time-${this.id}-${control.id}`,
       el: null,
@@ -9278,7 +9449,7 @@ export class WaterflowInstance {
       optionEls: [],
       open: false,
       activeSegment: 0,
-      segmentCount: hasSeconds ? 3 : 2,
+      segmentCount: (hasSeconds ? 3 : 2) + (twelveHour ? 1 : 0),
       pending: {
         hour: initial ? initial.hour : 0,
         minute: initial ? initial.minute : 0,
@@ -9292,10 +9463,12 @@ export class WaterflowInstance {
       current: 0,
       surgeDir: 1,
       hasSeconds,
+      twelveHour,
+      periodCol: twelveHour ? (hasSeconds ? 3 : 2) : -1,
       stepSeconds,
       minuteStep: stepSeconds >= 60 ? Math.max(1, Math.round(stepSeconds / 60)) : 1,
       secondStep: stepSeconds < 60 ? Math.max(1, Math.round(stepSeconds)) : 1,
-      lastPointerAt: -1e9,
+      pointerHandled: false,
       internal: false,
     };
     control.time = tm;
@@ -9316,7 +9489,7 @@ export class WaterflowInstance {
     this._on(el, 'pointerdown', (event) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       event.preventDefault();
-      tm.lastPointerAt = Date.now();
+      tm.pointerHandled = true;
       try {
         el.focus({ preventScroll: true });
       } catch {
@@ -9327,7 +9500,10 @@ export class WaterflowInstance {
     });
     this._on(el, 'click', (event) => {
       event.preventDefault();
-      if (Date.now() - tm.lastPointerAt < 700) return;
+      if (tm.pointerHandled) {
+        tm.pointerHandled = false;
+        return;
+      }
       if (tm.open) this._closeTime(control, { source: 'trigger' });
       else this._openTime(control);
     });
@@ -9453,7 +9629,7 @@ export class WaterflowInstance {
   _ensureTimePanel(control) {
     const tm = control.time;
     if (tm.el) return tm;
-    const label = `${this._triggerLabel(control.el, 'Time')} time picker`;
+    const label = `${this._triggerLabel(control.el, 'Time')} time picker${tm.twelveHour ? ' (12-hour)' : ''}`;
     const base = this._createPortalBase(control, 'timepicker', 'time', {
       id: tm.id,
       role: 'dialog',
@@ -9467,15 +9643,20 @@ export class WaterflowInstance {
     cols.className = 'wf-selectmenu__list wf-timepicker__cols';
     cols.setAttribute('role', 'presentation');
     const defs = [
-      { key: 'hour', label: 'Hour', values: Array.from({ length: 24 }, (_, i) => i) },
+      {
+        key: 'hour',
+        label: 'Hour',
+        values: tm.twelveHour ? Array.from({ length: 12 }, (_, i) => i + 1) : Array.from({ length: 24 }, (_, i) => i),
+      },
       { key: 'minute', label: 'Minute', values: [] },
-      { key: 'second', label: 'Second', values: [] },
     ];
+    if (tm.hasSeconds) defs.push({ key: 'second', label: 'Second', values: [] });
+    if (tm.twelveHour) defs.push({ key: 'period', label: 'Period', values: [0, 1], format: (v) => (v ? 'PM' : 'AM') });
     for (let m = 0; m < 60; m += tm.minuteStep) defs[1].values.push(m);
     if (tm.hasSeconds) {
       for (let s = 0; s < 60; s += tm.secondStep) defs[2].values.push(s);
     }
-    const visibleDefs = tm.hasSeconds ? defs : defs.slice(0, 2);
+    const visibleDefs = defs;
     const optionEls = [];
     for (let c = 0; c < visibleDefs.length; c += 1) {
       const def = visibleDefs[c];
@@ -9500,7 +9681,7 @@ export class WaterflowInstance {
         opt.setAttribute('data-col', String(c));
         opt.setAttribute('data-value', String(v));
         opt.id = `${tm.id}-o-${c}-${v}`;
-        opt.textContent = wfPad2(v);
+        opt.textContent = def.format ? def.format(v) : wfPad2(v);
         const index = optionEls.length;
         opt.setAttribute('data-index', String(index));
         list.appendChild(opt);
@@ -9516,6 +9697,7 @@ export class WaterflowInstance {
     done.type = 'button';
     done.className = 'wf-timepicker__done';
     done.textContent = 'Done';
+    base.el.setAttribute('data-water-format', tm.twelveHour ? '12h' : '24h');
     base.el.appendChild(display);
     base.el.appendChild(cols);
     base.el.appendChild(done);
@@ -9570,9 +9752,19 @@ export class WaterflowInstance {
   _timeSetPart(control, col, value, opts = {}) {
     const tm = control.time;
     if (!tm) return;
-    const key = col === 0 ? 'hour' : col === 1 ? 'minute' : 'second';
-    if (tm.pending[key] === value) return;
-    tm.pending[key] = value;
+    if (this._timePart(tm, col) === value) return;
+    if (tm.twelveHour && col === 0) {
+      const pm = tm.pending.hour >= 12;
+      tm.pending.hour = (value % 12) + (pm ? 12 : 0);
+    } else if (tm.twelveHour && col === tm.periodCol) {
+      tm.pending.hour = (tm.pending.hour % 12) + (value ? 12 : 0);
+    } else if (col === 0) {
+      tm.pending.hour = value;
+    } else if (col === 1) {
+      tm.pending.minute = value;
+    } else {
+      tm.pending.second = value;
+    }
     tm.activeSegment = wfClamp(col, 0, tm.segmentCount - 1);
     this._timeSnapPending(control);
     this._renderTimeActive(control);
@@ -9633,14 +9825,13 @@ export class WaterflowInstance {
     const tm = control.time;
     if (!tm || !tm.el) return;
     const p = tm.pending;
-    const values = [p.hour, p.minute, p.second];
     let activeEntry = null;
     for (let c = 0; c < tm.colEls.length; c += 1) {
       const col = tm.colEls[c];
       if (!col) continue;
       let best = col.options[0];
       let bestScore = Infinity;
-      const want = values[c];
+      const want = this._timePart(tm, c);
       for (const opt of col.options) {
         const on = opt.value === want;
         opt.el.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -9662,7 +9853,7 @@ export class WaterflowInstance {
     tm.activeIndex = activeEntry ? activeEntry.index : -1;
     if (activeEntry) control.el.setAttribute('aria-activedescendant', activeEntry.el.id);
     else control.el.removeAttribute('aria-activedescendant');
-    if (tm.displayEl) tm.displayEl.textContent = this._timeFormat(p, tm.hasSeconds);
+    if (tm.displayEl) tm.displayEl.textContent = this._timeDisplayFormat(tm);
     if (tm.open && !opts.silent) this._scrollTimeActive(control);
     if (!opts.silent) this._syncTimeGeometry(control);
   }
@@ -9729,9 +9920,11 @@ export class WaterflowInstance {
     control.poolEl.setAttribute('data-water-open', '');
     tm.el.setAttribute('data-water-open', '');
     this._renderTimeActive(control, { silent: true });
-    this._positionListPanel(control, tm, tm.hasSeconds ? 292 : 220, tm.hasSeconds ? 330 : 270);
+    const size = this._timePanelSize(tm);
+    this._positionListPanel(control, tm, size[0], size[1]);
     this._scrollTimeActive(control);
     this._syncTimeGeometry(control, { initial: true });
+    this._startOverlayArrival(control, tm.el);
     tm.current = 1;
     tm.surgeDir = 1;
     control.current = 1;
@@ -9770,6 +9963,7 @@ export class WaterflowInstance {
     if (!tm || !tm.open) return;
     tm.open = false;
     tm.activeIndex = -1;
+    this._clearOverlayArrival(tm.el);
     control.poolEl.removeAttribute('data-water-open');
     if (tm.el) tm.el.removeAttribute('data-water-open');
     control.el.setAttribute('aria-expanded', 'false');
@@ -9902,7 +10096,8 @@ export class WaterflowInstance {
       this._syncTimeFromValue(control, { value: out });
       if (tm && tm.open) {
         this._renderTimeActive(control, { silent: true });
-        this._positionListPanel(control, tm, tm.hasSeconds ? 292 : 220, tm.hasSeconds ? 330 : 270);
+        const size = this._timePanelSize(tm);
+        this._positionListPanel(control, tm, size[0], size[1]);
         this._scrollTimeActive(control);
         this._syncTimeGeometry(control, { initial: true });
       }
@@ -9969,7 +10164,7 @@ export class WaterflowInstance {
       surgeDir: 1,
       hexEl,
       commitStart: initial,
-      lastPointerAt: -1e9,
+      pointerHandled: false,
       internal: false,
     };
     control.color = cp;
@@ -9990,7 +10185,7 @@ export class WaterflowInstance {
     this._on(el, 'pointerdown', (event) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       event.preventDefault();
-      cp.lastPointerAt = Date.now();
+      cp.pointerHandled = true;
       try {
         el.focus({ preventScroll: true });
       } catch {
@@ -10001,7 +10196,10 @@ export class WaterflowInstance {
     });
     this._on(el, 'click', (event) => {
       event.preventDefault();
-      if (Date.now() - cp.lastPointerAt < 700) return;
+      if (cp.pointerHandled) {
+        cp.pointerHandled = false;
+        return;
+      }
       if (cp.open) this._closeColor(control, { source: 'trigger' });
       else this._openColor(control);
     });
@@ -10363,6 +10561,7 @@ export class WaterflowInstance {
     this._renderColorActive(control);
     this._positionListPanel(control, cp, 216, 260);
     this._syncColorGeometry(control, { initial: true });
+    this._startOverlayArrival(control, cp.el);
     cp.current = 1;
     cp.surgeDir = 1;
     control.current = 1;
@@ -10401,6 +10600,7 @@ export class WaterflowInstance {
     if (!cp || !cp.open) return;
     cp.open = false;
     cp.activeIndex = -1;
+    this._clearOverlayArrival(cp.el);
     control.poolEl.removeAttribute('data-water-open');
     if (cp.el) cp.el.removeAttribute('data-water-open');
     control.el.setAttribute('aria-expanded', 'false');
@@ -10625,6 +10825,15 @@ export class WaterflowInstance {
     this._on(el, 'change', () => {
       if (!fd.internal) this._onFiledropNative(control);
     });
+    this._on(listEl, 'click', (event) => {
+      if (this.state.destroyed) return;
+      const btn = event.target && event.target.closest ? event.target.closest('.wf-drop__remove') : null;
+      if (!btn || !listEl.contains(btn)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const index = Number(btn.getAttribute('data-index'));
+      if (Number.isInteger(index)) this._removeFiledropAt(control, index);
+    });
     this._on(el, 'focus', () => {
       control.filedropState.focused = true;
       control.current = Math.max(control.current, 0.7);
@@ -10790,24 +10999,39 @@ export class WaterflowInstance {
       fd.metaEl.textContent = `${count} ${count === 1 ? 'FILE' : 'FILES'} \u00b7 ${wfFormatBytes(size)}${over ? ' \u00b7 OVER LIMIT' : ''}`;
     }
     while (fd.listEl.firstChild) fd.listEl.removeChild(fd.listEl.firstChild);
-    for (const f of files) {
+    for (let i = 0; i < files.length; i += 1) {
+      const f = files[i];
+      const label = String((f && f.name) || 'file');
       const li = document.createElement('li');
       li.className = 'wf-drop__item';
       const nameEl = document.createElement('span');
       nameEl.className = 'wf-drop__name';
-      nameEl.textContent = String((f && f.name) || 'file');
+      nameEl.textContent = label;
       const sizeEl = document.createElement('span');
       sizeEl.className = 'wf-drop__size';
       sizeEl.textContent = wfFormatBytes(Number(f && f.size) || 0);
+      const removeEl = document.createElement('button');
+      removeEl.type = 'button';
+      removeEl.className = 'wf-drop__remove';
+      removeEl.setAttribute('data-index', String(i));
+      removeEl.setAttribute('aria-label', `Remove ${label}`);
+      const glyph = document.createElement('span');
+      glyph.setAttribute('aria-hidden', 'true');
+      glyph.textContent = '\u00d7';
+      removeEl.appendChild(glyph);
       li.appendChild(nameEl);
       li.appendChild(sizeEl);
+      li.appendChild(removeEl);
       fd.listEl.appendChild(li);
     }
     fd.listEl.hidden = count === 0;
     if (opts.announce) {
-      if (count === 0) fd.statusEl.textContent = 'No files selected';
-      else if (over) fd.statusEl.textContent = `${count} ${count === 1 ? 'file' : 'files'} selected, ${wfFormatBytes(size)}, over the limit`;
-      else fd.statusEl.textContent = `${count} ${count === 1 ? 'file' : 'files'} selected, ${wfFormatBytes(size)}`;
+      let message;
+      if (count === 0) message = 'No files selected';
+      else if (over) message = `${count} ${count === 1 ? 'file' : 'files'} selected, ${wfFormatBytes(size)}, over the limit`;
+      else message = `${count} ${count === 1 ? 'file' : 'files'} selected, ${wfFormatBytes(size)}`;
+      if (opts.removed) message = `Removed ${opts.removed}. ${message}`;
+      fd.statusEl.textContent = message;
     }
     return state;
   }
@@ -10883,6 +11107,83 @@ export class WaterflowInstance {
         percent: fs.percent,
         over: fs.over,
       });
+    } finally {
+      fd.internal = false;
+    }
+  }
+
+  /** Remove one file from the file drop's own list and value. The native
+   *  input's FileList is rebuilt from the remaining files (when DataTransfer
+   *  is available); the list, fill and states resync, the removal is announced
+   *  through the polite status region, and waterflow:input / waterflow:state
+   *  plus native input/change events carry the new value. Focus moves to the
+   *  next remove button, or back to the input when the last file is gone. */
+  _removeFiledropAt(control, index) {
+    const el = control.el;
+    const fd = control.filedrop;
+    if (!fd) return;
+    const current = fd.files.slice();
+    if (index < 0 || index >= current.length) return;
+    const removed = current.splice(index, 1)[0];
+    const removedName = String((removed && removed.name) || 'file');
+    const removedDetail = {
+      name: removedName,
+      size: Number(removed && removed.size) || 0,
+      type: String((removed && removed.type) || ''),
+    };
+    let applied = false;
+    try {
+      if (typeof DataTransfer === 'function') {
+        const dt = new DataTransfer();
+        for (const f of current) dt.items.add(f);
+        el.files = dt.files;
+        applied = true;
+      }
+    } catch {
+      applied = false;
+    }
+    if (!applied) {
+      try {
+        el.value = '';
+      } catch {
+        /* keep the internal list when assignment is not possible */
+      }
+    }
+    fd.internal = true;
+    try {
+      const state = this._syncFiledrop(control, { files: current, announce: true, removed: removedName });
+      const fs = control.filedropState;
+      this._filedropBurst(control, fs.count > 0 && !fs.over);
+      try {
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      } catch {
+        /* events are best effort */
+      }
+      const detail = {
+        files: fd.files.map((f) => ({ name: String(f.name || ''), size: Number(f.size) || 0, type: String(f.type || '') })),
+        count: fs.count,
+        size: fs.size,
+        percent: fs.percent,
+        over: fs.over,
+        removed: removedDetail,
+      };
+      dispatchWaterEvent(el, 'waterflow:input', detail);
+      dispatchWaterEvent(el, 'waterflow:state', {
+        state,
+        count: fs.count,
+        size: fs.size,
+        percent: fs.percent,
+        over: fs.over,
+        removed: removedDetail,
+      });
+      const buttons = fd.listEl ? fd.listEl.querySelectorAll('.wf-drop__remove') : [];
+      const target = buttons.length ? buttons[Math.min(index, buttons.length - 1)] : el;
+      try {
+        target.focus({ preventScroll: true });
+      } catch {
+        /* focus is best effort */
+      }
     } finally {
       fd.internal = false;
     }
@@ -14163,6 +14464,7 @@ export class WaterflowInstance {
     const pal = control.palette;
     if (!pal) return;
     pal.open = false;
+    this._clearOverlayArrival(pal.el);
     this._syncCommandpaletteState(control);
     control.current = 1;
     control.surgeDir = -1;
@@ -14207,6 +14509,7 @@ export class WaterflowInstance {
       }
       pal.open = true;
       this._syncCommandpaletteState(control);
+      this._startOverlayArrival(control, pal.el);
       control.current = 1;
       control.surgeDir = 1;
       control.pool.flowPhase += 1.2;
@@ -14250,6 +14553,7 @@ export class WaterflowInstance {
     }
     pal.escapeRequested = false;
     pal.open = false;
+    this._clearOverlayArrival(pal.el);
     this._syncCommandpaletteState(control);
     control.current = 1;
     control.surgeDir = -1;
@@ -14810,6 +15114,7 @@ export class WaterflowInstance {
       this._syncNotificationsState(control);
       if (nf.el) nf.el.setAttribute('data-water-open', '');
       this._positionNotifPanel(control);
+      this._startOverlayArrival(control, nf.el);
       nf.focusTarget = 0.5;
       control.current = 1;
       control.surgeDir = 1;
@@ -14840,6 +15145,7 @@ export class WaterflowInstance {
     }
     if (!nf.open) return;
     nf.open = false;
+    this._clearOverlayArrival(nf.el);
     if (nf.el) nf.el.removeAttribute('data-water-open');
     this._syncNotificationsState(control);
     control.current = 1;
@@ -14968,6 +15274,7 @@ export class WaterflowInstance {
   _syncDrawerClosed(control, source) {
     const dr = control.drawer;
     dr.open = false;
+    this._clearOverlayArrival(dr.el);
     this._syncDrawerState(control);
     control.current = 1;
     control.surgeDir = -1;
@@ -15004,6 +15311,7 @@ export class WaterflowInstance {
       }
       dr.open = true;
       this._syncDrawerState(control);
+      this._startOverlayArrival(control, dr.el);
       control.current = 1;
       control.surgeDir = 1;
       control.pool.flowPhase += 1.2;
@@ -15208,6 +15516,7 @@ export class WaterflowInstance {
       if (po.el) po.el.setAttribute('data-water-open', '');
       this._syncPopoverState(control);
       this._positionPopoverPanel(control);
+      if (po.el) this._startOverlayArrival(control, po.el);
       po.focusTarget = 0.5;
       control.current = 1;
       control.surgeDir = 1;
@@ -15232,6 +15541,7 @@ export class WaterflowInstance {
     }
     if (!po.open) return;
     po.open = false;
+    this._clearOverlayArrival(po.el);
     if (po.el) po.el.removeAttribute('data-water-open');
     if (po.panel) {
       po.panel.setAttribute('hidden', '');
@@ -17275,6 +17585,7 @@ export class WaterflowInstance {
           dlg.setAttribute('open', '');
         }
       }
+      if (dlg) this._startOverlayArrival(control, dlg);
       const focusTarget = iz.closeBtn || (dlg ? dlg.querySelector('.wf-imagezoom__close') : null);
       if (focusTarget) {
         try {
@@ -17285,6 +17596,7 @@ export class WaterflowInstance {
       }
     } else {
       iz.open = false;
+      if (dlg) this._clearOverlayArrival(dlg);
       if (dlg && dlg.open) {
         try {
           dlg.close();

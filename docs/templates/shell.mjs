@@ -1,13 +1,13 @@
 /**
  * Shared page shell for the generated Waterflow UI docs site.
  *
- * One <head>, the skip link and sticky top bar (docs pages), the shared
- * component-built site index (live Waterflow Tabs + Select on the demo,
- * the same structure in the docs drawer/sidebar), the fixed eight-theme dock
- * and the single shared script.
+ * One <head>, the skip link and sticky top bar (docs pages), the grouped
+ * sidebar and phone drawer, the library Breadcrumb, the library Command
+ * palette search trigger + dialog, the compact footer, the fixed eight-theme
+ * dock and the single shared script.
  */
 
-import { SITE, SIDEBAR } from '../manifest.mjs';
+import { SITE, SIDEBAR, DOC_PAGES, GUIDES } from '../manifest.mjs';
 import { BRAND_MARK } from './demo-parts.mjs';
 
 export const THEMES = [
@@ -42,7 +42,7 @@ export function stripTags(html) {
 export function themeDock() {
   const buttons = THEMES.map(
     (t) =>
-      `<button type="button" class="theme-dock__btn" data-theme="${t.id}" aria-pressed="${t.id === 'water' ? 'true' : 'false'}"><span class="theme-dock__swatch theme-dock__swatch--${t.id}" aria-hidden="true"></span><span class="theme-dock__label">${t.label}</span></button>`
+      `<button type="button" class="theme-dock__btn" data-theme="${t.id}" aria-pressed="${t.id === 'water' ? 'true' : 'false'}" aria-label="${t.label} theme"><span class="theme-dock__swatch theme-dock__swatch--${t.id}" aria-hidden="true"></span><span class="theme-dock__label">${t.label}</span></button>`
   ).join('\n    ');
   return `<div class="theme-dock" id="theme-dock" role="group" aria-label="Water colour theme" data-water-ui>
     ${buttons}
@@ -50,23 +50,13 @@ export function themeDock() {
 }
 
 /**
- * The site index — the navigation used in the docs phone drawer (and on the
- * kept demo template). It is built from the library's own patterns:
- *
- *   - a Waterflow Select ("Jump to a page") with every destination grouped by
- *     section (Get started, Components, Resources); on a live page it is
- *     [data-water] and mounted by the instance, in the docs drawer it carries
- *     the same look and is wired to location.href by demo.js;
- *   - a Waterflow Tabs tablist ("Get started" / "Components" / "Resources")
- *     whose panels hold real <a href> links. The docs drawer gets click and
- *     arrow-key behaviour from demo.js.
- *
- * Every destination is a real anchor, so the links work without JavaScript
- * (a <noscript> style in the shell reveals all panels and hides the dead tab
- * and select controls) and search engines can follow them.
+ * The legacy three-tab site index kept for the demo test fixture
+ * (tests/fixtures/demo.html). The generated site no longer builds that demo
+ * page; its nav uses the grouped sidebar/drawer below.
  */
 export function siteIndex({ prefix, currentHref, live = false, context = 'nav' }) {
-  const groups = SIDEBAR; // Get started, Components, Resources
+  const componentItems = SIDEBAR.filter((g) => g.title !== 'Get started' && g.title !== 'Resources').flatMap((g) => g.items);
+  const groups = [SIDEBAR[0], { title: 'Components', items: componentItems }, SIDEBAR[SIDEBAR.length - 1]];
   const slugs = ['guides', 'components', 'resources'];
   let activeGroup = 1;
   for (let i = 0; i < groups.length; i += 1) {
@@ -77,7 +67,7 @@ export function siteIndex({ prefix, currentHref, live = false, context = 'nav' }
   }
   const water = live ? ' data-water' : '';
 
-  const options = SIDEBAR.map((group) => {
+  const options = groups.map((group) => {
     const items = group.items
       .map((item) => {
         const selected = item.href === currentHref ? ' selected' : '';
@@ -140,9 +130,34 @@ ${panels}
 }
 
 /**
- * Persistent grouped sidebar for docs pages at >= 1280 px: Get started,
- * Components and Resources, with the current page marked aria-current.
- * Below 1280 px it is hidden and the topbar toggle opens the drawer instead.
+ * The library Breadcrumb component used at the top of every docs page.
+ * `items` is an array of { label, href } — the last item renders as the
+ * current page with aria-current="page". The wrapper is the capture root the
+ * library mounts the breadcrumb in (demo.js calls Waterflow.init on it).
+ */
+export function docCrumb(items) {
+  const lis = items
+    .map((item, i) => {
+      if (i === items.length - 1) {
+        return `          <li><span aria-current="page">${esc(item.label)}</span></li>`;
+      }
+      return `          <li><a href="${item.href}">${esc(item.label)}</a></li>`;
+    })
+    .join('\n');
+  return `<div class="doc-breadcrumb" data-water-root>
+        <nav class="wf-breadcrumb" data-water="breadcrumb" aria-label="Breadcrumb">
+          <ol class="wf-breadcrumb__list">
+${lis}
+          </ol>
+        </nav>
+      </div>`;
+}
+
+/**
+ * Persistent grouped sidebar for docs pages at >= 1280 px: Get started, Forms,
+ * Overlays, Navigation, Feedback, Display and Resources, with the current page
+ * marked aria-current. Below 1280 px it is hidden and the topbar toggle opens
+ * the drawer instead. Both keep the current component visible after nav.
  */
 export function sidebarNav(currentHref) {
   const groups = SIDEBAR.map((group) => {
@@ -151,22 +166,44 @@ export function sidebarNav(currentHref) {
         const current = item.href === currentHref ? ' aria-current="page"' : '';
         const ext = item.external ? ' target="_blank" rel="noopener noreferrer"' : '';
         const arrow = item.external ? '<span class="doc-sidebar__arrow" aria-hidden="true">↗</span>' : '';
-        return `          <li><a class="doc-sidebar__link" href="${item.href}"${current}${ext}>${esc(item.label)}${arrow}</a></li>`;
+        const num = item.num ? ` data-num="${esc(item.num)}"` : '';
+        return `          <li><a class="doc-sidebar__link" href="${item.href}"${num}${current}${ext}>${esc(item.label)}${arrow}</a></li>`;
       })
       .join('\n');
-    return `    <div class="doc-sidebar__group">
+    return `    <div class="doc-sidebar__group" data-group="${esc(group.title)}">
       <p class="doc-sidebar__title">${esc(group.title)}</p>
       <ul class="doc-sidebar__list">
 ${items}
       </ul>
     </div>`;
   }).join('\n');
-  return `<nav class="doc-sidebar" aria-label="Documentation">
+  return `<nav class="doc-sidebar" id="doc-sidebar" aria-label="Documentation" data-doc-sidebar>
 ${groups}
   </nav>`;
 }
 
-/** The contents drawer opened by the topbar toggle at every width. */
+/** Grouped links shared by the phone drawer. */
+function drawerGroups(currentHref) {
+  return SIDEBAR.map((group) => {
+    const items = group.items
+      .map((item) => {
+        const current = item.href === currentHref ? ' aria-current="page"' : '';
+        const ext = item.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+        const arrow = item.external ? '<span class="docs-nav__arrow" aria-hidden="true">↗</span>' : '';
+        const num = item.num ? ` data-num="${esc(item.num)}"` : '';
+        return `        <li><a class="docs-nav__link" href="${item.href}"${num}${current}${ext}>${esc(item.label)}${arrow}</a></li>`;
+      })
+      .join('\n');
+    return `      <div class="docs-nav__group" data-group="${esc(group.title)}">
+        <p class="docs-nav__group-title">${esc(group.title)}</p>
+        <ul class="docs-nav__list">
+${items}
+        </ul>
+      </div>`;
+  }).join('\n');
+}
+
+/** The contents drawer opened by the topbar toggle on docs pages. */
 export function docsNav(currentHref) {
   return `<nav class="docs-nav" id="docs-nav" aria-label="Site index" data-open="false" data-water-ui>
     <div class="docs-nav__scrim" id="docs-nav-scrim" aria-hidden="true"></div>
@@ -177,12 +214,21 @@ export function docsNav(currentHref) {
           <span aria-hidden="true">×</span>
         </button>
       </div>
-      ${siteIndex({ prefix: 'docs-nav', currentHref, live: false, context: 'nav' })}
+      <div class="docs-nav__search">
+        <button type="button" class="docs-nav__search-btn" id="docs-nav-search" aria-label="Search all pages">
+          <span class="docs-nav__search-icon" aria-hidden="true">⌕</span>
+          <span>Search pages and controls…</span>
+          <kbd aria-hidden="true">Ctrl K</kbd>
+        </button>
+      </div>
+      <div class="docs-nav__index">
+${drawerGroups(currentHref)}
+      </div>
     </div>
   </nav>`;
 }
 
-/** Sticky top bar for docs pages. */
+/** Sticky top bar for docs pages (brand, status pill, search trigger, drawer toggle). */
 export function docTopbar({ showStatus }) {
   const status = showStatus
     ? `<span class="status-pill" id="wf-status" data-mode="booting" title="Renderer status">
@@ -198,6 +244,13 @@ export function docTopbar({ showStatus }) {
     </a>
     <div class="doc-topbar__actions">
       ${status}
+      <div class="doc-search" data-water-root>
+        <button type="button" class="doc-search__trigger" id="docs-search-trigger" data-water="commandpalette" aria-controls="docs-palette" aria-haspopup="dialog" aria-expanded="false" aria-label="Search pages and controls">
+          <span class="doc-search__icon" aria-hidden="true">⌕</span>
+          <span class="doc-search__label">Search</span>
+          <kbd class="doc-search__kbd" aria-hidden="true">Ctrl K</kbd>
+        </button>
+      </div>
       <button type="button" class="docs-nav__toggle" id="docs-nav-toggle" aria-controls="docs-nav" aria-expanded="false" aria-label="Open site index">
         <span class="docs-nav__toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
@@ -206,34 +259,69 @@ export function docTopbar({ showStatus }) {
 </header>`;
 }
 
-/** Footer sitemap for docs pages. */
+/**
+ * Live Command palette search on docs pages (library wf-palette component).
+ * Every option is a real link to a docs page; typing filters by title,
+ * number, group and summary keywords.
+ */
+export function docPalette(currentHref) {
+  const groupOf = new Map();
+  for (const group of SIDEBAR) {
+    for (const item of group.items) groupOf.set(item.href, group.title);
+  }
+  const options = DOC_PAGES.map((p) => {
+    const group = groupOf.get(p.href) || '';
+    const keywords = [group, p.num || '', p.href, stripTags(p.summary || '')].filter(Boolean).join(' ');
+    const current = p.href === currentHref ? ' aria-current="page"' : '';
+    const label = p.num ? `${p.num} · ${p.label}` : p.label;
+    return `    <li><a class="wf-palette__option" role="option" href="${p.href}" data-water-keywords="${esc(keywords)}"${current}>${esc(label)}</a></li>`;
+  }).join('\n');
+  return `<dialog class="wf-palette docs-palette" id="docs-palette" aria-labelledby="docs-palette-title">
+  <div class="wf-palette__bar">
+    <h2 class="wf-palette__title" id="docs-palette-title">Search the docs</h2>
+    <button type="button" class="wf-palette__close" data-dialog-close>Esc</button>
+  </div>
+  <input class="wf-palette__input" id="docs-palette-input" type="search" placeholder="Search pages and controls" aria-label="Search pages and controls" autocomplete="off">
+  <ul class="wf-palette__list" id="docs-palette-list" role="listbox" aria-label="Matching pages">
+${options}
+  </ul>
+  <p class="wf-palette__empty" hidden>No page matches that search.</p>
+  <p class="wf-palette__foot">Up and Down move · Enter opens · Esc closes</p>
+</dialog>`;
+}
+
+/** Compact footer: guides, five component links + the full index link,
+ * project links each once (no email). */
 export function docFooter() {
   const guides = SIDEBAR[0].items
     .map((item) => `<li><a href="${item.href}">${esc(item.label)}</a></li>`)
-    .join('\n          ');
-  const components = SIDEBAR[1].items
+    .join('\n            ');
+  const featured = ['/docs/button/', '/docs/slider/', '/docs/switch/', '/docs/field/', '/docs/date-picker/'];
+  const components = SIDEBAR.flatMap((g) => g.items)
+    .filter((item) => featured.includes(item.href))
     .map((item) => `<li><a href="${item.href}">${esc(item.label)}</a></li>`)
-    .join('\n          ');
+    .join('\n            ');
   return `<footer class="doc-footer">
     <div class="doc-footer__inner">
       <div class="doc-footer__about">
         <p class="doc-footer__brand">Waterflow<sup>°</sup></p>
-        <p class="doc-footer__meta">Version ${esc(SITE.version)} · ${esc(SITE.license)} license</p>
+        <p class="doc-footer__meta">Version ${esc(SITE.version)} · ${esc(SITE.license)} license · 73 controls + launch screen</p>
         <p class="doc-footer__credit">With thanks to <a href="${SITE.credit.href}" target="_blank" rel="noopener noreferrer">${esc(SITE.credit.label)}</a> — an early reference for material-led interface components. Here the material is water.</p>
         <p class="doc-footer__links"><a href="/docs/">Documentation</a> <span aria-hidden="true">·</span> <a href="/examples/plain.html">Plain example</a></p>
-        <p class="doc-footer__links doc-footer__links--project"><a href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a> <span aria-hidden="true">·</span> <a href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer">Author <span aria-hidden="true">↗</span></a> <span aria-hidden="true">·</span> <a href="mailto:Maplemule10001@gmail.com">Email</a></p>
+        <p class="doc-footer__links doc-footer__links--project"><a href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a> <span aria-hidden="true">·</span> <a href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer">Author <span aria-hidden="true">↗</span></a></p>
       </div>
       <nav class="doc-footer__nav" aria-label="Site map">
         <div>
           <p class="doc-footer__head">Get started</p>
           <ul>
-          ${guides}
+            ${guides}
           </ul>
         </div>
         <div>
           <p class="doc-footer__head">Components</p>
           <ul>
-          ${components}
+            ${components}
+            <li><a class="doc-footer__all" href="/docs/#components">All 74 pages <span aria-hidden="true">→</span></a></li>
           </ul>
         </div>
       </nav>
@@ -242,11 +330,14 @@ export function docFooter() {
 }
 
 /**
- * No-JavaScript fallback: reveal every link panel, hide controls that need
- * script (the tablist and the jump select) and make the docs drawer/sidebar a
- * plain in-flow index. The anchors themselves are ordinary links.
+ * No-JavaScript fallback: make the docs drawer/sidebar plain in-flow grouped
+ * index and hide script-only controls. The anchors themselves are ordinary
+ * links.
  */
 export const NO_SCRIPT_NAV_CSS = `
+.doc-search { display: none !important; }
+/* Legacy demo fixture only: reveal the site-index panels and hide the
+   script-only jump select and tablist without JavaScript. */
 .site-index [role="tablist"],
 .site-index__jump-label,
 .site-index__select { display: none !important; }
@@ -267,6 +358,7 @@ body[data-page="docs"] .docs-nav {
 }
 body[data-page="docs"] .docs-nav__scrim,
 body[data-page="docs"] .docs-nav__close,
+body[data-page="docs"] .docs-nav__search,
 body[data-page="docs"] .docs-nav__toggle { display: none !important; }
 body[data-page="docs"] .docs-nav__panel {
   position: static !important;
@@ -327,7 +419,7 @@ ${demoCss}${noScript}</head>`;
 
   if (launch) {
     return `${head}
-<body data-page="launch" data-doc="home">
+<body data-page="launch" data-doc="home" data-water-theme="water">
 <a class="skip-link" href="#page">Skip to content</a>
 ${body}
 <script type="module" src="/demo/demo.js"></script>
@@ -348,10 +440,11 @@ ${body}
   }
 
   return `${head}
-<body class="doc-body" data-page="docs" data-doc="${esc(page.slug)}">
+<body class="doc-body" data-page="docs" data-doc="${esc(page.slug)}" data-water-theme="water">
 <a class="skip-link" href="#doc-main">Skip to content</a>
 ${docTopbar({ showStatus })}
 ${body}
+${docPalette(page.url)}
 ${themeDock()}
 <script type="module" src="/demo/demo.js"></script>
 </body>

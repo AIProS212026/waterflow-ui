@@ -1,16 +1,17 @@
 /**
  * Component page template: /docs/<slug>/ for the seventy-three controls and the
- * launch screen (page 63). LiquidGlass-style anatomy:
+ * launch screen (page 74). Anatomy:
  *
- *   breadcrumb → kicker + h1 + lede → description (What it does) → live
- *   sample with its markup → Use it for / Not for → Installation → Usage →
- *   Examples → API reference table → Accessibility → previous/next pager,
+ *   library breadcrumb → kicker + h1 + lede → live sample (opens on the
+ *   control) with its markup → description (What it does) → Use it for /
+ *   Not for → Usage → Examples → API reference table → Accessibility →
+ *   previous/next pager,
  *   with a grouped sidebar on the left and an "On this page" rail on the
  *   right from 1280 px (phone drawer below that).
  */
 
 import { COMPONENT_PAGES, componentHref } from '../manifest.mjs';
-import { sidebarNav, docsNav, docFooter, codeBlock, esc } from './shell.mjs';
+import { sidebarNav, docsNav, docFooter, docCrumb, codeBlock, esc } from './shell.mjs';
 
 const CSS_KINDS = {
   'toggle-group': 'toggle',
@@ -35,9 +36,6 @@ const CSS_KINDS = {
 };
 const cssKind = (slug) => CSS_KINDS[slug] || slug;
 
-const INSTALL_SNIPPET = `<link rel="stylesheet" href="dist/waterflow.css" />
-<script type="module" src="dist/waterflow.js"></script>`;
-
 /** Remove the kit-card title heading from a component's live markup. */
 function stripTitle(live, slug) {
   const re = /<h3 class="kit-card__title" id="[^"]+">[^<]+<\/h3>\n?/;
@@ -55,10 +53,9 @@ function indent(text, spaces) {
 
 export function componentToc(mod) {
   return [
-    { id: 'what-it-does', label: 'What it does' },
     { id: 'live-sample', label: 'Live sample' },
+    { id: 'what-it-does', label: 'What it does' },
     { id: 'use-it-for', label: 'Use it for / Not for' },
-    { id: 'installation', label: 'Installation' },
     { id: 'usage', label: 'Usage' },
     { id: 'examples', label: 'Examples' },
     { id: 'api', label: 'API reference' },
@@ -121,23 +118,14 @@ export function renderComponent({ page, mod }) {
   <div class="doc-layout">
     ${sidebarNav(componentHref(slug))}
     <article class="doc-article">
-      <nav class="doc-breadcrumb" aria-label="Breadcrumb">
-        <ol>
-          <li><a href="/docs/">Docs</a></li>
-          <li><span aria-current="page">${esc(name)}</span></li>
-        </ol>
-      </nav>
+      ${docCrumb([{ label: 'Docs', href: '/docs/' }, { label: name }])}
 
       <header class="doc-header">
         <p class="doc-kicker">Component ${esc(num)}</p>
         <h1 class="doc-title" id="doc-title">${esc(name)}</h1>
         <p class="doc-lede">${esc(page.summary)}</p>
+        <p class="doc-setup">Load the library once — <a href="/docs/#install">Installation &amp; setup in the Introduction</a>.</p>
       </header>
-
-      <section class="doc-section" aria-labelledby="what-it-does">
-        <h2 id="what-it-does">What it does</h2>
-        ${mod.what}
-      </section>
 
       <section class="doc-section doc-section--live" aria-labelledby="live-sample">
         <h2 id="live-sample">Live sample</h2>
@@ -147,6 +135,11 @@ ${indent(sampleBody, 12)}
           </div>${toastDock}
         </div>
 ${liveCode}
+      </section>
+
+      <section class="doc-section" aria-labelledby="what-it-does">
+        <h2 id="what-it-does">What it does</h2>
+        ${mod.what}
       </section>
 
       <section class="doc-section" aria-labelledby="use-it-for">
@@ -165,12 +158,6 @@ ${notItems}
             </ul>
           </div>
         </div>
-      </section>
-
-      <section class="doc-section" aria-labelledby="installation">
-        <h2 id="installation">Installation</h2>
-        <p>Load the stylesheet and the module script in your page — no build step is needed. The plain script tag, the UMD global and bundler setup are covered in the <a href="/docs/#install">Introduction</a>.</p>
-        ${codeBlock({ label: 'index.html', code: INSTALL_SNIPPET })}
       </section>
 
       <section class="doc-section" aria-labelledby="usage">

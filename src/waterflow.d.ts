@@ -91,6 +91,7 @@ export type WaterNumberState = 'empty' | 'filled' | 'invalid';
 export type WaterCodeState = 'empty' | 'filled' | 'complete' | 'invalid';
 export type WaterSearchState = 'empty' | 'filled' | 'invalid';
 export type WaterDateState = 'empty' | 'filled' | 'invalid';
+/** Time picker. The native value, events and API stay 24-hour HH:MM[:SS]; add `data-water-format="12h"` to the input for a 12-hour AM/PM panel (aliases: 12, 12hr, 12-hour, h12, ampm, am/pm, am-pm, 12-hour-format). */
 export type WaterTimeState = 'empty' | 'filled' | 'invalid';
 export type WaterColorState = 'filled' | 'invalid';
 export type WaterFileDropState = 'empty' | 'filled' | 'over' | 'invalid';
@@ -636,6 +637,8 @@ export interface WaterflowStateEventDetail {
   /** file drop */
   size?: number;
   over?: boolean;
+  /** file drop: entry removed by its per-file remove button (also fires native input/change) */
+  removed?: { name: string; size: number; type: string };
   /** dual-thumb range */
   values?: [number, number];
   min?: number;
@@ -727,6 +730,8 @@ export interface WaterflowInputEventDetail {
   count?: number;
   size?: number;
   over?: boolean;
+  /** file drop: entry removed by its per-file remove button */
+  removed?: { name: string; size: number; type: string };
   /** dual-thumb range */
   values?: [number, number];
   which?: 'min' | 'max';

@@ -18,7 +18,7 @@ export default {
 
     { h2: 'Add it to a page', id: 'install' },
     {
-      p: 'The package is <strong>not yet published to the public npm registry</strong> (version 0.1.1). Use the <code>dist/</code> files directly, or install the tarball you build from the repository with <code>npm pack</code>.',
+      p: 'The package is <strong>not yet published to the public npm registry</strong> (this build is version 0.2.0; the live site is <a href="/">waterflow-ui.pages.dev</a>). Use the <code>dist/</code> files directly, or install the tarball you build from the repository with <code>npm pack</code>.',
     },
     { h3: 'ES module (no bundler)', id: 'es-module' },
     {
@@ -52,7 +52,7 @@ export default {
         label: 'Terminal',
         code: `npm install waterflow-ui
 # not on the public registry yet — install the packed tarball instead:
-npm pack && npm install ./waterflow-ui-0.1.1.tgz`,
+npm pack && npm install ./waterflow-ui-0.2.0.tgz`,
       },
     },
     {
@@ -92,21 +92,27 @@ Waterflow.init({ root: '#page' });`,
 
     { h2: 'How these docs are organised', id: 'docs-map' },
     {
-      p: 'The sidebar groups every page in three sections. On a wide screen it stays on the left with an <strong>On this page</strong> list on the right; on a phone the menu button in the top bar opens the same index in a drawer.',
+      p: 'The sidebar groups every page into <strong>Get started</strong>, five component families (<strong>Forms</strong>, <strong>Overlays</strong>, <strong>Navigation</strong>, <strong>Feedback</strong>, <strong>Display</strong>) and <strong>Resources</strong>. On a wide screen it stays on the left with an <strong>On this page</strong> list on the right; on a phone the menu button in the top bar opens the same grouped index in a drawer. The <strong>Search</strong> button in the top bar — or <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd> — opens the library\'s Command palette search over every page and control.',
     },
     {
       table: {
         label: 'Documentation map',
         head: ['Section', 'What is there'],
         rows: [
-          ['<a href="/docs/button/">Components 01–63</a>', 'One page per control and the launch screen: a description, a live sample with its markup, use it for / not for, installation, usage, examples, an API reference table, accessibility notes and previous / next links.'],
+          ['<a href="/docs/button/">Components 01–74</a>', 'One page per control and the launch screen: a live sample with its markup first, then what it does, use it for / not for, usage options, examples, an API reference table, accessibility notes and previous / next links. Installation is covered once on this page.'],
           ['<a href="/docs/themes/">Themes</a>', 'The eight presets, custom colours, tokens and contrast notes.'],
           ['<a href="/docs/api/">API reference</a>', 'Every <code>init()</code> option, instance member, state helper, event and styling hook.'],
           ['<a href="/docs/browser-support/">Browser support</a>', 'Engines tested, the CSS fallback modes, reduced motion and snapshot limits.'],
-          ['Resources', 'The <a href="/examples/plain.html">plain example</a> — every control on one page with no docs shell — and links to the repository, author and email.'],
+          ['Resources', 'The <a href="/examples/plain.html">plain example</a> — every control on one page with no docs shell — and links to the repository and author.'],
         ],
       },
     },
+
+    { h2: 'Component index', id: 'components' },
+    {
+      p: 'All seventy-three controls plus the launch screen (page 74), grouped into five families. Every entry is a real link to its page.',
+    },
+    { componentsIndex: true },
 
     { h2: 'Next steps', id: 'next-steps' },
     {

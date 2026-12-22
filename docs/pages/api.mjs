@@ -14,7 +14,7 @@ export default {
         '<code>Waterflow.init(options?)</code> → <code>WaterflowInstance</code> (idempotent per root).',
         '<code>Waterflow.getInstances()</code> → live instances in creation order.',
         '<code>Waterflow.launch(options?)</code> → <code>WaterflowLaunch</code> controller. Self-contained; needs no <code>init()</code>.',
-        '<code>Waterflow.version</code> → <code>"0.1.1"</code>.',
+        '<code>Waterflow.version</code> → <code>"0.2.0"</code>.',
         'The plain-script build exposes the same object as <code>window.Waterflow</code>.',
       ],
     },

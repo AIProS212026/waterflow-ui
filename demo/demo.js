@@ -4,10 +4,12 @@
  *
  * The library (../dist/waterflow.min.js) mounts the canvas, wraps the real
  * controls and drives the water.  This file only handles what is specific to
- * the pages: the renderer status pill, the theme dock, the docs contents
- * drawer and its focus trap, the "On this page" scrollspy, the copy buttons, the
- * readouts beside each live control, the launch page's way in to /docs/ and —
- * on the demo fixture only — the welcome launch screen.
+ * the pages: the renderer status pill, the theme dock, the docs grouped sidebar
+ * and drawer (scroll/focus retention, focus trap), the library breadcrumb and
+ * command-palette search instances, self-contained live samples, the "On this
+ * page" scrollspy, the copy buttons, the readouts beside each live control, the
+ * landing gallery and — on the landing page and the demo fixture — the welcome
+ * launch screen.
  */
 
 import * as Waterflow from '../dist/waterflow.min.js';
@@ -105,6 +107,11 @@ const dateReadoutEl = document.getElementById('date-readout');
 
 const timeEl = document.getElementById('tide-time');
 const timeReadoutEl = document.getElementById('time-readout');
+const time12El = document.getElementById('tide-time-12');
+const time12ReadoutEl = document.getElementById('time-readout-12');
+
+const galleryButtonEl = document.getElementById('gallery-button');
+const galleryButtonReadoutEl = document.getElementById('gallery-button-readout');
 
 const colorEl = document.getElementById('tide-color');
 const colorReadoutEl = document.getElementById('color-readout');
@@ -149,7 +156,12 @@ const navEl = document.getElementById('docs-nav');
 const navToggleEl = document.getElementById('docs-nav-toggle');
 const navCloseEl = document.getElementById('docs-nav-close');
 const navScrimEl = document.getElementById('docs-nav-scrim');
-const navLinks = navEl ? Array.from(navEl.querySelectorAll('.site-index__link, .site-index__home')) : [];
+const navLinks = navEl ? Array.from(navEl.querySelectorAll('.docs-nav__link, .site-index__link, .site-index__home')) : [];
+const sidebarEl = document.getElementById('doc-sidebar');
+const docsNavPanelEl = navEl ? navEl.querySelector('.docs-nav__panel') : null;
+const docsNavSearchEl = document.getElementById('docs-nav-search');
+const docsSearchTriggerEl = document.getElementById('docs-search-trigger');
+const docsSampleRootEl = pageKind === 'docs' ? document.getElementById('page') : null;
 
 const rootEl = document.documentElement;
 
@@ -494,6 +506,25 @@ function renderTimeReadout(detail) {
   timeReadoutEl.textContent = value ? `${value} · 86%` : 'NO TIME · 24%';
 }
 
+/* The 12-hour sample displays h:MM AM/PM while the native value, events and
+   API stay on 24-hour HH:MM. */
+function formatTime12(value) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(value || ''));
+  if (!m) return '';
+  const hour24 = Number(m[1]);
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  return `${hour12}:${m[2]} ${hour24 >= 12 ? 'PM' : 'AM'}`;
+}
+
+function renderTime12Readout(detail) {
+  if (!time12ReadoutEl) return;
+  const value =
+    detail && typeof detail.value === 'string'
+      ? detail.value
+      : String((time12El && time12El.value) || '');
+  time12ReadoutEl.textContent = value ? `${formatTime12(value)} · 86%` : 'NO TIME · 24%';
+}
+
 const COLOR_NAMES = {
   '#0c8b96': 'Lagoon',
   '#f08a24': 'Orange',
@@ -752,7 +783,22 @@ const instance = hasWater
     })
   : null;
 
-window.waterflow = instance;
+/* Docs pages mount two more small library instances beside the main sample:
+   the library Breadcrumb above the article and the Command palette search
+   trigger in the topbar. The sample keeps the #page root and stays the
+   instance exposed as window.waterflow. */
+const crumbRootEl = pageKind === 'docs' ? document.querySelector('.doc-breadcrumb[data-water-root]') : null;
+const searchRootEl = pageKind === 'docs' ? document.querySelector('.doc-search[data-water-root]') : null;
+const crumbInstance = crumbRootEl
+  ? Waterflow.init({ root: crumbRootEl, selector: '[data-water]:not([data-water-defer])' })
+  : null;
+const searchInstance = searchRootEl
+  ? Waterflow.init({ root: searchRootEl, selector: '[data-water]:not([data-water-defer])' })
+  : null;
+const instances = [instance, crumbInstance, searchInstance].filter(Boolean);
+
+window.waterflow = instance || searchInstance || crumbInstance;
+window.waterflowDocs = { page: instance, breadcrumb: crumbInstance, search: searchInstance };
 
 function materializeBand(band) {
   if (!band || band.dataset.waterBand === 'mounted') return false;
@@ -873,13 +919,15 @@ function currentThemeName() {
 
 function applyTheme(name) {
   if (!PRESETS.includes(name)) return;
-  if (instance) {
-    instance.setTheme(name);
-  } else {
-    document.body.dataset.waterTheme = name;
-    renderThemeButtons(name);
+  for (const inst of instances) {
+    try {
+      inst.setTheme(name);
+    } catch {
+      /* follow on to the remaining instances and the shell tokens */
+    }
   }
-  if (pageKind === 'docs') document.body.dataset.waterTheme = name;
+  if (pageKind === 'docs' || pageKind === 'launch') document.body.dataset.waterTheme = name;
+  renderThemeButtons(name);
 }
 
 renderThemeButtons(currentThemeName());
@@ -888,7 +936,7 @@ document.addEventListener('waterflow:theme', (event) => {
   const detail = event.detail || {};
   if (detail.scope === 'control') return;
   if (detail.theme && PRESETS.includes(detail.theme)) {
-    if (pageKind === 'docs') document.body.dataset.waterTheme = detail.theme;
+    if (pageKind === 'docs' || pageKind === 'launch') document.body.dataset.waterTheme = detail.theme;
     renderThemeButtons(detail.theme);
   }
 });
@@ -934,20 +982,20 @@ if (themeDockEl) {
 
 /* --------------------------------------------------------------------------
    Welcome launch screen — a library feature. It plays automatically on the
-   launch page and on the demo fixture. On the launch page finishing the
-   drain is the way in: it opens the docs Introduction at /docs/, so no live
-   demo sits behind the launch. Docs pages never auto-launch; only a page's
-   own Replay / Play button (#replay-launch) starts it there.
+   landing page (/) and on the demo fixture. On the landing page finishing
+   the drain reveals the five-pool gallery underneath; Escape skips straight
+   to it. Docs pages never auto-launch; only a page's own Play button
+   (#replay-launch) starts it there.
    -------------------------------------------------------------------------- */
 
 const LAUNCH_OPTIONS = {
   title: 'Water',
   accent: 'flow',
   eyebrow: 'WATERFLOW UI · WATER AS INTERFACE MATERIAL',
-  text: 'Press the launch button to fill the pool. The water spills over the rim, runs down the screen, and the page opens.',
+  text: 'Press the button to fill the pool and open the page.',
   buttonLabel: 'Tap to launch',
   hint: 'ENTER OR SPACE WORKS TOO',
-  note: 'NO WEBGL? STILL WATER · REDUCED MOTION? THIS SCREEN IS SKIPPED',
+  note: '',
   theme: 'water',
   duration: 3300,
   once: false,
@@ -955,20 +1003,10 @@ const LAUNCH_OPTIONS = {
 };
 
 function launchOptions() {
-  const opts = {
+  return {
     ...LAUNCH_OPTIONS,
-    text:
-      pageKind === 'launch'
-        ? 'Press the launch button to fill the pool. The water spills over the rim, runs down the screen, and the documentation opens.'
-        : LAUNCH_OPTIONS.text,
     focusTarget: pageKind === 'docs' ? '#replay-launch' : '#page',
   };
-  if (pageKind === 'launch') {
-    opts.onFinish = (detail) => {
-      if (detail && detail.reason === 'done') window.location.assign('/docs/');
-    };
-  }
-  return opts;
 }
 
 if (pageKind === 'launch' || pageKind === 'demo') {
@@ -982,23 +1020,152 @@ if (replayLaunchEl) {
   });
 }
 
-/* On the launch page every other way in — the hero's "Dive in" button — also
-   goes straight to the docs Introduction. The Documentation link and the
-   masthead toggle are plain links to /docs/. */
-const diveButtonEl = document.getElementById('dive-button');
-if (diveButtonEl && pageKind === 'launch') {
-  diveButtonEl.addEventListener('click', (event) => {
-    event.preventDefault();
-    window.location.assign('/docs/');
-  });
-}
-
 /* --------------------------------------------------------------------------
    Documentation contents drawer + focus trap (docs pages only).
    At every width the topbar toggle opens the off-canvas drawer holding the
    site index; there is no static sidebar. The demo has no drawer: its site
    index is the section near the top of the page.
    -------------------------------------------------------------------------- */
+
+const DOCS_SIDEBAR_KEY = 'wf:docs:sidebar-scroll';
+const DOCS_DRAWER_KEY = 'wf:docs:drawer-scroll';
+const DOCS_NAV_KEY = 'wf:docs:nav-source';
+
+function readSessionNumber(key) {
+  try {
+    const raw = window.sessionStorage.getItem(key);
+    const n = raw === null ? NaN : Number(raw);
+    return Number.isFinite(n) ? n : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSession(key, value) {
+  try {
+    window.sessionStorage.setItem(key, String(value));
+  } catch {
+    /* storage may be unavailable */
+  }
+}
+
+function clearSession(key) {
+  try {
+    window.sessionStorage.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+}
+
+function readSession(key) {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/* Keep target inside its scroll container without touching the page scroll,
+   then focus it without scrolling. */
+function revealInScroller(container, target, focusTarget) {
+  if (!container || !target) return false;
+  const cRect = container.getBoundingClientRect();
+  const tRect = target.getBoundingClientRect();
+  if (tRect.height < 1 || cRect.height < 1) return false;
+  if (tRect.top < cRect.top + 8 || tRect.bottom > cRect.bottom - 8) {
+    container.scrollTop += tRect.top - cRect.top - (cRect.height - tRect.height) / 2;
+  }
+  if (focusTarget) {
+    try {
+      focusTarget.focus({ preventScroll: true });
+    } catch {
+      /* focus is best effort */
+    }
+  }
+  return true;
+}
+
+function currentSidebarLink() {
+  return sidebarEl ? sidebarEl.querySelector('.doc-sidebar__link[aria-current="page"]') : null;
+}
+
+function currentDrawerLink() {
+  return docsNavPanelEl ? docsNavPanelEl.querySelector('.docs-nav__link[aria-current="page"]') : null;
+}
+
+/* After a navigation that started from the sidebar, the drawer or the palette,
+   the persistent sidebar keeps its scroll position, the current component is
+   scrolled into view inside the rail and takes focus (no page scroll). The
+   marker is consumed once: a cold load or a pager click leaves the sidebar at
+   its top, so the pager's behaviour is unchanged. */
+function restoreDocsSidebar() {
+  if (pageKind !== 'docs' || !sidebarEl) return;
+  const source = readSession(DOCS_NAV_KEY);
+  if (!source) return;
+  clearSession(DOCS_NAV_KEY);
+  if (source !== 'sidebar' && source !== 'palette' && source !== 'drawer') return;
+  const saved = readSessionNumber(DOCS_SIDEBAR_KEY);
+  if (saved !== null) sidebarEl.scrollTop = Math.max(0, saved);
+  const link = currentSidebarLink();
+  if (!link || link.getClientRects().length === 0) return;
+  revealInScroller(sidebarEl, link, link);
+}
+
+/* Phone drawer: re-open at the saved scroll position with the current page in
+   view and focused; fall back to the close button for pages without a link. */
+function restoreDrawerNav() {
+  if (!docsNavPanelEl) return;
+  const saved = readSessionNumber(DOCS_DRAWER_KEY);
+  if (saved !== null) docsNavPanelEl.scrollTop = Math.max(0, saved);
+  const link = currentDrawerLink();
+  if (link && link.getClientRects().length > 0) {
+    revealInScroller(docsNavPanelEl, link, link);
+    return;
+  }
+  if (navCloseEl) navCloseEl.focus({ preventScroll: true });
+}
+
+function rememberDocsNavLink(link) {
+  if (!link || pageKind !== 'docs') return;
+  if (link.closest('.doc-sidebar') && sidebarEl) {
+    writeSession(DOCS_SIDEBAR_KEY, Math.round(sidebarEl.scrollTop));
+    writeSession(DOCS_NAV_KEY, 'sidebar');
+    if (docsNavPanelEl && navIsOpen()) writeSession(DOCS_DRAWER_KEY, Math.round(docsNavPanelEl.scrollTop));
+  } else if (link.closest('.docs-nav') && docsNavPanelEl) {
+    writeSession(DOCS_DRAWER_KEY, Math.round(docsNavPanelEl.scrollTop));
+    writeSession(DOCS_NAV_KEY, 'drawer');
+    if (sidebarEl) writeSession(DOCS_SIDEBAR_KEY, Math.round(sidebarEl.scrollTop));
+  } else if (link.closest('.docs-palette')) {
+    if (sidebarEl) writeSession(DOCS_SIDEBAR_KEY, Math.round(sidebarEl.scrollTop));
+    writeSession(DOCS_NAV_KEY, 'palette');
+  }
+}
+
+if (pageKind === 'docs') {
+  /* Capture phase: remember the rail/drawer scroll before the page navigates. */
+  document.addEventListener(
+    'click',
+    (event) => {
+      const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+      if (!link) return;
+      if (!link.closest('.doc-sidebar, .docs-nav, .docs-palette')) return;
+      rememberDocsNavLink(link);
+    },
+    true
+  );
+  /* The previous/next pager is left alone, but it clears any stored rail
+     position so the next page opens with the sidebar at the top as before. */
+  document.addEventListener(
+    'click',
+    (event) => {
+      const link = event.target && event.target.closest ? event.target.closest('.doc-pager__link') : null;
+      if (!link) return;
+      clearSession(DOCS_NAV_KEY);
+      clearSession(DOCS_SIDEBAR_KEY);
+    },
+    true
+  );
+}
 
 function navIsOpen() {
   return !!(navEl && navEl.dataset.open === 'true');
@@ -1010,7 +1177,7 @@ function setNavOpen(open, opts) {
   navEl.dataset.open = next ? 'true' : 'false';
   navToggleEl.setAttribute('aria-expanded', next ? 'true' : 'false');
   if (next) {
-    if (navCloseEl) navCloseEl.focus({ preventScroll: true });
+    restoreDrawerNav();
   } else if (opts && opts.returnFocus) {
     navToggleEl.focus({ preventScroll: true });
   }
@@ -1033,6 +1200,12 @@ if (navEl && navToggleEl) {
   });
   if (navCloseEl) navCloseEl.addEventListener('click', () => setNavOpen(false, { returnFocus: true }));
   if (navScrimEl) navScrimEl.addEventListener('click', () => setNavOpen(false, { returnFocus: true }));
+  if (docsNavSearchEl) {
+    docsNavSearchEl.addEventListener('click', () => {
+      setNavOpen(false, { returnFocus: true });
+      if (docsSearchTriggerEl) docsSearchTriggerEl.click();
+    });
+  }
   document.addEventListener('keydown', (event) => {
     if (!navIsOpen()) return;
     if (event.key === 'Escape') {
@@ -1064,6 +1237,108 @@ if (navEl && navToggleEl) {
       if (hadFocus) navToggleEl.focus({ preventScroll: true });
     });
   }
+}
+
+if (pageKind === 'docs') restoreDocsSidebar();
+
+/* --------------------------------------------------------------------------
+   Docs live samples are samples only. On docs pages a capture-phase click
+   handler stops any anchor inside the sample root (#page) or a library portal
+   opened by the sample from navigating: no page load, no hash change and no
+   change to the sidebar's current page. Link-only samples report the click in
+   their own readout; library-driven samples (menus, tabs, palette, pagination,
+   list, toc…) still update their state and readout through the library's own
+   listeners. The docs breadcrumb, search palette, sidebar, drawer, footer and
+   pager sit outside these containers and navigate normally.
+   -------------------------------------------------------------------------- */
+
+function sampleLabelOf(anchor) {
+  return String(anchor.textContent || '').replace(/\s+/g, ' ').trim();
+}
+
+function noteSampleLink(anchor) {
+  if (!docsSampleRootEl || !anchor) return;
+  const label = sampleLabelOf(anchor).toUpperCase();
+  const upd = (el, text) => {
+    if (el) el.textContent = text;
+  };
+  if (anchor.closest('#tide-breadcrumb')) {
+    upd(document.getElementById('breadcrumb-readout'), `TRAIL · ${label} · SAMPLE ONLY · 44%`);
+    return;
+  }
+  if (anchor.closest('#tide-card')) {
+    upd(document.getElementById('card-readout'), `LINK · ${label} · SAMPLE ONLY · FILL 44%`);
+    return;
+  }
+  if (anchor.closest('#tide-empty')) {
+    upd(document.getElementById('empty-readout'), `ACTION · ${label} · SAMPLE ONLY · 24% FILL`);
+    return;
+  }
+  if (anchor.closest('#tide-timeline')) {
+    upd(document.getElementById('timeline-readout'), `LINK · ${label} · SAMPLE ONLY`);
+  }
+}
+
+if (pageKind === 'docs') {
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (event.defaultPrevented) return;
+      const anchor = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+      if (!anchor) return;
+      const pool = anchor.closest('[data-water-pool]');
+      const inPortal = !!(pool && (pool.parentElement === document.body || pool.parentElement === document.documentElement));
+      if (!docsSampleRootEl || !(anchor.closest('#page') || inPortal)) return;
+      event.preventDefault();
+      noteSampleLink(anchor);
+    },
+    true
+  );
+
+  /* Reserve room under the live sample whenever a popup (select list, menu,
+     combobox, calendar, time/colour picker, popover, notifications) is open,
+     so its portalled panel covers no page copy below the sample. */
+  const POPUP_KINDS = new Set([
+    'select', 'menu', 'fountainmenu', 'combobox', 'date', 'time', 'color', 'popover', 'notifications', 'driptooltip',
+  ]);
+  if (docsSampleRootEl && typeof MutationObserver === 'function') {
+    const sampleCard = docsSampleRootEl.classList.contains('doc-sample')
+      ? docsSampleRootEl
+      : docsSampleRootEl.closest('.doc-sample');
+    const syncPortalOpen = () => {
+      if (!sampleCard) return;
+      const openControl = Array.from(docsSampleRootEl.querySelectorAll('[data-water][aria-expanded="true"]')).find((c) =>
+        POPUP_KINDS.has(c.getAttribute('data-water') || '')
+      );
+      if (openControl) sampleCard.setAttribute('data-portal-open', 'true');
+      else sampleCard.removeAttribute('data-portal-open');
+    };
+    new MutationObserver(syncPortalOpen).observe(docsSampleRootEl, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['aria-expanded'],
+    });
+    syncPortalOpen();
+  }
+
+  /* One search shortcut per docs page: Ctrl/Cmd+K toggles the docs palette,
+     never a Command palette sample that happens to live on the same page.
+     Capture phase runs before the library's document listener. */
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+      if (event.key !== 'k' && event.key !== 'K') return;
+      const trigger = docsSearchTriggerEl;
+      if (!trigger || !document.getElementById('docs-palette')) return;
+      const open = trigger.getAttribute('aria-expanded') === 'true';
+      if (!open && event.target && event.target.closest && event.target.closest('input, textarea, [contenteditable="true"]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      trigger.click();
+    },
+    true
+  );
 }
 
 /* --------------------------------------------------------------------------
@@ -1245,6 +1520,17 @@ if (modeSwitchEl) {
   modeSwitchEl.addEventListener('waterflow:state', renderSwitchStatus);
 }
 
+if (galleryButtonEl) {
+  const renderGalleryButton = (detail) => {
+    if (!galleryButtonReadoutEl) return;
+    const state = detail && detail.state;
+    if (state === 'loading') galleryButtonReadoutEl.textContent = 'FILLING · 24% → 86%';
+    else if (state === 'success') galleryButtonReadoutEl.textContent = 'SPILLED · 96% · PRESS AGAIN';
+    else if (state === 'idle') galleryButtonReadoutEl.textContent = 'READY · PRESS TO FILL';
+  };
+  galleryButtonEl.addEventListener('waterflow:state', (event) => renderGalleryButton(event.detail));
+}
+
 if (tabsEl) {
   renderTabsReadout();
   tabsEl.addEventListener('waterflow:state', (event) => renderTabsReadout(event.detail));
@@ -1409,6 +1695,13 @@ if (timeEl) {
   timeEl.addEventListener('waterflow:input', (event) => renderTimeReadout(event.detail));
   timeEl.addEventListener('waterflow:state', (event) => renderTimeReadout(event.detail));
   timeEl.addEventListener('change', () => renderTimeReadout());
+}
+
+if (time12El) {
+  renderTime12Readout();
+  time12El.addEventListener('waterflow:input', (event) => renderTime12Readout(event.detail));
+  time12El.addEventListener('waterflow:state', (event) => renderTime12Readout(event.detail));
+  time12El.addEventListener('change', () => renderTime12Readout());
 }
 
 if (colorEl) {

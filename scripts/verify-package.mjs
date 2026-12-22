@@ -168,8 +168,8 @@ check(
   )
 );
 check(
-  'dist d.ts mentions all forty-six control kinds',
-  ['button', 'slider', 'switch', 'tabs', 'progress', 'toast', 'field', 'radios', 'disclosure', 'meter', 'checkbox', 'select', 'toggle', 'textarea', 'menu', 'dialog', 'tooltip', 'badge', 'card', 'table', 'combobox', 'number', 'code', 'search', 'date', 'time', 'color', 'filedrop', 'range', 'rating', 'tag', 'password', 'calendar', 'breadcrumb', 'pagination', 'stepper', 'tree', 'bottomtabs', 'commandpalette', 'toc', 'notifications', 'drawer', 'popover', 'alert', 'skeleton', 'spinner'].every((k) =>
+  'dist d.ts mentions all seventy-three control kinds',
+  ['button', 'slider', 'switch', 'tabs', 'progress', 'toast', 'field', 'radios', 'disclosure', 'meter', 'checkbox', 'select', 'toggle', 'textarea', 'menu', 'dialog', 'tooltip', 'badge', 'card', 'table', 'combobox', 'number', 'code', 'search', 'date', 'time', 'color', 'filedrop', 'range', 'rating', 'tag', 'password', 'calendar', 'breadcrumb', 'pagination', 'stepper', 'tree', 'bottomtabs', 'commandpalette', 'toc', 'notifications', 'drawer', 'popover', 'alert', 'skeleton', 'spinner', 'empty', 'avatar', 'progressring', 'datagrid', 'accordion', 'list', 'timeline', 'stat', 'sparkline', 'codeblock', 'carousel', 'imagezoom', 'divider', 'scrollarea', 'split', 'backtotop', 'sticky', 'wave', 'gauge', 'bubbles', 'driptooltip', 'fountainmenu', 'streamlist', 'puddledialog', 'frozen', 'rain', 'tidechart'].every((k) =>
     readFileSync(join(ROOT, 'dist/waterflow.d.ts'), 'utf8').includes(`'${k}'`)
   )
 );

@@ -12,16 +12,23 @@ host).  Evidence screenshots and report.json are written to verification/final/.
 Exit code is non-zero if any check fails.
 
 Sections flow/touch/keyboard/extras/fallback/layout/contrast/progress/perf run for every browser x target.
-The `docs` section checks the launch page (`/`), the written docs Introduction (`/docs/`) and one component
-page (`/docs/select/`) at phone, 1280 and 1440 widths: launch overlay -> drain -> `/docs/`, hero/colophon/theme
-dock, written-only Introduction, grouped sidebar and phone drawer, "On this page" rail and scrollspy, component
-anatomy and interaction.  The `pages` section sweeps all seventy-nine generated pages (`/` plus `/docs/` and its
-guides and seventy-four component/launch pages) for metadata, anchors, sidebar/drawer/footer/TOC layout, written-only
-guides, component anatomy, prev/next pager, live interaction, console cleanliness and internal links.  The
-`hover` section checks the water hover response (pointer hover/leave, selectmenu portal, TOC pools, display-only
-kinds excluded, touch taps never hover, CSS filter fallback, reduced-motion) and saves hover screenshots.
+The `docs` section checks the landing gallery (`/`) at phone, 1280, 1440 and 1920 widths — hero title, five live
+gallery tiles and controls, grouped 75-link index, 13-link footer, launch overlay -> drain stays on `/` or Escape
+skips, hero Documentation button -> `/docs/`; the written docs Introduction (`/docs/`), the phone drawer and its
+scroll restoration, the docs command palette (Ctrl+K live search, Enter/click navigation, focus return), the
+theme-following docs chrome across all eight themes, sidebar/drawer scroll + focus retention with the pager reset,
+the Time picker, Toast and Select component pages, overlay opening water arrival on all sixteen overlay/portal
+kinds (plus reduced motion and CSS fallback), and the no-JavaScript landing.  The `pages` section sweeps all
+seventy-nine generated pages (`/` plus `/docs/` and its guides and seventy-four component/launch pages) at 390 and
+1280 px for metadata, anchors, breadcrumb pool, sidebar/drawer/footer/TOC layout, written-only guides, component
+anatomy, self-contained samples (no sample or portal link may navigate), prev/next pager, live interaction,
+console cleanliness and internal links, then checks `404.html`, the redirect stub and the plain example
+(`/examples/plain.html`) at 390 and 1280 px.  The `hover` section checks the water hover response (pointer
+hover/leave, selectmenu portal, TOC pools, 24 more hoverable kinds, 14 display-only kinds excluded, touch taps
+never hover, CSS filter fallback, reduced-motion) and saves hover screenshots.
 `docs`, `pages` and `hover` run once per browser for the demo target; `library` and `gate` run once per browser.
-Sections that open the demo dismiss its library launch screen through the real `.wf-launch__button`, because the launch appears on every visit.  Docs pages never auto-launch; only the launch page's replay button starts it.
+Sections that open the demo dismiss its library launch screen through the real `.wf-launch__button` (or Escape),
+because the launch appears on every visit.  Docs pages never auto-launch; only the landing replay button starts it.
 
 Notes:
 * WebGL2 runs on SwiftShader (software) in headless Chromium here, so frame-rate
@@ -243,10 +250,11 @@ ALL_KINDS = ["button", "slider", "switch", "tabs", "progress", "field", "radios"
 PLAIN_POOL_NAMES = ["button", "slider", "switch", "tabs", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion:2", "accordion:3", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop", "sticky", "wave", "gauge", "bubbles", "driptooltip", "fountainmenu", "streamlist", "puddledialog", "frozen", "rain", "tidechart", "toast"]
 # The demo's site index mounts a live Select and Tabs inside #page, and the
 # toast dock mounts eagerly, before the lazily mounted kit bands; once every
-# band has scrolled into view the demo has seventy-seven pools in this order
-# and the duplicate pools take the ":2" suffix (site index = first).
-DEMO_KINDS = ["select", "tabs", "toast", "button", "slider", "switch", "tabs", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion", "accordion", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop", "sticky", "wave", "gauge", "bubbles", "driptooltip", "fountainmenu", "streamlist", "puddledialog", "frozen", "rain", "tidechart"]
-DEMO_POOL_NAMES = ["select", "tabs", "toast", "button", "slider", "switch", "tabs:2", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select:2", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion:2", "accordion:3", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop", "sticky", "wave", "gauge", "bubbles", "driptooltip", "fountainmenu", "streamlist", "puddledialog", "frozen", "rain", "tidechart"]
+# band has scrolled into view the demo has seventy-eight pools in this order
+# and the duplicate pools take the ":2" suffix (site index = first; the
+# Time picker band's second field, the 12-hour sample, is "time:2").
+DEMO_KINDS = ["select", "tabs", "toast", "button", "slider", "switch", "tabs", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "time", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion", "accordion", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop", "sticky", "wave", "gauge", "bubbles", "driptooltip", "fountainmenu", "streamlist", "puddledialog", "frozen", "rain", "tidechart"]
+DEMO_POOL_NAMES = ["select", "tabs", "toast", "button", "slider", "switch", "tabs:2", "progress", "field", "radios", "disclosure", "meter", "checkbox", "select:2", "toggle", "textarea", "menu", "dialog", "tooltip", "badge", "card", "table", "combobox", "number", "code", "search", "date", "time", "time:2", "color", "filedrop", "range", "rating", "tag", "password", "calendar", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "commandpalette", "toc", "notifications", "drawer", "popover", "alert", "skeleton", "spinner", "empty", "avatar", "progressring", "datagrid", "accordion", "accordion:2", "accordion:3", "list", "timeline", "stat", "sparkline", "codeblock", "carousel", "imagezoom", "divider", "scrollarea", "split", "backtotop", "sticky", "wave", "gauge", "bubbles", "driptooltip", "fountainmenu", "streamlist", "puddledialog", "frozen", "rain", "tidechart"]
 
 NO_WEBGL2_SCRIPT = """
 (() => {
@@ -911,6 +919,20 @@ def select_menu(page, sel):
     return page.evaluate(SELECT_MENU_JS, sel)
 
 
+def wait_select_menu_arrived(page, timeout=4000):
+    """Wait for the open select option list's water arrival to finish.
+
+    Every overlay opens with the 500 ms arrival sheet (data-water-arrive): the
+    pool is scaled up from a small blob, so rects and option heights measured
+    mid-animation would be the scaled ones. Once the attribute is removed the
+    list is at its settled layout."""
+    page.wait_for_function(
+        "() => { const m = document.querySelector('.wf-pool--selectmenu[data-water-open]');"
+        " return !!m && !m.hasAttribute('data-water-arrive'); }",
+        timeout=timeout,
+    )
+
+
 IMG_CROP_DIFF_JS = """
 async ({ a, b, crop, threshold }) => {
   const load = async (b64) => {
@@ -1034,9 +1056,9 @@ def section_flow(browser, browser_name, target):
               f'{d["mode"]}/{d["reason"]}')
         kinds = [c["kind"] for c in d["controls"]]
         if target == "demo":
-            check(checks, "all seventy-seven controls mounted in document order (site index Select and Tabs first, then the seventy-five kit controls)",
+            check(checks, "all seventy-eight controls mounted in document order (site index Select and Tabs first, then the seventy-six kit controls, including the Time picker band's 24-hour and 12-hour fields)",
                   kinds == DEMO_KINDS, kinds)
-            check(checks, "all seventy-seven pools registered (site index Tabs/Select keep 'tabs'/'select', the kit copies 'tabs:2'/'select:2')",
+            check(checks, "all seventy-eight pools registered (site index Tabs/Select keep 'tabs'/'select', the kit copies 'tabs:2'/'select:2'/'time:2')",
                   sorted(d["pools"].keys()) == sorted(DEMO_POOL_NAMES),
                   sorted(d["pools"].keys()))
         else:
@@ -2708,7 +2730,10 @@ def section_keyboard(browser, browser_name, target):
                     and stops[0]["tag"] == "A" and stops[0]["cls"] == "site-index__home" and stops[0]["href"] == "/"
                     and stops[1]["tag"] == "SELECT" and stops[1]["id"] == "site-jump"
                     and stops[2]["tag"] == "BUTTON" and stops[2]["id"] == "site-tab-components"
-                    and [s["href"] for s in link_stops] == ["/docs/" + page_slug(kind) + "/" for kind in DOC_KINDS]
+                    # The kept fixture's site-index tab is built from SIDEBAR, so its
+                    # 74 component links follow the five sidebar families (Forms,
+                    # Overlays, Navigation, Feedback, Display), not the 01–74 pager order.
+                    and [s["href"] for s in link_stops] == [h for group in NAV_GROUP_HREFS[1:6] for h in group]
                     and stops[-2]["tag"] == "A" and "liquidglass.onemorethink.dev" in stops[-2]["href"]
                     and stops[-1]["tag"] == "A" and "stage__docs-link" in stops[-1]["cls"]
                     and stops[-1]["href"] == "/docs/slider/" and stops[-1]["text"] == "Slider page \u2192"
@@ -2736,10 +2761,10 @@ def section_keyboard(browser, browser_name, target):
                              links: links.length, linksInNav: links.every((a) => n.contains(a)),
                              selectInNav: !!n.querySelector('select[data-site-jump]') }; }"""
             )
-            check(checks, "the demo site index is wrapped in a <nav aria-label=\"Site index\"> landmark inside #site-index holding the live select and all 82 site-index links (78 destinations plus Plain example, GitHub, Author and Email)",
+            check(checks, "the demo site index is wrapped in a <nav aria-label=\"Site index\"> landmark inside #site-index holding the live select and all 81 site-index links (78 destinations plus Plain example, GitHub and Author)",
                   site_nav is not None and site_nav["tag"] == "NAV" and site_nav["label"] == "Site index"
                   and site_nav["insideSection"] is True and "stage__inner" in site_nav["parentCls"]
-                  and site_nav["links"] == 82
+                  and site_nav["links"] == 81
                   and site_nav["linksInNav"] is True and site_nav["selectInNav"] is True,
                   site_nav)
             anchor_info = page.evaluate(
@@ -3386,6 +3411,7 @@ def section_extras(browser, browser_name, target):
         scroll_to(page, profile["select"])
         page.locator(profile["select"]).click()
         page.wait_for_selector(".wf-pool--selectmenu[data-water-open]", timeout=3000)
+        wait_select_menu_arrived(page)
         page.wait_for_timeout(150)
         m0 = select_menu(page, profile["select"])
         data["selectMenu"] = {"menusBeforeOpen": menus_before, "open": m0}
@@ -3509,6 +3535,7 @@ def section_extras(browser, browser_name, target):
         # pointer commit: click the trigger, then click the first option row
         page.locator(profile["select"]).click()
         page.wait_for_selector(".wf-pool--selectmenu[data-water-open]", timeout=3000)
+        wait_select_menu_arrived(page)
         page.wait_for_timeout(130)
         mo = select_menu(page, profile["select"])
         first_label = mo["options"][0]["text"]
@@ -3534,6 +3561,7 @@ def section_extras(browser, browser_name, target):
         # outside pointer down closes the menu; the value stays
         page.locator(profile["select"]).click()
         page.wait_for_selector(".wf-pool--selectmenu[data-water-open]", timeout=3000)
+        wait_select_menu_arrived(page)
         page.wait_for_timeout(130)
         m_open = select_menu(page, profile["select"])
         page.mouse.click(3, max(2, m_open["rect"]["top"] + 8))
@@ -3548,6 +3576,7 @@ def section_extras(browser, browser_name, target):
         # window scroll closes the menu; the value stays
         page.locator(profile["select"]).click()
         page.wait_for_selector(".wf-pool--selectmenu[data-water-open]", timeout=3000)
+        wait_select_menu_arrived(page)
         page.wait_for_timeout(130)
         page.evaluate("window.scrollBy(0, 36)")
         page.wait_for_timeout(170)
@@ -3558,21 +3587,74 @@ def section_extras(browser, browser_name, target):
               and m_sc["selectIndex"] == 0,
               m_sc)
 
-        # demo only: the 82-option, 3-group site index select uses the same water listbox and scrolls inside it
+        # slow press: the click that completes a pointer press is consumed by a
+        # flag set on mousedown/pointerdown (not a 700 ms time window), so a first
+        # open that takes ~700 ms can never let its own trailing click toggle the
+        # panel shut again. Hold the pointer down 850 ms, release, expect it open.
+        def slow_press_stays_open(sel, portal_sel, label):
+            scroll_to(page, sel, wait_ms=220)
+            box = page.locator(sel).bounding_box()
+            if not box:
+                check(checks, label, False, "no bounding box")
+                return
+            cx = box["x"] + box["width"] / 2
+            cy = box["y"] + box["height"] / 2
+            state_js = "([s, p]) => ({ expanded: document.querySelector(s).getAttribute('aria-expanded'), portals: document.querySelectorAll(p).length })"
+            page.mouse.move(cx, cy)
+            page.mouse.down()
+            page.wait_for_timeout(850)
+            held = page.evaluate(state_js, [sel, portal_sel])
+            page.mouse.up()
+            page.wait_for_timeout(220)
+            released = page.evaluate(state_js, [sel, portal_sel])
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(180)
+            closed = page.evaluate(state_js, [sel, portal_sel])
+            check(checks, label,
+                  held["expanded"] == "true" and held["portals"] == 1
+                  and released["expanded"] == "true" and released["portals"] == 1
+                  and closed["expanded"] == "false" and closed["portals"] == 0,
+                  {"held": held, "released": released, "closed": closed})
+
+        slow_press_stays_open(profile["select"], ".wf-pool--selectmenu[data-water-open]",
+                              "extras: holding the pointer down 850 ms on the Select trigger keeps the option list open after release, and Escape closes it")
+        if target == "demo":
+            slow_press_stays_open("#tide-date", ".wf-datepicker[data-water-open]",
+                                  "extras: holding the pointer down 850 ms on the Date picker field keeps the calendar open after release, and Escape closes it")
+            slow_press_stays_open("#tide-time", ".wf-timepicker[data-water-open]",
+                                  "extras: holding the pointer down 850 ms on the Time picker field keeps the picker open after release, and Escape closes it")
+            slow_press_stays_open("#tide-color", ".wf-colourpicker[data-water-open]",
+                                  "extras: holding the pointer down 850 ms on the Colour picker field keeps the colour picker open after release, and Escape closes it")
+
+        # a synthetic click (assistive tech / element.click()) has no pointer press and still toggles the list
+        page.evaluate("(s) => { document.querySelector(s).click(); }", profile["select"])
+        page.wait_for_timeout(230)
+        syn_open = select_menu(page, profile["select"])
+        page.evaluate("(s) => { document.querySelector(s).click(); }", profile["select"])
+        page.wait_for_timeout(180)
+        syn_close = select_menu(page, profile["select"])
+        check(checks, "extras: a synthetic click (element.click(), no pointer press) still toggles the option list open and shut",
+              syn_open["open"] is True and syn_open["expanded"] == "true"
+              and syn_close["open"] is False and syn_close["display"] == "none" and syn_close["expanded"] == "false"
+              and syn_close["selectValue"] == profile["select_values"][0],
+              {"open": syn_open["open"], "expanded": syn_open["expanded"], "close": syn_close["open"], "value": syn_close["selectValue"]})
+
+        # demo only: the 81-option, 3-group site index select uses the same water listbox and scrolls inside it
         if target == "demo":
             scroll_to(page, "#site-jump")
             j_native = page.evaluate("(() => { const s = document.querySelector('#site-jump'); return { value: s.value, index: s.selectedIndex }; })()")
             url_before = page.url
             page.locator("#site-jump").click()
             page.wait_for_selector(".wf-pool--selectmenu[data-water-open]", timeout=3000)
+            wait_select_menu_arrived(page)
             page.wait_for_timeout(170)
             j0 = select_menu(page, "#site-jump")
             data["selectMenu"]["siteJump"] = {"native": j_native, "open": j0}
-            check(checks, "extras: the site index select opens an 82-option grouped water listbox that fits the viewport and scrolls inside",
+            check(checks, "extras: the site index select opens an 81-option grouped water listbox that fits the viewport and scrolls inside",
                   j0["open"] is True and j0["parent"] == "BODY" and j0["role"] == "listbox"
                   and j0["ariaLabel"] == "Jump to a page" and j0["kind"] == "selectmenu" and j0["mode"] == "webgl"
                   and j0["expanded"] == "true" and j0["focused"] is True and j0["openMenus"] == 1
-                  and len(j0["options"]) == 82 and j0["groups"] == 3
+                  and len(j0["options"]) == 81 and j0["groups"] == 3
                   and j0["groupLabels"] == ["Get started", "Components", "Resources"]
                   and j0["groupAria"] == ["Get started", "Components", "Resources"]
                   and j0["selectedIndex"] == j_native["index"] and j0["selectedCount"] == 1
@@ -3586,7 +3668,7 @@ def section_extras(browser, browser_name, target):
             j_end = select_menu(page, "#site-jump")
             data["selectMenu"]["siteJumpEnd"] = j_end
             check(checks, "extras: End scrolls the site index list to its last option and marks it active without navigating",
-                  j_end["open"] is True and j_end["activeIndex"] == 81 and j_end["activeDesc"] == j_end["options"][81]["id"]
+                  j_end["open"] is True and j_end["activeIndex"] == 80 and j_end["activeDesc"] == j_end["options"][80]["id"]
                   and j_end["listScrollTop"] > 0 and j_end["focused"] is True
                   and j_end["selectValue"] == j_native["value"] and page.url == url_before,
                   {"activeIndex": j_end["activeIndex"], "scrollTop": j_end["listScrollTop"],
@@ -3890,21 +3972,36 @@ def exercise_css_controls(page, browser_name, ctx, profile, checks, label, butto
             layer_z_ok = layer.get("z") is not None and int(layer["z"]) == int(t_state["poolZ"]) - 1
         except (TypeError, ValueError):
             layer_z_ok = False
-        toast_ok = (t_state["state"] == "shown" and t_state["text"] == profile["toast_first"]
-                    and t_state["role"] == "status" and t_state["live"] == "polite"
-                    and float(t_state["opacity"]) > 0.95
-                    and t_state["arrive"] is True
-                    and "wf-toast-pool-open" in (t_state["anim"] or "")
-                    and "wf-toast-text-in" in (t_state["textAnim"] or "")
-                    and "wf-toast-drop-fall" in (t_state["dropAnim"] or "")
-                    and t_state["transform"] != "none"
-                    and t_state["poolPE"] == "none"
-                    and t_state["drops"] == 5
-                    and layer.get("parent") == "BODY" and layer.get("ariaHidden") == "true"
-                    and layer.get("ui") is True and layer.get("pe") == "none" and layer_z_ok
-                    and layer.get("drops") == 5)
+        arrival_ok = (t_state["state"] == "shown" and t_state["text"] == profile["toast_first"]
+                      and t_state["role"] == "status" and t_state["live"] == "polite"
+                      and t_state["arrive"] is True
+                      and "wf-toast-pool-open" in (t_state["anim"] or "")
+                      and "wf-toast-text-in" in (t_state["textAnim"] or "")
+                      and "wf-toast-drop-fall" in (t_state["dropAnim"] or "")
+                      and t_state["transform"] != "none"
+                      and t_state["poolPE"] == "none"
+                      and t_state["drops"] == 5
+                      and layer.get("parent") == "BODY" and layer.get("ariaHidden") == "true"
+                      and layer.get("ui") is True and layer.get("pe") == "none" and layer_z_ok
+                      and layer.get("drops") == 5)
+        # The arrival pose above is read mid-motion (the pool opens over 500 ms and the
+        # message is fully opaque by 70 % of that). WebKit can begin the CSS animation a
+        # little after the state flips, so the settled opacity is awaited separately: it
+        # either crosses 0.95 late in the arrival or, after the arrival attributes clear,
+        # through the pool's 0.22 s opacity transition.
+        try:
+            page.wait_for_function(
+                "() => { const p = document.querySelector('.wf-pool--toast'); const t = p && p.querySelector('[data-water]');"
+                " return !!t && parseFloat(getComputedStyle(p).opacity) > 0.95"
+                " && parseFloat(getComputedStyle(t).opacity) > 0.95; }",
+                timeout=2500,
+            )
+        except Exception:
+            pass
+        t_shown = page.evaluate(INITIAL_JS, profile)["toast"]
+        toast_ok = arrival_ok and float(t_shown["opacity"]) > 0.95 and float(t_shown["textOpacity"]) > 0.95
         check(checks, f"{label}: toast shows message in CSS fallback with the five-drop arrival (drops overlay under the pool, pool opening)",
-              toast_ok, t_state)
+              toast_ok, {"arrival": t_state, "shown": t_shown})
     else:
         toast_ok = (t_state["state"] == "shown" and t_state["text"] == profile["toast_first"]
                     and t_state["role"] == "status" and t_state["live"] == "polite"
@@ -3970,7 +4067,7 @@ def exercise_css_controls(page, browser_name, ctx, profile, checks, label, butto
 
 def section_fallback(browser, browser_name, target):
     profile = PROFILES[target]
-    expected_pools = 77 if target == "demo" else 75
+    expected_pools = 78 if target == "demo" else 75
     checks, data, logs = [], {}, []
     t0 = time.time()
     print(f"\n== fallback · {browser_name} · {target} ==", flush=True)
@@ -4334,7 +4431,7 @@ def section_layout(browser, browser_name, target):
     t0 = time.time()
     print(f"\n== layout · {browser_name} · {target} ==", flush=True)
     is_demo = target == "demo"
-    expected_pools = 77 if is_demo else 75
+    expected_pools = 78 if is_demo else 75
 
     def _lum(css_rgb):
         nums = [float(x) for x in re.findall(r"-?\d+\.?\d*", css_rgb or "")][:3]
@@ -6047,8 +6144,8 @@ def section_library(browser, browser_name):
         page.evaluate("async () => { window.__wfRe = window.__wfApi.init({ root: '#page' }); window.__wf = window.__wfRe; }")
         page.wait_for_function("() => window.__wfRe.debug().mode === 'webgl' && window.__wfRe.debug().reason === 'ready'", timeout=20000)
         d_re = page.evaluate("window.__wfRe.debug()")
-        check(checks, "demo re-init after destroy re-mounts all seventy-seven controls (site index Select/Tabs + seventy-five kit controls)",
-              d_re["mode"] == "webgl" and d_re["reason"] == "ready" and d_re["elements"] == 77
+        check(checks, "demo re-init after destroy re-mounts all seventy-eight controls (site index Select/Tabs + seventy-six kit controls)",
+              d_re["mode"] == "webgl" and d_re["reason"] == "ready" and d_re["elements"] == 78
               and sorted(d_re["pools"].keys()) == sorted(DEMO_POOL_NAMES)
               # re-init rescans the now-plain DOM in document order (hero first, site index second),
               # unlike the first mount where the eager site index + toast dock mounted before deferred bands
@@ -6121,7 +6218,7 @@ def section_library(browser, browser_name):
               and lazy0["canvases"] == 1 and lazy0["instances"] == 1 and lazy0["same"] is True
               and lazy0["bands"] == 73 and lazy0["mountedBands"] == 1 and lazy0["lazyBands"] == 72
               and lazy0["bandPools"] == 1 and lazy0["mountedBandPools"] == 1
-              and lazy0["lazyBandPools"] == 0 and lazy0["defer"] == 73 and lazy0["scrollY"] == 0,
+              and lazy0["lazyBandPools"] == 0 and lazy0["defer"] == 74 and lazy0["scrollY"] == 0,
               {k: lazy0[k] for k in ("elements", "poolNames", "kinds", "bands", "mountedBands", "lazyBands", "bandPools", "lazyBandPools", "defer")})
         check(checks, "demo lazy: all seventy-two below-fold bands (the original bands included) keep plain, visible authored controls",
               lazy0["textareaPlain"] == {"pools": 0, "defer": 1, "visible": True, "disabled": False}
@@ -6177,7 +6274,7 @@ def section_library(browser, browser_name):
               and lazy1["textareaReadout"] == "EMPTY · 0 LINES · 20%"
               and "textarea" in lazy1["poolNames"] and "textarea" in lazy1["kinds"]
               and lazy1["elements"] == lazy1["poolCount"] == 3 + lazy1["mountedBandPools"]
-              and 4 < lazy1["elements"] < 77
+              and 4 < lazy1["elements"] < 78
               and lazy1["canvases"] == 1 and lazy1["cardPools"] == 0
               and lazy1["mountedBands"] > 1 and lazy1["lazyBands"] < 72,
               {k: lazy1[k] for k in ("elements", "poolNames", "kinds", "mountedBands", "mountedBandPools", "lazyBands", "bandPools", "bandPoolClass", "bandDefer", "bandLazyAttr", "bandState", "cardPools")})
@@ -6207,7 +6304,7 @@ def section_library(browser, browser_name):
             "&& document.querySelectorAll('#page [data-water-defer]').length === 0",
             timeout=10000,
         )
-        page.wait_for_function("() => window.waterflow.debug().elements === 77", timeout=10000)
+        page.wait_for_function("() => window.waterflow.debug().elements === 78", timeout=10000)
         page.wait_for_timeout(260)
         lazyf = page.evaluate(
             """() => {
@@ -6235,14 +6332,14 @@ def section_library(browser, browser_name):
             }"""
         )
         data["demoLazy"]["full"] = lazyf
-        check(checks, "demo lazy: after every band scrolls in, all seventy-seven controls are mounted once on the same instance and canvas",
+        check(checks, "demo lazy: after every band scrolls in, all seventy-eight controls are mounted once on the same instance and canvas",
               lazyf["instId"] == lazy0["instId"] and lazyf["same"] is True and lazyf["instances"] == 1
-              and lazyf["elements"] == 77 and lazyf["poolCount"] == 77 and lazyf["controlCount"] == 77
+              and lazyf["elements"] == 78 and lazyf["poolCount"] == 78 and lazyf["controlCount"] == 78
               and lazyf["poolNames"] == sorted(DEMO_POOL_NAMES) and lazyf["kinds"] == sorted(DEMO_KINDS)
-              and lazyf["canvases"] == 1 and lazyf["poolsInDom"] == 77
+              and lazyf["canvases"] == 1 and lazyf["poolsInDom"] == 78
               and lazyf["bands"] == 73 and lazyf["mountedBands"] == 73
               and lazyf["lazyBands"] == 0 and lazyf["lazyMarked"] == 0 and lazyf["defer"] == 0
-              and lazyf["bandPools"] == 74 and lazyf["pagePools"] == 77,
+              and lazyf["bandPools"] == 75 and lazyf["pagePools"] == 78,
               {k: lazyf[k] for k in ("elements", "poolCount", "controlCount", "poolNames", "kinds", "bands", "mountedBands", "lazyBands", "lazyMarked", "defer", "bandPools", "pagePools", "poolsInDom")})
         check_console(checks, logs, "demo lazy: zero console errors")
 
@@ -8523,6 +8620,7 @@ def section_gate(browser, browser_name):
                 copyText: copy.textContent,
                 hintText: (document.querySelector('.wf-launch__hint') || {}).textContent,
                 noteText: (document.querySelector('.wf-launch__note') || {}).textContent,
+                noteHidden: !!(document.querySelector('.wf-launch__note') || {}).hidden,
                 overlayText: (root.innerText || '').toUpperCase(),
                 mark: (() => {
                   const m = document.querySelector('.wf-launch__mark');
@@ -8613,16 +8711,21 @@ def section_gate(browser, browser_name):
               and pre["scrollW"] <= pre["vw"] + 1
               and pre["htmlOverflow"] == "hidden" and pre["bodyOverflow"] == "hidden"
               and pre["role"] == "dialog" and pre["ariaModal"] == "true"
-              and pre["labelText"] == "Waterflow" and (pre["descText"] or "").startswith("Press the launch button")
+              and pre["labelText"] == "Waterflow"
+              and (pre["descText"] or "").strip() == "Press the button to fill the pool and open the page."
               and pre["eyebrow"] and "WATERFLOW UI" in pre["eyebrow"] and "·" in pre["eyebrow"]
-              and pre["copyText"].startswith("Press the launch button to fill the pool")
-              and "ENTER OR SPACE WORKS TOO" in (pre["hintText"] or "") and "REDUCED MOTION" in pre["noteText"]
+              and pre["copyText"].strip() == "Press the button to fill the pool and open the page."
+              # The review pass keeps the launch copy to one sentence on the
+              # button: the WebGL / reduced-motion fallback note moved to the
+              # docs only, so the launched screen hides its empty note element.
+              and "ENTER OR SPACE WORKS TOO" in (pre["hintText"] or "")
+              and (pre["noteText"] or "").strip() == "" and pre["noteHidden"] is True
               and pre["annInControl"] is True and pre["annLive"] == "polite" and pre["annAtomic"] == "true"
               and pre["pageInert"] is True and pre["pageAriaHidden"] == "true" and pre["dockInert"] is True
               and pre["siblingInert"] == pre["bodyChildren"] - 1,
               {k: pre[k] for k in ("cls", "htmlOverflow", "bodyOverflow", "rootDisplay", "rootPos", "rect", "vw", "vh",
                                    "role", "ariaModal", "labelText", "descText", "eyebrow", "copyText", "hintText", "noteText",
-                                   "pageInert", "pageAriaHidden", "dockInert", "siblingInert", "bodyChildren")})
+                                   "noteHidden", "pageInert", "pageAriaHidden", "dockInert", "siblingInert", "bodyChildren")})
         check(checks, "launch: the 'SHOWN ON EVERY VISIT' line is gone from the screen while every-visit behaviour stays",
               "SHOWN ON EVERY VISIT" not in (pre["overlayText"] or "")
               and "ENTER OR SPACE WORKS TOO" in (pre["hintText"] or "")
@@ -8656,6 +8759,7 @@ def section_gate(browser, browser_name):
               return {
                 band: R(band), slot: R(slot), copy: R(copy), btn: R(btn), hint: R(hint), note: R(note),
                 bandInSlot: !!(band && slot && slot.contains(band)),
+                noteHidden: note ? note.hidden : null,
                 noteWrap: note ? (cs(note).textWrap || cs(note).webkitTextWrap || null) : null,
                 hintWrap: hint ? (cs(hint).textWrap || cs(hint).webkitTextWrap || null) : null,
                 noteLines: lines(note), hintLines: lines(hint),
@@ -8667,18 +8771,18 @@ def section_gate(browser, browser_name):
         )
         data["phone"]["review"] = gate_review
         gr = gate_review
-        check(checks, "launch (390): the band lives inside the button slot — its border clears the copy above and the hint below — and the note is balanced with no lone 'SKIPPED' line",
+        check(checks, "launch (390): the band lives inside the button slot — its border clears the copy above and the hint below — the hint is balanced on one line, and the empty fallback note is hidden (fallback notes live in the docs)",
               gr["bandInSlot"] is True and gr["band"] and gr["copy"] and gr["slot"] and gr["hint"] is not None
               and gr["copy"]["b"] + 4 <= gr["band"]["t"]
               and gr["band"]["b"] + 4 <= gr["hint"]["t"]
               and gr["band"]["h"] >= 20
               and gr["noteWrap"] == "balance" and gr["hintWrap"] == "balance"
-              and gr["noteLines"] is not None and gr["noteLines"]["count"] <= 3
-              and len(gr["noteLines"]["lastLine"]) >= 3
+              and gr["noteHidden"] is True and gr["noteLines"] is not None and gr["noteLines"]["count"] == 0
               and gr["hintLines"] is not None and gr["hintLines"]["count"] == 1
+              and len(gr["hintLines"]["lastLine"]) >= 3
               and gr["noteOverflow"] <= 1 and gr["hintOverflow"] <= 1
               and gr["band"]["l"] >= 0 and gr["band"]["r"] <= gr["vw"] + 1,
-              {"band": gr["band"], "slot": gr["slot"], "copy": gr["copy"], "hint": gr["hint"],
+              {"band": gr["band"], "slot": gr["slot"], "copy": gr["copy"], "hint": gr["hint"], "noteHidden": gr["noteHidden"],
                "noteWrap": gr["noteWrap"], "noteLines": gr["noteLines"], "hintLines": gr["hintLines"],
                "noteOverflow": gr["noteOverflow"], "hintOverflow": gr["hintOverflow"]})
         mark = pre["mark"]
@@ -8997,8 +9101,8 @@ def section_gate(browser, browser_name):
               and after["main"]["elements"] == 4 and after["instances"] == ["page"]
               and after["canvases"] == 1 and dafter["button"] is None and dafter["buttonInstanceError"] is None
               and after["diveWrapped"] is True and after["pools"] == 4
-              and after["indexLinks"] == 82 and after["indexVisibleLinks"] == 74
-              and after["indexHome"] == 1 and after["indexSelectOptions"] == 82,
+              and after["indexLinks"] == 81 and after["indexVisibleLinks"] == 74
+              and after["indexHome"] == 1 and after["indexSelectOptions"] == 81,
               {"after": {k: after[k] for k in ("cls", "overlay", "htmlOverflow", "pageInert", "pageAriaHidden", "siblingInert", "active", "element", "evt", "instances", "canvases")},
                "dbg": {k: dafter[k] for k in ("state", "finishReason", "drainProgress", "running", "destroyed", "remainingColumns", "columnCount", "button", "buttonInstanceError")},
                "timing": data["phone"]["timing"]})
@@ -9344,8 +9448,8 @@ def section_gate(browser, browser_name):
               and rm["dbg"]["running"] is False and rm["dbg"]["steps"] == 0 and rm["dbg"]["htmlOpen"] is False
               and rm["dbg"]["columns"] == 0 and rm["dbg"]["canvasSize"] is None and rm["element"] is None
               and rm["events"] == [{"reason": "reduced-motion", "theme": "water", "duration": 3300, "mode": "none"}]
-              and rm["indexLinks"] == 82 and rm["indexVisibleLinks"] == 74
-              and rm["indexSelectOptions"] == 82 and rm["replay"] is True
+              and rm["indexLinks"] == 81 and rm["indexVisibleLinks"] == 74
+              and rm["indexSelectOptions"] == 81 and rm["replay"] is True
               and rm["main"] == {"mode": "css", "reason": "reduced-motion"}
               and rm["stored"]["local"] is None and rm["stored"]["session"] == 0,
               rm)
@@ -9385,14 +9489,14 @@ def section_gate(browser, browser_name):
             "indexHomeVisible": page.locator("#site-index .site-index__home").is_visible(),
         }
         data["noJs"] = nojs
-        check(checks, "launch: with JavaScript disabled no launch exists and the whole page including all eighty-two site index links (all three tab panels shown, dead controls hidden) is visible",
+        check(checks, "launch: with JavaScript disabled no launch exists and the whole page including all eighty-one site index links (all three tab panels shown, dead controls hidden) is visible",
               nojs["overlay"] == 0 and "wf-launch-open" not in nojs["htmlClass"].split()
               and nojs["htmlOverflow"] != "hidden"
               and nojs["pageInert"] is False and nojs["pageVisible"] is True
               and nojs["introVisible"] is True and nojs["introTitle"] is True
               and nojs["heroTitleVisible"] is True and nojs["diveVisible"] is True
               and nojs["progressVisible"] is True and nojs["kitVisible"] is True
-              and nojs["replayVisible"] is True and nojs["docCount"] == 82 and nojs["docsVisible"] is True
+              and nojs["replayVisible"] is True and nojs["docCount"] == 81 and nojs["docsVisible"] is True
               and nojs["indexPanels"] == 3 and nojs["indexPanelsVisible"] is True
               and nojs["indexSelectHidden"] is True and nojs["indexTabsHidden"] is True
               and nojs["indexHomeVisible"] is True,
@@ -9427,7 +9531,7 @@ def section_gate(browser, browser_name):
               fail["overlay"] is False and "wf-launch-open" not in fail["cls"].split()
               and fail["htmlOverflow"] != "hidden"
               and fail["pageInert"] is False and fail["pageAriaHidden"] is None and fail["pageVisible"] is True
-              and fail["diveVisible"] is True and fail["replayVisible"] is True and fail["indexLinks"] == 82,
+              and fail["diveVisible"] is True and fail["replayVisible"] is True and fail["indexLinks"] == 81,
               fail)
         shot(page, browser_name, "gate", "launch-script-blocked.png")
 
@@ -10098,9 +10202,10 @@ KIT_CARD_LABELS = {"switch": "switch-label", "tabs": "kit-tabs-title", "progress
                    "textarea": "textarea-card-title", "menu": "menu-card-title", "dialog": "dialog-card-title",
                    "tooltip": "tooltip-card-title", "badge": "badge-card-title", "card": "card-card-title",
                    "table": "table-card-title", "combobox": "combobox-card-title"}
-COMPONENT_SECTIONS = ["what-it-does", "use-it-for", "options", "markup-examples", "api", "accessibility", "related"]
+COMPONENT_SECTIONS = ["live-sample", "what-it-does", "use-it-for", "usage", "examples", "api", "accessibility"]
 SITE_ORIGIN = "https://waterflow-ui.pages.dev"
-NAV_GROUPS = ["Demo", "Get started", "Components"]
+GITHUB_REPO = "https://github.com/AIProS212026/waterflow-ui"
+AUTHOR_URL = "https://github.com/AIProS212026"
 
 
 def doc_name(kind):
@@ -10112,43 +10217,157 @@ def page_slug(kind):
 
 
 GUIDE_SPECS = [
-    {"url": "/docs/", "title": "Getting started — Waterflow UI", "h1": "Getting started"},
+    {"url": "/docs/", "title": "Introduction — Waterflow UI", "h1": "Introduction"},
     {"url": "/docs/themes/", "title": "Themes — Waterflow UI", "h1": "Themes"},
     {"url": "/docs/api/", "title": "API reference — Waterflow UI", "h1": "API reference"},
     {"url": "/docs/browser-support/", "title": "Browser support — Waterflow UI", "h1": "Browser support"},
 ]
 GUIDE_URLS = [spec["url"] for spec in GUIDE_SPECS]
 PAGE_SPECS = (
-    [{"url": "/", "kind": "demo", "title": "Waterflow UI — live water components demo"}]
+    [{"url": "/", "kind": "launch", "title": "Waterflow UI — water as interface material"}]
     + [dict(spec, kind="guide") for spec in GUIDE_SPECS]
     + [{"url": "/docs/" + page_slug(kind) + "/", "kind": "launch" if kind == "launch" else "component",
         "docKind": kind, "title": doc_name(kind) + " — Waterflow UI", "h1": doc_name(kind)}
        for kind in DOC_KINDS]
 )
 SITE_PAGE_URLS = [spec["url"] for spec in PAGE_SPECS]
-NAV_EXPECT_HREFS = ["/", "/docs/", "/docs/themes/", "/docs/api/", "/docs/browser-support/"] + [
-    "/docs/" + page_slug(kind) + "/" for kind in DOC_KINDS]
-NAV_EXPECT_NAMES = ["Live demo", "Getting started", "Themes", "API", "Browser support"] + [doc_name(kind) for kind in DOC_KINDS]
-NAV_GROUP_COUNTS = [1, 4, 74]
+# The docs sidebar and phone drawer share one seven-group index: four guides,
+# five component families (74 component/launch pages, each in exactly one
+# group) and Resources (plain example + GitHub repository + Author) = 81 links.
+NAV_GROUPS = ["Get started", "Forms", "Overlays", "Navigation", "Feedback", "Display", "Resources"]
 NAV_GUIDE_HREFS = ["/docs/", "/docs/themes/", "/docs/api/", "/docs/browser-support/"]
-NAV_GUIDE_NAMES = ["Getting started", "Themes", "API", "Browser support"]
+NAV_GUIDE_NAMES = ["Introduction", "Themes", "API", "Browser support"]
+NAV_FAMILY_KINDS = [
+    ["button", "slider", "switch", "field", "radios", "checkbox", "select", "toggle", "textarea",
+     "combobox", "number", "code", "search", "date", "time", "color", "filedrop", "range",
+     "rating", "tag", "password", "calendar", "frozen"],
+    ["menu", "dialog", "tooltip", "commandpalette", "drawer", "popover", "imagezoom",
+     "driptooltip", "fountainmenu", "puddledialog", "launch"],
+    ["tabs", "disclosure", "breadcrumb", "pagination", "stepper", "tree", "bottomtabs", "toc",
+     "scrollarea", "backtotop", "sticky"],
+    ["progress", "toast", "meter", "notifications", "alert", "skeleton", "spinner", "empty",
+     "progressring", "gauge", "bubbles"],
+    ["badge", "card", "table", "avatar", "datagrid", "accordion", "list", "timeline", "stat",
+     "sparkline", "codeblock", "carousel", "divider", "split", "wave", "streamlist", "rain",
+     "tidechart"],
+]
+NAV_GROUP_HREFS = (
+    [NAV_GUIDE_HREFS]
+    + [["/docs/" + page_slug(kind) + "/" for kind in kinds] for kinds in NAV_FAMILY_KINDS]
+    + [["/examples/plain.html", GITHUB_REPO, AUTHOR_URL]]
+)
+NAV_GROUP_COUNTS = [len(group) for group in NAV_GROUP_HREFS]  # [4, 23, 11, 11, 11, 18, 3]
+NAV_GROUP_NAMES = (
+    [NAV_GUIDE_NAMES]
+    + [[doc_name(kind) for kind in kinds] for kinds in NAV_FAMILY_KINDS]
+    + [["Plain example", "GitHub repository\u2197", "Author\u2197"]]
+)
 NAV_COMPONENT_HREFS = ["/docs/" + page_slug(kind) + "/" for kind in DOC_KINDS]
 NAV_COMPONENT_NAMES = [doc_name(kind) for kind in DOC_KINDS]
-NAV_ALL_LINK_HREFS = NAV_GUIDE_HREFS + NAV_COMPONENT_HREFS
-NAV_ALL_LINK_NAMES = NAV_GUIDE_NAMES + NAV_COMPONENT_NAMES
-# Project links repeated in the demo hero, the demo colophon and every docs footer.
+NAV_ALL_LINK_HREFS = [h for group in NAV_GROUP_HREFS for h in group]
+NAV_ALL_LINK_NAMES = [n for group in NAV_GROUP_NAMES for n in group]
+NAV_EXPECT_HREFS = NAV_ALL_LINK_HREFS
+NAV_EXPECT_NAMES = NAV_ALL_LINK_NAMES
+# Project links on the generated site (GitHub repository + Author, once each, no email).
+SITE_PROJECT_LINKS = [
+    (GITHUB_REPO, "GitHub repository \u2197"),
+    (AUTHOR_URL, "Author \u2197"),
+]
+SITE_PROJECT_HREFS = [href for href, _ in SITE_PROJECT_LINKS]
+# Sidebar / drawer external links carry no space before the arrow (CSS gap instead).
+NAV_PROJECT_LINKS = [
+    (GITHUB_REPO, "GitHub repository\u2197"),
+    (AUTHOR_URL, "Author\u2197"),
+]
+# The kept test fixture (tests/fixtures/demo.html) still carries its legacy
+# hero/colophon project links, including the old email row.
 HERO_PROJECT_LINKS = [
-    ("https://github.com/AIProS212026/waterflow-ui", "GitHub repository \u2197"),
-    ("https://github.com/AIProS212026", "Author \u2197"),
+    (GITHUB_REPO, "GitHub repository \u2197"),
+    (AUTHOR_URL, "Author \u2197"),
     ("mailto:Maplemule10001@gmail.com", "Email"),
 ]
 FOOTER_PROJECT_LINKS = HERO_PROJECT_LINKS
 PROJECT_LINK_HREFS = {href for href, _ in HERO_PROJECT_LINKS}
-DEMO_COLOPHON_SITE_LINKS = [
+# Landing page (/) expectations: five live pools, grouped linked index and a
+# short footer (handful of component links + one link to the full index).
+LANDING_TILES = [NAV_GROUP_HREFS[1][i] for i in (0, 1, 2, 3, 13)]  # button, slider, switch, field, date picker
+LANDING_CONTROLS = ["gallery-button", "current-range", "mode-switch", "log-field", "tide-date"]
+LANDING_INDEX_GROUPS = ["Forms 23", "Overlays 11", "Navigation 11", "Feedback 11", "Display 18"]
+LANDING_INDEX_GROUP_HREFS = NAV_GROUP_HREFS[1:6]
+LANDING_FOOTER_LINKS = [
+    ("https://liquidglass.onemorethink.dev/", "LiquidGlass"),
     ("/docs/", "Documentation"),
     ("/examples/plain.html", "Plain example"),
-    ("#site-index", "Site index"),
+    ("/docs/", "Introduction"),
+    ("/docs/#components", "All 74 pages \u2192"),
+    ("/examples/plain.html", "Plain example"),
+    ("/docs/button/", "Button"),
+    ("/docs/slider/", "Slider"),
+    ("/docs/switch/", "Switch"),
+    ("/docs/field/", "Field"),
+    ("/docs/date-picker/", "Date picker"),
+    (GITHUB_REPO, "GitHub repository \u2197"),
+    (AUTHOR_URL, "Author \u2197"),
 ]
+# Docs footer: 15 links — 5 about links + 10 site-map links (4 guides, 5 sample
+# component pages and one "All 74 pages" link to /docs/#components).
+DOC_FOOTER_LINKS = [
+    ("https://liquidglass.onemorethink.dev/", "LiquidGlass"),
+    ("/docs/", "Documentation"),
+    ("/examples/plain.html", "Plain example"),
+    (GITHUB_REPO, "GitHub repository \u2197"),
+    (AUTHOR_URL, "Author \u2197"),
+    ("/docs/", "Introduction"),
+    ("/docs/themes/", "Themes"),
+    ("/docs/api/", "API"),
+    ("/docs/browser-support/", "Browser support"),
+    ("/docs/button/", "Button"),
+    ("/docs/slider/", "Slider"),
+    ("/docs/switch/", "Switch"),
+    ("/docs/field/", "Field"),
+    ("/docs/date-picker/", "Date picker"),
+    ("/docs/#components", "All 74 pages \u2192"),
+]
+DOC_FOOTER_NAV_LINKS = DOC_FOOTER_LINKS[5:]
+# Docs search palette options: 4 guides + 74 component/launch pages.
+DOC_PALETTE_OPTIONS = 78
+# Plain example: footer links (component links <= 6 + full index + docs + project).
+PLAIN_FOOTER_LINKS = [
+    ("/docs/button/", "button"),
+    ("/docs/slider/", "slider"),
+    ("/docs/file-drop/", "file drop"),
+    ("/docs/time-picker/", "time picker"),
+    ("/docs/tide-chart/", "tide chart"),
+    ("/docs/#components", "Browse all 74 pages in the docs \u2192"),
+    ("/docs/", "Documentation"),
+    (GITHUB_REPO, "GitHub repository"),
+    (AUTHOR_URL, "Author"),
+]
+
+
+def _open_time_keyboard(page, selector, fmt):
+    """Focus a time field without scrolling, then open its picker with ArrowDown.
+    A late scroll event (for example a focus-induced scroll still settling) would
+    close a freshly opened portal through the library's outside-scroll handler,
+    so re-press ArrowDown if the first open was closed before it could settle."""
+    page.evaluate(
+        "(sel) => { const el = document.querySelector(sel); if (!el) throw new Error('missing ' + sel); el.focus({ preventScroll: true }); }",
+        selector,
+    )
+    page.wait_for_function("(sel) => document.activeElement === document.querySelector(sel)", arg=selector, timeout=3000)
+    page.wait_for_timeout(120)
+    open_js = (
+        "(fmt) => { const p = document.querySelector('body > .wf-pool--selectmenu.wf-timepicker[data-water-open]'); "
+        "return !!p && p.getAttribute('data-water-format') === fmt; }"
+    )
+    for _ in range(3):
+        page.keyboard.press("ArrowDown")
+        try:
+            page.wait_for_function(open_js, arg=fmt, timeout=1200)
+            return
+        except Exception:
+            page.wait_for_timeout(160)
+    page.wait_for_function(open_js, arg=fmt, timeout=4000)
 
 
 def exercise_component(page, kind):
@@ -10789,15 +11008,14 @@ def exercise_component(page, kind):
                     haspopup: el.getAttribute('aria-haspopup'), expanded: el.getAttribute('aria-expanded'),
                     controls: el.getAttribute('aria-controls') }; }'''
         )
-        page.locator("#tide-time").focus()
-        page.keyboard.press("ArrowDown")
-        page.wait_for_function("() => !!document.querySelector('body > .wf-pool--selectmenu.wf-timepicker[data-water-open]')", timeout=4000)
+        _open_time_keyboard(page, "#tide-time", "24h")
         opened = page.evaluate(
             r'''() => { const el = document.querySelector('#tide-time'); const p = document.querySelector('body > .wf-pool--selectmenu.wf-timepicker[data-water-open]');
                 const lists = p ? Array.from(p.querySelectorAll('[role="listbox"]')) : [];
                 const dbg = window.waterflow.debug().controls.find((c) => c.kind === 'time') || {};
                 const ad = el.getAttribute('aria-activedescendant'); const activeOpt = ad ? document.getElementById(ad) : null;
                 return { open: !!p, role: p ? p.getAttribute('role') : null, label: p ? p.getAttribute('aria-label') : null,
+                    fmt: p ? (p.getAttribute('data-water-format') || el.getAttribute('data-water-format')) : null,
                     expanded: el.getAttribute('aria-expanded'), display: p && p.querySelector('.wf-timepicker__display') ? p.querySelector('.wf-timepicker__display').textContent.trim() : null,
                     lists: lists.length, options: lists.map((l) => l.querySelectorAll('[role="option"]').length),
                     listLabels: lists.map((l) => { const id = l.getAttribute('aria-labelledby'); const lab = id ? document.getElementById(id) : null; return lab ? lab.textContent.trim() : null; }),
@@ -10843,9 +11061,88 @@ def exercise_component(page, kind):
                     state: document.querySelector('#tide-time').getAttribute('data-water-state'), got: I.getState('#tide-time') };
                 return { set, cleared }; }'''
         )
+        # 12-hour variant: keyboard hour + period selection, then pointer picks.
+        page.wait_for_function("() => document.querySelector('#time-readout-12').textContent.trim() === '6:30 AM · 86%'", timeout=4000)
+        page.evaluate(
+            r'''() => { window.__ev12 = []; const el = document.querySelector('#tide-time-12');
+                for (const t of ['waterflow:input', 'waterflow:state']) el.addEventListener(t, (e) => window.__ev12.push({
+                    type: t, value: e.detail && e.detail.value, hour: e.detail && e.detail.hour, minute: e.detail && e.detail.minute })); }'''
+        )
+        t12_init = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-time-12');
+                return { value: el.value, state: el.getAttribute('data-water-state'), fmt: el.getAttribute('data-water-format'),
+                    readout: document.querySelector('#time-readout-12').textContent.trim(), expanded: el.getAttribute('aria-expanded') }; }'''
+        )
+        _open_time_keyboard(page, "#tide-time-12", "12h")
+        t12_opened = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-time-12'); const p = document.querySelector('body > .wf-pool--selectmenu.wf-timepicker[data-water-open]');
+                const lists = p ? Array.from(p.querySelectorAll('[role="listbox"]')) : [];
+                const ad = el.getAttribute('aria-activedescendant'); const activeOpt = ad ? document.getElementById(ad) : null;
+                const hourOpts = lists[0] ? Array.from(lists[0].querySelectorAll('[role="option"]')).map((o) => o.textContent.trim()) : [];
+                const periodOpts = lists[2] ? Array.from(lists[2].querySelectorAll('[role="option"]')).map((o) => o.textContent.trim()) : [];
+                return { open: !!p, role: p ? p.getAttribute('role') : null, label: p ? p.getAttribute('aria-label') : null,
+                    fmt: p ? (p.getAttribute('data-water-format') || el.getAttribute('data-water-format')) : null,
+                    expanded: el.getAttribute('aria-expanded'), display: p && p.querySelector('.wf-timepicker__display') ? p.querySelector('.wf-timepicker__display').textContent.trim() : null,
+                    lists: lists.length, options: lists.map((l) => l.querySelectorAll('[role="option"]').length),
+                    listLabels: lists.map((l) => { const id = l.getAttribute('aria-labelledby'); const lab = id ? document.getElementById(id) : null; return lab ? lab.textContent.trim() : null; }),
+                    hourOpts: hourOpts, periodOpts: periodOpts,
+                    activeOpt: activeOpt ? activeOpt.textContent.trim() : null }; }'''
+        )
+        page.keyboard.press("ArrowDown")
+        page.wait_for_function(
+            "() => { const p = document.querySelector('body > .wf-pool--selectmenu.wf-timepicker[data-water-open] .wf-timepicker__display'); return !!p && p.textContent.trim() === '7:30 AM'; }",
+            timeout=4000)
+        t12_hour = page.evaluate("() => document.querySelector('body > .wf-pool--selectmenu.wf-timepicker[data-water-open] .wf-timepicker__display').textContent.trim()")
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowRight")
+        page.wait_for_function(
+            "() => { const el = document.querySelector('#tide-time-12'); const ad = el.getAttribute('aria-activedescendant'); const opt = ad ? document.getElementById(ad) : null; return !!opt && opt.textContent.trim() === 'AM'; }",
+            timeout=4000)
+        t12_period = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-time-12'); const ad = el.getAttribute('aria-activedescendant'); const opt = ad ? document.getElementById(ad) : null;
+                return { activeOpt: opt ? opt.textContent.trim() : null, display: document.querySelector('body > .wf-pool--selectmenu.wf-timepicker[data-water-open] .wf-timepicker__display').textContent.trim(), value: el.value }; }'''
+        )
+        page.keyboard.press("ArrowDown")
+        page.wait_for_function(
+            "() => { const p = document.querySelector('body > .wf-pool--selectmenu.wf-timepicker[data-water-open] .wf-timepicker__display'); return !!p && p.textContent.trim() === '7:30 PM'; }",
+            timeout=4000)
+        t12_pm = page.evaluate("() => document.querySelector('body > .wf-pool--selectmenu.wf-timepicker[data-water-open] .wf-timepicker__display').textContent.trim()")
+        page.keyboard.press("Enter")
+        page.wait_for_function(
+            "() => document.querySelector('#tide-time-12').value === '19:30' "
+            "&& document.querySelector('#time-readout-12').textContent.trim() === '7:30 PM · 86%' "
+            "&& !document.querySelector('body > .wf-pool--selectmenu.wf-timepicker[data-water-open]')", timeout=4000)
+        t12_committed = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-time-12');
+                return { value: el.value, state: el.getAttribute('data-water-state'), readout: document.querySelector('#time-readout-12').textContent.trim(),
+                    expanded: el.getAttribute('aria-expanded'), open: !!document.querySelector('body > .wf-pool--selectmenu.wf-timepicker[data-water-open]'),
+                    got: window.waterflow.getState('#tide-time-12'), activeDesc: el.getAttribute('aria-activedescendant'), events: window.__ev12 }; }'''
+        )
+        page.evaluate("() => { window.waterflow.setState('#tide-time-12', '06:30'); window.__ev12 = []; }")
+        page.wait_for_timeout(120)
+        _open_time_keyboard(page, "#tide-time-12", "12h")
+        page.locator('body > .wf-pool--selectmenu.wf-timepicker[data-water-open] .wf-timepicker__option[data-col="0"][data-value="7"]').click()
+        page.wait_for_function(
+            "() => { const p = document.querySelector('body > .wf-pool--selectmenu.wf-timepicker[data-water-open] .wf-timepicker__display'); return !!p && p.textContent.trim() === '7:30 AM'; }",
+            timeout=4000)
+        t12_click_hour = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-time-12'); const p = document.querySelector('body > .wf-pool--selectmenu.wf-timepicker[data-water-open]');
+                return { display: p ? p.querySelector('.wf-timepicker__display').textContent.trim() : null, value: el.value, open: !!p }; }'''
+        )
+        page.locator('body > .wf-pool--selectmenu.wf-timepicker[data-water-open] .wf-timepicker__option[data-col="2"][data-value="1"]').click()
+        page.wait_for_function(
+            "() => document.querySelector('#tide-time-12').value === '19:30' "
+            "&& document.querySelector('#time-readout-12').textContent.trim() === '7:30 PM · 86%' "
+            "&& !document.querySelector('body > .wf-pool--selectmenu.wf-timepicker[data-water-open]')", timeout=4000)
+        t12_click_period = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-time-12');
+                return { value: el.value, state: el.getAttribute('data-water-state'), readout: document.querySelector('#time-readout-12').textContent.trim(),
+                    expanded: el.getAttribute('aria-expanded'), got: window.waterflow.getState('#tide-time-12') }; }'''
+        )
         ok = (init["value"] == "18:30" and init["state"] == "filled" and init["readout"] == "18:30 · 86%"
               and init["haspopup"] == "dialog" and init["expanded"] == "false" and bool(init["controls"])
-              and opened["open"] is True and opened["role"] == "dialog" and opened["label"] == "Slack water at time picker"
+              and opened["open"] is True and opened["role"] == "dialog" and opened["label"] == "Slack water at · 24-hour time picker"
+              and opened["fmt"] == "24h"
               and opened["expanded"] == "true" and opened["display"] == "18:30"
               and opened["lists"] == 2 and opened["options"] == [24, 12]
               and opened["listLabels"] == ["Hour", "Minute"] and opened["done"] == "Done"
@@ -10860,8 +11157,32 @@ def exercise_component(page, kind):
               and api["set"]["value"] == "06:45" and api["set"]["readout"] == "06:45 · 86%"
               and api["set"]["state"] == "filled" and api["set"]["got"] == "06:45"
               and api["cleared"]["value"] == "" and api["cleared"]["readout"] == "NO TIME · 24%"
-              and api["cleared"]["state"] == "empty" and api["cleared"]["got"] == "")
-        return ok, {"init": init, "opened": opened, "minuteStep": minute_step, "committed": committed, "api": api}
+              and api["cleared"]["state"] == "empty" and api["cleared"]["got"] == ""
+              and t12_init["value"] == "06:30" and t12_init["state"] == "filled" and t12_init["fmt"] == "12h"
+              and t12_init["readout"] == "6:30 AM · 86%" and t12_init["expanded"] == "false"
+              and t12_opened["open"] is True and t12_opened["role"] == "dialog"
+              and t12_opened["label"] == "Slack water at · 12-hour time picker (12-hour)" and t12_opened["fmt"] == "12h"
+              and t12_opened["expanded"] == "true" and t12_opened["display"] == "6:30 AM"
+              and t12_opened["lists"] == 3 and t12_opened["options"] == [12, 12, 2]
+              and t12_opened["listLabels"] == ["Hour", "Minute", "Period"]
+              and t12_opened["hourOpts"] == [f"{i:02d}" for i in range(1, 13)]
+              and t12_opened["periodOpts"] == ["AM", "PM"] and t12_opened["activeOpt"] == "06"
+              and t12_hour == "7:30 AM"
+              and t12_period["activeOpt"] == "AM" and t12_period["display"] == "7:30 AM" and t12_period["value"] == "06:30"
+              and t12_pm == "7:30 PM"
+              and t12_committed["value"] == "19:30" and t12_committed["state"] == "filled"
+              and t12_committed["readout"] == "7:30 PM · 86%" and t12_committed["expanded"] == "false"
+              and t12_committed["open"] is False and t12_committed["got"] == "19:30" and t12_committed["activeDesc"] is None
+              and t12_committed["events"] == [
+                  {"type": "waterflow:input", "value": "19:30", "hour": 19, "minute": 30},
+                  {"type": "waterflow:state", "value": "19:30", "hour": 19, "minute": 30}]
+              and t12_click_hour["display"] == "7:30 AM" and t12_click_hour["value"] == "06:30" and t12_click_hour["open"] is True
+              and t12_click_period["value"] == "19:30" and t12_click_period["state"] == "filled"
+              and t12_click_period["readout"] == "7:30 PM · 86%" and t12_click_period["expanded"] == "false"
+              and t12_click_period["got"] == "19:30")
+        return ok, {"init": init, "opened": opened, "minuteStep": minute_step, "committed": committed, "api": api,
+                    "twelve": {"init": t12_init, "opened": t12_opened, "committed": t12_committed,
+                               "clickHour": t12_click_hour, "clickPeriod": t12_click_period}}
     if kind == "color":
         page.wait_for_function("() => document.querySelector('#color-readout').textContent.trim() === 'LAGOON · #0C8B96 · 56%'", timeout=4000)
         init = page.evaluate(
@@ -11015,6 +11336,72 @@ def exercise_component(page, kind):
                     meta: pool.querySelector('.wf-drop__meta').textContent.trim(), listHidden: pool.querySelector('.wf-drop__list').hidden,
                     items: pool.querySelectorAll('.wf-drop__item').length, got: window.waterflow.getState('#tide-files') }; }'''
         )
+        # Removing files one by one (click, Enter, Space): the native FileList and
+        # readout stay in sync, focus moves to the next remove button (or the
+        # input when empty), and the waterflow events carry the removed file.
+        page.evaluate(
+            r'''() => { window.__evDrop = []; const el = document.querySelector('#tide-files');
+                for (const t of ['input', 'change', 'waterflow:input', 'waterflow:state']) el.addEventListener(t, (e) => window.__evDrop.push({
+                    type: t, removed: e.detail && e.detail.removed !== undefined ? e.detail.removed : null })); }'''
+        )
+        page.locator("#tide-files").set_input_files([
+            {"name": "alpha.txt", "mimeType": "text/plain", "buffer": b"aaaa"},
+            {"name": "beta.txt", "mimeType": "text/plain", "buffer": b"bbbbbb"},
+            {"name": "gamma.txt", "mimeType": "text/plain", "buffer": b"cccccccc"},
+        ])
+        page.wait_for_function("() => document.querySelectorAll('.wf-drop__item').length === 3", timeout=4000)
+        page.wait_for_timeout(120)
+        three = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-files'); const pool = el.closest('.wf-pool');
+                const btns = Array.from(pool.querySelectorAll('.wf-drop__remove'));
+                return { readout: document.querySelector('#filedrop-readout').textContent.trim(),
+                    status: pool.querySelector('.wf-drop__status').textContent.trim(), meta: pool.querySelector('.wf-drop__meta').textContent.trim(),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    buttons: btns.map((b) => ({ tag: b.tagName, type: b.getAttribute('type'), aria: b.getAttribute('aria-label'),
+                        index: b.getAttribute('data-index'), w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height })),
+                    got: window.waterflow.getState('#tide-files'), native: Array.from(el.files).map((f) => f.name),
+                    state: el.getAttribute('data-water-state') }; }'''
+        )
+        page.evaluate("() => { window.__evDrop = []; }")
+        page.locator(".wf-drop__remove").first.click()
+        page.wait_for_function("() => document.querySelectorAll('.wf-drop__item').length === 2", timeout=4000)
+        page.wait_for_timeout(160)
+        removed_click = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-files'); const pool = el.closest('.wf-pool'); const ae = document.activeElement;
+                return { readout: document.querySelector('#filedrop-readout').textContent.trim(),
+                    status: pool.querySelector('.wf-drop__status').textContent.trim(), meta: pool.querySelector('.wf-drop__meta').textContent.trim(),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    items: Array.from(pool.querySelectorAll('.wf-drop__item')).map((li) => (li.querySelector('.wf-drop__name') || {}).textContent || ''),
+                    got: window.waterflow.getState('#tide-files'), native: Array.from(el.files).map((f) => f.name),
+                    focusTag: ae ? ae.tagName : null, focusAria: ae ? ae.getAttribute('aria-label') : null,
+                    focusCls: ae ? String(ae.className || '') : '', events: window.__evDrop }; }'''
+        )
+        page.evaluate("() => { window.__evDrop = []; }")
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => document.querySelectorAll('.wf-drop__item').length === 1", timeout=4000)
+        page.wait_for_timeout(160)
+        removed_enter = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-files'); const pool = el.closest('.wf-pool'); const ae = document.activeElement;
+                return { readout: document.querySelector('#filedrop-readout').textContent.trim(),
+                    status: pool.querySelector('.wf-drop__status').textContent.trim(), meta: pool.querySelector('.wf-drop__meta').textContent.trim(),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    items: Array.from(pool.querySelectorAll('.wf-drop__item')).map((li) => (li.querySelector('.wf-drop__name') || {}).textContent || ''),
+                    got: window.waterflow.getState('#tide-files'), native: Array.from(el.files).map((f) => f.name),
+                    focusTag: ae ? ae.tagName : null, focusAria: ae ? ae.getAttribute('aria-label') : null, events: window.__evDrop }; }'''
+        )
+        page.evaluate("() => { window.__evDrop = []; }")
+        page.keyboard.press("Space")
+        page.wait_for_function("() => document.querySelectorAll('.wf-drop__item').length === 0", timeout=4000)
+        page.wait_for_timeout(160)
+        removed_space = page.evaluate(
+            r'''() => { const el = document.querySelector('#tide-files'); const pool = el.closest('.wf-pool'); const ae = document.activeElement;
+                return { readout: document.querySelector('#filedrop-readout').textContent.trim(),
+                    status: pool.querySelector('.wf-drop__status').textContent.trim(), meta: pool.querySelector('.wf-drop__meta').textContent.trim(),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')), items: pool.querySelectorAll('.wf-drop__item').length,
+                    listHidden: pool.querySelector('.wf-drop__list').hidden, state: el.getAttribute('data-water-state'),
+                    got: window.waterflow.getState('#tide-files'), native: Array.from(el.files).map((f) => f.name),
+                    focusTag: ae ? ae.tagName : null, focusId: ae ? ae.id : null, events: window.__evDrop }; }'''
+        )
         ok = (init["state"] == "empty" and init["readout"] == "NO FILES · 0 B · 18%"
               and init["prompt"] == "Drop tide logs here or tap to browse"
               and init["meta"] == "UP TO 4 FILES · 5.0 MB TOTAL"
@@ -11035,8 +11422,50 @@ def exercise_component(page, kind):
               and over["got"] == ["tide-0.txt", "tide-1.txt", "tide-2.txt", "tide-3.txt", "tide-4.txt"]
               and cleared["state"] == "empty" and cleared["readout"] == "NO FILES · 0 B · 18%"
               and cleared["meta"] == "UP TO 4 FILES · 5.0 MB TOTAL" and cleared["listHidden"] is True
-              and cleared["items"] == 0 and cleared["got"] == [])
-        return ok, {"init": init, "one": one, "over": over, "cleared": cleared}
+              and cleared["items"] == 0 and cleared["got"] == []
+              and three["readout"] == "3 FILES · 18 B · 73%" and three["status"] == "3 files selected, 18 B"
+              and three["meta"] == "3 FILES · 18 B" and abs(three["fill"] - 0.735) <= 0.002
+              and [(b["tag"], b["type"], b["aria"], b["index"]) for b in three["buttons"]] == [
+                  ("BUTTON", "button", "Remove alpha.txt", "0"),
+                  ("BUTTON", "button", "Remove beta.txt", "1"),
+                  ("BUTTON", "button", "Remove gamma.txt", "2")]
+              and all(b["w"] >= 43.5 and b["h"] >= 43.5 for b in three["buttons"])
+              and three["got"] == ["alpha.txt", "beta.txt", "gamma.txt"]
+              and three["native"] == ["alpha.txt", "beta.txt", "gamma.txt"] and three["state"] == "filled"
+              and removed_click["readout"] == "2 FILES · 14 B · 55%"
+              and removed_click["status"] == "Removed alpha.txt. 2 files selected, 14 B"
+              and removed_click["meta"] == "2 FILES · 14 B" and abs(removed_click["fill"] - 0.55) <= 0.002
+              and removed_click["items"] == ["beta.txt", "gamma.txt"]
+              and removed_click["got"] == ["beta.txt", "gamma.txt"]
+              and removed_click["native"] == ["beta.txt", "gamma.txt"]
+              and removed_click["focusTag"] == "BUTTON" and removed_click["focusAria"] == "Remove beta.txt"
+              and removed_click["focusCls"] == "wf-drop__remove"
+              and removed_click["events"] == [
+                  {"type": "input", "removed": None}, {"type": "change", "removed": None},
+                  {"type": "waterflow:input", "removed": {"name": "alpha.txt", "size": 4, "type": "text/plain"}},
+                  {"type": "waterflow:state", "removed": {"name": "alpha.txt", "size": 4, "type": "text/plain"}}]
+              and removed_enter["readout"] == "1 FILE · 8 B · 37%"
+              and removed_enter["status"] == "Removed beta.txt. 1 file selected, 8 B"
+              and removed_enter["meta"] == "1 FILE · 8 B" and abs(removed_enter["fill"] - 0.365) <= 0.002
+              and removed_enter["items"] == ["gamma.txt"] and removed_enter["got"] == ["gamma.txt"]
+              and removed_enter["native"] == ["gamma.txt"] and removed_enter["focusAria"] == "Remove gamma.txt"
+              and removed_enter["events"] == [
+                  {"type": "input", "removed": None}, {"type": "change", "removed": None},
+                  {"type": "waterflow:input", "removed": {"name": "beta.txt", "size": 6, "type": "text/plain"}},
+                  {"type": "waterflow:state", "removed": {"name": "beta.txt", "size": 6, "type": "text/plain"}}]
+              and removed_space["readout"] == "NO FILES · 0 B · 18%"
+              and removed_space["status"] == "Removed gamma.txt. No files selected"
+              and removed_space["meta"] == "UP TO 4 FILES · 5.0 MB TOTAL" and abs(removed_space["fill"] - 0.18) <= 0.002
+              and removed_space["items"] == 0 and removed_space["listHidden"] is True and removed_space["state"] == "empty"
+              and removed_space["got"] == [] and removed_space["native"] == []
+              and removed_space["focusTag"] == "INPUT" and removed_space["focusId"] == "tide-files"
+              and removed_space["events"] == [
+                  {"type": "input", "removed": None}, {"type": "change", "removed": None},
+                  {"type": "waterflow:input", "removed": {"name": "gamma.txt", "size": 8, "type": "text/plain"}},
+                  {"type": "waterflow:state", "removed": {"name": "gamma.txt", "size": 8, "type": "text/plain"}}])
+        return ok, {"init": init, "one": one, "over": over, "cleared": cleared,
+                    "three": three, "removedClick": removed_click, "removedEnter": removed_enter,
+                    "removedSpace": removed_space}
     if kind == "range":
         page.wait_for_function("() => document.querySelector('#range-readout').textContent.trim() === '2–7 M · SPAN 50%'", timeout=4000)
         init = page.evaluate(
@@ -11743,7 +12172,7 @@ def exercise_component(page, kind):
                     dialogOpen: d.open, dialogMarker: d.hasAttribute('data-water-dialog'),
                     expanded: t.getAttribute('aria-expanded'), controls: t.getAttribute('aria-controls'),
                     inputRole: i.getAttribute('role'), activeDesc: i.getAttribute('aria-activedescendant'),
-                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')),
+                    fill: parseFloat(pool.style.getPropertyValue('--wf-fill')), hash: location.hash,
                     got: window.waterflow.getState('#tide-palette-trigger') }; }'''
         )
         page.locator("#tide-palette-trigger").click()
@@ -11771,7 +12200,9 @@ def exercise_component(page, kind):
                     emptyHidden: d.querySelector('.wf-palette__empty').hidden }; }'''
         )
         page.keyboard.press("Enter")
-        page.wait_for_function("() => !document.querySelector('#tide-palette').open && location.hash === '#api' && document.querySelector('#commandpalette-readout').textContent.trim().startsWith('SELECTED')", timeout=4000)
+        # The palette's anchors live inside the live sample (#page), so the docs
+        # sample guard must keep the URL/hash put while the palette still selects.
+        page.wait_for_function("() => !document.querySelector('#tide-palette').open && document.querySelector('#commandpalette-readout').textContent.trim().startsWith('SELECTED')", timeout=4000)
         page.wait_for_function("() => { const p = document.querySelector('#tide-palette-trigger').closest('.wf-pool'); return Math.abs(parseFloat(p.style.getPropertyValue('--wf-fill')) - 0.40) <= 0.04; }", timeout=4000)
         page.wait_for_timeout(100)
         after = page.evaluate(
@@ -11795,7 +12226,7 @@ def exercise_component(page, kind):
               and filtered["shown"] == ["tide-palette-opt-4"] and filtered["opt1Hidden"] is True
               and filtered["opt4Hidden"] is False and filtered["emptyHidden"] is True
               and after["readout"] == "SELECTED · API · API" and after["open"] is False
-              and after["hash"] == "#api" and after["dialogOpen"] is False
+              and init["hash"] == "" and after["hash"] == init["hash"] and after["dialogOpen"] is False
               and after["expanded"] == "false" and after["poolState"] == "closed"
               and abs(after["fill"] - 0.40) <= 0.04)
         return ok, {"init": init, "opened": opened, "filtered": filtered, "after": after}
@@ -11970,10 +12401,11 @@ def exercise_component(page, kind):
         page.wait_for_function("() => document.querySelector('#popover-readout').textContent.trim() === 'CLOSED · ALIGN START'", timeout=4000)
         init = page.evaluate(
             r'''() => { const t = document.querySelector('#tide-popover-trigger'); const p = document.querySelector('#tide-popover-panel');
-                const pool = t.closest('.wf-pool');
+                const pool = t.closest('.wf-pool'); const portal = document.querySelector('body > .wf-popover');
                 return { state: t.getAttribute('data-water-state'), poolState: pool.getAttribute('data-water-state'),
                     readout: document.querySelector('#popover-readout').textContent.trim(),
-                    panelHidden: p.hidden, portal: !!document.querySelector('body > .wf-popover'),
+                    panelHidden: p.hidden, portal: !!portal,
+                    portalOpen: portal ? portal.hasAttribute('data-water-open') : false,
                     expanded: t.getAttribute('aria-expanded'), controls: t.getAttribute('aria-controls'),
                     prevIsTrigger: p.previousElementSibling === t.closest('.wf-pool'),
                     nextId: p.nextElementSibling ? p.nextElementSibling.id : null,
@@ -12012,7 +12444,7 @@ def exercise_component(page, kind):
         )
         ok = (init["state"] == "closed" and init["poolState"] == "closed"
               and init["readout"] == "CLOSED · ALIGN START"
-              and init["panelHidden"] is True and init["portal"] is False
+              and init["panelHidden"] is True and init["portalOpen"] is False
               and init["expanded"] == "false" and init["controls"] == "tide-popover-panel"
               and init["prevIsTrigger"] is True and init["nextId"] == "popover-readout"
               and abs(init["fill"] - 0.38) <= 0.03 and init["got"] is False
@@ -12174,7 +12606,11 @@ def exercise_component(page, kind):
                 return out; }'''
         )
         page.locator("#empty-action").click()
-        page.wait_for_function("() => location.hash === '#live-sample'", timeout=4000)
+        # The action link lives inside the live sample (#page): the docs sample guard
+        # stops it navigating (hash stays put) and reports it in the sample readout.
+        page.wait_for_function(
+            "() => location.hash === '' && document.querySelector('#empty-readout').textContent.trim() === 'ACTION · SAVE A READING · SAMPLE ONLY · 24% FILL'",
+            timeout=4000)
         page.wait_for_timeout(160)
         after = page.evaluate(
             r'''() => { const el = document.querySelector('#tide-empty'); const pool = el.closest('.wf-pool');
@@ -12190,9 +12626,10 @@ def exercise_component(page, kind):
               and bool(st["debug"] and st["debug"]["state"] == "ready" and abs(st["debug"]["percent"] - 0.24) <= 0.002)
               and errs["setState"] is not None and "Waterflow.setState: empty state has no state" in errs["setState"]
               and errs["getState"] is not None and "Waterflow.getState: empty state has no state" in errs["getState"]
-              and after["hash"] == "#live-sample" and after["path"] == "/docs/empty-state/"
+              and after["hash"] == "" and after["path"] == "/docs/empty-state/"
               and after["state"] == "ready" and after["poolState"] == "ready"
-              and after["readout"].startswith("READY · 24% FILL") and abs(after["fill"] - 0.24) <= 0.03)
+              and after["readout"] == "ACTION · SAVE A READING · SAMPLE ONLY · 24% FILL"
+              and abs(after["fill"] - 0.24) <= 0.03)
         return ok, {"state": st, "errors": errs, "after": after}
     if kind == "avatar":
         page.wait_for_function("() => document.querySelector('#avatar-readout').textContent.trim() === 'ONLINE · 70% FILL'", timeout=4000)
@@ -14226,7 +14663,7 @@ def exercise_component(page, kind):
 # Section: docs (launch page /, docs Introduction and a component page)
 # --------------------------------------------------------------------------
 
-DOC_SECTIONS8 = ["what-it-does", "live-sample", "use-it-for", "installation", "usage", "examples", "api", "accessibility"]
+DOC_SECTIONS7 = ["live-sample", "what-it-does", "use-it-for", "usage", "examples", "api", "accessibility"]
 
 NEW_PAGE_JS = r'''
 () => {
@@ -14245,6 +14682,12 @@ NEW_PAGE_JS = r'''
     const r = rect(el);
     return Object.assign({ display: s.display, visibility: s.visibility, position: s.position }, r);
   };
+  const vis = (el) => {
+    if (!el) return false;
+    const s = cs(el);
+    const r = el.getBoundingClientRect();
+    return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+  };
   const linkObj = (a) => {
     const r = a.getBoundingClientRect();
     return { href: a.getAttribute('href'), text: text(a), h: r.height, w: r.width, target: a.getAttribute('target'), rel: a.getAttribute('rel') || '' };
@@ -14252,7 +14695,7 @@ NEW_PAGE_JS = r'''
   const canon = q('link[rel="canonical"]');
   const meta = q('meta[name="description"]');
   const footer = q('.doc-footer');
-  const colophon = q('.colophon');
+  const landingFooter = q('.landing-footer');
   const sidebar = q('.doc-sidebar');
   const toc = q('.doc-toc');
   const nav = document.getElementById('docs-nav');
@@ -14263,33 +14706,106 @@ NEW_PAGE_JS = r'''
   const article = q('.doc-article');
   const sample = q('.doc-sample');
   const heroEl = q('#hero-title');
-  const heroToggleEl = q('.masthead .docs-nav__toggle');
-  const heroDocsEl = q('.hero-docs__link');
-  const diveEl = q('#dive-button');
   const dock = q('#theme-dock');
   const chips = dock ? Array.from(dock.querySelectorAll('.theme-dock__btn')).map((b) => {
     const br = b.getBoundingClientRect();
-    return { theme: b.dataset.theme || '', w: br.width, h: br.height };
+    return { theme: b.dataset.theme || '', w: br.width, h: br.height, pressed: b.getAttribute('aria-pressed') };
   }) : [];
   const tocEls = toc ? Array.from(toc.querySelectorAll('.toc__link')) : [];
   const h2s = qa('.doc-article h2');
   const sampleSection = sample ? sample.closest('section') : null;
   const sampleSectionId = sampleSection ? (sampleSection.getAttribute('aria-labelledby') || (sampleSection.querySelector('h2') ? sampleSection.querySelector('h2').id : '')) : null;
+  const firstSection = article ? article.querySelector('section') : null;
+  const firstSectionId = firstSection ? (firstSection.getAttribute('aria-labelledby') || (firstSection.querySelector('h2') ? firstSection.querySelector('h2').id : '')) : null;
   const footerAnchors = footer ? Array.from(footer.querySelectorAll('a')) : [];
-  const colophonAnchors = colophon ? Array.from(colophon.querySelectorAll('a')) : [];
   const sidebarLinks = sidebar ? Array.from(sidebar.querySelectorAll('.doc-sidebar__link')) : [];
-  const navLinks = nav ? Array.from(nav.querySelectorAll('a.site-index__link')) : [];
-  const navTabs = nav ? Array.from(nav.querySelectorAll('[role="tab"]')) : [];
-  const navPanels = nav ? Array.from(nav.querySelectorAll('[role="tabpanel"]')) : [];
-  const navSelect = nav ? nav.querySelector('select[data-site-jump]') : null;
-  const navHome = nav ? nav.querySelector('a.site-index__home') : null;
+  const navLinks = nav ? Array.from(nav.querySelectorAll('a.docs-nav__link')) : [];
+  const navSearchEl = nav ? nav.querySelector('#docs-nav-search') : null;
+  const navCloseEl = nav ? nav.querySelector('#docs-nav-close') : null;
+  const navIndexEl = nav ? nav.querySelector('.docs-nav__index') : null;
   const ids = new Set(qa('[id]').map((e) => e.id));
   const anchors = qa('a[href^="#"]').map((a) => a.getAttribute('href')).filter((h) => h && h.length > 1);
   const internal = qa('a[href]').map((a) => a.getAttribute('href')).filter((h) => h && h.charAt(0) === '/' && h.charAt(1) !== '/').map((h) => h.split('#')[0].split('?')[0]);
-  const launchDebug = window.__wfLaunch ? window.__wfLaunch.debug() : null;
-  const docDebug = window.waterflow ? window.waterflow.debug() : (window.__wf ? window.__wf.debug() : null);
+  const launchDebug = window.__wfLaunch && typeof window.__wfLaunch.debug === 'function' ? window.__wfLaunch.debug() : null;
+  const docsCtl = window.waterflowDocs || null;
+  const docsFlags = docsCtl ? { page: !!docsCtl.page, breadcrumb: !!docsCtl.breadcrumb, search: !!docsCtl.search } : null;
+  const wfList = docsCtl
+    ? [docsCtl.page, docsCtl.breadcrumb, docsCtl.search].filter((i) => i && typeof i.debug === 'function')
+    : (window.waterflow && typeof window.waterflow.debug === 'function' ? [window.waterflow] : []);
+  const wfDebug = wfList.map((i) => { try { return i.debug(); } catch (e) { return {}; } });
+  const wfIs = docsCtl ? {
+    page: !!(docsCtl.page && window.waterflow === docsCtl.page),
+    breadcrumb: !!(docsCtl.breadcrumb && window.waterflow === docsCtl.breadcrumb),
+    search: !!(docsCtl.search && window.waterflow === docsCtl.search),
+  } : null;
   const pager = q('.doc-pager');
-  const diveRect = diveEl ? rect(diveEl) : null;
+  const indexEl = q('.landing-index');
+  const tiles = qa('.landing-tile').map((t) => {
+    const link = t.querySelector('a.landing-tile__link');
+    const control = t.querySelector('[data-water]');
+    return {
+      label: text(t.querySelector('.landing-tile__label')),
+      linkHref: link ? link.getAttribute('href') : null,
+      linkText: text(link),
+      controlId: control ? control.id : null,
+      controlTag: control ? control.tagName : null,
+      controlVisible: vis(control),
+      live: !!t.querySelector('.landing-tile__live'),
+      visible: vis(t),
+    };
+  });
+  const landing = (q('.landing') || q('.landing-hero')) ? {
+    top: q('.landing-top') ? {
+      nav: qa('.landing-top__nav a').map((a) => ({ href: a.getAttribute('href'), text: text(a), strong: a.classList.contains('landing-top__link--strong') })),
+    } : null,
+    kicker: text(q('.landing-kicker')),
+    lede: text(q('.landing-lede')),
+    primary: q('.landing-primary') ? { href: q('.landing-primary').getAttribute('href'), text: text(q('.landing-primary')), visible: vis(q('.landing-primary')) } : null,
+    secondary: q('.landing-secondary') ? { href: q('.landing-secondary').getAttribute('href'), text: text(q('.landing-secondary')), visible: vis(q('.landing-secondary')) } : null,
+    tiles: tiles,
+    tileCount: tiles.length,
+    controls: tiles.map((t) => ({ id: t.controlId, tag: t.controlTag, visible: t.controlVisible })),
+    index: indexEl ? {
+      exists: true,
+      heading: text(q('#index-title')),
+      groups: Array.from(indexEl.querySelectorAll('.landing-group')).map((g) => ({
+        title: text(g.querySelector('.landing-group__title')),
+        links: Array.from(g.querySelectorAll('.landing-group__list a')).map((a) => ({ href: a.getAttribute('href'), text: text(a) })),
+      })),
+      links: indexEl.querySelectorAll('a[href^="/docs/"]').length,
+      componentLinks: Array.from(indexEl.querySelectorAll('a[href^="/docs/"]')).filter((a) => a.getAttribute('href') !== '/docs/#components').length,
+      allLink: qa('#index a[href="/docs/#components"]').map((a) => text(a)),
+      visible: vis(indexEl),
+    } : null,
+    heroMeta: text(q('.landing-hero__meta')),
+    footer: landingFooter ? {
+      inPage: !!landingFooter.closest('#page'),
+      meta: text(landingFooter.querySelector('.landing-footer__meta')),
+      heads: Array.from(landingFooter.querySelectorAll('.landing-footer__head')).map((h) => text(h)),
+      links: Array.from(landingFooter.querySelectorAll('a')).map(linkObj),
+      visible: vis(landingFooter),
+    } : null,
+  } : null;
+  const bc = q('.doc-breadcrumb');
+  const bcNav = bc ? bc.querySelector('nav.wf-breadcrumb') : null;
+  const bcPool = bc ? bc.querySelector('.wf-pool') : null;
+  const breadcrumbDetail = bc ? {
+    inArticle: !!bc.closest('.doc-article'),
+    root: bc.hasAttribute('data-water-root'),
+    nav: !!bcNav,
+    water: bcNav ? bcNav.getAttribute('data-water') : null,
+    label: bcNav ? bcNav.getAttribute('aria-label') : null,
+    current: bcNav ? Array.from(bcNav.querySelectorAll('[aria-current]')).map((e) => ({ tag: e.tagName, text: text(e), value: e.getAttribute('aria-current') })) : [],
+    links: bcNav ? Array.from(bcNav.querySelectorAll('a')).map((a) => ({ href: a.getAttribute('href'), text: text(a), current: a.getAttribute('aria-current') })) : [],
+    items: bcNav ? Array.from(bcNav.querySelectorAll('li')).map((li) => text(li)) : [],
+    poolKind: bcPool ? bcPool.getAttribute('data-water-kind') : null,
+    poolParentIsBc: !!(bcPool && bcPool.parentElement === bc),
+    navInPool: !!(bcNav && bcNav.closest('.wf-pool')),
+  } : null;
+  const setupEl = q('.doc-setup');
+  const setupLink = setupEl ? setupEl.querySelector('a') : null;
+  const searchTrigger = q('#docs-search-trigger');
+  const palette = q('#docs-palette');
   const codeBlocks = qa('.doc-code').map((f) => {
     const c = f.querySelector('code');
     const pre = f.querySelector('.doc-code__pre');
@@ -14316,45 +14832,48 @@ NEW_PAGE_JS = r'''
     canonical: canon ? canon.getAttribute('href') : null,
     bodyPage: document.body.dataset.page || null,
     bodyDoc: document.body.dataset.doc || null,
-    h1: qa('h1').map((h) => ({ text: text(h), aria: h.getAttribute('aria-label') })),
+    waterTheme: document.body.dataset.waterTheme || null,
+    htmlClass: document.documentElement.className || '',
+    h1: qa('h1').map((h) => ({ id: h.id || null, text: text(h), aria: h.getAttribute('aria-label') })),
     skip: q('.skip-link') ? { href: q('.skip-link').getAttribute('href'), text: text(q('.skip-link')) } : null,
-    breadcrumb: !!q('.doc-breadcrumb'),
-    kicker: text(q('.doc-kicker')),
-    lede: text(q('.doc-lede')),
+    mailto: qa('a[href^="mailto:"]').length,
+    gmail: /gmail|maplemule/i.test(document.documentElement.innerHTML),
     hero: heroEl ? {
       ariaLabel: heroEl.getAttribute('aria-label'),
-      ink: text(q('.hero-title__line--ink')),
-      blue: text(q('.hero-title__line--blue')),
-      script: text(q('.hero-script')),
+      ink: text(q('.landing-title__line--ink')),
+      accent: text(q('.landing-title__line--accent')),
+      em: text(q('.landing-title__line--accent em')),
+      full: text(heroEl),
       fontSize: parseFloat(cs(heroEl).fontSize),
       rect: rect(heroEl),
-      visible: heroEl.getBoundingClientRect().width > 0 && heroEl.getBoundingClientRect().height > 0,
+      visible: vis(heroEl),
     } : null,
-    heroToggle: heroToggleEl ? Object.assign({ tag: heroToggleEl.tagName, href: heroToggleEl.getAttribute('href'), label: heroToggleEl.getAttribute('aria-label') }, box(heroToggleEl)) : null,
-    heroDocs: heroDocsEl ? { href: heroDocsEl.getAttribute('href'), text: text(heroDocsEl) } : null,
-    dive: diveEl ? { exists: true, tag: diveEl.tagName, label: text(q('#dive-label')), visible: !!diveRect && diveRect.w > 0 && diveRect.h > 0, rect: box(diveEl) } : { exists: false },
-    heroLinks: qa('.hero-links__link').map(linkObj),
-    colophon: colophon ? {
-      inPage: !!colophon.closest('#page'),
-      links: colophonAnchors.map(linkObj),
-      text: text(colophon).slice(0, 1600),
-    } : null,
+    landing: landing,
+    colophon: !!q('.colophon'),
     footer: footer ? {
       inMain: !!footer.closest('#doc-main'),
       links: footerAnchors.map(linkObj),
       navLinks: footer.querySelectorAll('.doc-footer__nav a').length,
+      all: q('.doc-footer a.doc-footer__all') ? { href: q('.doc-footer a.doc-footer__all').getAttribute('href'), text: text(q('.doc-footer a.doc-footer__all')) } : null,
+      heads: Array.from(footer.querySelectorAll('.doc-footer__head')).map((h) => text(h)),
     } : null,
     layout: layout ? Object.assign({ cols: cs(layout).gridTemplateColumns }, box(layout)) : null,
     article: rect(article),
     pageRect: rect(q('#page')),
     sidebar: sidebar ? Object.assign({
-      groups: Array.from(sidebar.querySelectorAll('.doc-sidebar__title')).map((p) => text(p)),
+      groups: Array.from(sidebar.querySelectorAll('.doc-sidebar__group')).map((g) => ({
+        name: text(g.querySelector('.doc-sidebar__title')),
+        links: Array.from(g.querySelectorAll('.doc-sidebar__link')).map((a) => ({
+          href: a.getAttribute('href'), text: text(a), target: a.getAttribute('target'), rel: a.getAttribute('rel') || '', current: a.getAttribute('aria-current'),
+        })),
+      })),
       links: sidebarLinks.length,
       hrefs: sidebarLinks.map((a) => a.getAttribute('href')),
       current: sidebarLinks.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => text(a)),
       currentHrefs: sidebarLinks.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.getAttribute('href')),
-      externals: sidebarLinks.filter((a) => a.getAttribute('target') === '_blank').map((a) => ({ href: a.getAttribute('href'), rel: a.getAttribute('rel') || '' })),
+      externals: sidebarLinks.filter((a) => a.getAttribute('target') === '_blank').map((a) => ({ href: a.getAttribute('href'), text: text(a), rel: a.getAttribute('rel') || '' })),
       plain: !!sidebar.querySelector('a[href="/examples/plain.html"]'),
+      scrollTop: sidebar.scrollTop, scrollHeight: sidebar.scrollHeight, clientHeight: sidebar.clientHeight,
     }, box(sidebar)) : null,
     toc: toc ? Object.assign({
       title: text(q('.doc-toc__title')),
@@ -14368,15 +14887,40 @@ NEW_PAGE_JS = r'''
       open: nav.dataset.open || null,
       panelVis: panel ? cs(panel).visibility : null,
       scrimVis: scrim ? cs(scrim).visibility : null,
-      groups: navPanels.map((p) => text(p.querySelector('.site-index__panel-title'))),
+      panelScroll: panel ? { scrollTop: panel.scrollTop, scrollHeight: panel.scrollHeight, clientHeight: panel.clientHeight } : null,
+      indexScroll: navIndexEl ? { scrollTop: navIndexEl.scrollTop, scrollHeight: navIndexEl.scrollHeight, clientHeight: navIndexEl.clientHeight } : null,
+      groups: Array.from(nav.querySelectorAll('.docs-nav__group')).map((g) => ({
+        name: text(g.querySelector('.docs-nav__group-title')),
+        links: Array.from(g.querySelectorAll('a.docs-nav__link')).map((a) => ({
+          href: a.getAttribute('href'), text: text(a), target: a.getAttribute('target'), rel: a.getAttribute('rel') || '', current: a.getAttribute('aria-current'),
+        })),
+      })),
       links: navLinks.length,
       hrefs: navLinks.map((a) => a.getAttribute('href')),
       current: navLinks.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.getAttribute('href')),
-      tabs: navTabs.map((t) => ({ id: t.id, text: text(t), selected: t.getAttribute('aria-selected'), tabindex: t.getAttribute('tabindex') })),
-      panels: navPanels.map((p) => ({ id: p.id, hidden: p.hidden, links: p.querySelectorAll('a.site-index__link').length })),
-      select: navSelect ? { id: navSelect.id, options: navSelect.options.length, value: navSelect.value, water: navSelect.hasAttribute('data-water') } : null,
-      home: navHome ? { href: navHome.getAttribute('href'), current: navHome.getAttribute('aria-current') } : null,
+      tabs: nav.querySelectorAll('[role="tab"]').length,
+      tabpanels: nav.querySelectorAll('[role="tabpanel"]').length,
+      selects: nav.querySelectorAll('select').length,
+      search: navSearchEl ? Object.assign({ tag: navSearchEl.tagName, ariaLabel: navSearchEl.getAttribute('aria-label') }, box(navSearchEl)) : null,
+      close: navCloseEl ? Object.assign({ tag: navCloseEl.tagName, ariaLabel: navCloseEl.getAttribute('aria-label') }, box(navCloseEl)) : null,
+      hasSiteIndex: !!nav.querySelector('.site-index'),
+      active: document.activeElement && nav.contains(document.activeElement) ? {
+        cls: String(document.activeElement.className || ''),
+        href: document.activeElement.getAttribute('href'),
+        isCurrent: document.activeElement.getAttribute('aria-current') === 'page',
+      } : null,
     } : null,
+    search: {
+      trigger: !!searchTrigger,
+      tag: searchTrigger ? searchTrigger.tagName : null,
+      water: searchTrigger ? searchTrigger.getAttribute('data-water') : null,
+      expanded: searchTrigger ? searchTrigger.getAttribute('aria-expanded') : null,
+      palette: !!palette,
+      paletteOpen: palette ? !!palette.open : null,
+      paletteVisible: palette ? cs(palette).visibility : null,
+      options: palette ? palette.querySelectorAll('a.wf-palette__option').length : 0,
+      paletteCurrent: palette ? Array.from(palette.querySelectorAll('a.wf-palette__option[aria-current="page"]')).map((a) => a.getAttribute('href')) : [],
+    },
     themeChips: chips.length,
     chips,
     dock: dock ? Object.assign({ chips: chips.length }, box(dock)) : null,
@@ -14386,26 +14930,41 @@ NEW_PAGE_JS = r'''
       cls: sample.className,
       sectionId: sampleSectionId,
       inArticle: !!sample.closest('.doc-article'),
+      isPage: sample.id === 'page',
       rect: rect(sample),
     } : null,
+    firstSection: firstSectionId,
     docSampleCount: qa('.doc-sample').length,
     kitCardsInArticle: qa('.doc-article .kit-card').length,
     poolsInArticle: qa('.doc-article .wf-pool').length,
-    pools: qa('#page .wf-pool').length,
-    poolsAll: qa('.wf-pool').length,
+    poolsInSample: sample ? sample.querySelectorAll('.wf-pool').length : 0,
+    poolsInPage: q('#page') ? q('#page').querySelectorAll('.wf-pool').length : 0,
+    pools: qa('.wf-pool').length,
+    dataWater: qa('[data-water]').length,
     canvases: qa('.wf-canvas').length,
-    instances: docDebug ? 1 : 0,
-    mode: docDebug ? docDebug.mode : null,
-    reason: docDebug ? docDebug.reason : null,
+    instances: wfList.length,
+    modes: wfDebug.map((d) => d.mode || null),
+    reasons: wfDebug.map((d) => d.reason || null),
+    mode: wfDebug[0] ? wfDebug[0].mode : null,
+    reason: wfDebug[0] ? wfDebug[0].reason : null,
+    docs: docsFlags,
+    wfIs: wfIs,
     status: q('#wf-status-text') ? text(q('#wf-status-text')) : null,
     launchApi: typeof window.__wfLaunch,
     launchOverlay: !!q('.wf-launch'),
     launchLabel: text(q('.wf-launch__button')),
     launchOverlayText: text(q('.wf-launch')).slice(0, 800),
     launch: launchDebug ? { state: launchDebug.state, mode: launchDebug.mode, finishReason: launchDebug.finishReason, running: launchDebug.running, columns: launchDebug.columnCount } : null,
+    replay: !!q('#replay-launch'),
     isGuide: !!q('.doc-article--guide'),
     prose: !!q('.doc-prose'),
     install: !!document.getElementById('install'),
+    installationH2: h2s.some((h) => h.id === 'installation'),
+    docSetup: setupEl ? { text: text(setupEl), href: setupLink ? setupLink.getAttribute('href') : null } : null,
+    breadcrumb: !!bc,
+    breadcrumbDetail: breadcrumbDetail,
+    kicker: text(q('.doc-kicker')),
+    lede: text(q('.doc-lede')),
     codeBlocks,
     tables,
     useGrid: qa('.doc-use-grid').length,
@@ -14447,7 +15006,91 @@ def _doc_tables_ok(tables):
 
 def _doc_project_links(info, key="footer"):
     block = info.get(key) or {}
-    return [l["href"] for l in block.get("links", []) if l["href"] in PROJECT_LINK_HREFS]
+    return [(l["href"], l["text"]) for l in block.get("links", []) if l["href"] in SITE_PROJECT_HREFS]
+
+
+def _doc_groups_ok(groups):
+    if [g["name"] for g in (groups or [])] != NAV_GROUPS:
+        return False
+    if [len(g["links"]) for g in groups] != NAV_GROUP_COUNTS:
+        return False
+    for g, hrefs, names in zip(groups, NAV_GROUP_HREFS, NAV_GROUP_NAMES):
+        if [(l["href"], l["text"]) for l in g["links"]] != list(zip(hrefs, names)):
+            return False
+    return True
+
+
+def _doc_sidebar_ok(info, current_name, current_href):
+    s = info.get("sidebar") or {}
+    externals = s.get("externals") or []
+    return (
+        _doc_groups_ok(s.get("groups"))
+        and s.get("links") == sum(NAV_GROUP_COUNTS) == 81
+        and s.get("current") == [current_name] and s.get("currentHrefs") == [current_href]
+        and s.get("plain") is True
+        and [(e["href"], e["text"]) for e in externals] == NAV_PROJECT_LINKS
+        and all("noopener" in e["rel"] and "noreferrer" in e["rel"] for e in externals)
+    )
+
+
+def _doc_nav_ok(info, current_href):
+    nav = info.get("nav") or {}
+    return (
+        _doc_groups_ok(nav.get("groups"))
+        and nav.get("links") == sum(NAV_GROUP_COUNTS) == 81
+        and nav.get("current") == [current_href]
+        and nav.get("tabs") == 0 and nav.get("tabpanels") == 0 and nav.get("selects") == 0
+        and nav.get("hasSiteIndex") is False
+        and bool(nav.get("search")) and nav["search"].get("tag") == "BUTTON"
+        and nav["search"].get("ariaLabel") == "Search all pages"
+        and bool(nav.get("close")) and nav["close"].get("tag") == "BUTTON"
+        and nav["close"].get("ariaLabel") == "Close site index"
+    )
+
+
+def _doc_footer_ok(info):
+    footer = info.get("footer") or {}
+    links = [(l["href"], l["text"]) for l in footer.get("links", [])]
+    return (
+        footer.get("inMain") is True
+        and links == DOC_FOOTER_LINKS
+        and footer.get("navLinks") == len(DOC_FOOTER_NAV_LINKS) == 10
+        and footer.get("all") == {"href": "/docs/#components", "text": "All 74 pages \u2192"}
+        and footer.get("heads") == ["Get started", "Components"]
+        and _doc_project_links(info) == SITE_PROJECT_LINKS
+        and info.get("mailto") == 0 and info.get("gmail") is False
+    )
+
+
+def _doc_breadcrumb_ok(info, page_name, guide=False):
+    bc = info.get("breadcrumbDetail") or {}
+    cur = bc.get("current") or []
+    links = bc.get("links") or []
+    ok = (
+        info.get("breadcrumb") is True
+        and bc.get("inArticle") is True and bc.get("root") is True and bc.get("nav") is True
+        and bc.get("water") == "breadcrumb" and bc.get("label") == "Breadcrumb"
+        and bc.get("poolKind") == "breadcrumb" and bc.get("poolParentIsBc") is True and bc.get("navInPool") is True
+        and bc.get("items") == ([page_name] if guide else ["Docs", page_name])
+        and len(cur) == 1 and cur[0] == {"tag": "SPAN", "text": page_name, "value": "page"}
+    )
+    if guide:
+        # Only the Introduction (the docs root) is a single trail item with no Docs link.
+        ok = ok and links == []
+    else:
+        ok = ok and [(l["href"], l["text"], l["current"]) for l in links] == [("/docs/", "Docs", None)]
+    return ok
+
+
+def _doc_search_ok(info):
+    s = info.get("search") or {}
+    return (
+        s.get("trigger") is True and s.get("tag") == "BUTTON"
+        and s.get("water") == "commandpalette"
+        and s.get("expanded") == "false" and s.get("palette") is True
+        and s.get("paletteOpen") is False
+        and s.get("options") == DOC_PALETTE_OPTIONS == 78
+    )
 
 
 def _doc_three_col(info):
@@ -14482,37 +15125,50 @@ def _doc_three_col(info):
 def _doc_intro_checks(checks, label, info):
     blocks = info["codeBlocks"]
     tables = info["tables"]
-    check(checks, f"{label}: written-only Introduction — no live sample or pool, >=3 code blocks, a table, #install anchor, key copy, no console errors",
+    h2s = info["h2s"]
+    sidebar = info.get("sidebar") or {}
+    footer = info.get("footer") or {}
+    check(checks, f"{label}: written-only Introduction — no live sample (breadcrumb pool only), >=5 code blocks, a table, #install anchor, key copy, 7-group chrome, 15-link footer, no email",
           info["url"] == "/docs/" and info["title"] == "Introduction — Waterflow UI"
           and info["canonical"] == SITE_ORIGIN + "/docs/" and info["lang"] == "en"
           and isinstance(info["metaDesc"], str) and 40 <= len(info["metaDesc"].strip()) <= 400
           and len(info["h1"]) == 1 and info["h1"][0]["text"] == "Introduction"
           and info["bodyPage"] == "docs" and info["bodyDoc"] == "getting-started"
-          and info["isGuide"] is True and info["prose"] is True
-          and info["docSampleCount"] == 0 and info["kitCardsInArticle"] == 0 and info["poolsInArticle"] == 0
-          and info["pools"] == 0 and info["canvases"] == 0 and info["instances"] == 0
-          and info["launchOverlay"] is False and info["launchApi"] == "undefined"
-          and info["install"] is True and len(blocks) >= 3 and len(tables) >= 1
+          and info["waterTheme"] == "water"
+          and info["isGuide"] is True and info["prose"] is True and info["landing"] is None
+          and info["docSampleCount"] == 0 and info["kitCardsInArticle"] == 0 and info["poolsInSample"] == 0
+          and info["poolsInArticle"] == 1 and info["pools"] == 2 and info["dataWater"] == 2
+          and info["canvases"] == 2 and info["instances"] == 2
+          and info["docs"] == {"page": False, "breadcrumb": True, "search": True}
+          and info["wfIs"] and info["wfIs"]["search"] is True and info["wfIs"]["page"] is False
+          and info["launchOverlay"] is False and info["launchApi"] == "undefined" and info["replay"] is False
+          and info["install"] is True and "install" in h2s and "components" in h2s
+          and info["installationH2"] is False and info["docSetup"] is None
+          and len(blocks) >= 5 and len(tables) >= 1
           and _doc_code_ok(blocks) and _doc_tables_ok(tables)
           and "seventy-three real, accessible HTML controls" in (info["bodyText"] or "")
           and info["missingAnchors"] == []
-          and info["toc"]["links"] == ["#" + i for i in info["h2s"] if i]
-          and info["toc"]["missing"] == [] and all(bool(i) for i in info["h2s"])
+          and info["toc"]["title"] == "On this page"
+          and info["toc"]["links"] == ["#" + i for i in h2s if i]
+          and info["toc"]["missing"] == [] and all(bool(i) for i in h2s) and len(set(h2s)) == len(h2s)
           and info["skip"] == {"href": "#doc-main", "text": "Skip to content"}
-          and info["footer"] and info["footer"]["inMain"] is True and info["colophon"] is None
-          and _doc_project_links(info) == [h for h, _ in FOOTER_PROJECT_LINKS]
-          and "/docs/" in [l["href"] for l in info["footer"]["links"]]
-          and "/examples/plain.html" in [l["href"] for l in info["footer"]["links"]],
+          and _doc_breadcrumb_ok(info, "Introduction", guide=True)
+          and _doc_sidebar_ok(info, "Introduction", "/docs/")
+          and _doc_nav_ok(info, "/docs/")
+          and _doc_search_ok(info)
+          and _doc_footer_ok(info),
           {"url": info["url"], "title": info["title"], "h1": info["h1"], "blocks": len(blocks),
            "tables": len(tables), "install": info["install"], "pools": info["pools"],
-           "instances": info["instances"], "h2s": info["h2s"], "toc": info["toc"]["links"],
-           "footerProject": _doc_project_links(info)})
+           "poolsInArticle": info["poolsInArticle"], "instances": info["instances"], "h2s": h2s,
+           "toc": info["toc"]["links"], "sidebar": sidebar.get("groups"),
+           "footerLinks": len(footer.get("links", [])), "mailto": info["mailto"], "gmail": info["gmail"]})
 
 
 def _doc_component_checks(checks, label, info, doc_kind, slug):
     blocks = info["codeBlocks"]
     tables = info["tables"]
     is_launch_comp = doc_kind == "launch"
+    page_name = doc_name(doc_kind)
     idx = DOC_KINDS.index(doc_kind)
     exp_prev = "/docs/" + page_slug(DOC_KINDS[idx - 1]) + "/" if idx > 0 else None
     exp_next = "/docs/" + page_slug(DOC_KINDS[idx + 1]) + "/" if idx < len(DOC_KINDS) - 1 else None
@@ -14527,36 +15183,159 @@ def _doc_component_checks(checks, label, info, doc_kind, slug):
         and ((exp_next is not None) or "End of components" in empty_txt)
     )
     if is_launch_comp:
-        mount_ok = (info["pools"] == 0 and info["canvases"] == 0 and info["instances"] == 0 and info["status"] is None)
+        mount_ok = (
+            info["docs"] == {"page": False, "breadcrumb": True, "search": True}
+            and info["wfIs"] and info["wfIs"]["search"] is True and info["wfIs"]["page"] is False
+            and info["pools"] == 2 and info["dataWater"] == 2 and info["canvases"] == 2 and info["instances"] == 2
+            and info["poolsInPage"] == 0 and info["poolsInSample"] == 0 and info["poolsInArticle"] == 1
+            and info["status"] is None and info["replay"] is True and info["launchOverlay"] is False
+        )
     else:
-        expected_doc_pools = 3 if doc_kind == "accordion" else 1
-        mount_ok = (info["pools"] == expected_doc_pools and info["canvases"] == 1 and info["instances"] == 1
-                    and info["mode"] == "webgl" and info["status"] in ("LIVE WATER", "STILL WATER · CSS"))
+        mount_ok = (
+            info["docs"] == {"page": True, "breadcrumb": True, "search": True}
+            and info["wfIs"] and info["wfIs"]["page"] is True and info["wfIs"]["search"] is False
+            and info["pools"] == info["dataWater"] and info["canvases"] == 3 and info["instances"] == 3
+            and info["poolsInPage"] >= 1 and info["poolsInSample"] == info["poolsInPage"]
+            and info["poolsInArticle"] == info["poolsInPage"] + 1
+            and info["mode"] == "webgl" and info["status"] in ("LIVE WATER", "STILL WATER · CSS")
+            and info["replay"] is False
+        )
     struct_ok = (
-        info["url"] == f"/docs/{slug}/" and info["title"] == doc_name(doc_kind) + " — Waterflow UI"
+        info["url"] == f"/docs/{slug}/" and info["title"] == page_name + " — Waterflow UI"
         and info["canonical"] == SITE_ORIGIN + f"/docs/{slug}/" and info["lang"] == "en"
         and isinstance(info["metaDesc"], str) and 40 <= len(info["metaDesc"].strip()) <= 400
-        and len(info["h1"]) == 1 and info["h1"][0]["text"] == doc_name(doc_kind)
+        and len(info["h1"]) == 1 and info["h1"][0]["text"] == page_name
         and info["bodyPage"] == "docs" and info["bodyDoc"] == slug
-        and info["isGuide"] is False and info["breadcrumb"] is True
+        and info["waterTheme"] == "water"
+        and info["isGuide"] is False and info["landing"] is None
+        and _doc_breadcrumb_ok(info, page_name)
         and info["kicker"].startswith("Component ")
-        and info["h2s"] == DOC_SECTIONS8
-        and info["toc"]["links"] == ["#" + i for i in DOC_SECTIONS8] and info["toc"]["missing"] == []
+        and info["docSetup"] is not None and info["docSetup"]["href"] == "/docs/#install"
+        and "Introduction" in (info["docSetup"]["text"] or "")
+        and info["install"] is False and info["installationH2"] is False
+        and info["h2s"] == COMPONENT_SECTIONS
+        and info["toc"]["title"] == "On this page"
+        and info["toc"]["links"] == ["#" + i for i in COMPONENT_SECTIONS] and info["toc"]["missing"] == []
+        and info["firstSection"] == "live-sample"
         and info["docSampleCount"] == 1 and info["kitCardsInArticle"] == 1
         and info["sample"] and info["sample"]["sectionId"] == "live-sample" and info["sample"]["inArticle"] is True
-        and _doc_code_ok(blocks) and len(blocks) >= 3
+        and info["sample"]["isPage"] is True
+        and _doc_code_ok(blocks) and len(blocks) >= 2
         and _doc_tables_ok(tables) and len(tables) == 1
         and info["useGrid"] == 1 and info["dlRows"] >= 3
         and info["launchApi"] == "undefined" and info["launchOverlay"] is False
+        and _doc_sidebar_ok(info, page_name, f"/docs/{slug}/")
+        and _doc_nav_ok(info, f"/docs/{slug}/")
+        and _doc_search_ok(info)
+        and _doc_footer_ok(info)
         and mount_ok and pager_ok
         and info["missingAnchors"] == []
     )
-    check(checks, f"{label}: component anatomy — 8 ordered sections (description, live sample + code, use/not for, installation, usage, examples, API table, accessibility), pager, {doc_kind} mount",
+    check(checks, f"{label}: component anatomy — 7 ordered sections (live sample first, what it does, use/not for, usage, examples, API table, accessibility), one setup link (no Installation block), 7-group chrome, 15-link footer, pager, {doc_kind} mount",
           struct_ok,
           {"h2s": info["h2s"], "blocks": len(blocks), "tables": len(tables), "useGrid": info["useGrid"],
            "dlRows": info["dlRows"], "sample": info["sample"], "pools": info["pools"],
-           "instances": info["instances"], "status": info["status"],
+           "dataWater": info["dataWater"], "instances": info["instances"], "status": info["status"],
+           "docSetup": info["docSetup"], "replay": info["replay"],
            "pager": {"prev": prev_hrefs, "next": next_hrefs, "empty": info["pager"]["empty"]}})
+
+
+def wait_docs_boot(page, timeout=25000):
+    """Wait until every docs controller (page / breadcrumb / search) has left booting."""
+    page.wait_for_function(
+        "() => { const d = window.waterflowDocs; if (!d) return false; "
+        "const list = [d.page, d.breadcrumb, d.search].filter((i) => i && typeof i.debug === 'function'); "
+        "if (!list.length) return false; "
+        "return list.every((i) => { try { return i.debug().reason !== 'booting'; } catch (e) { return false; } }); }",
+        timeout=timeout,
+    )
+    page.wait_for_timeout(300)
+
+
+def scroll_sample_top(page):
+    """Bring the live sample (#page) near the top of the viewport and let scroll settle."""
+    page.evaluate(
+        """() => { const p = document.querySelector('#page');
+            if (!p) return; const r = p.getBoundingClientRect();
+            window.scrollTo(0, Math.max(0, window.scrollY + r.top - 120)); }"""
+    )
+    page.wait_for_timeout(260)
+
+
+OVERLAY_TARGETS = [
+    ("select", "click", "#depth-select"),
+    ("menu", "click", "#tide-menu-trigger"),
+    ("fountain-menu", "click", "#tide-fountain-trigger"),
+    ("dialog", "click", "#tide-dialog-trigger"),
+    ("puddle-dialog", "click", "#tide-puddle-trigger"),
+    ("tooltip", "focus", "#tide-tooltip-trigger"),
+    ("drip-tooltip", "focus", "#tide-drip-trigger"),
+    ("combobox", "click", "#spot-combobox"),
+    ("date-picker", "click", "#tide-date"),
+    ("time-picker", "click", "#tide-time"),
+    ("colour-picker", "click", "#tide-color"),
+    ("command-palette", "click", "#tide-palette-trigger"),
+    ("notification-centre", "click", "#tide-notif-bell"),
+    ("drawer", "click", "#tide-drawer-trigger"),
+    ("popover", "click", "#tide-popover-trigger"),
+    ("image-zoom", "click", ".wf-imagezoom__trigger"),
+]
+OVERLAY_DIALOG_KINDS = {"dialog", "puddle-dialog", "command-palette", "drawer", "image-zoom"}
+OVERLAY_STATE_JS = r'''
+() => {
+  const qa = (s) => Array.from(document.querySelectorAll(s));
+  const arrivals = qa('[data-water-arrive]').map((el) => {
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    return { tag: el.tagName, inlineMs: (el.style.getPropertyValue('--wf-arrive-ms') || '').trim(),
+      anim: s.animationName, w: r.width, h: r.height };
+  });
+  const layers = qa('.wf-water-drops').map((el) => {
+    const s = getComputedStyle(el);
+    const parent = el.parentElement;
+    return { parent: parent ? parent.tagName : null, ariaHidden: el.getAttribute('aria-hidden'),
+      waterUi: el.getAttribute('data-water-ui'), popover: el.getAttribute('popover'),
+      popoverOpen: !!el.matches(':popover-open'), drops: el.querySelectorAll('.wf-water-drop').length,
+      display: s.display, visibility: s.visibility };
+  });
+  const inst = window.waterflow;
+  const dbg = inst && typeof inst.debug === 'function' ? inst.debug() : {};
+  return {
+    arrivals, arriveCount: arrivals.length, layers,
+    dialogs: qa('dialog[open]').length,
+    menusOpen: qa('body > .wf-pool--selectmenu[data-water-open]').length,
+    selectOpen: qa('select[aria-expanded="true"]').length,
+    expanded: qa('[aria-expanded="true"]').map((el) => el.id || el.tagName),
+    mode: dbg.mode || null, reason: dbg.reason || null,
+    reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  };
+}
+'''
+
+
+def _overlay_arrival_ok(state, is_dialog):
+    if state["arriveCount"] != 1 or len(state["layers"]) != 1:
+        return False
+    a = state["arrivals"][0]
+    layer = state["layers"][0]
+    return (
+        a["tag"] == ("DIALOG" if is_dialog else "DIV")
+        and a["inlineMs"] == "500ms"
+        and a["anim"] == "wf-toast-pool-open"
+        and a["w"] >= 8 and a["h"] >= 8
+        and layer["parent"] == "BODY" and layer["ariaHidden"] == "true"
+        and layer["waterUi"] is not None
+        and layer["drops"] == 5 and layer["display"] == "block" and layer["visibility"] == "visible"
+        and ((layer["popover"] == "manual" and layer["popoverOpen"] is True) if is_dialog
+             else (layer["popover"] is None))
+    )
+
+
+def _overlay_closed_clean(state):
+    return (
+        state["arriveCount"] == 0 and len(state["layers"]) == 0
+        and (state["dialogs"] > 0 or state["selectOpen"] > 0 or state["menusOpen"] > 0 or len(state["expanded"]) > 0)
+    )
 
 
 def section_docs(browser, browser_name, target="demo"):
@@ -14564,17 +15343,11 @@ def section_docs(browser, browser_name, target="demo"):
     t0 = time.time()
     print(f"\n== docs · {browser_name} · demo ==", flush=True)
 
-    def launch_no_demo(info):
-        return (
-            not info["hasSiteIndex"] and not info["hasKitCard"] and not info["hasIntro"]
-            and not info["hasDocsNav"] and not info["hasReplay"]
-            and "Live demo" not in (info["bodyText"] or "")
-        )
-
     try:
         # ---------------------------------------------------------------
-        # Phone 390: launch page → Escape skip → Dive in → Introduction →
-        # drawer → Toast component page
+        # Phone 390: launch gallery → Escape skip → Documentation →
+        # Introduction (7-group chrome) → drawer → saved drawer scroll →
+        # docs search palette → Toast component page
         # ---------------------------------------------------------------
         plogs = []
         with open_page(browser, browser_name, viewport=(390, 844), dpr=1, mobile=True, touch=True,
@@ -14582,77 +15355,101 @@ def section_docs(browser, browser_name, target="demo"):
             page.goto(BASE + "/", wait_until="load")
             wait_launch_ready(page)
             pre = page.evaluate(NEW_PAGE_JS)
-            check(checks, "docs phone: launch / carries metadata, one 'Water that flows.' h1 (WATER / THAT. / flows.), 8-theme dock and no overflow",
+            check(checks, "docs phone: launch / carries metadata, one 'Water that flows.' h1 (WATER / THAT flows.), gallery copy, 8-theme dock and no overflow",
                   pre["title"] == "Waterflow UI — water as interface material"
                   and pre["canonical"] == SITE_ORIGIN + "/" and pre["lang"] == "en"
                   and isinstance(pre["metaDesc"], str) and 40 <= len(pre["metaDesc"].strip()) <= 400
-                  and len(pre["h1"]) == 1 and pre["h1"][0]["aria"] == "Water that flows." and "WATER" in pre["h1"][0]["text"]
+                  and len(pre["h1"]) == 1 and pre["h1"][0]["id"] == "hero-title"
+                  and pre["h1"][0]["aria"] == "Water that flows." and pre["h1"][0]["text"] == "WATER THAT flows."
                   and pre["hero"] and pre["hero"]["ariaLabel"] == "Water that flows."
-                  and pre["hero"]["ink"] == "WATER" and pre["hero"]["blue"] == "THAT." and pre["hero"]["script"] == "flows."
-                  and pre["themeChips"] == 8 and pre["bodyPage"] == "launch"
+                  and pre["hero"]["ink"] == "WATER" and pre["hero"]["accent"] == "THAT flows." and pre["hero"]["em"] == "flows."
+                  and pre["themeChips"] == 8 and pre["bodyPage"] == "launch" and pre["waterTheme"] == "water"
+                  and pre["skip"] == {"href": "#page", "text": "Skip to content"}
+                  and pre["landing"] and pre["landing"]["top"]
+                  and [(n["href"], n["text"], n["strong"]) for n in pre["landing"]["top"]["nav"]] == [
+                      ("/docs/", "Documentation", True), ("/examples/plain.html", "Plain example", False)]
+                  and pre["landing"]["kicker"] == "WATER AS INTERFACE MATERIAL · 73 CONTROLS + LAUNCH"
+                  and pre["landing"]["primary"] == {"href": "/docs/", "text": "Documentation →", "visible": True}
+                  and pre["landing"]["secondary"] == {"href": "#index", "text": "Browse the full index", "visible": True}
+                  and pre["landing"]["heroMeta"] == "EIGHT THEMES · ONE SHARED WEBGL2 CANVAS · CSS STILL-WATER FALLBACK"
                   and pre["scrollWidth"] <= pre["innerWidth"] + 1,
                   {"title": pre["title"], "canonical": pre["canonical"], "h1": pre["h1"], "hero": pre["hero"],
+                   "landing": {k: pre["landing"][k] for k in ("kicker", "primary", "secondary", "heroMeta")} if pre["landing"] else None,
                    "themes": pre["themeChips"], "overflow": pre["scrollWidth"] - pre["innerWidth"]})
-            check(checks, "docs phone: launch / opens with the auto-played ready WebGL launch overlay ('Tap to launch', documentation copy)",
+            check(checks, "docs phone: launch / opens with the auto-played ready WebGL launch overlay (tap to launch, fill-the-pool copy, enter/space hint) and five live gallery tiles",
                   pre["launchOverlay"] is True and pre["launch"] and pre["launch"]["state"] == "ready"
                   and pre["launch"]["mode"] == "webgl" and pre["launchLabel"] == "Tap to launch"
-                  and "documentation opens" in (pre["launchOverlayText"] or "").lower(),
-                  {"launch": pre["launch"], "label": pre["launchLabel"]})
+                  and "Press the button to fill the pool and open the page." in (pre["launchOverlayText"] or "")
+                  and "WATERFLOW UI · WATER AS INTERFACE MATERIAL" in (pre["launchOverlayText"] or "")
+                  and "ENTER OR SPACE WORKS TOO" in (pre["launchOverlayText"] or "")
+                  and pre["landing"]["tileCount"] == 5
+                  and [t["label"] for t in pre["landing"]["tiles"]] == ["01 Button", "02 Slider", "03 Switch", "07 Field", "25 Date picker"]
+                  and [t["linkHref"] for t in pre["landing"]["tiles"]] == LANDING_TILES
+                  and all(t["linkText"].endswith("page →") and t["live"] and t["visible"] for t in pre["landing"]["tiles"])
+                  and [c["id"] for c in pre["landing"]["controls"]] == LANDING_CONTROLS
+                  and all(c["visible"] for c in pre["landing"]["controls"]),
+                  {"launch": pre["launch"], "label": pre["launchLabel"], "tiles": pre["landing"]["tileCount"],
+                   "controls": pre["landing"]["controls"]})
             page.keyboard.press("Escape")
             page.wait_for_function("() => !document.querySelector('.wf-launch') && window.__wfLaunch.debug().state === 'skipped'", timeout=6000)
             page.wait_for_timeout(180)
             after_esc = page.evaluate(NEW_PAGE_JS)
             active = page.evaluate("() => ({ path: location.pathname, inPage: !!(document.getElementById('page') && document.getElementById('page').contains(document.activeElement)), active: document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : null, cls: document.documentElement.className })")
-            col = after_esc["colophon"] or {}
-            col_project = [(l["href"], l["text"]) for l in col.get("links", []) if l["href"] in PROJECT_LINK_HREFS]
-            col_site = [(l["href"], l["text"]) for l in col.get("links", []) if l["href"] not in PROJECT_LINK_HREFS]
             check(checks, "docs phone: Escape skips the overlay, stays on /, restores focus to #page and leaves the hero readable",
                   active["path"] == "/" and active["inPage"] is True and active["active"] == "page"
-                  and "wf-launch-open" not in active["cls"].split()
+                  and active["cls"] == ""
                   and after_esc["launchOverlay"] is False and after_esc["launch"] and after_esc["launch"]["state"] == "skipped"
+                  and after_esc["htmlClass"] == ""
                   and after_esc["hero"] and after_esc["hero"]["visible"] is True
                   and after_esc["scrollWidth"] <= after_esc["innerWidth"] + 1,
                   {"active": active, "state": after_esc["launch"], "heroVisible": (after_esc["hero"] or {}).get("visible")})
-            check(checks, "docs phone: launch / has only the hero Dive in pool live (1 pool, 1 canvas), every entry links to /docs/, colophon keeps 3 project + 2 site links, no demo",
-                  after_esc["pools"] == 1 and after_esc["canvases"] == 1 and after_esc["instances"] == 1
-                  and after_esc["mode"] == "webgl" and after_esc["status"] in ("LIVE WATER", "STILL WATER · CSS")
-                  and after_esc["dive"]["exists"] is True and after_esc["dive"]["visible"] is True
-                  and after_esc["heroDocs"] and after_esc["heroDocs"]["href"] == "/docs/"
-                  and after_esc["heroToggle"] and after_esc["heroToggle"]["tag"] == "A" and after_esc["heroToggle"]["href"] == "/docs/"
-                  and after_esc["skip"] == {"href": "#page", "text": "Skip to content"}
-                  and len(after_esc["heroLinks"]) == 3
-                  and [(l["href"], l["text"]) for l in after_esc["heroLinks"]] == HERO_PROJECT_LINKS
-                  and col.get("inPage") is True and col_project == FOOTER_PROJECT_LINKS
-                  and col_site == [("/docs/", "Documentation"), ("/examples/plain.html", "Plain example")]
-                  and len(col.get("links", [])) == 5
-                  and all(l["h"] >= 43.5 and l["w"] > 0 for l in col.get("links", []))
-                  and after_esc["footer"] is None and after_esc["themeChips"] == 8
-                  and (after_esc["dock"] or {}).get("h", 999) <= 100
-                  and launch_no_demo(after_esc) and after_esc["missingAnchors"] == [],
-                  {"pools": after_esc["pools"], "canvases": after_esc["canvases"], "dive": after_esc["dive"],
-                   "heroDocs": after_esc["heroDocs"], "heroToggle": after_esc["heroToggle"],
-                   "heroLinks": after_esc["heroLinks"], "colophon": col_project + col_site,
-                   "hasSiteIndex": after_esc["hasSiteIndex"], "hasKitCard": after_esc["hasKitCard"]})
+            lf = after_esc["landing"]["footer"] if after_esc["landing"] else None
+            li = after_esc["landing"]["index"] if after_esc["landing"] else None
+            tiles = after_esc["landing"]["tiles"] if after_esc["landing"] else []
+            check(checks, "docs phone: after the skip the landing gallery stays live — 5 pools / 1 canvas / 1 instance, 5 tiles and controls, a grouped 75-link index (74 pages + all pages) and the 13-link footer inside #page, no email",
+                  after_esc["url"] == "/" and after_esc["launchOverlay"] is False
+                  and after_esc["pools"] == 5 and after_esc["dataWater"] == 5
+                  and after_esc["canvases"] == 1 and after_esc["instances"] == 1
+                  and after_esc["mode"] == "webgl"
+                  and after_esc["landing"]["tileCount"] == 5
+                  and [t["linkHref"] for t in tiles] == LANDING_TILES
+                  and all(t["live"] and t["visible"] for t in tiles)
+                  and [c["id"] for c in after_esc["landing"]["controls"]] == LANDING_CONTROLS
+                  and all(c["visible"] for c in after_esc["landing"]["controls"])
+                  and after_esc["landing"]["primary"]["href"] == "/docs/"
+                  and after_esc["landing"]["secondary"]["href"] == "#index"
+                  and li and li["exists"] is True and li["visible"] is True
+                  and li["heading"] == "Seventy-four pages, five families."
+                  and [g["title"] for g in li["groups"]] == LANDING_INDEX_GROUPS
+                  and [[l["href"] for l in g["links"]] for g in li["groups"]] == LANDING_INDEX_GROUP_HREFS
+                  and li["links"] == 75 and li["componentLinks"] == 74 and li["allLink"] == ["all pages →"]
+                  and lf and lf["inPage"] is True and lf["visible"] is True
+                  and [(l["href"], l["text"]) for l in lf["links"]] == LANDING_FOOTER_LINKS
+                  and lf["heads"] == ["Start", "Live samples", "Project"]
+                  and lf["meta"] == "Version 0.2.0 · MIT license · 73 controls + launch screen"
+                  and after_esc["colophon"] is False and after_esc["footer"] is None
+                  and after_esc["mailto"] == 0 and after_esc["gmail"] is False
+                  and after_esc["hasSiteIndex"] is False and after_esc["hasKitCard"] is False and after_esc["hasIntro"] is False
+                  and "Live demo" not in (after_esc["bodyText"] or "")
+                  and after_esc["missingAnchors"] == []
+                  and after_esc["themeChips"] == 8
+                  and (after_esc["dock"] or {}).get("h", 999) <= 100,
+                  {"pools": after_esc["pools"], "canvases": after_esc["canvases"], "instances": after_esc["instances"],
+                   "tiles": tiles[:1], "index": {k: li.get(k) for k in ("heading", "links", "componentLinks", "allLink")} if li else None,
+                   "footerLinks": len(lf["links"]) if lf else None, "dock": after_esc["dock"]})
 
-            # Dive in opens the docs Introduction.
-            page.locator("#dive-button").click()
+            # Documentation opens the docs Introduction at /docs/.
+            page.locator("a.landing-primary").click()
             page.wait_for_url("**/docs/", timeout=10000)
             page.wait_for_load_state("load")
-            page.wait_for_timeout(400)
+            wait_docs_boot(page)
             intro390 = page.evaluate(NEW_PAGE_JS)
-            check(checks, "docs phone: the hero Dive in button opens the docs Introduction at /docs/",
+            check(checks, "docs phone: the hero Documentation button opens the docs Introduction at /docs/",
                   intro390["url"] == "/docs/" and intro390["bodyPage"] == "docs"
+                  and intro390["bodyDoc"] == "getting-started"
                   and len(intro390["h1"]) == 1 and intro390["h1"][0]["text"] == "Introduction",
                   {"url": intro390["url"], "h1": intro390["h1"]})
-            check(checks, "docs phone: Introduction is the written guide with 3 code blocks and a table; nothing of the old live demo (no gallery, no pool, no launch overlay)",
-                  intro390["docSampleCount"] == 0 and intro390["kitCardsInArticle"] == 0 and intro390["poolsInArticle"] == 0
-                  and intro390["pools"] == 0 and intro390["canvases"] == 0 and intro390["instances"] == 0
-                  and intro390["launchOverlay"] is False and intro390["launchApi"] == "undefined"
-                  and intro390["install"] is True and len(intro390["codeBlocks"]) >= 3 and len(intro390["tables"]) >= 1
-                  and _doc_code_ok(intro390["codeBlocks"]) and _doc_tables_ok(intro390["tables"])
-                  and "seventy-three real, accessible HTML controls" in (intro390["bodyText"] or ""),
-                  {"blocks": len(intro390["codeBlocks"]), "tables": len(intro390["tables"]),
-                   "pools": intro390["pools"], "instances": intro390["instances"]})
+            _doc_intro_checks(checks, "docs phone Introduction", intro390)
             check(checks, "docs phone: Introduction hides the sidebar and On-this-page rail, shows the 44 px drawer toggle, keeps the TOC in sync with the h2s and fits 390 px",
                   (intro390["sidebar"] or {}).get("display") == "none"
                   and (intro390["toc"] or {}).get("display") == "none"
@@ -14675,19 +15472,17 @@ def section_docs(browser, browser_name, target="demo"):
             page.wait_for_timeout(260)
             opened = page.evaluate(NEW_PAGE_JS)
             nav = opened["nav"] or {}
-            check(checks, "docs phone: the drawer opens with 3 groups (Get started / Components / Resources), 82 links, 3 tabs, the current Introduction marked and the Select on /docs/",
+            check(checks, "docs phone: the drawer opens with 7 groups (Get started, Forms, Overlays, Navigation, Feedback, Display, Resources), 81 links, no tabs/select, the current Introduction marked and focused, the whole index inside the scrolling panel",
                   nav.get("open") == "true" and (opened["toggle"] or {}).get("expanded") == "true"
                   and nav.get("panelVis") == "visible" and nav.get("scrimVis") == "visible"
-                  and nav.get("groups") == ["Get started", "Components", "Resources"]
-                  and nav.get("links") == 82 and nav.get("current") == ["/docs/"]
-                  and len(nav.get("tabs") or []) == 3
-                  and [t["text"] for t in nav.get("tabs") or []] == ["Get started", "Components", "Resources"]
-                  and [t["selected"] for t in nav.get("tabs") or []] == ["true", "false", "false"]
-                  and [p["links"] for p in nav.get("panels") or []] == [4, 74, 4]
-                  and nav.get("select") and nav["select"]["options"] == 82 and nav["select"]["value"] == "/docs/"
-                  and nav.get("home") == {"href": "/", "current": None},
-                  {"open": nav.get("open"), "groups": nav.get("groups"), "links": nav.get("links"),
-                   "tabs": nav.get("tabs"), "panels": nav.get("panels"), "select": nav.get("select")})
+                  and _doc_nav_ok(opened, "/docs/")
+                  and nav.get("panelScroll") and nav["panelScroll"]["scrollHeight"] > nav["panelScroll"]["clientHeight"]
+                  and nav.get("indexScroll") and nav["indexScroll"]["scrollHeight"] <= nav["indexScroll"]["clientHeight"] + 1
+                  and (nav.get("active") or {}).get("href") == "/docs/"
+                  and (nav.get("active") or {}).get("isCurrent") is True
+                  and "docs-nav__link" in (nav.get("active") or {}).get("cls", ""),
+                  {"open": nav.get("open"), "groups": [g["name"] for g in nav.get("groups", [])], "links": nav.get("links"),
+                   "panelScroll": nav.get("panelScroll"), "indexScroll": nav.get("indexScroll"), "active": nav.get("active")})
             page.keyboard.press("Escape")
             page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'false'", timeout=4000)
             page.wait_for_timeout(280)
@@ -14696,18 +15491,141 @@ def section_docs(browser, browser_name, target="demo"):
                   closed["open"] == "false" and closed["vis"] == "hidden" and closed["active"] == "docs-nav-toggle",
                   closed)
 
-            # Drawer link: Components tab → Toast component page.
+            # Drawer link to Time picker: the panel scroll position is saved for the
+            # next drawer open, the arrived page marks Time picker current, and the
+            # drawer's Search all pages button hands over to the docs palette.
             page.locator("#docs-nav-toggle").click()
-            page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'true'", timeout=4000)
+            page.wait_for_function("() => { const n = document.getElementById('docs-nav'); return n && n.dataset.open === 'true' && getComputedStyle(document.querySelector('.docs-nav__panel')).visibility === 'visible'; }", timeout=5000)
+            page.wait_for_timeout(220)
+            drawer_scroll = page.evaluate(
+                r'''() => { const panel = document.querySelector('.docs-nav__panel');
+                    const link = Array.from(document.querySelectorAll('.docs-nav__link')).find((a) => a.getAttribute('href') === '/docs/time-picker/');
+                    if (!panel || !link) return { ok: false };
+                    const pr = panel.getBoundingClientRect(); const lr = link.getBoundingClientRect();
+                    panel.scrollTop += (lr.top - pr.top) - 160;
+                    return { ok: true, scrollTop: panel.scrollTop, max: panel.scrollHeight - panel.clientHeight }; }'''
+            )
             page.wait_for_timeout(160)
-            page.locator("#docs-nav-tab-components").click()
-            page.wait_for_function("() => !document.getElementById('docs-nav-panel-components').hidden", timeout=4000)
-            page.wait_for_timeout(180)
-            page.locator('.docs-nav a.site-index__link[href="/docs/toast/"]').click()
+            want_drawer = page.evaluate("() => Math.round(document.querySelector('.docs-nav__panel').scrollTop)")
+            page.locator('.docs-nav__link[href="/docs/time-picker/"]').click()
+            page.wait_for_url("**/docs/time-picker/", timeout=10000)
+            attach_api(page, ("webgl", "ready"))
+            tp_arrived = page.evaluate(NEW_PAGE_JS)
+            drawer_state = page.evaluate(
+                """() => ({ saved: window.sessionStorage.getItem('wf:docs:drawer-scroll'),
+                    source: window.sessionStorage.getItem('wf:docs:nav-source'),
+                    sidebar: window.sessionStorage.getItem('wf:docs:sidebar-scroll') })"""
+            )
+            check(checks, "docs phone: a drawer link opens /docs/time-picker/, marks Time picker current, and stores the drawer scroll position (rounded) for the next open",
+                  drawer_scroll["ok"] is True and drawer_scroll["scrollTop"] > 100 and drawer_scroll["max"] > 500
+                  and tp_arrived["url"] == "/docs/time-picker/"
+                  and tp_arrived["sidebar"]["current"] == ["Time picker"]
+                  and tp_arrived["sidebar"]["currentHrefs"] == ["/docs/time-picker/"]
+                  and tp_arrived["nav"]["open"] == "false" and tp_arrived["nav"]["panelVis"] == "hidden"
+                  and drawer_state["saved"] == str(want_drawer) and want_drawer > 100
+                  and drawer_state["source"] is None,
+                  {"want": want_drawer, "state": drawer_state, "cur": tp_arrived["sidebar"]["current"]})
+
+            page.locator("#docs-nav-toggle").click()
+            page.wait_for_function("() => { const n = document.getElementById('docs-nav'); return n && n.dataset.open === 'true' && getComputedStyle(document.querySelector('.docs-nav__panel')).visibility === 'visible'; }", timeout=5000)
+            page.wait_for_timeout(260)
+            restored = page.evaluate(
+                r'''() => { const panel = document.querySelector('.docs-nav__panel');
+                    const link = panel ? panel.querySelector('.docs-nav__link[aria-current="page"]') : null;
+                    const pr = panel ? panel.getBoundingClientRect() : null; const lr = link ? link.getBoundingClientRect() : null;
+                    const ae = document.activeElement;
+                    return { scrollTop: panel ? panel.scrollTop : null, activeHref: ae ? ae.getAttribute('href') : null,
+                        activeCurrent: ae ? ae.getAttribute('aria-current') : null,
+                        activeInPanel: !!(panel && ae && panel.contains(ae)),
+                        curHref: link ? link.getAttribute('href') : null,
+                        curVisible: !!(lr && pr && lr.top >= pr.top - 0.5 && lr.bottom <= pr.bottom + 0.5 && lr.height > 0),
+                        curTop: lr ? lr.top : null, panelTop: pr ? pr.top : null, panelBottom: pr ? pr.bottom : null }; }'''
+            )
+            check(checks, "docs phone: reopening the drawer restores the saved scroll position, keeps the current Time picker link in view inside the panel and focuses it",
+                  abs(restored["scrollTop"] - want_drawer) <= 1
+                  and restored["curHref"] == "/docs/time-picker/" and restored["curVisible"] is True
+                  and restored["activeHref"] == "/docs/time-picker/" and restored["activeCurrent"] == "page"
+                  and restored["activeInPanel"] is True,
+                  restored)
+
+            # Search all pages in the drawer opens the docs command palette.
+            page.locator("#docs-nav-search").click()
+            page.wait_for_function("() => { const p = document.getElementById('docs-palette'); return !!p && p.open && getComputedStyle(p).visibility === 'visible'; }", timeout=5000)
+            wait_nav_closed(page)
+            page.wait_for_timeout(160)
+            pal_phone = page.evaluate(
+                r'''() => { const p = document.getElementById('docs-palette'); const inp = document.getElementById('docs-palette-input');
+                    const n = document.getElementById('docs-nav'); const tr = document.getElementById('docs-search-trigger');
+                    return { navOpen: n ? n.dataset.open : null, navVis: getComputedStyle(document.querySelector('.docs-nav__panel')).visibility,
+                        open: !!p.open, active: document.activeElement ? document.activeElement.id : null,
+                        options: p.querySelectorAll('a.wf-palette__option').length,
+                        current: Array.from(p.querySelectorAll('a.wf-palette__option[aria-current="page"]')).map((a) => a.getAttribute('href')),
+                        expanded: tr ? tr.getAttribute('aria-expanded') : null, title: (document.getElementById('docs-palette-title') || {}).textContent || '',
+                        inputValue: inp ? inp.value : null }; }'''
+            )
+            check(checks, "docs phone: the drawer's Search all pages button closes the drawer and opens the docs command palette focused in its input, 78 options, Time picker current",
+                  pal_phone["navOpen"] == "false" and pal_phone["navVis"] == "hidden"
+                  and pal_phone["open"] is True and pal_phone["active"] == "docs-palette-input"
+                  and pal_phone["options"] == DOC_PALETTE_OPTIONS == 78
+                  and pal_phone["current"] == ["/docs/time-picker/"]
+                  and pal_phone["expanded"] == "true" and pal_phone["title"] == "Search the docs",
+                  pal_phone)
+            page.locator("#docs-palette-input").fill("time")
+            page.wait_for_function(
+                "() => { const p = document.getElementById('docs-palette'); if (!p || !p.open) return false; "
+                "const vis = Array.from(p.querySelectorAll('a.wf-palette__option')).filter((a) => { const r = a.getBoundingClientRect(); return r.width > 0 && r.height > 0; }); "
+                "return vis.length === 3; }", timeout=4000)
+            page.wait_for_timeout(160)
+            filtered = page.evaluate(
+                r'''() => { const p = document.getElementById('docs-palette'); const inp = document.getElementById('docs-palette-input');
+                    const opts = Array.from(p.querySelectorAll('a.wf-palette__option')).filter((a) => { const r = a.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+                    const ad = inp.getAttribute('aria-activedescendant'); const act = ad ? document.getElementById(ad) : null;
+                    return { options: opts.map((a) => ({ href: a.getAttribute('href'), text: a.textContent.replace(/\s+/g, ' ').trim() })),
+                        active: act ? act.textContent.replace(/\s+/g, ' ').trim() : null }; }'''
+            )
+            check(checks, "docs phone: typing 'time' in the docs palette narrows to One-time code, Time picker and Timeline with the first option active",
+                  filtered["options"] == [
+                      {"href": "/docs/one-time-code/", "text": "23 · One-time code"},
+                      {"href": "/docs/time-picker/", "text": "26 · Time picker"},
+                      {"href": "/docs/timeline/", "text": "53 · Timeline"}]
+                  and filtered["active"] == "23 · One-time code",
+                  filtered)
+            page.keyboard.press("Enter")
+            page.wait_for_url("**/docs/one-time-code/", timeout=10000)
+            attach_api(page, ("webgl", "ready"))
+            otp = page.evaluate(
+                r'''() => ({ url: location.pathname, open: !!document.querySelector('#docs-palette[open]'),
+                    cur: Array.from(document.querySelectorAll('.doc-sidebar__link[aria-current="page"]')).map((a) => a.getAttribute('href')),
+                    expanded: document.querySelector('#docs-search-trigger') ? document.querySelector('#docs-search-trigger').getAttribute('aria-expanded') : null })'''
+            )
+            check(checks, "docs phone: Enter in the docs palette opens One-time code, closes the palette and marks the new page current in the index",
+                  otp["url"] == "/docs/one-time-code/" and otp["open"] is False
+                  and otp["cur"] == ["/docs/one-time-code/"] and otp["expanded"] == "false",
+                  otp)
+
+            # Ctrl+K palette → click the Toast option → Toast component page.
+            page.keyboard.press("Control+k")
+            page.wait_for_function("() => { const p = document.getElementById('docs-palette'); return !!p && p.open && getComputedStyle(p).visibility === 'visible'; }", timeout=5000)
+            page.wait_for_timeout(200)
+            page.locator("#docs-palette-input").fill("toast")
+            page.wait_for_function(
+                "() => { const p = document.getElementById('docs-palette'); if (!p || !p.open) return false; "
+                "return Array.from(p.querySelectorAll('a.wf-palette__option')).filter((a) => { const r = a.getBoundingClientRect(); return r.width > 0 && r.height > 0; }).length === 1; }", timeout=4000)
+            page.wait_for_timeout(140)
+            toast_opt = page.evaluate(
+                r'''() => { const p = document.getElementById('docs-palette');
+                    return Array.from(p.querySelectorAll('a.wf-palette__option')).filter((a) => { const r = a.getBoundingClientRect(); return r.width > 0 && r.height > 0; })
+                        .map((a) => ({ href: a.getAttribute('href'), text: a.textContent.replace(/\s+/g, ' ').trim() })); }'''
+            )
+            page.locator('#docs-palette a.wf-palette__option[href="/docs/toast/"]').click()
             page.wait_for_url("**/docs/toast/", timeout=10000)
             attach_api(page, ("webgl", "ready"))
-            page.wait_for_timeout(320)
             toast390 = page.evaluate(NEW_PAGE_JS)
+            check(checks, "docs phone: Ctrl+K reopens the docs palette, 'toast' leaves only the Toast option, and clicking it opens /docs/toast/ with the palette closed",
+                  toast_opt == [{"href": "/docs/toast/", "text": "06 · Toast"}]
+                  and toast390["url"] == "/docs/toast/" and toast390["search"]["paletteOpen"] is False
+                  and toast390["search"]["expanded"] == "false",
+                  {"opt": toast_opt, "url": toast390["url"], "search": toast390["search"]})
             _doc_component_checks(checks, "docs phone Toast", toast390, "toast", "toast")
             check(checks, "docs phone Toast: sidebar/TOC hidden, article fits 390 px, footer + skip link kept, drawer closed, page never auto-launches",
                   (toast390["sidebar"] or {}).get("display") == "none"
@@ -14718,9 +15636,7 @@ def section_docs(browser, browser_name, target="demo"):
                   and toast390["article"] and toast390["article"]["r"] <= toast390["innerWidth"] + 0.5
                   and toast390["scrollWidth"] <= toast390["innerWidth"] + 1
                   and toast390["skip"] == {"href": "#doc-main", "text": "Skip to content"}
-                  and toast390["footer"] and toast390["footer"]["inMain"] is True
-                  and _doc_project_links(toast390) == [h for h, _ in FOOTER_PROJECT_LINKS]
-                  and "/examples/plain.html" in [l["href"] for l in toast390["footer"]["links"]],
+                  and toast390["footer"] and toast390["footer"]["inMain"] is True,
                   {"sidebar": (toast390["sidebar"] or {}).get("display"), "toc": (toast390["toc"] or {}).get("display"),
                    "toggle": toast390["toggle"], "article": toast390["article"]})
             ok, detail = exercise_component(page, "toast")
@@ -14728,9 +15644,9 @@ def section_docs(browser, browser_name, target="demo"):
             check_console(checks, plogs, "docs phone: zero console errors")
 
         # ---------------------------------------------------------------
-        # Desktop 1280: launch overlay drains → /docs/; Introduction and
-        # Select component page in three columns; 1440 wider article;
-        # 161.28 / 181.44 / 200 px hero title; theme rail.
+        # Desktop 1280: launch overlay drains to the landing gallery;
+        # Documentation → /docs/ three columns; 8-theme chrome; sidebar
+        # scroll + focus retention; pager resets; Select sample; 1440 wider.
         # ---------------------------------------------------------------
         dlogs = []
         with open_page(browser, browser_name, viewport=(1280, 900), dpr=1, mobile=False, touch=False,
@@ -14758,8 +15674,8 @@ def section_docs(browser, browser_name, target="demo"):
                     }"""
                 )
             data["heroType"] = widths
-            check(checks, "docs desktop: launch / hero title measures 161.28 / 181.44 / 200 px at 1280 / 1440 / 1920, overlay stays ready, no overflow",
-                  all(abs(widths[w]["fontSize"] - exp) <= 0.25 for w, exp in ((1280, 161.28), (1440, 181.44), (1920, 200.0)))
+            check(checks, "docs desktop: launch / hero title holds one 168 px display size at 1280 / 1440 / 1920, overlay stays ready, no overflow",
+                  all(abs(widths[w]["fontSize"] - 168.0) <= 0.25 for w in widths)
                   and all(widths[w]["overflow"] <= 1 and widths[w]["heroVisible"] and widths[w]["overlay"] for w in widths),
                   {w: {"fontSize": widths[w]["fontSize"], "overflow": widths[w]["overflow"], "heroVisible": widths[w]["heroVisible"]} for w in widths})
             check(checks, "docs desktop 1280: launch / reserves the 76 px rail gutter — the vertical 8-chip theme rail sits right of the page column inside the viewport",
@@ -14773,56 +15689,174 @@ def section_docs(browser, browser_name, target="demo"):
             page.set_viewport_size({"width": 1280, "height": 900})
             page.wait_for_timeout(220)
 
-            # Completing the launch drain opens the docs Introduction.
+            # Completing the launch drain stays on the landing gallery.
             page.locator(".wf-launch__button").click()
-            page.wait_for_url("**/docs/", timeout=25000)
+            page.wait_for_function("() => !document.querySelector('.wf-launch') && window.__wfLaunch.debug().state === 'done'", timeout=15000)
+            page.wait_for_timeout(260)
+            page.mouse.move(2, 2)
+            done = page.evaluate(NEW_PAGE_JS)
+            active = page.evaluate("() => ({ path: location.pathname, inPage: !!(document.getElementById('page') && document.getElementById('page').contains(document.activeElement)), active: document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : null, cls: document.documentElement.className })")
+            lf = done["landing"]["footer"] if done["landing"] else None
+            li = done["landing"]["index"] if done["landing"] else None
+            check(checks, "docs desktop 1280: finishing the launch drain stays on / — the overlay is gone, the 5-pool gallery is live (5 pools, 1 canvas, 1 instance), 5 tiles + controls, the 75-link index and 13-link footer, focus returns to #page",
+                  active["path"] == "/" and active["inPage"] is True and active["active"] == "page" and active["cls"] == ""
+                  and done["launchOverlay"] is False and done["launch"] and done["launch"]["state"] == "done"
+                  and done["pools"] == 5 and done["dataWater"] == 5 and done["canvases"] == 1 and done["instances"] == 1
+                  and done["mode"] == "webgl" and done["htmlClass"] == ""
+                  and done["landing"]["tileCount"] == 5
+                  and [t["linkHref"] for t in done["landing"]["tiles"]] == LANDING_TILES
+                  and all(t["live"] and t["visible"] for t in done["landing"]["tiles"])
+                  and [c["id"] for c in done["landing"]["controls"]] == LANDING_CONTROLS
+                  and all(c["visible"] for c in done["landing"]["controls"])
+                  and li and li["exists"] is True and li["componentLinks"] == 74 and li["links"] == 75
+                  and [g["title"] for g in li["groups"]] == LANDING_INDEX_GROUPS
+                  and lf and lf["inPage"] is True
+                  and [(l["href"], l["text"]) for l in lf["links"]] == LANDING_FOOTER_LINKS
+                  and done["mailto"] == 0 and done["gmail"] is False and done["colophon"] is False
+                  and done["missingAnchors"] == [],
+                  {"active": active, "launch": done["launch"], "pools": done["pools"], "canvases": done["canvases"],
+                   "tiles": done["landing"]["tileCount"],
+                   "index": {k: li.get(k) for k in ("links", "componentLinks")} if li else None})
+
+            # Documentation opens the docs Introduction.
+            page.locator("a.landing-primary").click()
+            page.wait_for_url("**/docs/", timeout=10000)
             page.wait_for_load_state("load")
-            page.wait_for_timeout(420)
+            wait_docs_boot(page)
             intro1280 = page.evaluate(NEW_PAGE_JS)
-            check(checks, "docs desktop 1280: finishing the launch drain opens /docs/ (Introduction) and never reveals the old live demo",
+            check(checks, "docs desktop 1280: the hero Documentation button opens the docs Introduction at /docs/ and never reveals an old demo",
                   intro1280["url"] == "/docs/" and len(intro1280["h1"]) == 1 and intro1280["h1"][0]["text"] == "Introduction"
                   and intro1280["launchOverlay"] is False and intro1280["launchApi"] == "undefined"
-                  and intro1280["docSampleCount"] == 0 and intro1280["poolsInArticle"] == 0 and intro1280["instances"] == 0,
-                  {"url": intro1280["url"], "h1": intro1280["h1"], "pools": intro1280["poolsInArticle"],
+                  and intro1280["docSampleCount"] == 0 and intro1280["poolsInArticle"] == 1 and intro1280["instances"] == 2,
+                  {"url": intro1280["url"], "h1": intro1280["h1"], "poolsInArticle": intro1280["poolsInArticle"],
                    "instances": intro1280["instances"]})
-            check(checks, "docs desktop 1280: Introduction uses the three-column layout — sticky grouped sidebar (3 groups, 82 links, Introduction current), fluid article, sticky On this page rail, toggle hidden",
+            _doc_intro_checks(checks, "docs desktop Introduction", intro1280)
+            check(checks, "docs desktop 1280: Introduction uses the three-column layout — sticky 7-group sidebar (81 links, Introduction current), fluid article, sticky On this page rail, toggle hidden",
                   _doc_three_col(intro1280)
-                  and intro1280["sidebar"]["groups"] == ["Get started", "Components", "Resources"]
-                  and intro1280["sidebar"]["links"] == 82 and intro1280["sidebar"]["current"] == ["Introduction"]
-                  and intro1280["sidebar"]["plain"] is True and len(intro1280["sidebar"]["externals"]) == 3
+                  and intro1280["sidebar"]["groups"] and [g["name"] for g in intro1280["sidebar"]["groups"]] == NAV_GROUPS
+                  and intro1280["sidebar"]["links"] == 81 and intro1280["sidebar"]["current"] == ["Introduction"]
+                  and intro1280["sidebar"]["plain"] is True and len(intro1280["sidebar"]["externals"]) == 2
                   and all("noopener" in e["rel"] for e in intro1280["sidebar"]["externals"])
                   and intro1280["toc"]["title"] == "On this page"
                   and intro1280["layout"]["cols"] and len(intro1280["layout"]["cols"].split()) == 3,
-                  {"cols": (intro1280["layout"] or {}).get("cols"), "sidebar": intro1280["sidebar"],
+                  {"cols": (intro1280["layout"] or {}).get("cols"), "sidebar": intro1280["sidebar"]["links"],
                    "article": intro1280["article"], "toc": intro1280["toc"], "dock": intro1280["dock"],
                    "toggle": intro1280["toggle"], "padRight": intro1280["bodyPadRight"]})
+
+            # Every theme repaints the docs chrome (topbar, sidebar title, current link,
+            # kicker, footer links, TOC links, search trigger) with its own palette.
+            theme_ids = page.evaluate("() => Array.from(document.querySelectorAll('#theme-dock .theme-dock__btn')).map((b) => b.dataset.theme)")
+            chrome = {}
+            for t in theme_ids:
+                page.locator(f'#theme-dock .theme-dock__btn[data-theme="{t}"]').click()
+                page.wait_for_timeout(180)
+                chrome[t] = page.evaluate(
+                    r'''() => { const c = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el) : null; };
+                        const chips = Array.from(document.querySelectorAll('#theme-dock .theme-dock__btn')).map((b) => ({ theme: b.dataset.theme, pressed: b.getAttribute('aria-pressed') }));
+                        return { bodyTheme: document.body.dataset.waterTheme || null,
+                            topbar: c('.doc-topbar') ? c('.doc-topbar').backgroundColor : null,
+                            sideTitle: c('.doc-sidebar__title') ? c('.doc-sidebar__title').color : null,
+                            sideCur: c('.doc-sidebar__link[aria-current="page"]') ? c('.doc-sidebar__link[aria-current="page"]').color : null,
+                            kicker: c('.doc-kicker') ? c('.doc-kicker').color : null,
+                            footA: c('.doc-footer a') ? c('.doc-footer a').color : null,
+                            tocA: c('.doc-toc .toc__link') ? c('.doc-toc .toc__link').color : null,
+                            searchBg: c('.doc-search__trigger') ? c('.doc-search__trigger').backgroundColor : null,
+                            pressed: chips.filter((x) => x.pressed === 'true').map((x) => x.theme) }; }'''
+                )
+            data["themeChrome"] = chrome
+            check(checks, "docs desktop 1280: the 8-theme dock repaints the whole docs chrome — topbar, sidebar title, current link, kicker, footer links, TOC links and search trigger are each distinct per theme with aria-pressed on the active chip",
+                  theme_ids == ["water", "orange", "grape", "apple", "berry", "matcha", "rose", "midnight"]
+                  and all(chrome[t]["bodyTheme"] == t and chrome[t]["pressed"] == [t] for t in theme_ids)
+                  and all(len({chrome[t][k] for t in theme_ids}) == 8 for k in ("topbar", "sideTitle", "sideCur", "kicker", "footA", "tocA", "searchBg")),
+                  {t: {k: chrome[t][k] for k in ("bodyTheme", "pressed", "topbar", "sideTitle", "sideCur", "kicker", "footA", "tocA", "searchBg")} for t in theme_ids})
+            page.locator('#theme-dock .theme-dock__btn[data-theme="water"]').click()
+            page.wait_for_timeout(180)
+            reset_theme = page.evaluate("() => ({ theme: document.body.dataset.waterTheme, pressed: Array.from(document.querySelectorAll('#theme-dock .theme-dock__btn')).filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.theme) })")
+            check(checks, "docs desktop 1280: clicking the Water chip restores the default theme and pressed state",
+                  reset_theme["theme"] == "water" and reset_theme["pressed"] == ["water"], reset_theme)
+
+            # Sidebar scroll + focus retention on a sidebar navigation.
+            want_side = page.evaluate(
+                r'''() => { const side = document.querySelector('.doc-sidebar');
+                    const link = side ? side.querySelector('.doc-sidebar__link[href="/docs/time-picker/"]') : null;
+                    if (!side || !link) return { ok: false };
+                    side.scrollTop = Math.max(0, link.offsetTop - 200);
+                    const lr = link.getBoundingClientRect(); const sr = side.getBoundingClientRect();
+                    return { ok: true, scrollTop: side.scrollTop, linkTop: lr.top, sideTop: sr.top, sideBottom: sr.bottom }; }'''
+            )
+            page.wait_for_timeout(120)
+            side_before = page.evaluate("() => Math.round(document.querySelector('.doc-sidebar').scrollTop)")
+            page.locator('.doc-sidebar .doc-sidebar__link[href="/docs/time-picker/"]').click()
+            page.wait_for_url("**/docs/time-picker/", timeout=10000)
+            attach_api(page, ("webgl", "ready"))
+            side_after = page.evaluate(
+                r'''() => { const side = document.querySelector('.doc-sidebar');
+                    const cur = side ? side.querySelector('.doc-sidebar__link[aria-current="page"]') : null;
+                    const sr = side ? side.getBoundingClientRect() : null; const cr = cur ? cur.getBoundingClientRect() : null;
+                    const ae = document.activeElement;
+                    return { url: location.pathname, scrollTop: side ? side.scrollTop : null,
+                        curHref: cur ? cur.getAttribute('href') : null,
+                        curVisible: !!(cr && sr && cr.top >= sr.top - 0.5 && cr.bottom <= sr.bottom + 0.5 && cr.height > 0),
+                        activeTag: ae ? ae.tagName : null, activeHref: ae ? ae.getAttribute('href') : null,
+                        activeCurrent: ae ? ae.getAttribute('aria-current') : null,
+                        activeInSide: !!(side && ae && side.contains(ae)),
+                        activeOutline: ae ? getComputedStyle(ae).outlineStyle : null,
+                        scrollY: window.scrollY,
+                        saved: window.sessionStorage.getItem('wf:docs:sidebar-scroll'),
+                        source: window.sessionStorage.getItem('wf:docs:nav-source') }; }'''
+            )
+            check(checks, "docs desktop 1280: a sidebar link opens /docs/time-picker/, keeps the sidebar's saved scroll position (rounded), scrolls the current Time picker link into view inside the rail, focuses it without page scroll, and consumes the nav marker",
+                  want_side["ok"] is True and want_side["scrollTop"] > 100
+                  and side_after["url"] == "/docs/time-picker/" and side_after["curHref"] == "/docs/time-picker/"
+                  and abs(side_after["scrollTop"] - side_before) <= 1
+                  and side_after["curVisible"] is True
+                  and side_after["activeTag"] == "A" and side_after["activeHref"] == "/docs/time-picker/"
+                  and side_after["activeCurrent"] == "page" and side_after["activeInSide"] is True
+                  and side_after["scrollY"] == 0
+                  and side_after["saved"] == str(side_before) and side_after["source"] is None,
+                  {"before": side_before, "want": want_side, "after": side_after})
+
+            # Pager next resets the rail: no retention, top of the sidebar, body focus.
+            page.locator(".doc-pager__link--next").click()
+            page.wait_for_url("**/docs/colour-picker/", timeout=10000)
+            attach_api(page, ("webgl", "ready"))
+            pager_after = page.evaluate(
+                r'''() => { const side = document.querySelector('.doc-sidebar'); const ae = document.activeElement;
+                    const cur = side ? side.querySelector('.doc-sidebar__link[aria-current="page"]') : null;
+                    return { url: location.pathname, scrollTop: side ? side.scrollTop : null,
+                        curHref: cur ? cur.getAttribute('href') : null,
+                        activeTag: ae ? ae.tagName : null, activeIsCur: !!(ae && cur && ae === cur),
+                        sidebarSaved: window.sessionStorage.getItem('wf:docs:sidebar-scroll'),
+                        navSource: window.sessionStorage.getItem('wf:docs:nav-source'),
+                        drawerSaved: window.sessionStorage.getItem('wf:docs:drawer-scroll') }; }'''
+            )
+            check(checks, "docs desktop 1280: the pager next link opens /docs/colour-picker/ with the sidebar reset to the top, no link focus, and no saved nav/sidebar/drawer scroll",
+                  pager_after["url"] == "/docs/colour-picker/" and pager_after["curHref"] == "/docs/colour-picker/"
+                  and pager_after["scrollTop"] == 0 and pager_after["activeIsCur"] is False
+                  and pager_after["activeTag"] == "BODY"
+                  and pager_after["sidebarSaved"] is None and pager_after["navSource"] is None
+                  and pager_after["drawerSaved"] is None,
+                  pager_after)
 
             # Sidebar link opens Select.
             page.locator('.doc-sidebar a.doc-sidebar__link[href="/docs/select/"]').click()
             page.wait_for_url("**/docs/select/", timeout=10000)
             attach_api(page, ("webgl", "ready"))
-            page.wait_for_timeout(360)
+            page.wait_for_timeout(160)
             sel1280 = page.evaluate(NEW_PAGE_JS)
-            check(checks, "docs desktop 1280: sidebar link opens /docs/select/ — sticky sidebar marks Select current, 3-column grid, 8-section component page, live sample, API table, pager",
+            _doc_component_checks(checks, "docs desktop Select", sel1280, "select", "select")
+            check(checks, "docs desktop 1280: sidebar link opens /docs/select/ — sticky sidebar marks Select current, three-column grid, 7-section component page, live sample first, API table, pager",
                   sel1280["url"] == "/docs/select/" and _doc_three_col(sel1280)
                   and sel1280["sidebar"]["current"] == ["Select"] and sel1280["sidebar"]["currentHrefs"] == ["/docs/select/"]
-                  and sel1280["h2s"] == DOC_SECTIONS8
-                  and sel1280["toc"]["links"] == ["#" + i for i in DOC_SECTIONS8]
+                  and sel1280["h2s"] == COMPONENT_SECTIONS
+                  and sel1280["toc"]["links"] == ["#" + i for i in COMPONENT_SECTIONS]
                   and sel1280["docSampleCount"] == 1 and sel1280["kitCardsInArticle"] == 1
                   and sel1280["sample"] and sel1280["sample"]["sectionId"] == "live-sample"
-                  and sel1280["pools"] == 1 and sel1280["canvases"] == 1 and sel1280["instances"] == 1
-                  and sel1280["mode"] == "webgl" and sel1280["status"] in ("LIVE WATER", "STILL WATER · CSS")
-                  and _doc_code_ok(sel1280["codeBlocks"]) and len(sel1280["codeBlocks"]) >= 3
-                  and _doc_tables_ok(sel1280["tables"]) and len(sel1280["tables"]) == 1
-                  and sel1280["useGrid"] == 1 and sel1280["dlRows"] >= 3 and sel1280["breadcrumb"] is True
-                  and sel1280["kicker"].startswith("Component ")
                   and [l["href"] for l in sel1280["pager"]["links"] if "doc-pager__link--prev" in l["cls"]] == ["/docs/checkbox/"]
                   and [l["href"] for l in sel1280["pager"]["links"] if "doc-pager__link--next" in l["cls"]] == ["/docs/toggle-group/"]
-                  and sel1280["launchApi"] == "undefined" and sel1280["launchOverlay"] is False
                   and sel1280["scrollWidth"] <= sel1280["innerWidth"] + 1 and sel1280["missingAnchors"] == [],
                   {"url": sel1280["url"], "cols": (sel1280["layout"] or {}).get("cols"), "h2s": sel1280["h2s"],
-                   "sidebar": sel1280["sidebar"], "article": sel1280["article"], "toc": sel1280["toc"],
-                   "sample": sel1280["sample"], "pager": sel1280["pager"], "pools": sel1280["pools"]})
+                   "pager": sel1280["pager"], "pools": sel1280["pools"]})
 
             # TOC link jump and scrollspy.
             page.locator('.doc-toc a.toc__link[href="#accessibility"]').click()
@@ -14852,7 +15886,7 @@ def section_docs(browser, browser_name, target="demo"):
                   _doc_three_col(sel1440)
                   and sel1440["sidebar"]["current"] == ["Select"]
                   and sel1440["article"]["w"] >= sel1280["article"]["w"] + 100
-                  and sel1440["toc"]["links"] == ["#" + i for i in DOC_SECTIONS8]
+                  and sel1440["toc"]["links"] == ["#" + i for i in COMPONENT_SECTIONS]
                   and sel1440["dock"]["l"] >= sel1440["toc"]["r"] + 4
                   and sel1440["layout"]["cols"] and len(sel1440["layout"]["cols"].split()) == 3,
                   {"cols": (sel1440["layout"] or {}).get("cols"), "article": sel1440["article"],
@@ -14861,29 +15895,81 @@ def section_docs(browser, browser_name, target="demo"):
             check_console(checks, dlogs, "docs desktop: zero console errors")
 
         # ---------------------------------------------------------------
-        # Every other entry on the launch page: masthead toggle + hero
-        # Documentation link both open /docs/.
+        # Overlay arrival: every one of the 16 overlay/portal samples throws
+        # one arriving sheet (a DIALOG for dialog kinds, a DIV otherwise)
+        # and one five-drop water layer on <body>; both clear once settled
+        # while the overlay itself stays open.
         # ---------------------------------------------------------------
-        llogs = []
+        alogs = []
         with open_page(browser, browser_name, viewport=(1280, 900), dpr=1, mobile=False, touch=False,
-                       logs=llogs, scenario="docs-launch-links") as (ctx, page):
-            for sel, name in ((".masthead .docs-nav__toggle", "masthead toggle"), (".hero-docs__link", "hero Documentation link")):
-                page.goto(BASE + "/", wait_until="load")
-                wait_launch_ready(page)
+                       logs=alogs, scenario="docs-arrival") as (ctx, page):
+            arrival = {}
+            bad = []
+            for kind, action, sel in OVERLAY_TARGETS:
+                page.goto(BASE + f"/docs/{kind}/", wait_until="load")
+                attach_api(page, ("webgl", "ready"))
+                scroll_sample_top(page)
+                loc = page.locator(sel).first
+                if action == "click":
+                    loc.click()
+                else:
+                    loc.focus()
+                page.wait_for_timeout(80)
+                early = page.evaluate(OVERLAY_STATE_JS)
+                is_dialog = kind in OVERLAY_DIALOG_KINDS
+                early_ok = _overlay_arrival_ok(early, is_dialog)
+                page.wait_for_timeout(760)
+                late = page.evaluate(OVERLAY_STATE_JS)
+                late_ok = _overlay_closed_clean(late)
+                arrival[kind] = {"dialog": is_dialog, "early": early, "earlyOk": early_ok, "late": late, "lateOk": late_ok}
+                if not (early_ok and late_ok):
+                    bad.append(kind)
+                check(checks, f"docs arrival: {kind} opens with one arriving {'dialog' if is_dialog else 'sheet'} (500 ms, wf-toast-pool-open) + one 5-drop water layer on body; both clear by 840 ms while the overlay stays open",
+                      early_ok and late_ok,
+                      {"early": early, "late": late})
                 page.keyboard.press("Escape")
-                page.wait_for_function("() => !document.querySelector('.wf-launch') && window.__wfLaunch.debug().state === 'skipped'", timeout=6000)
-                page.wait_for_timeout(120)
-                page.locator(sel).click()
-                page.wait_for_url("**/docs/", timeout=10000)
-                page.wait_for_load_state("load")
-                page.wait_for_timeout(280)
-                landed = page.evaluate("() => ({ path: location.pathname, h1: document.getElementById('doc-title') ? document.getElementById('doc-title').textContent.trim() : null })")
-                check(checks, f"docs launch links: the {name} is a real link to /docs/ and opens the Introduction",
-                      landed["path"] == "/docs/" and landed["h1"] == "Introduction", landed)
-            check_console(checks, llogs, "docs launch links: zero console errors")
+                page.wait_for_timeout(140)
+            data["arrival"] = {k: {"dialog": v["dialog"], "earlyOk": v["earlyOk"], "lateOk": v["lateOk"]} for k, v in arrival.items()}
+            check(checks, "docs arrival: all sixteen overlay samples pass the arrival-sheet + drop-layer check in one pass",
+                  len(arrival) == 16 and not bad, bad)
+            check_console(checks, alogs, "docs arrival: zero console errors")
+
+        # Reduced motion: no arrival sheet or drop layer — the overlay still opens.
+        rlogs = []
+        with open_page(browser, browser_name, viewport=(1280, 900), dpr=1, mobile=False, touch=False,
+                       reduced_motion="reduce", logs=rlogs, scenario="docs-arrival-rm") as (ctx, page):
+            page.goto(BASE + "/docs/select/", wait_until="load")
+            attach_api(page, None)
+            scroll_sample_top(page)
+            page.locator("#depth-select").click()
+            page.wait_for_timeout(160)
+            rm_state = page.evaluate(OVERLAY_STATE_JS)
+            check(checks, "docs arrival: prefers-reduced-motion builds no arrival sheet or drop layer (CSS mode, reduced-motion) while the Select still opens",
+                  rm_state["mode"] == "css" and rm_state["reason"] == "reduced-motion" and rm_state["reduced"] is True
+                  and rm_state["selectOpen"] == 1 and "depth-select" in rm_state["expanded"]
+                  and rm_state["arriveCount"] == 0 and len(rm_state["layers"]) == 0 and rm_state["menusOpen"] >= 1,
+                  rm_state)
+            check_console(checks, rlogs, "docs arrival reduced motion: zero console errors")
+
+        # CSS fallback (no WebGL2): same — no arrival sheet or drop layer.
+        flogs = []
+        with open_page(browser, browser_name, viewport=(1280, 900), dpr=1, mobile=False, touch=False,
+                       init_scripts=[NO_WEBGL2_SCRIPT], logs=flogs, scenario="docs-arrival-css") as (ctx, page):
+            page.goto(BASE + "/docs/select/", wait_until="load")
+            attach_api(page, None)
+            scroll_sample_top(page)
+            page.locator("#depth-select").click()
+            page.wait_for_timeout(160)
+            css_state = page.evaluate(OVERLAY_STATE_JS)
+            check(checks, "docs arrival: with WebGL2 unavailable (CSS still-water fallback) no arrival sheet or drop layer is built while the Select still opens",
+                  css_state["mode"] == "css" and css_state["reason"] == "webgl2-unavailable" and css_state["reduced"] is False
+                  and css_state["selectOpen"] == 1 and "depth-select" in css_state["expanded"]
+                  and css_state["arriveCount"] == 0 and len(css_state["layers"]) == 0 and css_state["menusOpen"] >= 1,
+                  css_state)
+            check_console(checks, flogs, "docs arrival CSS fallback: zero console errors")
 
         # ---------------------------------------------------------------
-        # No-JavaScript launch page
+        # No-JavaScript landing page
         # ---------------------------------------------------------------
         nlogs = []
         with open_page(browser, browser_name, viewport=(390, 844), dpr=1, mobile=True, touch=True,
@@ -14894,30 +15980,42 @@ def section_docs(browser, browser_name, target="demo"):
                 """() => {
                   const q = (s) => document.querySelector(s);
                   const vis = (el) => { if (!el) return false; const s = getComputedStyle(el); const r = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0; };
-                  const links = Array.from(document.querySelectorAll('.colophon a')).map((a) => ({ href: a.getAttribute('href'), visible: vis(a) }));
+                  const links = Array.from(document.querySelectorAll('.landing-footer a')).map((a) => ({ href: a.getAttribute('href'), visible: vis(a) }));
+                  const tiles = Array.from(document.querySelectorAll('.landing-tile'));
+                  const controls = tiles.map((t) => { const c = t.querySelector('[data-water]'); return { id: c ? c.id : null, visible: vis(c) }; });
                   return { overlay: document.querySelectorAll('.wf-launch').length,
                     htmlClass: document.documentElement.className, htmlOverflow: getComputedStyle(document.documentElement).overflow,
-                    pageVisible: vis(q('#page')), heroVisible: vis(q('#hero-title')), diveVisible: vis(q('#dive-button')),
-                    docsLinkVisible: vis(q('.hero-docs__link')), toggleVisible: vis(q('.masthead .docs-nav__toggle')),
-                    heroDocsHref: q('.hero-docs__link') ? q('.hero-docs__link').getAttribute('href') : null,
-                    toggleHref: q('.masthead .docs-nav__toggle') ? q('.masthead .docs-nav__toggle').getAttribute('href') : null,
-                    colophonVisible: vis(q('.colophon')), links, chips: document.querySelectorAll('#theme-dock .theme-dock__btn').length,
+                    pageVisible: vis(q('#page')), heroVisible: vis(q('#hero-title')),
+                    primaryVisible: vis(q('.landing-primary')), secondaryVisible: vis(q('.landing-secondary')),
+                    primaryHref: q('.landing-primary') ? q('.landing-primary').getAttribute('href') : null,
+                    secondaryHref: q('.landing-secondary') ? q('.landing-secondary').getAttribute('href') : null,
+                    topDocHref: q('.landing-top__nav a[href="/docs/"]') ? q('.landing-top__nav a[href="/docs/"]').getAttribute('href') : null,
+                    tiles: tiles.length, controls,
+                    footerVisible: vis(q('.landing-footer')), links,
+                    indexVisible: vis(q('.landing-index')),
+                    chips: document.querySelectorAll('#theme-dock .theme-dock__btn').length,
+                    dockVisible: vis(q('#theme-dock')),
                     siteIndex: document.querySelectorAll('.site-index').length, kitCard: document.querySelectorAll('.kit-card').length,
                     overflow: document.documentElement.scrollWidth - window.innerWidth,
                     pageInert: q('#page') ? q('#page').inert === true : null };
                 }"""
             )
             data["noJs"] = nojs
-            check(checks, "docs launch /: with JavaScript disabled no overlay exists; the hero, Dive in, Documentation link, masthead /docs/ link, colophon links and theme dock are all visible with no overflow",
+            check(checks, "docs launch /: with JavaScript disabled no overlay exists; the hero, Documentation button, plain-example top link, five gallery tiles/controls, full index, 13-link footer and 8-theme dock are all visible with no overflow",
                   nojs["overlay"] == 0 and "wf-launch-open" not in nojs["htmlClass"].split()
                   and nojs["htmlOverflow"] != "hidden" and nojs["pageInert"] is False
-                  and nojs["pageVisible"] is True and nojs["heroVisible"] is True and nojs["diveVisible"] is True
-                  and nojs["docsLinkVisible"] is True and nojs["toggleVisible"] is True
-                  and nojs["heroDocsHref"] == "/docs/" and nojs["toggleHref"] == "/docs/"
-                  and nojs["colophonVisible"] is True and all(l["visible"] for l in nojs["links"])
-                  and "/docs/" in [l["href"] for l in nojs["links"]]
-                  and "/examples/plain.html" in [l["href"] for l in nojs["links"]]
-                  and nojs["chips"] == 8 and nojs["siteIndex"] == 0 and nojs["kitCard"] == 0
+                  and nojs["pageVisible"] is True and nojs["heroVisible"] is True
+                  and nojs["primaryVisible"] is True and nojs["secondaryVisible"] is True
+                  and nojs["primaryHref"] == "/docs/" and nojs["secondaryHref"] == "#index"
+                  and nojs["topDocHref"] == "/docs/"
+                  and nojs["tiles"] == 5
+                  and [c["id"] for c in nojs["controls"]] == LANDING_CONTROLS
+                  and all(c["visible"] for c in nojs["controls"])
+                  and nojs["indexVisible"] is True
+                  and nojs["footerVisible"] is True and all(l["visible"] for l in nojs["links"])
+                  and [l["href"] for l in nojs["links"]] == [h for h, _ in LANDING_FOOTER_LINKS]
+                  and nojs["chips"] == 8 and nojs["dockVisible"] is True
+                  and nojs["siteIndex"] == 0 and nojs["kitCard"] == 0
                   and nojs["overflow"] <= 1,
                   nojs)
     except Exception:
@@ -14931,6 +16029,100 @@ def section_docs(browser, browser_name, target="demo"):
 # --------------------------------------------------------------------------
 # Section: pages (all 79 generated pages — launch, 4 guides, 73 components + Launch)
 # --------------------------------------------------------------------------
+
+SAMPLE_LINK_SNAP_JS = r'''
+() => { const qa = (s) => Array.from(document.querySelectorAll(s));
+  return { loc: location.pathname + location.search + location.hash,
+    cur: qa('.doc-sidebar__link[aria-current="page"]').map((a) => a.getAttribute('href')),
+    anchors: qa('#page a[href]').map((a) => a.getAttribute('href')).filter((h) => h && h !== '#' && !h.startsWith('javascript:')) }; }
+'''
+
+SAMPLE_LINK_CLICK_JS = r'''
+(idx) => { const anchors = Array.from(document.querySelectorAll('#page a[href]')).filter((a) => { const h = a.getAttribute('href') || ''; return h && h !== '#' && !h.startsWith('javascript:'); });
+  const a = anchors[idx]; if (!a) return { missing: true };
+  let prevented = null;
+  const onBubble = (e) => { prevented = e.defaultPrevented; };
+  document.addEventListener('click', onBubble, false);
+  try { a.click(); } finally { document.removeEventListener('click', onBubble, false); }
+  return { prevented: prevented, href: a.getAttribute('href'), loc: location.pathname + location.search + location.hash,
+    cur: Array.from(document.querySelectorAll('.doc-sidebar__link[aria-current="page"]')).map((x) => x.getAttribute('href')) }; }
+'''
+
+PORTAL_SNAP_JS = r'''
+() => { const qa = (s) => Array.from(document.querySelectorAll(s));
+  const portals = qa('body > .wf-pool').filter((p) => p.querySelector('a[href]'));
+  return { open: qa('body > .wf-pool[data-water-open]').length,
+    loc: location.pathname + location.search + location.hash,
+    cur: qa('.doc-sidebar__link[aria-current="page"]').map((a) => a.getAttribute('href')),
+    poolAnchors: portals.flatMap((p) => Array.from(p.querySelectorAll('a[href]')).map((a) => ({ href: a.getAttribute('href'), text: (a.textContent || '').replace(/\s+/g, ' ').trim(), inPool: !!a.closest('[data-water-pool]'), parent: p.parentElement ? p.parentElement.tagName : null }))) }; }
+'''
+
+PORTAL_CLICK_JS = r'''
+(idx) => { const anchors = Array.from(document.querySelectorAll('body > .wf-pool a[href]'));
+  const a = anchors[idx]; if (!a) return { missing: true };
+  let prevented = null;
+  const onBubble = (e) => { prevented = e.defaultPrevented; };
+  document.addEventListener('click', onBubble, false);
+  try { a.click(); } finally { document.removeEventListener('click', onBubble, false); }
+  return { prevented: prevented, href: a.getAttribute('href'), loc: location.pathname + location.search + location.hash,
+    cur: Array.from(document.querySelectorAll('.doc-sidebar__link[aria-current="page"]')).map((x) => x.getAttribute('href')) }; }
+'''
+
+
+def _sample_self_contained(page, url, boot):
+    """Click every link inside the sample root (#page): the demo's guard must
+    stop each one from navigating or changing the current sidebar page."""
+    try:
+        snap = page.evaluate(SAMPLE_LINK_SNAP_JS)
+    except Exception as exc:
+        return False, {"error": str(exc)[:200]}
+    bad = []
+    for idx, href in enumerate(snap["anchors"]):
+        try:
+            r = page.evaluate(SAMPLE_LINK_CLICK_JS, idx)
+        except Exception as exc:
+            bad.append({"i": idx, "href": href, "error": str(exc)[:120]})
+            page.goto(BASE + url, wait_until="load")
+            boot()
+            snap = page.evaluate(SAMPLE_LINK_SNAP_JS)
+            continue
+        if r.get("missing") or r.get("prevented") is not True or r.get("loc") != snap["loc"] or r.get("cur") != snap["cur"]:
+            bad.append({"i": idx, "href": href, "prevented": r.get("prevented"), "loc": r.get("loc"), "cur": r.get("cur")})
+            page.wait_for_timeout(80)
+            try:
+                after = page.evaluate(SAMPLE_LINK_SNAP_JS)
+            except Exception:
+                after = {"loc": "destroyed", "cur": []}
+            if after.get("loc") != snap["loc"] or after.get("cur") != snap["cur"]:
+                page.goto(BASE + url, wait_until="load")
+                boot()
+                snap = page.evaluate(SAMPLE_LINK_SNAP_JS)
+    return len(bad) == 0, {"count": len(snap["anchors"]), "hrefs": snap["anchors"], "bad": bad}
+
+
+def _portal_links_ok(page, trigger):
+    """Open a sample portal (menu / popover), verify every link inside it is
+    inert (no navigation), then close it with Escape."""
+    page.locator(trigger).click()
+    page.wait_for_function("() => document.querySelectorAll('body > .wf-pool a[href]').length > 0", timeout=4000)
+    page.wait_for_timeout(200)
+    snap = page.evaluate(PORTAL_SNAP_JS)
+    bad = []
+    for idx, a in enumerate(snap["poolAnchors"]):
+        r = page.evaluate(PORTAL_CLICK_JS, idx)
+        if r.get("missing") or r.get("prevented") is not True or r.get("loc") != snap["loc"] or r.get("cur") != snap["cur"]:
+            bad.append({"i": idx, "href": a["href"], "res": r})
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(180)
+    try:
+        closed = page.evaluate("() => ({ open: document.querySelectorAll('body > .wf-pool[data-water-open]').length, loc: location.pathname })")
+    except Exception:
+        closed = {"open": -1, "loc": "destroyed"}
+    ok = (snap["open"] >= 1 and len(snap["poolAnchors"]) > 0
+          and all(a["inPool"] for a in snap["poolAnchors"]) and all(a["parent"] == "BODY" for a in snap["poolAnchors"])
+          and not bad and closed["open"] == 0)
+    return ok, {"anchors": snap["poolAnchors"], "bad": bad, "closed": closed}
+
 
 def section_pages(browser, browser_name, target="demo"):
     checks, data, logs = [], {}, []
@@ -14948,8 +16140,8 @@ def section_pages(browser, browser_name, target="demo"):
         "/docs/api/": ["setState", "waterflow:state", "waterflow:launched", "--wf-z-canvas", "Waterflow.init", "Waterflow.launch", "data-water-theme"],
         "/docs/browser-support/": ["Chromium", "Firefox", "WebKit", "WebGL2", "prefers-reduced-motion"],
     }
-    code_min = {"/docs/": 3, "/docs/themes/": 2, "/docs/api/": 1, "/docs/browser-support/": 0}
-    table_min = {"/docs/": 1, "/docs/themes/": 2, "/docs/api/": 5, "/docs/browser-support/": 1}
+    code_min = {"/docs/": 5, "/docs/themes/": 3, "/docs/api/": 1, "/docs/browser-support/": 0}
+    table_min = {"/docs/": 1, "/docs/themes/": 2, "/docs/api/": 6, "/docs/browser-support/": 1}
     comps = [
         {"slug": page_slug(kind), "url": "/docs/" + page_slug(kind) + "/", "docKind": kind,
          "title": doc_name(kind) + " — Waterflow UI", "h1": doc_name(kind), "nav": doc_name(kind)}
@@ -14987,10 +16179,19 @@ def section_pages(browser, browser_name, target="demo"):
                 data.setdefault(str(vw), {})["/"] = {k: info[k] for k in ("title", "launch", "pools", "canvases", "instances")}
                 internal_seen.update(info["internal"])
                 label = f"pages · {vw} · /"
-                check(checks, f"{label}: HTTP 200, title, description, canonical, one 'Water that flows.' h1, 8 theme chips, ready launch overlay, no overflow",
+                check(checks, f"{label}: HTTP 200, title, description, canonical, one 'Water that flows.' h1 (WATER / THAT flows.), gallery copy, 8 theme chips, ready launch overlay, no overflow",
                       meta_ok(info, http_status, "Waterflow UI — water as interface material", "WATER THAT.", "/", aria="Water that flows.")
-                      and info["bodyPage"] == "launch" and info["launchOverlay"] is True
+                      and info["bodyPage"] == "launch" and info["waterTheme"] == "water"
+                      and info["hero"] and info["hero"]["ink"] == "WATER" and info["hero"]["accent"] == "THAT flows." and info["hero"]["em"] == "flows."
+                      and info["landing"] and info["landing"]["tileCount"] == 5
+                      and [t["linkHref"] for t in info["landing"]["tiles"]] == LANDING_TILES
+                      and [c["id"] for c in info["landing"]["controls"]] == LANDING_CONTROLS
+                      and info["landing"]["kicker"] == "WATER AS INTERFACE MATERIAL · 73 CONTROLS + LAUNCH"
+                      and info["skip"] == {"href": "#page", "text": "Skip to content"}
+                      and info["launchOverlay"] is True
                       and info["launch"] and info["launch"]["state"] == "ready" and info["launch"]["mode"] == "webgl"
+                      and info["launchLabel"] == "Tap to launch"
+                      and "Press the button to fill the pool and open the page." in (info["launchOverlayText"] or "")
                       and info["missingAnchors"] == [],
                       {"status": http_status, "title": info["title"], "canonical": info["canonical"],
                        "h1": info["h1"], "themes": info["themeChips"], "launch": info["launch"]})
@@ -14999,38 +16200,56 @@ def section_pages(browser, browser_name, target="demo"):
                 page.wait_for_timeout(160)
                 after = page.evaluate(NEW_PAGE_JS)
                 dock = after["dock"] or {}
+                lf = after["landing"]["footer"] if after["landing"] else None
+                li = after["landing"]["index"] if after["landing"] else None
                 layout_ok = (
                     after["url"] == "/" and after["launchOverlay"] is False
                     and after["launch"] and after["launch"]["state"] == "skipped"
-                    and after["pools"] == 1 and after["canvases"] == 1 and after["instances"] == 1
-                    and after["dive"]["exists"] is True and after["dive"]["visible"] is True
-                    and after["heroDocs"] and after["heroDocs"]["href"] == "/docs/"
-                    and after["heroToggle"] and after["heroToggle"]["href"] == "/docs/"
-                    and len(after["heroLinks"]) == 3
-                    and [(l["href"], l["text"]) for l in after["heroLinks"]] == HERO_PROJECT_LINKS
-                    and after["colophon"] and after["colophon"]["inPage"] is True
-                    and len(after["colophon"]["links"]) == 5
-                    and after["footer"] is None and after["skip"] == {"href": "#page", "text": "Skip to content"}
-                    and not after["hasSiteIndex"] and not after["hasKitCard"] and not after["hasIntro"]
-                    and not after["hasDocsNav"] and not after["hasReplay"]
+                    and after["pools"] == 5 and after["dataWater"] == 5
+                    and after["canvases"] == 1 and after["instances"] == 1
+                    and after["mode"] == "webgl"
+                    and after["landing"] and after["landing"]["tileCount"] == 5
+                    and [t["linkHref"] for t in after["landing"]["tiles"]] == LANDING_TILES
+                    and all(t["live"] and t["visible"] for t in after["landing"]["tiles"])
+                    and [c["id"] for c in after["landing"]["controls"]] == LANDING_CONTROLS
+                    and all(c["visible"] for c in after["landing"]["controls"])
+                    and after["landing"]["primary"] == {"href": "/docs/", "text": "Documentation →", "visible": True}
+                    and after["landing"]["secondary"] == {"href": "#index", "text": "Browse the full index", "visible": True}
+                    and after["landing"]["heroMeta"] == "EIGHT THEMES · ONE SHARED WEBGL2 CANVAS · CSS STILL-WATER FALLBACK"
+                    and after["landing"]["top"] and [(n["href"], n["text"]) for n in after["landing"]["top"]["nav"]] == [
+                        ("/docs/", "Documentation"), ("/examples/plain.html", "Plain example")]
+                    and li and li["exists"] is True and li["visible"] is True
+                    and li["heading"] == "Seventy-four pages, five families."
+                    and [g["title"] for g in li["groups"]] == LANDING_INDEX_GROUPS
+                    and [[l["href"] for l in g["links"]] for g in li["groups"]] == LANDING_INDEX_GROUP_HREFS
+                    and li["links"] == 75 and li["componentLinks"] == 74 and li["allLink"] == ["all pages →"]
+                    and lf and lf["inPage"] is True and lf["visible"] is True
+                    and [(l["href"], l["text"]) for l in lf["links"]] == LANDING_FOOTER_LINKS
+                    and lf["heads"] == ["Start", "Live samples", "Project"]
+                    and lf["meta"] == "Version 0.2.0 · MIT license · 73 controls + launch screen"
+                    and after["colophon"] is False and after["footer"] is None
+                    and after["mailto"] == 0 and after["gmail"] is False
+                    and after["hasSiteIndex"] is False and after["hasKitCard"] is False and after["hasIntro"] is False
                     and "Live demo" not in (after["bodyText"] or "")
+                    and after["skip"] == {"href": "#page", "text": "Skip to content"}
                     and after["missingAnchors"] == []
                 )
                 if vw == 390:
-                    layout_ok = layout_ok and dock.get("h", 999) <= 100
-                    layout_desc = "phone bottom dock"
+                    layout_ok = layout_ok and dock.get("h", 999) <= 100 and after["bodyPadRight"] == "0px"
+                    layout_desc = "phone: bottom dock (56 px)"
                 else:
                     pr = after["pageRect"] or {}
                     layout_ok = (layout_ok and after["bodyPadRight"] == "76px"
                                  and dock and dock.get("l", -1) >= pr.get("r", 1e9) + 4
                                  and dock.get("r", 1e9) <= after["innerWidth"] - 1
+                                 and dock.get("t", -1) >= 0 and dock.get("b", 1e9) <= after["innerHeight"] + 1
                                  and dock.get("w", 1e9) <= 72 and dock.get("h", 0) > dock.get("w", 0))
                     layout_desc = "1280 rail in the 76 px gutter"
-                check(checks, f"{label}: after Escape the hero + Dive in pool (1 pool) stay on /, every entry is /docs/, colophon has 3 project + 2 site links, no live demo ({layout_desc})",
+                check(checks, f"{label}: after Escape the landing gallery stays on / — 5 live pools / 1 canvas, 5 tiles + controls, the 75-link index, 13-link footer in #page, no email, no live demo ({layout_desc})",
                       layout_ok,
-                      {"pools": after["pools"], "canvases": after["canvases"], "dive": after["dive"],
-                       "heroDocs": after["heroDocs"], "heroToggle": after["heroToggle"],
-                       "colophon": after["colophon"], "dock": dock, "padRight": after["bodyPadRight"],
+                      {"pools": after["pools"], "canvases": after["canvases"], "tiles": after["landing"]["tileCount"],
+                       "index": {k: li.get(k) for k in ("links", "componentLinks")} if li else None,
+                       "footerLinks": len(lf["links"]) if lf else None, "dock": dock, "padRight": after["bodyPadRight"],
                        "siteIndex": after["hasSiteIndex"], "kitCard": after["hasKitCard"]})
                 check_console(checks, logs[log_start:], f"{label}: zero console errors")
 
@@ -15042,17 +16261,20 @@ def section_pages(browser, browser_name, target="demo"):
                     log_start = len(logs)
                     resp = page.goto(BASE + url, wait_until="load")
                     http_status = resp.status if resp is not None else None
-                    if is_comp and doc_kind != "launch":
-                        attach_api(page, ("webgl", "ready"))
-                    else:
-                        page.wait_for_timeout(320)
+
+                    def boot(u=url, comp=is_comp, kind=doc_kind):
+                        if comp and kind != "launch":
+                            attach_api(page, ("webgl", "ready"))
+                        else:
+                            wait_docs_boot(page)
+
+                    boot()
                     info = page.evaluate(NEW_PAGE_JS)
                     data.setdefault(str(vw), {})[url] = {k: info[k] for k in ("title", "pools", "canvases", "instances", "h2s", "toc")}
                     internal_seen.update(info["internal"])
                     label = f"pages · {vw} · {url}"
-                    exp_h1 = spec["h1"] if not is_comp else spec["h1"]
                     check(checks, f"{label}: HTTP 200, title, description, canonical, lang=en, one h1, 8 theme chips, no overflow",
-                          meta_ok(info, http_status, spec["title"], exp_h1, url),
+                          meta_ok(info, http_status, spec["title"], spec["h1"], url),
                           {"status": http_status, "title": info["title"], "canonical": info["canonical"],
                            "descLen": len(info["metaDesc"] or ""), "h1": info["h1"], "themes": info["themeChips"],
                            "scroll": [info["scrollWidth"], info["innerWidth"]]})
@@ -15061,35 +16283,25 @@ def section_pages(browser, browser_name, target="demo"):
                     sidebar = info["sidebar"] or {}
                     toc = info["toc"] or {}
                     nav = info["nav"] or {}
-                    footer = info["footer"] or {}
                     toggle = info["toggle"] or {}
                     art = info["article"] or {}
                     common_ok = (
                         info["bodyPage"] == "docs" and info["bodyDoc"] == spec["slug"]
+                        and info["waterTheme"] == "water"
                         and info["skip"] == {"href": "#doc-main", "text": "Skip to content"}
-                        and sidebar and sidebar.get("groups") == ["Get started", "Components", "Resources"]
-                        and sidebar.get("links") == 82
-                        and sidebar.get("current") == [spec["nav"]] and sidebar.get("currentHrefs") == [url]
-                        and sidebar.get("plain") is True
-                        and len(sidebar.get("externals") or []) == 3
-                        and all("noopener" in e["rel"] and "noreferrer" in e["rel"] for e in sidebar.get("externals") or [])
+                        and _doc_sidebar_ok(info, spec["nav"], url)
+                        and _doc_nav_ok(info, url)
+                        and _doc_footer_ok(info)
+                        and _doc_search_ok(info)
+                        and _doc_breadcrumb_ok(info, spec["h1"], guide=url == "/docs/")
+                        and info["colophon"] is False and info["landing"] is None
                         and info["toc"] and toc.get("missing") == []
                         and toc.get("links") == ["#" + i for i in info["h2s"] if i]
+                        and toc.get("title") == "On this page"
                         and all(bool(i) for i in info["h2s"]) and len(set(info["h2s"])) == len(info["h2s"])
                         and info["nav"] and nav.get("open") == "false"
                         and nav.get("panelVis") == "hidden" and nav.get("scrimVis") == "hidden"
-                        and nav.get("groups") == ["Get started", "Components", "Resources"]
-                        and nav.get("links") == 82 and nav.get("current") == [url]
-                        and len(nav.get("tabs") or []) == 3
-                        and [p.get("links") for p in nav.get("panels") or []] == [4, 74, 4]
-                        and nav.get("select") and nav["select"].get("options") == 82 and nav["select"].get("value") == url
-                        and nav.get("home") == {"href": "/", "current": None}
-                        and footer and footer.get("inMain") is True and footer.get("navLinks") == 78
-                        and _doc_project_links(info) == [h for h, _ in FOOTER_PROJECT_LINKS]
-                        and "/docs/" in [l["href"] for l in footer.get("links", [])]
-                        and "/examples/plain.html" in [l["href"] for l in footer.get("links", [])]
-                        and all(l["h"] >= 43.5 and l["w"] > 0 for l in footer.get("links", []) if l["href"] in PROJECT_LINK_HREFS)
-                        and info["colophon"] is None
+                        and info["pools"] == info["dataWater"]
                         and info["scrollWidth"] <= info["innerWidth"] + 1
                     )
                     if vw == 390:
@@ -15101,7 +16313,7 @@ def section_pages(browser, browser_name, target="demo"):
                             and art.get("w", 1e9) <= vw + 0.5
                             and (info["dock"] or {}).get("h", 999) <= 100
                         )
-                        layout_desc = "phone: rails hidden, 44 px drawer toggle, article fits 390, bottom dock; static sidebar/drawer current, TOC matches h2s, footer links"
+                        layout_desc = "phone: rails hidden, 44 px drawer toggle, article fits 390, bottom dock; 7-group drawer + sidebar (81 links), 15-link footer, breadcrumb pool, 78-option search, TOC matches h2s"
                     else:
                         layout_ok = (
                             common_ok and info["layout"] and info["layout"].get("display") == "grid"
@@ -15109,37 +16321,52 @@ def section_pages(browser, browser_name, target="demo"):
                             and toc.get("display") not in (None, "none") and toc.get("position") == "sticky"
                             and toggle.get("display") == "none"
                             and _doc_three_col(info)
-                            and (sidebar.get("r", 1e9) <= art.get("l", 0) + 1)
-                            and (art.get("r", 1e9) <= toc.get("l", 0) + 1)
-                            and (art.get("w", 0) >= 600)
-                            and sidebar.get("w", 0) <= 232 and toc.get("w", 0) <= 202
                         )
-                        layout_desc = "1280: three-column grid (sticky sidebar, fluid article, sticky TOC), toggle hidden, drawer closed, 76 px rail gutter; static sidebar/drawer current, TOC matches h2s, footer links"
+                        layout_desc = "1280: three-column grid (sticky sidebar, fluid article, sticky TOC), toggle hidden, drawer closed, 76 px rail gutter; 7-group sidebar/drawer (81 links), 15-link footer, breadcrumb pool, 78-option search, TOC matches h2s"
                     check(checks, f"{label}: {layout_desc}", layout_ok,
-                          {"sidebar": sidebar, "toc": toc, "nav": {k: nav.get(k) for k in ("open", "panelVis", "links", "current", "tabs", "panels", "select", "home")},
+                          {"sidebar": {k: sidebar.get(k) for k in ("links", "current", "currentHrefs", "display", "position", "w")},
+                           "toc": {k: toc.get(k) for k in ("links", "missing", "title", "display")},
+                           "nav": {k: nav.get(k) for k in ("open", "panelVis", "links", "current", "tabs", "tabpanels", "selects", "hasSiteIndex")},
                            "article": art, "toggle": toggle, "dock": info["dock"], "layout": info["layout"],
-                           "footer": footer, "skip": info["skip"], "h2s": info["h2s"]})
+                           "footer": {"inMain": (info["footer"] or {}).get("inMain"), "links": len((info["footer"] or {}).get("links", [])), "all": (info["footer"] or {}).get("all")},
+                           "skip": info["skip"], "h2s": info["h2s"]})
 
                     if is_comp:
                         _doc_component_checks(checks, label, info, doc_kind, spec["slug"])
+                        if doc_kind in ("menu", "popover") and vw == 1280:
+                            p_ok, p_detail = _portal_links_ok(
+                                page, "#tide-menu-trigger" if doc_kind == "menu" else "#tide-popover-trigger")
+                            check(checks, f"{label}: links inside the open {doc_kind} portal are inert too — every anchor sits in the body-level portal and clicking it keeps the URL and the current sidebar page unchanged",
+                                  p_ok, p_detail)
+                        # Run the live interaction first: the demo's sample-link guard
+                        # rewrites the readouts of link-bearing samples (card, breadcrumb,
+                        # empty, timeline) when a sample link is clicked, so clicking links
+                        # here must come after exercise_component has read the boot-time state.
                         ok, detail = exercise_component(page, doc_kind)
                         check(checks, f"{label}: live sample interaction works ({doc_kind})", ok, detail)
+                        sc_ok, sc_detail = _sample_self_contained(page, url, boot)
+                        check(checks, f"{label}: every link inside the live sample is inert — clicking each keeps the URL and the current sidebar page unchanged",
+                              sc_ok, sc_detail)
                     else:
                         blocks = info["codeBlocks"]
                         tables = info["tables"]
                         tokens = [t for t in content_expect.get(url, []) if t not in (info["bodyText"] or "")]
-                        check(checks, f"{label}: written-only guide — no live sample or pool, never auto-launches, prose + code blocks + tables + key terms",
+                        check(checks, f"{label}: written-only guide — no live sample, breadcrumb + search only (2 instances / 2 pools / 2 canvases), never auto-launches, prose + code blocks + tables + key terms",
                               info["isGuide"] is True and info["prose"] is True
-                              and info["docSampleCount"] == 0 and info["kitCardsInArticle"] == 0 and info["poolsInArticle"] == 0
-                              and info["pools"] == 0 and info["canvases"] == 0 and info["instances"] == 0
-                              and info["status"] is None and info["launchApi"] == "undefined" and info["launchOverlay"] is False
+                              and info["docSampleCount"] == 0 and info["kitCardsInArticle"] == 0
+                              and info["poolsInSample"] == 0 and info["poolsInArticle"] == 1 and info["poolsInPage"] == 0
+                              and info["pools"] == 2 and info["dataWater"] == 2 and info["canvases"] == 2 and info["instances"] == 2
+                              and info["docs"] == {"page": False, "breadcrumb": True, "search": True}
+                              and info["wfIs"] and info["wfIs"]["search"] is True and info["wfIs"]["page"] is False
+                              and info["docSetup"] is None and info["status"] is None
+                              and info["launchApi"] == "undefined" and info["launchOverlay"] is False and info["replay"] is False
                               and _doc_code_ok(blocks) and len(blocks) >= code_min[url]
                               and _doc_tables_ok(tables) and len(tables) >= table_min[url]
                               and not tokens
                               and (url != "/docs/" or (info["install"] is True and "seventy-three real, accessible HTML controls" in (info["bodyText"] or ""))),
                               {"guide": info["isGuide"], "blocks": len(blocks), "tables": len(tables),
                                "tokens": tokens, "pools": info["pools"], "instances": info["instances"],
-                               "install": info["install"], "status": info["status"]})
+                               "poolsInArticle": info["poolsInArticle"], "install": info["install"], "status": info["status"]})
                     check_console(checks, logs[log_start:], f"{label}: zero console errors")
 
         # ---- internal link crawl + site files
@@ -15156,17 +16383,115 @@ def section_pages(browser, browser_name, target="demo"):
             check(checks, "pages: every internal link target responds HTTP 200", bad == [], bad[:10])
             r404 = page.request.get(BASE + "/404.html")
             t404 = r404.text() if r404.status == 200 else ""
-            check(checks, "pages: 404.html carries the docs footer (Documentation, Plain example, project links) and no demo link",
+            check(checks, "pages: 404.html carries the docs footer (Documentation, Plain example, project links, no email) and no demo link",
                   r404.status == 200 and 'class="doc-footer"' in t404 and 'href="/docs/"' in t404
                   and 'href="/examples/plain.html"' in t404 and "Live demo" not in t404
-                  and 'data-site-index' not in t404,
-                  {"status": r404.status, "len": len(t404)})
+                  and 'data-site-index' not in t404
+                  and "mailto:" not in t404 and t404.count('href="/docs/') >= 10,
+                  {"status": r404.status, "len": len(t404), "docsLinks": t404.count('href="/docs/')})
             rstub = page.request.get(BASE + "/docs/getting-started/")
             tstub = rstub.text() if rstub.status == 200 else ""
             check(checks, "pages: /docs/getting-started/ remains a redirect stub to /docs/",
                   rstub.status == 200 and "/docs/" in tstub
                   and ("http-equiv=\"refresh\"" in tstub or "http-equiv='refresh'" in tstub or "url=/docs/" in tstub),
                   {"status": rstub.status, "len": len(tstub)})
+
+        # ---- plain example (/examples/plain.html): a hand-written article with
+        # the library dropped in; loads no module on its own, footer lists 5
+        # component links + index + docs + project once each, and the bottom
+        # tab bar sits in normal flow in a relative pool (never pinned).
+        plain_logs = []
+        for vw, vh, mobile in ((390, 844, True), (1280, 900, False)):
+            with open_page(browser, browser_name, viewport=(vw, vh), dpr=1, mobile=mobile, touch=mobile,
+                           logs=plain_logs, scenario=f"pages-plain-{vw}") as (ctx, page):
+                r = page.goto(BASE + "/examples/plain.html", wait_until="load")
+                plain_status = r.status if r is not None else None
+                page.wait_for_timeout(380)
+                plain = page.evaluate(
+                    r'''() => { const q = (s) => document.querySelector(s); const qa = (s) => Array.from(document.querySelectorAll(s));
+                        const txt = (el) => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+                        const foot = q('footer.post__foot');
+                        const pool = q('.wf-pool--bottomtabs');
+                        const pr = pool ? pool.getBoundingClientRect() : null;
+                        const ps = pool ? getComputedStyle(pool) : null;
+                        const anc = []; let el = pool;
+                        while (el && el !== document.body) { const s = getComputedStyle(el); if (s.position !== 'static') anc.push(el.tagName); el = el.parentElement; }
+                        const lastP = qa('article.post > p').pop();
+                        const lr = lastP ? lastP.getBoundingClientRect() : null;
+                        return { title: document.title, theme: document.body.dataset.waterTheme || null,
+                            text: (document.body.innerText || '').slice(0, 5000),
+                            footTag: foot ? foot.tagName : null,
+                            links: foot ? Array.from(foot.querySelectorAll('a')).map((a) => ({ href: a.getAttribute('href'), text: txt(a) })) : [],
+                            mailto: qa('a[href^="mailto:"]').length, gmail: /gmail|maplemule/i.test(document.documentElement.innerHTML),
+                            hasWaterflow: typeof window.waterflow, hasWfLaunch: typeof window.__wfLaunch,
+                            pools: qa('.wf-pool').length, canvases: qa('.wf-canvas').length,
+                            poolTag: pool ? pool.tagName : null, poolPos: ps ? ps.position : null,
+                            poolNonStaticAnc: anc,
+                            poolRect: pr ? { t: pr.top, b: pr.bottom, w: pr.width, h: pr.height } : null,
+                            tabs: pool ? pool.querySelectorAll('[role="tab"]').length : 0,
+                            lastRect: lr ? { t: lr.top, b: lr.bottom } : null,
+                            innerHeight: window.innerHeight, innerWidth: window.innerWidth,
+                            scrollWidth: document.documentElement.scrollWidth }; }'''
+                )
+                pl_links = [(l["href"], l["text"]) for l in plain["links"]]
+                p_comp = [l["href"] for l in plain["links"]
+                          if (l["href"] or "").startswith("/docs/") and l["href"] not in ("/docs/", "/docs/#components")]
+                p_ok = (
+                    plain_status == 200 and plain["title"] == "Slow tea — a plain Waterflow UI example"
+                    and plain["theme"] == "orange"
+                    and "seventy-three ordinary form elements" in plain["text"]
+                    and "complete Waterflow UI control set" in plain["text"]
+                    and plain["footTag"] == "FOOTER" and pl_links == PLAIN_FOOTER_LINKS
+                    and len(p_comp) == 5 and 1 <= len(p_comp) <= 6
+                    and pl_links.count((GITHUB_REPO, "GitHub repository")) == 1
+                    and pl_links.count((AUTHOR_URL, "Author")) == 1
+                    and plain["mailto"] == 0 and plain["gmail"] is False
+                    and plain["hasWaterflow"] == "undefined" and plain["hasWfLaunch"] == "undefined"
+                    and plain["pools"] == 75 and plain["canvases"] == 1
+                    and plain["poolTag"] == "DIV" and plain["poolPos"] == "relative"
+                    and plain["poolNonStaticAnc"] == ["DIV"]
+                    and plain["tabs"] == 4
+                    and plain["poolRect"] and 55 <= plain["poolRect"]["h"] <= 70
+                    and plain["poolRect"]["w"] >= (260 if vw == 390 else 600)
+                    and plain["lastRect"] and plain["poolRect"]["b"] < plain["lastRect"]["t"]
+                    and plain["scrollWidth"] <= plain["innerWidth"] + 1
+                )
+                check(checks, f"pages · plain · {vw}: plain example — HTTP 200, title, orange theme, key copy, 9-link footer (5 component links, index, docs, GitHub + Author once, no email), 75 pools / 1 canvas, in-flow bottom tabs (DIV, relative, 4 tabs, not fixed) clear of the closing paragraph, no overflow",
+                      p_ok,
+                      {"status": plain_status, "title": plain["title"], "theme": plain["theme"], "links": pl_links,
+                       "compLinks": len(p_comp), "pools": plain["pools"], "canvases": plain["canvases"],
+                       "pool": plain["poolRect"], "poolPos": plain["poolPos"], "anc": plain["poolNonStaticAnc"],
+                       "last": plain["lastRect"], "tabs": plain["tabs"]})
+                page.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
+                page.wait_for_timeout(380)
+                bottom = page.evaluate(
+                    r'''() => { const q = (s) => document.querySelector(s); const qa = (s) => Array.from(document.querySelectorAll(s));
+                        const pool = q('.wf-pool--bottomtabs'); const pr = pool ? pool.getBoundingClientRect() : null;
+                        const lastP = qa('article.post > p').pop(); const lr = lastP ? lastP.getBoundingClientRect() : null;
+                        return { scrollY: window.scrollY, innerHeight: window.innerHeight,
+                            poolRect: pr ? { t: pr.top, b: pr.bottom, w: pr.width, h: pr.height } : null,
+                            poolPos: pool ? getComputedStyle(pool).position : null,
+                            lastRect: lr ? { t: lr.top, b: lr.bottom } : null }; }'''
+                )
+                check(checks, f"pages · plain · {vw}: scrolled to the bottom the bottom tab bar has scrolled out of the viewport (no fixed/sticky pinning) and the closing paragraph sits unobscured in view",
+                      bottom["scrollY"] > 0 and bottom["poolPos"] == "relative"
+                      and bottom["poolRect"] and bottom["poolRect"]["b"] < 0
+                      and bottom["lastRect"] and 0 <= bottom["lastRect"]["t"] < bottom["lastRect"]["b"] <= bottom["innerHeight"] + 1
+                      and bottom["lastRect"]["t"] > bottom["poolRect"]["b"],
+                      bottom)
+                page.evaluate("async () => { window.__wfApi = await import('/dist/waterflow.min.js'); return true; }")
+                page.wait_for_function("() => { const l = window.__wfApi.getInstances(); return l.length > 0 && l[0].debug().reason !== 'booting'; }", timeout=25000)
+                page.wait_for_timeout(300)
+                booted = page.evaluate(
+                    """() => { const l = window.__wfApi.getInstances(); const d = l[0].debug();
+                        return { instances: l.length, mode: d.mode, reason: d.reason,
+                            pools: document.querySelectorAll('.wf-pool').length, canvases: document.querySelectorAll('.wf-canvas').length }; }"""
+                )
+                check(checks, f"pages · plain · {vw}: importing the library by hand boots the page's single instance in WebGL (75 pools, 1 canvas)",
+                      booted["instances"] == 1 and booted["mode"] == "webgl" and booted["reason"] == "ready"
+                      and booted["pools"] == 75 and booted["canvases"] == 1,
+                      booted)
+        check_console(checks, plain_logs, "pages · plain: zero console errors")
     except Exception:
         err = traceback.format_exc()
         print(err, flush=True)
@@ -15256,6 +16581,14 @@ def section_hover(browser, browser_name, target="demo"):
 
             page.locator("#page .wf-pool--select").first.click()
             page.wait_for_selector(".wf-pool--selectmenu", state="visible", timeout=5000)
+            # Wait for the 500 ms opening arrival to finish: the pool is scaled
+            # while it plays, so the option list rect and row position measured
+            # mid-animation would not match where the pointer ends up hovering.
+            page.wait_for_function(
+                "() => { const m = document.querySelector('.wf-pool--selectmenu');"
+                " return !!m && !m.hasAttribute('data-water-arrive'); }",
+                timeout=4000,
+            )
             page.wait_for_timeout(320)
             menu = page.evaluate(
                 """() => { const el = document.querySelector('.wf-pool--selectmenu');

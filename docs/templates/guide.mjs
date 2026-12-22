@@ -3,7 +3,8 @@
  * /docs/browser-support/. Renders a block list from docs/pages/<slug>.mjs.
  */
 
-import { sidebarNav, docsNav, docFooter, codeBlock, esc } from './shell.mjs';
+import { sidebarNav, docsNav, docFooter, docCrumb, codeBlock, esc } from './shell.mjs';
+import { SIDEBAR } from '../manifest.mjs';
 
 const slugToUrl = (slug) => (slug === 'getting-started' ? '/docs/' : `/docs/${slug}/`);
 
@@ -72,6 +73,24 @@ function renderBlock(block) {
   if (block.callout) {
     return `      <aside class="doc-callout">${block.callout}</aside>`;
   }
+  if (block.componentsIndex) {
+    const groups = SIDEBAR.slice(1, -1)
+      .map((group) => {
+        const items = group.items
+          .map((item) => `            <li><a href="${item.href}"><span class="doc-index__num" aria-hidden="true">${esc(item.num)}</span> ${esc(item.label)}</a></li>`)
+          .join('\n');
+        return `        <section class="doc-index__group" aria-labelledby="index-${group.title.toLowerCase()}">
+          <h3 id="index-${group.title.toLowerCase()}">${esc(group.title)} <span class="doc-index__count">${group.items.length}</span></h3>
+          <ul class="doc-index__list">
+${items}
+          </ul>
+        </section>`;
+      })
+      .join('\n');
+    return `      <div class="doc-index">
+${groups}
+      </div>`;
+  }
   throw new Error(`guide: unknown block ${JSON.stringify(Object.keys(block))}`);
 }
 
@@ -82,19 +101,15 @@ export function renderGuide({ page, mod }) {
     .map((item) => `        <li><a class="toc__link" href="#${item.id}">${esc(item.label)}</a></li>`)
     .join('\n');
   const body = mod.blocks.map(renderBlock).join('\n');
-  const crumb = isStart
-    ? `<li><span aria-current="page">Introduction</span></li>`
-    : `<li><a href="/docs/">Docs</a></li>\n          <li><span aria-current="page">${esc(page.name)}</span></li>`;
+  const crumbItems = isStart
+    ? [{ label: 'Introduction' }]
+    : [{ label: 'Docs', href: '/docs/' }, { label: page.name }];
 
   return `<main class="doc-main" id="doc-main" tabindex="-1">
   <div class="doc-layout">
     ${sidebarNav(slugToUrl(page.slug))}
     <article class="doc-article doc-article--guide">
-      <nav class="doc-breadcrumb" aria-label="Breadcrumb">
-        <ol>
-          ${crumb}
-        </ol>
-      </nav>
+      ${docCrumb(crumbItems)}
 
       <header class="doc-header">
         <p class="doc-kicker">${isStart ? 'Get started' : 'Guide'}</p>

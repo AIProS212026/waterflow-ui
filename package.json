@@ -1,7 +1,7 @@
 {
   "name": "waterflow-ui",
-  "version": "0.1.1",
-  "description": "Zero-dependency water-surface UI components: button, slider, switch, tabs, progress, toast, field, radios, disclosure, meter, checkbox, select, toggle group, textarea, menu, dialog, tooltip, badge, card, table and combobox as real accessible controls whose pools refract a snapshot of the page behind them (WebGL2, with a CSS still-water fallback, eight juice-and-water themes, ESM + plain script builds).",
+  "version": "0.2.0",
+  "description": "Zero-dependency water-surface UI library: 73 real, accessible HTML controls — from button, slider and switch to sparkline, carousel, file drop, puddle dialog and tide chart — whose pools refract a live snapshot of the page behind them (WebGL2, with a CSS still-water fallback, eight juice-and-water themes, a full-viewport launch screen, ESM + plain script builds). Docs and live examples: https://waterflow-ui.pages.dev/",
   "type": "module",
   "homepage": "https://waterflow-ui.pages.dev/",
   "repository": {
@@ -80,6 +80,12 @@
     "card",
     "table",
     "combobox",
+    "sparkline",
+    "carousel",
+    "command-palette",
+    "data-grid",
+    "file-drop",
+    "time-picker",
     "refraction",
     "component",
     "zero-dependency"

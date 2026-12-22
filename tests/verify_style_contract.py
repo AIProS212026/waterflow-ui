@@ -144,13 +144,19 @@ EXPECTED_GUIDES = [
     ("api", "/docs/api/", "API reference"),
     ("browser-support", "/docs/browser-support/", "Browser support"),
 ]
-EXPECTED_SIDEBAR_GROUPS = ["Get started", "Components", "Resources"]
+EXPECTED_SIDEBAR_GROUPS = ["Get started", "Forms", "Overlays", "Navigation", "Feedback", "Display", "Resources"]
+EXPECTED_SIDEBAR_GROUP_COUNTS = [4, 23, 11, 11, 11, 18, 3]
 EXPECTED_RESOURCES = [
     ("Plain example", "/examples/plain.html", False),
     ("GitHub repository", "https://github.com/AIProS212026/waterflow-ui", True),
     ("Author", "https://github.com/AIProS212026", True),
-    ("Email", "mailto:Maplemule10001@gmail.com", True),
 ]
+# Site project links (no email on the site; the email lives only in the
+# kept demo fixture template and never in README/package metadata).
+SITE_PROJECT_LINKS = (
+    ("https://github.com/AIProS212026/waterflow-ui", "GitHub repository"),
+    ("https://github.com/AIProS212026", "Author"),
+)
 # Kept demo template rendered by `node scripts/build-docs.mjs --fixture`.
 DEMO_FIXTURE = "/tests/fixtures/demo.html"
 # Display-only kinds that intentionally have no hover response (style-contract §9.6).
@@ -227,10 +233,9 @@ INDEX_KIND = {v: k for k, v in KIND_INDEX.items()}
 
 EXPECTED_DOCS_FIELDS = ["live", "what", "useFor", "notFor", "options", "code", "api", "a11y"]
 EXPECTED_TOC_IDS = [
-    "what-it-does",
     "live-sample",
+    "what-it-does",
     "use-it-for",
-    "installation",
     "usage",
     "examples",
     "api",
@@ -853,19 +858,27 @@ def static_manifest(rec: Recorder, probe):
     sidebar = probe.get("sidebar", [])
     rec.eq(g, "sidebar group order", [x["title"] for x in sidebar], EXPECTED_SIDEBAR_GROUPS)
     sb_items = [item for grp in sidebar for item in grp["items"]]
-    resource_items = [(i["label"], i["href"], bool(i.get("external"))) for i in sidebar[2]["items"]] if len(sidebar) == 3 else []
-    rec.eq(g, "sidebar Resources group = Plain example + GitHub repository, Author, Email (external)",
+    resource_items = [(i["label"], i["href"], bool(i.get("external"))) for i in sidebar[-1]["items"]] if len(sidebar) >= 2 else []
+    rec.eq(g, "sidebar Resources group = Plain example + GitHub repository, Author (external; no Email)",
            resource_items, EXPECTED_RESOURCES)
     rec.eq(g, "sidebar link count = guides + components/launch + Resources", len(sb_items),
            len(EXPECTED_GUIDES) + len(EXPECTED_COMPONENTS) + 1 + len(EXPECTED_RESOURCES))
-    internal_sidebar = [i["href"] for grp in sidebar[:2] for i in grp["items"]]
+    internal_sidebar = [i["href"] for grp in sidebar[:-1] for i in grp["items"]]
     internal_urls = [u for u in urls if u != "/"]
     rec.eq(g, "sidebar internal hrefs = docs URLs (launch page at / is not in the sidebar)",
            sorted(set(internal_sidebar)), sorted(internal_urls))
     rec.eq(g, "sidebar has no duplicate hrefs", len([i["href"] for i in sb_items]), len({i["href"] for i in sb_items}))
     group_counts = [len(grp["items"]) for grp in sidebar]
-    rec.eq(g, "sidebar group item counts (Get started, Components, Resources)", group_counts,
-           [len(EXPECTED_GUIDES), len(EXPECTED_COMPONENTS) + 1, len(EXPECTED_RESOURCES)])
+    rec.eq(g, "sidebar group item counts (Get started, Forms, Overlays, Navigation, Feedback, Display, Resources)",
+           group_counts, EXPECTED_SIDEBAR_GROUP_COUNTS)
+    rec.eq(g, "sidebar carries no email link", [i["href"] for i in sb_items if "mailto:" in (i.get("href") or "").lower()], [])
+    pkg = json.loads(read_text("package.json"))
+    rec.check(g, "package version 0.2.0 and counts (73 controls, 74 pages, 4 guides, 79 all pages)",
+              pkg.get("version") == "0.2.0" and len(comps) == 73 and len(comp_pages) == 74
+              and len(guides) == 4 and len(all_pages) == 79,
+              {"version": pkg.get("version"), "components": len(comps), "componentPages": len(comp_pages),
+               "guides": len(guides), "allPages": len(all_pages)},
+              {"version": "0.2.0", "components": 73, "componentPages": 74, "guides": 4, "allPages": 79})
 
 
 def static_source(rec: Recorder):
@@ -1086,7 +1099,9 @@ def static_themes(rec: Recorder, probe):
     rec.eq(g, "CSS theme blocks match the contract table", bad_css, [])
 
     # Declined indigo palette / external fonts / CDNs must not appear in docs output.
-    banned = ["#4f46e5", "#eef2ff", "fonts.googleapis.com", "fonts.gstatic.com", "@import url(", "cdn.jsdelivr", "unpkg.com", "@font-face"]
+    # Self-hosted @font-face rules are expected (Instrument Serif + Instrument Sans
+    # under /fonts/); network fonts and CDNs remain banned.
+    banned = ["#4f46e5", "#eef2ff", "fonts.googleapis.com", "fonts.gstatic.com", "@import url(", "cdn.jsdelivr", "unpkg.com"]
     hits = []
     scan_files = []
     for rel in ("styles.css", "demo/demo.css", "demo/demo.js", "docs/manifest.mjs"):
@@ -1108,6 +1123,26 @@ def static_themes(rec: Recorder, probe):
             if token in content:
                 hits.append((str(path.relative_to(ROOT)).replace("\\", "/"), token))
     rec.eq(g, "no declined indigo palette / external fonts / CDNs in docs, demo or site", hits[:20], [])
+    # Review pass: self-hosted fonts only — the six files in /fonts/ and the
+    # @font-face rules in styles.css (copied to site/styles.css + site/fonts).
+    font_files = sorted(p.name for p in (ROOT / "fonts").glob("*")) if (ROOT / "fonts").is_dir() else []
+    rec.eq(g, "fonts/ holds the self-hosted Instrument Serif + Instrument Sans files and OFL licences",
+           font_files, ["InstrumentSans-Italic-Variable.ttf", "InstrumentSans-Variable.ttf",
+                        "InstrumentSerif-Italic.ttf", "InstrumentSerif-Regular.ttf",
+                        "OFL-InstrumentSans.txt", "OFL-InstrumentSerif.txt"])
+    shell_css = read_text("styles.css")
+    ff = re.findall(r'@font-face\s*\{([^}]*)\}', shell_css)
+    fams = sorted({(re.search(r'font-family:\s*"([^"]+)"', b) or [None, ""])[1] for b in ff})
+    rec.check(g, "styles.css declares self-hosted @font-face rules for Instrument Serif and Instrument Sans from /fonts/",
+              len(ff) >= 4 and fams == ["Instrument Sans", "Instrument Serif"]
+              and all("/fonts/" in b for b in ff) and all("font-display: swap" in b for b in ff),
+              {"rules": len(ff), "families": fams}, ">= 4 rules, Instrument Serif + Instrument Sans, /fonts/, font-display swap")
+    rec.check(g, "--font-display/--font-serif/--font-sans/--wf-font-sans name the self-hosted fonts",
+              '"Instrument Serif"' in shell_css and '"Instrument Sans"' in shell_css
+              and re.search(r'--wf-font-sans:\s*"Instrument Sans"', shell_css) is not None,
+              {"serif": '"Instrument Serif"' in shell_css, "sans": '"Instrument Sans"' in shell_css}, "Instrument Serif + Instrument Sans")
+    site_fonts = sorted(p.name for p in (ROOT / "site" / "fonts").glob("*")) if (ROOT / "site" / "fonts").is_dir() else []
+    rec.eq(g, "built site/fonts/ carries the same six self-hosted font files", site_fonts, font_files)
 
 
 def static_css(rec: Recorder):
@@ -1224,9 +1259,26 @@ def static_css(rec: Recorder):
         zi.append("pool")
     if not some_rule(lambda s: s == ".wf-pool--selectmenu", r"z-index:\s*calc\(var\(--wf-z-pool,\s*9001\)\s*\+\s*2\)"):
         zi.append("portal")
-    if not some_rule(lambda s: s == ".wf-toast-drops", r"z-index:\s*calc\(var\(--wf-z-pool,\s*9001\)\s*-\s*1\)"):
+    if not some_rule(lambda s: ".wf-toast-drops" in [part.strip() for part in s.split(",")],
+                     r"z-index:\s*calc\(var\(--wf-z-pool,\s*9001\)\s*-\s*1\)"):
         zi.append("toast-drops")
     rec.eq(g, "z-index tokens: canvas, pool, portal +2, toast drops -1", zi, [])
+    # Review pass: the overlay opening water effect reuses the toast arrival
+    # animation on every portal/dialog overlay and its body layer.
+    rec.check(g, "overlay opening water effect CSS: selectmenu/dialog arrival + body drops layer + reduced-motion hide",
+              re.search(r'\.wf-pool--selectmenu\[data-water-arrive\],\s*dialog\[data-water-dialog\]\[data-water-arrive\]\s*\{[^}]*animation:\s*wf-toast-pool-open\s+var\(--wf-arrive-ms,\s*500ms\)', css) is not None
+              and ".wf-water-drops[popover]" in css
+              and ".wf-water-drop" in css
+              and re.search(r"\.wf-toast-drops,\s*\.wf-water-drops\s*\{\s*display:\s*none\s*!important", base_reduced) is not None,
+              "arrival CSS present" if ".wf-water-drops[popover]" in css else "missing",
+              "arrival selectors + popover layer + reduced-motion hide")
+    instance_src = read_text("src/instance.js")
+    rec.check(g, "overlay arrival JS: _startOverlayArrival marks data-water-arrive and spawns .wf-water-drop on body layer; WebGL-only",
+              "_startOverlayArrival" in instance_src and "data-water-arrive" in instance_src
+              and "wf-water-drops" in instance_src and "wf-water-drop" in instance_src
+              and "showPopover" in instance_src,
+              {"helper": "_startOverlayArrival" in instance_src, "drops": "wf-water-drops" in instance_src,
+               "popover": "showPopover" in instance_src}, "helper + drops layer + popover for dialogs")
     rec.check(g, "no !important z-index layer overrides", re.search(r"z-index:[^;]*!important", css) is None,
               "found" if re.search(r"z-index:[^;]*!important", css) else "none", "none")
 
@@ -1352,17 +1404,23 @@ def static_docs(rec: Recorder, probe):
     intro_flat = sorted({a or b for a, b in intro_keys if a or b})
     rec.eq(g, "demo INTROS cover every POOLS band", intro_flat, sorted(pool_map))
 
-    # Component template anatomy (2026-12-20 LiquidGlass-style template).
+    # Component template anatomy (review pass: live sample first, seven sections,
+    # setup link instead of an installation section).
     comp_tpl = read_text("docs/templates/component.mjs")
     toc_ids = re.findall(r"\{ id: '([a-z-]+)', label:", comp_tpl)
-    rec.eq(g, "component template section order/ids unchanged", toc_ids, EXPECTED_TOC_IDS)
-    rec.check(g, "component template keeps live sample root, API scroller, breadcrumb, pager, TOC rail, sidebar and all eight sections",
-              all(tok in comp_tpl for tok in (
-                  'id="page"', 'class="table-scroll" role="region" aria-label="API reference table" tabindex="0"',
-                  'class="doc-breadcrumb"', 'class="doc-pager"', 'class="doc-toc"', 'sidebarNav(', 'docsNav(',
-                  'id="what-it-does"', 'id="live-sample"', 'id="use-it-for"', 'id="installation"',
-                  'id="usage"', 'id="examples"', 'id="api"', 'id="accessibility"',
-              )), [tok for tok in ('id="page"', 'role="region"', 'doc-breadcrumb', 'doc-pager', 'doc-toc', 'sidebarNav', 'id="live-sample"', 'id="installation"') if tok not in comp_tpl], "all present")
+    rec.eq(g, "component template section order/ids (live sample first, no installation section)", toc_ids, EXPECTED_TOC_IDS)
+    template_tokens = (
+        'id="page"', 'class="table-scroll" role="region" aria-label="API reference table" tabindex="0"',
+        'docCrumb(', 'class="doc-setup"', '/docs/#install',
+        'class="doc-pager"', 'class="doc-toc"', 'sidebarNav(', 'docsNav(',
+        'id="live-sample"', 'id="what-it-does"', 'id="use-it-for"',
+        'id="usage"', 'id="examples"', 'id="api"', 'id="accessibility"',
+    )
+    rec.check(g, "component template keeps live sample root, API scroller, live breadcrumb, setup link, pager, TOC rail, sidebar, palette and seven sections",
+              all(tok in comp_tpl for tok in template_tokens)
+              and 'id="installation"' not in comp_tpl,
+              [tok for tok in template_tokens if tok not in comp_tpl] + (["installation section"] if 'id="installation"' in comp_tpl else []),
+              "all present, no installation section")
 
     # build-docs --check (read-only).
     proc = subprocess.run([NODE, "scripts/build-docs.mjs", "--check"], cwd=str(ROOT), capture_output=True,
@@ -1398,21 +1456,35 @@ def static_docs(rec: Recorder, probe):
         positions = [html.find(f'<h2 id="{sid}">') for sid in EXPECTED_TOC_IDS]
         if any(pos < 0 for pos in positions) or positions != sorted(positions):
             issues.append("section order")
-        if f'<a class="doc-sidebar__link" href="/docs/{c["slug"]}/" aria-current="page">' not in html:
+        cur_link = f'<a class="doc-sidebar__link" href="/docs/{c["slug"]}/" data-num="{c["num"]}" aria-current="page">'
+        if cur_link not in html:
             issues.append("sidebar current link")
-        if [html.count(f'<p class="doc-sidebar__title">{t}</p>') for t in sidebar_titles] != [1, 1, 1]:
+        if [html.count(f'<p class="doc-sidebar__title">{t}</p>') for t in sidebar_titles] != [1] * len(sidebar_titles):
             issues.append("sidebar groups")
+        if html.count('class="doc-sidebar__link"') != sum(EXPECTED_SIDEBAR_GROUP_COUNTS):
+            issues.append("sidebar link count")
         if '<aside class="doc-toc" aria-label="On this page">' not in html or html.count('class="toc__link"') < len(EXPECTED_TOC_IDS):
             issues.append("TOC rail")
         if '<h2 id="live-sample">Live sample</h2>' not in html or 'class="doc-code__pre"' not in html:
             issues.append("live sample with code")
-        if 'dist/waterflow.css' not in html:
-            issues.append("installation snippet")
+        first_code = html.find('class="doc-code__pre"')
+        if not all(pos >= 0 for pos in positions) or not (positions[0] < first_code < positions[1]):
+            issues.append("live sample code before what-it-does")
+        if 'class="doc-setup"' not in html or 'href="/docs/#install"' not in html:
+            issues.append("setup link")
+        if 'id="installation"' in html or '<h2 id="installation">' in html:
+            issues.append("installation section present")
         if 'class="doc-pager"' not in html:
             issues.append("pager")
+        if 'class="doc-breadcrumb" data-water-root' not in html or 'data-water="breadcrumb"' not in html:
+            issues.append("live breadcrumb")
+        if 'data-water="commandpalette"' not in html or 'id="docs-palette"' not in html:
+            issues.append("live docs search")
         if ("Live demo" in html or 'href="/index.html"' in html or 'href="/demo/' in html
                 or 'data-page="demo"' in html):
             issues.append("demo link")
+        if "mailto:" in html.lower() or "gmail" in html.lower():
+            issues.append("email on page")
         if issues:
             bad_pages.append((c.get("slug"), issues))
     rec.eq(g, "generated component pages keep the template anatomy", bad_pages, [])
@@ -1441,69 +1513,94 @@ def static_docs(rec: Recorder, probe):
         if "Live demo" in html or 'href="/index.html"' in html or 'href="/demo/' in html:
             issues.append("demo link")
         article = html.split('<article class="doc-article', 1)[-1].split('</article>', 1)[0]
-        # Prose/code may mention `.wf-pool` or `data-water="checkbox"` or
-        # `data-water-root`; a live gallery would put those attributes on a
-        # real tag (kit-card wrapper / pool element / capture root). Only
-        # flag structural markup.
-        if ('class="kit-card' in article
-                or re.search(r'<[a-z][^>]*\b(?:class="[^"]*\bwf-pool\b|data-water-root\b)', article)):
+        # Every docs page opens its article with the live library Breadcrumb
+        # (.doc-breadcrumb[data-water-root]); strip that shared chrome before
+        # checking a guide carries no live sample gallery. Prose/code may also
+        # mention `.wf-pool` or `data-water-root`; only structural markup counts.
+        article_body = re.sub(r'<div class="doc-breadcrumb" data-water-root>[\s\S]*?</div>', '', article, count=1)
+        if ('class="kit-card' in article_body
+                or re.search(r'<[a-z][^>]*\b(?:class="[^"]*\bwf-pool\b|data-water-root\b)', article_body)):
             issues.append("live gallery in guide")
+        if 'class="doc-breadcrumb" data-water-root' not in article or 'data-water="breadcrumb"' not in article:
+            issues.append("live breadcrumb")
+        if 'data-water="commandpalette"' not in html or 'id="docs-palette"' not in html:
+            issues.append("live docs search")
+        if "doc-footer" not in html or 'class="doc-footer__nav"' not in html:
+            issues.append("docs footer")
+        if "mailto:" in html.lower() or "gmail" in html.lower():
+            issues.append("email on page")
         if gd["slug"] == "getting-started":
-            if article.count('class="doc-code"') < 3:
+            if article_body.count('class="doc-code"') < 3:
                 issues.append("intro code blocks")
-            if article.count("<table") < 1:
+            if article_body.count("<table") < 1:
                 issues.append("intro table")
-            if 'id="install"' not in article:
+            if 'id="install"' not in article_body:
                 issues.append("install anchor")
-            if "seventy-three real, accessible HTML controls" not in article:
+            if "seventy-three real, accessible HTML controls" not in article_body:
                 issues.append("intro copy")
+            if 'id="components"' not in article_body:
+                issues.append("components index anchor")
         if issues:
             bad_guides.append((gd["slug"], issues))
     rec.eq(g, "generated guide pages keep the shell, the written Introduction and no live gallery", bad_guides, [])
 
-    # Count strings derived from the manifest + launch page shape.
+    # Count strings derived from the manifest + library-first landing gallery.
     index_html = (site / "index.html").read_text(encoding="utf-8") if (site / "index.html").is_file() else ""
     page_count = len(all_pages)
     control_count = len(comps)
-    pool_count = 1  # the hero Dive in button is the only pool on the launch page
+    pool_count = 5  # landing gallery: button, slider, switch, field, date picker
     m = re.search(r"([A-Za-z-]+) real, accessible HTML controls", index_html)
-    rec.eq(g, "launch page copy control count", word_number(m.group(1)) if m else None, control_count)
-    m = re.search(r"([A-Za-z-]+) pools? on this page", index_html)
-    rec.eq(g, "launch page colophon pool count", word_number(m.group(1)) if m else None, pool_count)
+    rec.eq(g, "landing page copy control count", word_number(m.group(1)) if m else None, control_count)
+    m = re.search(r"([A-Za-z-]+) pages, ([A-Za-z-]+) families", index_html)
+    rec.check(g, "landing page index heading counts 74 component pages and 5 families",
+              m is not None and word_number(m.group(1)) == len(comps) + 1 and word_number(m.group(2)) == 5,
+              m.group(0) if m else None, "Seventy-four pages, five families.")
     launch_water_attrs = len(re.findall(r"data-water(?![-\w])", index_html))
-    rec.check(g, "launch page: body page kind launch, exactly one live water control (hero Dive in), no demo markers",
-              'data-page="launch"' in index_html and 'data-page="demo"' not in index_html
-              and launch_water_attrs == 1 and 'id="dive-button"' in index_html
-              and 'class="colophon"' in index_html and 'class="page"' in index_html,
-              {"launch": 'data-page="launch"' in index_html, "dataWater": launch_water_attrs,
-               "dive": 'id="dive-button"' in index_html, "colophon": 'class="colophon"' in index_html},
-              "launch + 1 control + colophon")
-    rec.check(g, "launch page: hero title words kept, every entry leads to /docs/, project + site links kept, no demo/site-index link",
+    gallery_ids = ("gallery-button", "current-range", "mode-switch", "log-field", "tide-date")
+    rec.check(g, "landing page: body page kind launch + water theme, landing shell with #page, five live gallery controls, no demo markers",
+              'data-page="launch"' in index_html and 'data-doc="home"' in index_html
+              and 'data-water-theme="water"' in index_html and 'data-page="demo"' not in index_html
+              and 'class="landing"' in index_html and 'id="page"' in index_html
+              and launch_water_attrs == pool_count
+              and all(f'id="{i}"' in index_html for i in gallery_ids)
+              and len(re.findall(r'class="landing-tile[" ]', index_html)) == pool_count
+              and 'class="colophon"' not in index_html and 'class="page"' not in index_html,
+              {"launch": 'data-page="launch"' in index_html, "theme": 'data-water-theme="water"' in index_html,
+               "dataWater": launch_water_attrs, "tiles": len(re.findall(r'class="landing-tile[" ]', index_html)),
+               "colophon": 'class="colophon"' in index_html},
+              "launch + 5 gallery controls + landing shell, no demo")
+    rec.check(g, "landing page: hero title words kept, entries lead to /docs/ + /examples/plain.html + /docs/#components, landing footer links project + site, no demo/site-index/email",
               all(tok in index_html for tok in (
-                  'aria-label="Water that flows."', '>WATER</span>',
-                  '>THAT<span class="hero-title__dot">.</span></span>', '>flows.</p>'))
-              and 'class="docs-nav__toggle" href="/docs/"' in index_html
+                  'aria-label="Water that flows."', '>WATER</span>', 'THAT <em>flows.</em>'))
+              and 'class="landing-footer"' in index_html
               and 'href="/docs/"' in index_html and 'href="/examples/plain.html"' in index_html
-              and "PRESS TO OPEN THE DOCUMENTATION" in index_html
-              and all(f'href="{h}"' in index_html for h, _ in PROJECT_LINKS)
-              and "Live demo" not in index_html and 'data-site-index' not in index_html and 'class="site-index' not in index_html,
-              {"hero": 'aria-label="Water that flows."' in index_html, "docsLinks": index_html.count('href="/docs/"'),
-               "demoText": "Live demo" in index_html, "siteIndex": 'class="site-index' in index_html},
-              "hero + docs links + footer links, no demo")
-    shell = read_text("docs/templates/shell.mjs")
-    m = re.search(r"all (\d+) real destinations", shell)
-    if m:
-        rec.eq(g, "docs shell site-index destination comment matches manifest", int(m.group(1)), page_count)
+              and 'href="/docs/#components"' in index_html
+              and all(f'href="{h}"' in index_html for h, _ in SITE_PROJECT_LINKS)
+              and "Live demo" not in index_html and 'data-site-index' not in index_html and 'class="site-index' not in index_html
+              and "mailto:" not in index_html.lower() and "gmail" not in index_html.lower(),
+              {"hero": 'aria-label="Water that flows."' in index_html, "footer": 'class="landing-footer"' in index_html,
+               "docsLinks": index_html.count('href="/docs/"'), "components": 'href="/docs/#components"' in index_html,
+               "project": all(f'href="{h}"' in index_html for h, _ in SITE_PROJECT_LINKS),
+               "email": "mailto:" in index_html.lower()},
+              "hero + landing footer + docs/plain/components links, no demo/email")
+    rec.check(g, "landing page index lists all five families and every component link",
+              len(re.findall(r'class="landing-group[" ]', index_html)) == 5
+              and sum(1 for s, _, _ in EXPECTED_COMPONENTS if f'href="/docs/{s}/"' in index_html) == len(EXPECTED_COMPONENTS)
+              and 'href="/docs/launch/"' in index_html,
+              {"groups": len(re.findall(r'class="landing-group[" ]', index_html)),
+               "components": sum(1 for s, _, _ in EXPECTED_COMPONENTS if f'href="/docs/{s}/"' in index_html)},
+              {"groups": 5, "components": len(EXPECTED_COMPONENTS), "launch": True})
     fixture = ROOT / "tests" / "fixtures" / "demo.html"
     fixture_html = fixture.read_text(encoding="utf-8") if fixture.is_file() else ""
     sidebar_link_count = sum(len(grp["items"]) for grp in probe.get("sidebar", []))
     fx_select_start = fixture_html.find('class="site-index__select"')
     fx_select_end = fixture_html.find("</select>", fx_select_start) if fx_select_start >= 0 else -1
     fx_option_count = fixture_html.count("<option value=", fx_select_start, fx_select_end) if fx_select_end > fx_select_start else -1
-    rec.check(g, "demo fixture (kept template, outside site/) carries a site-index link + option for every sidebar destination",
+    rec.check(g, "demo fixture (kept template, outside site/) carries a site-index link + option for every sidebar destination (81, no email)",
               fixture.is_file() and 'data-page="demo"' in fixture_html
               and fixture_html.count('class="site-index__link"') == sidebar_link_count
-              and fx_option_count == sidebar_link_count,
+              and fx_option_count == sidebar_link_count
+              and "mailto:" in fixture_html.lower(),
               {"fixture": fixture.is_file(), "links": fixture_html.count('class="site-index__link"'), "options": fx_option_count},
               sidebar_link_count)
     demo_site_files = []
@@ -1864,7 +1961,8 @@ def mount_snapshot(page, kind):
           const pools = root ? Array.from(root.querySelectorAll('.wf-pool')).filter((p) => p.getAttribute('data-water-kind') === kind) : [];
           const pool = pools[0] || null;
           const out = { count: pools.length, canvasCount: document.querySelectorAll('.wf-canvas').length,
-                        rootCanvasCount: root ? root.querySelectorAll('.wf-canvas').length : 0 };
+                        rootCanvasCount: root ? root.querySelectorAll('.wf-canvas').length : 0,
+                        chromeCanvasCount: Array.from(document.querySelectorAll('.wf-canvas')).filter((c) => !root || !root.contains(c)).length };
           if (!pool) return out;
           const cs = getComputedStyle(pool);
           const r = pool.getBoundingClientRect();
@@ -1935,6 +2033,8 @@ def run_mount(rec: Recorder, b: str, page, slug: str, kind: str, num: str):
     pre = f"{slug}: "
     if kind == "accordion":
         rec.eq(g, pre + "live sample mounts one pool per header (three pools)", s.get("count"), 3)
+    elif kind == "time":
+        rec.eq(g, pre + "live sample mounts two pools (24h default + 12h option)", s.get("count"), 2)
     else:
         rec.eq(g, pre + "live sample mounts one pool", s.get("count"), 1)
     if not s.get("count"):
@@ -1958,7 +2058,9 @@ def run_mount(rec: Recorder, b: str, page, slug: str, kind: str, num: str):
               {"layers": s.get("layers"), "bad": s.get("badLayers")}, "all decorative layers aria-hidden")
     rec.eq(g, pre + "data-water-ui readouts are not mounted as pools", s.get("readoutsMounted"), 0)
     rec.eq(g, pre + "exactly one shared canvas in the root", s.get("rootCanvasCount"), 1)
-    rec.eq(g, pre + "exactly one shared canvas in the document", s.get("canvasCount"), 1)
+    rec.check(g, pre + "one canvas per instance in the document (page root + breadcrumb + search = 3)",
+              s.get("canvasCount") == 3 and s.get("chromeCanvasCount") == 2,
+              {"canvases": s.get("canvasCount"), "chrome": s.get("chromeCanvasCount")}, {"canvases": 3, "chrome": 2})
     dbg = s.get("debug") or {}
     rec.check(g, pre + "debug() exposes the control entry", bool(dbg.get("ctrl") and dbg["ctrl"]["keys"]), dbg.get("ctrl"), "control entry with id/name/kind/state")
     rec.check(g, pre + "debug() exposes the pool entry", bool(dbg.get("pool") and dbg["pool"]["kind"] == kind), dbg.get("pool"), kind)
@@ -2008,8 +2110,10 @@ def run_destroy_restore(rec: Recorder, b: str, page, slug: str, kind: str):
             afterPools: count('#page .wf-pool'),
             afterCanvas: count('.wf-canvas'),
             afterAnnouncer: count('.wf-announcer'),
+            afterRootCanvas: count('#page .wf-canvas'),
+            afterRootAnnouncer: count('#page .wf-announcer'),
             afterPortals: count('.wf-pool--selectmenu'),
-            afterDrops: count('.wf-toast-drops'),
+            afterDrops: count('.wf-toast-drops, .wf-water-drops'),
             destroyed: dbg.destroyed,
             poolsAfter: Object.keys(dbg.pools || {}).length,
             controlsAfter: (dbg.controls || []).length,
@@ -2019,11 +2123,12 @@ def run_destroy_restore(rec: Recorder, b: str, page, slug: str, kind: str):
         }"""
     )
     rec.check(g, pre + "mount happened before destroy", res.get("beforeMounted", 0) >= 1, res.get("beforeMounted"), ">= 1")
-    rec.check(g, pre + "destroy removes wrappers, canvas, announcer, portals and drops",
-              res.get("afterPools") == 0 and res.get("afterCanvas") == 0 and res.get("afterAnnouncer") == 0
+    rec.check(g, pre + "destroy removes page wrappers, root canvas, root announcer, portals and drops (two docs chrome instances remain)",
+              res.get("afterPools") == 0 and res.get("afterRootCanvas") == 0 and res.get("afterRootAnnouncer") == 0
+              and res.get("afterCanvas") == 2 and res.get("afterAnnouncer") == 2
               and res.get("afterPortals") == 0 and res.get("afterDrops") == 0,
-              {k: res.get(k) for k in ("afterPools", "afterCanvas", "afterAnnouncer", "afterPortals", "afterDrops")},
-              "all 0")
+              {k: res.get(k) for k in ("afterPools", "afterCanvas", "afterAnnouncer", "afterRootCanvas", "afterRootAnnouncer", "afterPortals", "afterDrops")},
+              {"afterPools": 0, "afterCanvas": 2, "afterAnnouncer": 2, "afterRootCanvas": 0, "afterRootAnnouncer": 0, "afterPortals": 0, "afterDrops": 0})
     rec.check(g, pre + "destroy marks instance destroyed and clears controls/pools",
               res.get("destroyed") is True and res.get("poolsAfter") == 0 and res.get("controlsAfter") == 0,
               {"destroyed": res.get("destroyed"), "pools": res.get("poolsAfter"), "controls": res.get("controlsAfter")},
@@ -2046,10 +2151,10 @@ def run_destroy_restore(rec: Recorder, b: str, page, slug: str, kind: str):
         }"""
     )
     wait_instance(page, mode="webgl", reason="ready")
-    rec.check(g, pre + "re-init succeeds with one canvas and one pool",
-              page.evaluate("() => document.querySelectorAll('.wf-canvas').length === 1 && document.querySelectorAll('#page .wf-pool').length >= 1"),
-              page.evaluate("() => ({ canvases: document.querySelectorAll('.wf-canvas').length, pools: document.querySelectorAll('#page .wf-pool').length })"),
-              {"canvases": 1, "pools": ">= 1"})
+    rec.check(g, pre + "re-init succeeds with one canvas in #page, 3 in the document and >= 1 pool",
+              page.evaluate("() => document.querySelectorAll('#page .wf-canvas').length === 1 && document.querySelectorAll('.wf-canvas').length === 3 && document.querySelectorAll('#page .wf-pool').length >= 1"),
+              page.evaluate("() => ({ rootCanvases: document.querySelectorAll('#page .wf-canvas').length, canvases: document.querySelectorAll('.wf-canvas').length, pools: document.querySelectorAll('#page .wf-pool').length })"),
+              {"rootCanvases": 1, "canvases": 3, "pools": ">= 1"})
 
 
 def state_initial(rec: Recorder, g, pre, page, kind):
@@ -3921,7 +4026,9 @@ def run_state(rec: Recorder, b: str, page, slug: str, kind: str):
                   (not bad["ok"]) and "Waterflow.setFrozen: control not found in this instance" in bad.get("error", ""), bad.get("error"),
                   "throws Waterflow.setFrozen: control not found in this instance")
     elif kind == "rain":
-        page.evaluate("() => window.scrollTo(0, 0)")
+        # The live sample now sits at the top of the page, so scroll it out of
+        # view first (bottom of the page) to observe the paused state.
+        page.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
         page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'paused'; }", timeout=3000)
         init = state_initial(rec, g, pre, page, kind)
         rec.close(g, pre + "constant fill is .50", init["fill"], 0.50, 0.02)
@@ -3941,7 +4048,7 @@ def run_state(rec: Recorder, b: str, page, slug: str, kind: str):
         rec.check(g, pre + "waterflow:state falling carries paused false, drops 18, percent .5 and source visibility",
                   bool(ev and ev.get("state") == "falling" and ev.get("paused") is False and ev.get("drops") == 18 and abs(ev.get("percent", 0) - 0.5) < 0.001 and ev.get("source") == "visibility"), ev,
                   {"state": "falling", "paused": False, "drops": 18, "percent": 0.5, "source": "visibility"})
-        page.evaluate("() => window.scrollTo(0, 0)")
+        page.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
         page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.state === 'paused' && c.paused === true; }", timeout=3500)
         rec.eq(g, pre + "scrolling out of view pauses again with data-water-paused",
                page.evaluate("() => [__drift.ctrl().state, __drift.ctrl().paused, __drift.el().getAttribute('data-water-state'), __drift.el().getAttribute('data-water-paused'), __drift.pool().getAttribute('data-water-state'), __drift.pool().getAttribute('data-water-paused'), __drift.fill()]"),
@@ -4552,21 +4659,25 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
         rec.check(g, pre + "Escape closes the native dialog and returns focus to the trigger",
                   page.evaluate("() => [!document.getElementById('tide-palette').open, document.activeElement && document.activeElement.id, (window.__drift.palKeyEv.slice(-1)[0] || {}).source]") == [True, "tide-palette-trigger", "escape"],
                   page.evaluate("() => window.__drift.palKeyEv.slice(-1)[0] || null"), {"source": "escape"})
-        page.keyboard.press("Control+k")
+        # Docs pages reserve Ctrl/Cmd+K for the docs search palette, so the
+        # sample reopens from its own trigger (Enter/Space) on this page.
+        page.keyboard.press("Enter")
         page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.open === true; }", timeout=2500)
-        rec.check(g, pre + "Ctrl+K opens the palette from the page", page.evaluate("() => document.activeElement && document.activeElement.id") == "tide-palette-input",
-                  page.evaluate("() => window.__drift.palKeyEv.slice(-1)[0] || null"), {"source": "shortcut"})
+        rec.check(g, pre + "Enter on the trigger reopens the palette with focus in the search input",
+                  page.evaluate("() => document.activeElement && document.activeElement.id") == "tide-palette-input",
+                  page.evaluate("() => window.__drift.palKeyEv.slice(-1)[0] || null"), {"state": "open", "open": True})
         page.keyboard.type("opt", delay=20)
         page.wait_for_timeout(120)
         rec.eq(g, pre + "typing filters to Options and selects it with Enter",
                page.evaluate("() => [__drift.ctrl().results, __drift.ctrl().active, document.getElementById('tide-palette-opt-2').closest('li').hidden]"),
                [1, 1, False])
         page.keyboard.press("Enter")
-        page.wait_for_function("() => location.hash === '#usage' && !document.getElementById('tide-palette').open", timeout=3000)
+        page.wait_for_function("() => !document.getElementById('tide-palette').open", timeout=3000)
         sel_ev = page.evaluate("() => window.__drift.palKeyEv.slice(-1)[0] || null")
-        rec.check(g, pre + "Enter selects the active real link, closes the dialog and emits a selected event",
-                  bool(sel_ev and sel_ev.get("state") == "selected" and sel_ev.get("id") == "tide-palette-opt-2" and sel_ev.get("href") == "#usage" and sel_ev.get("source") == "keyboard"), sel_ev,
-                  {"state": "selected", "id": "tide-palette-opt-2", "href": "#usage", "source": "keyboard"})
+        rec.check(g, pre + "Enter selects the active real link, closes the dialog and emits a selected event (sample-only: no hash change)",
+                  bool(sel_ev and sel_ev.get("state") == "selected" and sel_ev.get("id") == "tide-palette-opt-2" and sel_ev.get("href") == "#usage" and sel_ev.get("source") == "keyboard")
+                  and page.evaluate("() => location.hash") == "", sel_ev,
+                  {"state": "selected", "id": "tide-palette-opt-2", "href": "#usage", "source": "keyboard", "hash": ""})
         rec.check(g, pre + "closed fill is .40 after keyboard selection", wait_pool_fill(page, kind, 0.40, 0.04), pf(), 0.40)
     elif kind == "toc":
         # The active link follows the IntersectionObserver reading band. In WebKit
@@ -4681,8 +4792,10 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
         active = page.evaluate("() => { const a = document.activeElement; return a ? { tag: a.tagName, cls: a.className, href: a.getAttribute('href') } : null; }")
         rec.check(g, pre + "the action link holds focus after Tab", bool(active and active["tag"] == "A" and "wf-empty__action" in (active["cls"] or "") and active["href"] == "#live-sample"), active, {"tag": "A", "href": "#live-sample"})
         page.keyboard.press("Enter")
-        page.wait_for_function("() => location.hash === '#live-sample'", timeout=3000)
-        rec.eq(g, pre + "Enter follows the action link (hash #live-sample)", page.evaluate("() => location.hash"), "#live-sample")
+        page.wait_for_function("() => { const o = document.getElementById('empty-readout'); return !!o && o.textContent.includes('SAMPLE ONLY'); }", timeout=3000)
+        rec.check(g, pre + "Enter activates the real link sample-only: no hash change, click reported in the readout",
+                  page.evaluate("() => [location.hash, document.getElementById('empty-readout').textContent.trim()]"),
+                  ["", "ACTION · SAVE A READING · SAMPLE ONLY · 24% FILL"])
     elif kind == "datagrid":
         rec.check(g, pre + "the roving cell holds focus after Tab", page.evaluate("() => { const a = document.activeElement; return !!(a && a.tagName === 'TD' && a.getAttribute('tabindex') === '0' && a.closest('table.wf-datagrid')); }"), page.evaluate("() => document.activeElement && document.activeElement.tagName"), True)
         rec.eq(g, pre + "initial active cell is row 0 column 0", page.evaluate("() => { const c = __drift.ctrl(); return [c.activeRow, c.activeCol, document.querySelectorAll('#tide-grid td[tabindex=\"0\"]').length]; }"), [0, 0, 1])
@@ -4787,8 +4900,10 @@ def run_interaction(rec: Recorder, b: str, page, slug: str, kind: str, browser_n
                page.evaluate("() => { const c = __drift.ctrl(); const l = __drift.pool().querySelector('.wf-timeline__lens'); return [c.activeRow, l ? l.hasAttribute('data-water-on') : null, l ? getComputedStyle(l).pointerEvents : null]; }"),
                [0, True, "none"])
         page.keyboard.press("Enter")
-        page.wait_for_function("() => location.hash === '#live-sample'", timeout=3000)
-        rec.eq(g, pre + "Enter follows the event link (hash #live-sample)", page.evaluate("() => location.hash"), "#live-sample")
+        page.wait_for_function("() => { const o = document.getElementById('timeline-readout'); return !!o && o.textContent.includes('SAMPLE ONLY'); }", timeout=3000)
+        rec.check(g, pre + "Enter follows the event link sample-only: no hash change, click reported in the readout",
+                  page.evaluate("() => [location.hash, document.getElementById('timeline-readout').textContent.trim()]"),
+                  ["", "LINK · READ THE TIDE TABLE · SAMPLE ONLY"])
     elif kind == "codeblock":
         page.wait_for_function("() => { const c = __drift.ctrl(); return c && c.copied === false; }", timeout=4000)
         rec.eq(g, pre + "the generated Copy button holds focus after Tab and has an accessible name",
@@ -5195,7 +5310,7 @@ def run_portals_and_themes(rec: Recorder, browser, browser_name: str, base: str,
             rec.check(gp, "portal stays inside the viewport", r["left"] >= -1 and r["top"] >= -1 and r["right"] <= vw + 1 and r["bottom"] <= vh + 1,
                       r, {"viewport": [vw, vh]})
             rec.check(gp, "portal is excluded from debug().pools", snap["portalInDebugPools"] is False, snap["portalInDebugPools"], False)
-            rec.eq(gp, "portal does not create a second canvas", snap["canvases"], 1)
+            rec.eq(gp, "portal adds no extra canvas (page instance + 2 docs chrome instances = 3)", snap["canvases"], 3)
             rec.check(gp, "portal renders option rows", snap["options"] >= 2, snap["options"], ">= 2")
 
             # Choose the third option and verify the select updates.
@@ -5333,9 +5448,9 @@ def run_new_portals(rec: Recorder, browser, browser_name: str, base: str):
             rec.check(g, "menu: portal z-index is pool z + 2", abs(snap["portalZ"] - (snap["poolZ"] + 2)) < 0.5, {"poolZ": snap["poolZ"], "portalZ": snap["portalZ"]}, "poolZ + 2")
             r, vw, vh = snap["rect"], snap["vw"], snap["vh"]
             rec.check(g, "menu: portal stays inside the viewport", r["left"] >= -1 and r["top"] >= -1 and r["right"] <= vw + 1 and r["bottom"] <= vh + 1, r, {"viewport": [vw, vh]})
-            rec.check(g, "menu: portal excluded from debug().pools and uses one canvas",
-                      snap["portalInDebugPools"] is False and snap["canvases"] == 1,
-                      {"inPools": snap["portalInDebugPools"], "canvases": snap["canvases"]}, {"inPools": False, "canvases": 1})
+            rec.check(g, "menu: portal excluded from debug().pools and adds no canvas (3 instances on a component page)",
+                      snap["portalInDebugPools"] is False and snap["canvases"] == 3,
+                      {"inPools": snap["portalInDebugPools"], "canvases": snap["canvases"]}, {"inPools": False, "canvases": 3})
             rec.check(g, "menu: rows are real links/buttons with role=menuitem",
                       snap["rows"] == 3 and all(t in ("A", "BUTTON") for t in snap["rowTags"]) and all(rr == "menuitem" for rr in snap["rowRoles"]),
                       {"tags": snap["rowTags"], "roles": snap["rowRoles"]}, "3 rows, menuitem")
@@ -5361,9 +5476,9 @@ def run_new_portals(rec: Recorder, browser, browser_name: str, base: str):
             torn = page.evaluate(
                 """() => { window.waterflow.destroy(); const list = document.getElementById('tide-menu-list'); return { portals: document.querySelectorAll('body > .wf-pool--selectmenu').length, listHidden: !!(list && (list.hidden || getComputedStyle(list).display === 'none')), canvases: document.querySelectorAll('.wf-canvas').length, pools: document.querySelectorAll('.wf-pool').length }; }"""
             )
-            rec.check(g, "menu: destroy removes the portal, restores the source list and leaves no pools",
-                      torn["portals"] == 0 and torn["listHidden"] is False and torn["canvases"] == 0 and torn["pools"] == 0,
-                      torn, {"portals": 0, "listHidden": False, "canvases": 0, "pools": 0})
+            rec.check(g, "menu: destroy removes the portal, restores the source list and leaves only the two docs chrome instances",
+                      torn["portals"] == 0 and torn["listHidden"] is False and torn["canvases"] == 2 and torn["pools"] == 2,
+                      torn, {"portals": 0, "listHidden": False, "canvases": 2, "pools": 2})
             check_console_clean(rec, browser_name, scenario, logs)
     except Exception:
         rec.check(f"{browser_name}.runner", "menu portal completed", False, traceback.format_exc()[-1500:], "no exception")
@@ -5416,9 +5531,9 @@ def run_new_portals(rec: Recorder, browser, browser_name: str, base: str):
             rec.check(g, "tooltip: bubble z-index is pool z + 2", abs(snap["portalZ"] - (snap["poolZ"] + 2)) < 0.5, {"poolZ": snap["poolZ"], "portalZ": snap["portalZ"]}, "poolZ + 2")
             r, vw, vh = snap["rect"], snap["vw"], snap["vh"]
             rec.check(g, "tooltip: bubble stays inside the viewport", r["left"] >= -1 and r["top"] >= -1 and r["right"] <= vw + 1 and r["bottom"] <= vh + 1, r, {"viewport": [vw, vh]})
-            rec.check(g, "tooltip: bubble excluded from debug().pools and uses one canvas",
-                      snap["portalInDebugPools"] is False and snap["canvases"] == 1,
-                      {"inPools": snap["portalInDebugPools"], "canvases": snap["canvases"]}, {"inPools": False, "canvases": 1})
+            rec.check(g, "tooltip: bubble excluded from debug().pools and adds no canvas (3 instances on a component page)",
+                      snap["portalInDebugPools"] is False and snap["canvases"] == 3,
+                      {"inPools": snap["portalInDebugPools"], "canvases": snap["canvases"]}, {"inPools": False, "canvases": 3})
             rec.check(g, "tooltip: aria-describedby points at the bubble while shown",
                       snap["described"] is True and snap["state"] == "shown", {"described": snap["described"], "state": snap["state"]},
                       {"described": True, "state": "shown"})
@@ -5435,9 +5550,9 @@ def run_new_portals(rec: Recorder, browser, browser_name: str, base: str):
             torn = page.evaluate(
                 """() => { window.waterflow.destroy(); const s = document.getElementById('tide-tip-source'); return { portals: document.querySelectorAll('body > .wf-pool--selectmenu').length, sourceHidden: !!(s && (s.hidden || getComputedStyle(s).display === 'none')), canvases: document.querySelectorAll('.wf-canvas').length, pools: document.querySelectorAll('.wf-pool').length }; }"""
             )
-            rec.check(g, "tooltip: destroy removes the bubble and restores the source",
-                      torn["portals"] == 0 and torn["sourceHidden"] is False and torn["canvases"] == 0 and torn["pools"] == 0,
-                      torn, {"portals": 0, "sourceHidden": False, "canvases": 0, "pools": 0})
+            rec.check(g, "tooltip: destroy removes the bubble, restores the source and leaves only the two docs chrome instances",
+                      torn["portals"] == 0 and torn["sourceHidden"] is False and torn["canvases"] == 2 and torn["pools"] == 2,
+                      torn, {"portals": 0, "sourceHidden": False, "canvases": 2, "pools": 2})
             check_console_clean(rec, browser_name, scenario, logs)
     except Exception:
         rec.check(f"{browser_name}.runner", "tooltip portal completed", False, traceback.format_exc()[-1500:], "no exception")
@@ -5501,9 +5616,9 @@ def run_new_portals(rec: Recorder, browser, browser_name: str, base: str):
             rec.check(g, "combobox: portal z-index is pool z + 2", abs(snap["portalZ"] - (snap["poolZ"] + 2)) < 0.5, {"poolZ": snap["poolZ"], "portalZ": snap["portalZ"]}, "poolZ + 2")
             r, vw, vh = snap["rect"], snap["vw"], snap["vh"]
             rec.check(g, "combobox: portal stays inside the viewport", r["left"] >= -1 and r["top"] >= -1 and r["right"] <= vw + 1 and r["bottom"] <= vh + 1, r, {"viewport": [vw, vh]})
-            rec.check(g, "combobox: portal excluded from debug().pools and uses one canvas",
-                      snap["portalInDebugPools"] is False and snap["canvases"] == 1,
-                      {"inPools": snap["portalInDebugPools"], "canvases": snap["canvases"]}, {"inPools": False, "canvases": 1})
+            rec.check(g, "combobox: portal excluded from debug().pools and adds no canvas (3 instances on a component page)",
+                      snap["portalInDebugPools"] is False and snap["canvases"] == 3,
+                      {"inPools": snap["portalInDebugPools"], "canvases": snap["canvases"]}, {"inPools": False, "canvases": 3})
             rec.check(g, "combobox: portal renders role=option rows with an active aria-selected row",
                       snap["rows"] == 5 and snap["activeSelected"] and snap["activeDesc"] and snap["expanded"] == "true",
                       {"rows": snap["rows"], "activeSelected": snap["activeSelected"], "activeDesc": snap["activeDesc"], "expanded": snap["expanded"]}, "5 rows, active selected")
@@ -5533,10 +5648,10 @@ def run_new_portals(rec: Recorder, browser, browser_name: str, base: str):
             torn = page.evaluate(
                 """() => { window.waterflow.destroy(); const i = document.getElementById('spot-combobox'); return { portals: document.querySelectorAll('body > .wf-pool--selectmenu').length, list: i.getAttribute('list'), role: i.getAttribute('role'), canvases: document.querySelectorAll('.wf-canvas').length, pools: document.querySelectorAll('.wf-pool').length }; }"""
             )
-            rec.check(g, "combobox: destroy removes the portal and restores the list attribute",
+            rec.check(g, "combobox: destroy removes the portal, restores the list attribute and leaves only the two docs chrome instances",
                       torn["portals"] == 0 and torn["list"] == "tide-spots" and torn["role"] is None
-                      and torn["canvases"] == 0 and torn["pools"] == 0,
-                      torn, {"portals": 0, "list": "tide-spots", "role": None, "canvases": 0, "pools": 0})
+                      and torn["canvases"] == 2 and torn["pools"] == 2,
+                      torn, {"portals": 0, "list": "tide-spots", "role": None, "canvases": 2, "pools": 2})
             check_console_clean(rec, browser_name, scenario, logs)
     except Exception:
         rec.check(f"{browser_name}.runner", "combobox portal completed", False, traceback.format_exc()[-1500:], "no exception")
@@ -5618,10 +5733,10 @@ def run_new_portals(rec: Recorder, browser, browser_name: str, base: str):
             torn = page.evaluate(
                 """() => { window.waterflow.destroy(); const dlg = document.getElementById('tide-dialog'); const trig = document.getElementById('tide-dialog-trigger'); return { open: dlg.open, marker: dlg.hasAttribute('data-water-dialog'), style: dlg.getAttribute('style'), expanded: trig.getAttribute('aria-expanded'), pools: document.querySelectorAll('.wf-pool').length, canvases: document.querySelectorAll('.wf-canvas').length }; }"""
             )
-            rec.check(g, "dialog: destroy closes the dialog and strips marker/inline tokens/trigger attrs",
+            rec.check(g, "dialog: destroy closes the dialog, strips marker/inline tokens/trigger attrs and leaves only the two docs chrome instances",
                       torn["open"] is False and torn["marker"] is False and torn["style"] is None and torn["expanded"] is None
-                      and torn["pools"] == 0 and torn["canvases"] == 0,
-                      torn, {"open": False, "marker": False, "style": None, "expanded": None, "pools": 0, "canvases": 0})
+                      and torn["pools"] == 2 and torn["canvases"] == 2,
+                      torn, {"open": False, "marker": False, "style": None, "expanded": None, "pools": 2, "canvases": 2})
             check_console_clean(rec, browser_name, scenario, logs)
     except Exception:
         rec.check(f"{browser_name}.runner", "dialog modal completed", False, traceback.format_exc()[-1500:], "no exception")
@@ -5906,11 +6021,7 @@ def run_demo_layout(rec: Recorder, browser, browser_name: str, base: str):
         rec.check(f"{browser_name}.runner", "demo layout completed", False, traceback.format_exc()[-1500:], "no exception")
 
 
-PROJECT_LINKS = (
-    ("https://github.com/AIProS212026/waterflow-ui", "GitHub repository"),
-    ("https://github.com/AIProS212026", "Author"),
-    ("mailto:Maplemule10001@gmail.com", "Email"),
-)
+PROJECT_LINKS = SITE_PROJECT_LINKS
 PROJECT_HREFS = tuple(h for h, _ in PROJECT_LINKS)
 DOCS_LAYOUT_JS = """() => {
   const r = (sel) => { const el = document.querySelector(sel); if (!el) return null; const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; };
@@ -5948,18 +6059,23 @@ DOCS_LAYOUT_JS = """() => {
     panelVis: panel ? getComputedStyle(panel).visibility : null,
     scrimVis: scrim ? getComputedStyle(scrim).visibility : null,
     navOpen: document.getElementById('docs-nav') ? document.getElementById('docs-nav').dataset.open : null,
-    drawerGroups: document.querySelectorAll('.docs-nav .site-index__panel-title').length,
-    drawerLinks: document.querySelectorAll('.docs-nav .site-index__link').length,
-    drawerPanels: Array.from(document.querySelectorAll('.docs-nav .site-index__panel')).map((p) => p.querySelectorAll('.site-index__link').length),
-    drawerOptions: document.querySelectorAll('.docs-nav select[data-site-jump] option').length,
+    drawerGroups: document.querySelectorAll('.docs-nav .docs-nav__group-title').length,
+    drawerLinks: document.querySelectorAll('.docs-nav .docs-nav__link').length,
+    drawerPanels: Array.from(document.querySelectorAll('.docs-nav .docs-nav__group')).map((p) => p.querySelectorAll('.docs-nav__link').length),
+    drawerOptions: document.querySelectorAll('.docs-nav select').length,
     drawerTabs: document.querySelectorAll('.docs-nav [role="tab"]').length,
-    drawerCurrent: Array.from(document.querySelectorAll('.docs-nav a.site-index__link[aria-current="page"]')).map((a) => a.getAttribute('href')),
+    drawerSearch: !!document.getElementById('docs-nav-search'),
+    drawerCurrent: Array.from(document.querySelectorAll('.docs-nav a.docs-nav__link[aria-current="page"]')).map((a) => a.getAttribute('href')),
     dock: dr ? { l: dr.left, r: dr.right, t: dr.top, b: dr.bottom, w: dr.width, h: dr.height } : null,
     chips,
     hasFooter: !!document.querySelector('.doc-footer'),
     colophon: !!document.querySelector('.colophon'),
     footerLinks: Array.from(document.querySelectorAll('.doc-footer a, .colophon a')).map(linkBox),
     hasHeroLinks: !!document.querySelector('.hero-links'),
+    hasSearch: !!document.getElementById('docs-search-trigger'),
+    canvases: document.querySelectorAll('.wf-canvas').length,
+    breadcrumbPool: !!document.querySelector('.doc-breadcrumb .wf-pool--breadcrumb'),
+    searchPool: !!document.querySelector('.doc-search .wf-pool--commandpalette'),
   };
 }"""
 
@@ -5977,32 +6093,37 @@ def run_docs_layout(rec: Recorder, browser, browser_name: str, base: str):
             a, d, t = desk["article"] or {}, desk["dock"] or {}, desk["toggle"] or {}
             s, toc = desk["sidebar"] or {}, desk["toc"] or {}
             project = [(l["href"], l["h"], l["w"]) for l in desk["footerLinks"] if l["href"] in PROJECT_HREFS]
-            rec.check(g, "1280px docs: three-column grid — sticky grouped sidebar (Get started / Components / Resources, 82 links, Toast current), wider article, sticky 'On this page' rail with all 8 section links, drawer toggle hidden",
+            rec.check(g, "1280px docs: three-column grid — sticky grouped sidebar (7 groups / 81 links, Toast current), wider article, sticky 'On this page' rail with all 7 section links, drawer toggle hidden",
                       desk["overflow"] <= 1 and desk["padRight"] == "76px"
                       and desk["layoutDisplay"] == "grid"
                       and s.get("disp") not in (None, "none") and s.get("pos") == "sticky"
                       and 190 <= s.get("w", 0) <= 230
-                      and s.get("groups") == EXPECTED_SIDEBAR_GROUPS and s.get("links") == 82
+                      and s.get("groups") == EXPECTED_SIDEBAR_GROUPS and s.get("links") == 81
                       and s.get("current") == ["Toast"] and s.get("plain") is True
-                      and len(s.get("externals") or []) == 3
+                      and len(s.get("externals") or []) == 2
                       and all("noopener" in (e.get("rel") or "") for e in s.get("externals") or [])
                       and toc.get("display") not in (None, "none")
                       and t.get("disp") == "none",
                       {"layout": desk["layoutCols"], "sidebar": s, "toc": toc, "article": a,
                        "toggle": t, "navOpen": desk["navOpen"], "panelVis": desk["panelVis"]},
                       "grid 3 columns, sticky sidebar + TOC, toggle hidden")
-            rec.check(g, "1280px docs: sidebar + article + TOC sit in order inside the reserved 76 px rail gutter, all TOC ids resolve to page h2s, and the drawer stays closed",
+            rec.check(g, "1280px docs: sidebar + article + TOC sit in order inside the reserved 76 px rail gutter, all 7 TOC ids resolve to page h2s, and the drawer stays closed",
                       s.get("disp") not in (None, "none") and toc.get("display") not in (None, "none")
                       and s.get("r", 1e9) <= a.get("l", 0) + 1 and a.get("r", 1e9) <= toc.get("l", 0) + 1
                       and a.get("w", 0) >= 600 and 150 <= toc.get("w", 0) <= 200
-                      and toc.get("pos") == "sticky" and len(toc.get("links") or []) == 8
+                      and toc.get("pos") == "sticky" and len(toc.get("links") or []) == 7
                       and toc.get("missing") == [] and sorted(toc.get("links") or []) == sorted("#" + i for i in desk["h2ids"])
                       and a.get("r", 1e9) <= desk["innerWidth"] - 76
                       and t.get("disp") == "none"
                       and desk["navOpen"] == "false" and desk["panelVis"] == "hidden" and desk["scrimVis"] == "hidden",
                       {"sidebar": s, "article": a, "toc": toc, "toggle": t,
                        "navOpen": desk["navOpen"], "panelVis": desk["panelVis"], "scrimVis": desk["scrimVis"]},
-                      "sidebar < article < toc, article >= 600 px, 8 TOC links, toggle hidden")
+                      "sidebar < article < toc, article >= 600 px, 7 TOC links, toggle hidden")
+            rec.check(g, "1280px docs: live docs chrome — breadcrumb and search are mounted library controls (3 instances/canvases on a component page), search trigger visible",
+                      desk["hasSearch"] and desk["breadcrumbPool"] and desk["searchPool"] and desk["canvases"] == 3,
+                      {"hasSearch": desk["hasSearch"], "breadcrumbPool": desk["breadcrumbPool"],
+                       "searchPool": desk["searchPool"], "canvases": desk["canvases"]},
+                      {"hasSearch": True, "breadcrumbPool": True, "searchPool": True, "canvases": 3})
             rec.check(g, "1280px docs: the theme dock is a vertical rail right of the article and TOC, inside the viewport, 8 chips >= 44x44",
                       bool(d) and d["l"] >= a.get("r", 1e9) + 4 and d["l"] >= (toc.get("r") or 0) + 4
                       and d["r"] <= desk["innerWidth"] - 1
@@ -6010,12 +6131,12 @@ def run_docs_layout(rec: Recorder, browser, browser_name: str, base: str):
                       and len(desk["chips"]) == 8 and sorted(c["theme"] for c in desk["chips"]) == sorted(EXPECTED_THEMES)
                       and all(c["w"] >= 43.5 and c["h"] >= 43.5 for c in desk["chips"]),
                       {"dock": d, "article": a, "toc": toc, "chips": desk["chips"]}, "rail right of article + TOC, 8 chips >= 44x44")
-            rec.check(g, "docs footer: repository, author and email links present as 44 px targets on the desktop page (and no demo colophon on docs)",
+            rec.check(g, "docs footer: repository and author links present as 44 px targets on the desktop page (no email, no demo colophon on docs)",
                       desk["hasFooter"] and not desk["colophon"] and not desk["hasHeroLinks"]
-                      and len(project) == 3 and all(p[1] >= 43.5 and p[2] > 0 for p in project),
+                      and len(project) == 2 and all(p[1] >= 43.5 and p[2] > 0 for p in project),
                       {"project": project, "hasFooter": desk["hasFooter"], "colophon": desk["colophon"],
                        "hasHeroLinks": desk["hasHeroLinks"]},
-                      "3 project links >= 44 px in .doc-footer")
+                      "2 project links >= 44 px in .doc-footer")
             # Sidebar navigation: click a real link, the current marker follows.
             page.locator('.doc-sidebar a.doc-sidebar__link[href="/docs/switch/"]').click()
             page.wait_for_url("**/docs/switch/", timeout=10000)
@@ -6098,7 +6219,7 @@ def run_docs_layout(rec: Recorder, browser, browser_name: str, base: str):
                       and phone["toggle"]["w"] >= 44 and phone["toggle"]["h"] >= 44
                       and phone["panelVis"] == "hidden" and pa.get("w", 1e9) <= 390
                       and bool(pd) and pd["w"] > 100 and pd["b"] <= 844 + 1
-                      and len(pp) == 3 and all(h >= 43.5 for _, h in pp),
+                      and len(pp) == 2 and all(h >= 43.5 for _, h in pp),
                       {"article": pa, "toggle": phone["toggle"], "tocDisplay": phone["tocDisplay"],
                        "sidebar": ps.get("disp"), "dock": pd, "footerProject": pp},
                       "390: toggle visible, rails hidden, bottom dock, footer links")
@@ -6106,17 +6227,18 @@ def run_docs_layout(rec: Recorder, browser, browser_name: str, base: str):
             page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'true'", timeout=4000)
             page.wait_for_timeout(300)
             opened = page.evaluate(DOCS_LAYOUT_JS)
-            rec.check(g, "390px docs: the topbar toggle opens the drawer — 3 groups (Get started / Components / Resources), 82 links in panels [4, 74, 4], 82 jump options, 3 tabs, current page marked; panel and scrim visible, toggle aria-expanded=true",
+            rec.check(g, "390px docs: the topbar toggle opens the drawer — 7 groups / 81 links in panels [4, 23, 11, 11, 11, 18, 3], search button present, no tabs/select, current page marked; panel and scrim visible, toggle aria-expanded=true",
                       opened["navOpen"] == "true" and opened["panelVis"] == "visible" and opened["scrimVis"] == "visible"
                       and (opened["toggle"] or {}).get("expanded") == "true"
-                      and opened["drawerGroups"] == 3 and opened["drawerLinks"] == 82 and opened["drawerTabs"] == 3
-                      and opened["drawerPanels"] == [4, 74, 4] and opened["drawerOptions"] == 82
+                      and opened["drawerGroups"] == 7 and opened["drawerLinks"] == 81 and opened["drawerTabs"] == 0
+                      and opened["drawerPanels"] == EXPECTED_SIDEBAR_GROUP_COUNTS and opened["drawerOptions"] == 0
+                      and opened["drawerSearch"] is True
                       and opened["drawerCurrent"] == ["/docs/toast/"],
                       {"open": opened["navOpen"], "panelVis": opened["panelVis"], "scrimVis": opened["scrimVis"],
                        "groups": opened["drawerGroups"], "links": opened["drawerLinks"], "tabs": opened["drawerTabs"],
                        "panels": opened["drawerPanels"], "options": opened["drawerOptions"],
-                       "current": opened["drawerCurrent"]},
-                      "open, visible, 3 groups/82 links/[4, 74, 4] panels/82 options/3 tabs, current marked")
+                       "search": opened["drawerSearch"], "current": opened["drawerCurrent"]},
+                      "open, visible, 7 groups/81 links/[4, 23, 11, 11, 11, 18, 3] panels, search button, current marked")
             page.keyboard.press("Escape")
             page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'false'", timeout=4000)
             try:
@@ -6140,6 +6262,8 @@ def static_links(rec: Recorder):
     site = ROOT / "site"
     targets = [site / "index.html", site / "404.html", site / "docs" / "index.html"] + sorted((site / "docs").glob("*/index.html"))
     missing = []
+    email_hits = []
+    footer_rule = []
     for path in targets:
         if not path.is_file():
             missing.append((str(path.name), "file missing"))
@@ -6149,29 +6273,46 @@ def static_links(rec: Recorder):
             continue  # meta-refresh redirect stub: no chrome, no footer
         html = path.read_text(encoding="utf-8")
         if rel == "index.html":
-            if 'class="colophon"' not in html:
-                missing.append((rel, "colophon"))
+            if 'class="landing-footer"' not in html:
+                missing.append((rel, "landing-footer"))
         elif 'class="doc-footer"' not in html:
             missing.append((rel, "doc-footer"))
         for href, _label in PROJECT_LINKS:
             if f'href="{href}"' not in html:
                 missing.append((rel, f"href {href}"))
-    rec.eq(g, "launch page, every docs page and 404 link the repository, the author and the email, and each carries its footer (launch colophon, docs/custom 404 doc-footer)", missing[:12], [])
+        low = html.lower()
+        if "mailto:" in low or "gmail" in low:
+            email_hits.append(rel)
+        if rel != "index.html":
+            nav = html.split('class="doc-footer__nav"', 1)[-1].split("</nav>", 1)[0] if 'class="doc-footer__nav"' in html else ""
+            nav_items = nav.count("<li>")
+            nav_groups = nav.count("<ul>")
+            if not ('href="/docs/#components"' in nav and nav_groups == 2 and nav_items <= 10):
+                footer_rule.append((rel, {"nav_items": nav_items, "nav_groups": nav_groups}))
+    rec.eq(g, "landing page, every docs page and 404 carry their footer (landing-footer / doc-footer) and link the repository + author", missing[:12], [])
+    rec.eq(g, "no email (mailto:/gmail) anywhere in the built site", email_hits[:12], [])
+    rec.eq(g, "compact docs footer: every docs page has 2 footer nav groups with <= 10 links and the All 74 pages link (/docs/#components)", footer_rule[:8], [])
     launch_html = (site / "index.html").read_text(encoding="utf-8") if (site / "index.html").is_file() else ""
-    rec.check(g, "launch page carries the project links and the site links (Documentation, Plain example) and no link to any demo page",
-              'colophon__links--project' in launch_html and 'colophon__links--site' in launch_html
+    rec.check(g, "landing page carries the landing footer (Start / Live samples / Project), Documentation + Plain example + All 74 pages, and no demo or email link",
+              'class="landing-footer"' in launch_html
               and 'href="/docs/"' in launch_html and 'href="/examples/plain.html"' in launch_html
+              and 'href="/docs/#components"' in launch_html
+              and all(f'href="{h}"' in launch_html for h, _ in PROJECT_LINKS)
               and "Live demo" not in launch_html and 'href="/index.html"' not in launch_html
-              and 'data-site-index' not in launch_html and 'class="site-index' not in launch_html,
-              {"project": 'colophon__links--project' in launch_html, "site": 'colophon__links--site' in launch_html,
-               "demoText": "Live demo" in launch_html, "siteIndex": 'class="site-index' in launch_html},
-              "project + site links, no demo")
+              and 'data-site-index' not in launch_html and 'class="site-index' not in launch_html
+              and "mailto:" not in launch_html.lower() and "gmail" not in launch_html.lower(),
+              {"footer": 'class="landing-footer"' in launch_html,
+               "docs": 'href="/docs/"' in launch_html, "plain": 'href="/examples/plain.html"' in launch_html,
+               "allPages": 'href="/docs/#components"' in launch_html,
+               "demoText": "Live demo" in launch_html, "email": "mailto:" in launch_html.lower()},
+              "landing footer + site/project links, no demo/email")
     html404 = (site / "404.html").read_text(encoding="utf-8") if (site / "404.html").is_file() else ""
-    rec.check(g, "404.html carries the linked docs footer (Documentation, Plain example, project links) and no demo link",
+    rec.check(g, "404.html carries the linked docs footer (Documentation, Plain example, project links) and no demo link or email",
               'class="doc-footer"' in html404 and 'href="/docs/"' in html404 and 'href="/examples/plain.html"' in html404
-              and 'href="/"' in html404 and "Live demo" not in html404 and 'data-site-index' not in html404,
+              and 'href="/"' in html404 and "Live demo" not in html404 and 'data-site-index' not in html404
+              and "mailto:" not in html404.lower() and "gmail" not in html404.lower(),
               [tok for tok in ("doc-footer", 'href="/docs/"', 'href="/examples/plain.html"', 'href="/"') if tok not in html404],
-              "doc-footer with links, no demo")
+              "doc-footer with links, no demo/email")
     css = read_text("styles.css")
     flat_css = re.sub(r"\s+", " ", css)
     rec.check(g, "desktop theme rail CSS: reserved 76 px gutter at min-width 1000 px and a 62 px right-edge rail with 44 px chips",
@@ -6310,7 +6451,7 @@ def run_fallback_and_motion(rec: Recorder, browser, browser_name: str, base: str
             goto_docs(page, base, "switch", mode="webgl", logs=logs, scenario=scenario)
             lost = page.evaluate(
                 """() => {
-                  const c = document.querySelector('.wf-canvas');
+                  const c = document.querySelector('#page .wf-canvas');
                   const gl = c && c.getContext('webgl2');
                   if (!gl) return { ok: false, why: 'no webgl2 context' };
                   const ext = gl.getExtension('WEBGL_lose_context');
@@ -6336,7 +6477,9 @@ def run_fallback_and_motion(rec: Recorder, browser, browser_name: str, base: str
                 except Exception:
                     rec.check(gf, "renderer recovers to WebGL after restoreContext", False,
                               page.evaluate("() => { const d = window.waterflow.debug(); return [d.mode, d.reason]; }"), ["webgl", "ready"])
-                rec.eq(gf, "context loss creates no duplicate canvas", page.evaluate("() => document.querySelectorAll('.wf-canvas').length"), 1)
+                canv = page.evaluate("() => ({ page: document.querySelectorAll('#page .wf-canvas').length, total: document.querySelectorAll('.wf-canvas').length })")
+                rec.check(gf, "context loss creates no duplicate canvas (one in #page, three in the document)",
+                          canv == {"page": 1, "total": 3}, canv, {"page": 1, "total": 3})
             check_console_clean(rec, browser_name, scenario, logs)
     except Exception:
         rec.check(f"{browser_name}.runner", "fallback context loss completed", False, traceback.format_exc()[-1500:], "no exception")
@@ -6508,6 +6651,36 @@ def sample_contrast(page, selector, tag_prefix):
     """Hide the element's text, capture the composited viewport, and compare the
     computed text colour against the worst backdrop pixel inside each text line
     box (matching the contract's 'worst pixel behind each line box' rule)."""
+    # Scroll the element into the comfortable band first and let the engine
+    # paint the scrolled viewport. Measuring the line boxes and taking the
+    # screenshot in the same task as scrollIntoView can catch an unpainted
+    # frame in Firefox and WebKit after a long jump down the article (the
+    # docs layout now starts with the live sample, so #what-it-does + p is
+    # far below the first screen).
+    moved = page.evaluate(
+        """(sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return false;
+          const fixed = (() => {
+            for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+              if (getComputedStyle(n).position === 'fixed') return true;
+            }
+            return false;
+          })();
+          const r0 = el.getBoundingClientRect();
+          const inView = r0.top >= 12 && r0.bottom <= window.innerHeight - 130
+            && r0.left >= 0 && r0.right <= window.innerWidth;
+          if (fixed || inView) return false;
+          el.scrollIntoView({ block: 'center', inline: 'nearest' });
+          const r1 = el.getBoundingClientRect();
+          return Math.abs(r1.top - r0.top) > 0.5 || Math.abs(r1.left - r0.left) > 0.5;
+        }""",
+        selector,
+    )
+    if moved:
+        page.evaluate(
+            "() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 80))))"
+        )
     info = page.evaluate(
         """({ sel, tag }) => {
           const el = document.querySelector(sel);
@@ -6743,6 +6916,13 @@ def run_contrast(rec: Recorder, browser, browser_name: str, base: str, theme_pro
                             except Exception:
                                 pass
                             page.wait_for_timeout(160)
+                        if prep in ("menu", "menu-panel", "dialog-panel", "tooltip-open", "combobox-panel"):
+                            # Let the shared overlay opening arrival (panel animation + 5 drops, ~520 ms) finish so the
+                            # steady-state backdrop is sampled rather than a transient drop.
+                            try:
+                                page.wait_for_function("() => !document.querySelector('.wf-water-drops') && !document.querySelector('[data-water-arrive]')", timeout=2500)
+                            except Exception:
+                                pass
                         res = sample_contrast(page, sel, f"{mode}-{theme}-{kind}")
                         rec.check(g, f"{mode}/{theme}/{kind}: text contrast (worst pixel)",
                                   bool(res.get("ok")), res, ">= 4.5 normal / >= 3.0 large")
@@ -6823,14 +7003,19 @@ def run_nojs(rec: Recorder, browser, browser_name: str, base: str, manifest):
             page.goto(f"{base}/", wait_until="load")
             rec.eq(g, "launch: no launch overlay generated without JS", page.locator(".wf-launch").count(), 0)
             rec.eq(g, "launch: no generated pools or canvas without JS", page.locator(".wf-pool, .wf-canvas").count(), 0)
-            rec.check(g, "launch: hero title, Dive in button, Documentation link and masthead toggle are visible without JS, all linking to /docs/ or authored",
-                      page.locator("#doc-title, #hero-title, .hero-title").first.is_visible()
-                      and page.locator("#dive-button").is_visible()
+            rec.check(g, "landing: hero title, Documentation primary link, gallery pools and linked index are visible without JS",
+                      page.locator("#hero-title").is_visible()
+                      and page.locator("a.landing-primary[href='/docs/']").first.is_visible()
+                      and page.locator("a.landing-secondary[href='#index']").first.is_visible()
+                      and page.locator("#gallery-button").is_visible()
                       and page.locator('a[href="/docs/"]').count() >= 2
-                      and page.locator('a.docs-nav__toggle[href="/docs/"]').is_visible(),
-                      {"title": page.locator(".hero-title").first.count(), "dive": page.locator("#dive-button").count(),
+                      and page.locator("#index .landing-group").count() == 5,
+                      {"title": page.locator("#hero-title").count(),
+                       "primary": page.locator("a.landing-primary[href='/docs/']").count(),
+                       "gallery": page.locator("#gallery-button").count(),
+                       "groups": page.locator("#index .landing-group").count(),
                        "docsLinks": page.locator('a[href="/docs/"]').count()},
-                      "hero visible, links to /docs/")
+                      "hero + primary link + gallery + 5 index groups visible")
 
             # Every component docs page: content readable, native sample visible, no wrapper.
             issues = []
@@ -6872,6 +7057,7 @@ def run_docs_sweep(rec: Recorder, browser, browser_name: str, base: str, manifes
     try:
         with open_page(browser, browser_name, base, logs=logs, scenario=scenario) as (ctx, page):
             issues = []
+            sample_nav_issues = []
             for p in pages:
                 page.goto(f"{base}{p['url']}", wait_until="load")
                 if p["kind"] in ("demo", "launch"):
@@ -6908,7 +7094,26 @@ def run_docs_sweep(rec: Recorder, browser, browser_name: str, base: str, manifes
                     if page.locator(".wf-launch").count() != 0 or not replay_ok:
                         issues.append({"url": p["url"], "autoLaunched": page.locator(".wf-launch").count() != 0,
                                        "replay": replay_ok})
+                if p["kind"] == "component":
+                    # Every live sample is self-contained: a real link click inside #page must not
+                    # navigate, change location/hash, or move the sidebar current page.
+                    before = page.evaluate("() => ({ href: location.href, current: (document.querySelector('.doc-sidebar a[aria-current=\"page\"]') || { getAttribute: () => null }).getAttribute('href') })")
+                    clicked = page.evaluate(
+                        """() => {
+                          const links = Array.from(document.querySelectorAll('#page a[href]'));
+                          if (!links.length) return null;
+                          const pick = links.find((a) => { const r = a.getBoundingClientRect(); return r.width > 1 && r.height > 1; }) || links[0];
+                          pick.click();
+                          return { href: pick.getAttribute('href'), text: (pick.textContent || '').trim().slice(0, 30) };
+                        }"""
+                    )
+                    if clicked:
+                        page.wait_for_timeout(80)
+                        after = page.evaluate("() => ({ href: location.href, current: (document.querySelector('.doc-sidebar a[aria-current=\"page\"]') || { getAttribute: () => null }).getAttribute('href') })")
+                        if after["href"] != before["href"] or after["current"] != before["current"]:
+                            sample_nav_issues.append({"url": p["url"], "clicked": clicked, "before": before, "after": after})
             rec.eq(g, "every generated page: title, h1, main, no overflow, internal links resolve, samples mounted", issues[:10], [])
+            rec.eq(g, "every live sample is self-contained: clicking a sample link never changes location, hash or the sidebar current page", sample_nav_issues[:10], [])
             check_console_clean(rec, browser_name, scenario, logs)
     except Exception:
         rec.check(f"{browser_name}.runner", "docs sweep completed", False, traceback.format_exc()[-1500:], "no exception")
@@ -6937,15 +7142,18 @@ def run_two_roots(rec: Recorder, browser, browser_name: str, base: str):
                   host.className = 'doc-sample';
                   host.innerHTML = '<div id="root-a" data-water-root><button id="a-btn" type="button" data-water>Alpha</button></div>' +
                                    '<div id="root-b" data-water-root><button id="b-btn" type="button" data-water>Beta</button></div>';
+                  const api = await import('/dist/waterflow.min.js');
+                  // Every docs page now mounts two chrome instances (Breadcrumb +
+                  // Command palette search) beside the article. Destroy them first so
+                  // this scenario starts from an empty registry and the two roots
+                  // below are the only live instances.
+                  for (const inst of api.getInstances().slice()) { try { inst.destroy(); } catch (e) {} }
                   main.innerHTML = '';
                   main.appendChild(host);
-                  const api = await import('/dist/waterflow.min.js');
                   let list = api.getInstances();
-                  if (list.length < 2) {
-                    if (!list.some((i) => i.root && i.root.id === 'root-a')) api.init({ root: '#root-a' });
-                    if (!list.some((i) => i.root && i.root.id === 'root-b')) api.init({ root: '#root-b' });
-                    list = api.getInstances();
-                  }
+                  if (!list.some((i) => i.root && i.root.id === 'root-a')) api.init({ root: '#root-a' });
+                  if (!list.some((i) => i.root && i.root.id === 'root-b')) api.init({ root: '#root-b' });
+                  list = api.getInstances();
                   window.__two = list;
                   return {
                     count: list.length,
@@ -7319,6 +7527,12 @@ def run_hover(rec: Recorder, browser, browser_name: str, base: str):
             page.locator('#page .wf-pool--select').first.click()
             page.wait_for_selector(".wf-pool--selectmenu", state="visible", timeout=5000)
             page.wait_for_timeout(320)
+            try:
+                # Wait for the overlay opening arrival (panel transform + drops layer, ~520 ms) to clear so the
+                # portal rect used for hoverU/V is the settled steady-state geometry.
+                page.wait_for_function("() => !document.querySelector('.wf-pool--selectmenu[data-water-arrive]') && !document.querySelector('.wf-water-drops')", timeout=2500)
+            except Exception:
+                pass
             menu = page.evaluate(
                 """() => { const el = document.querySelector('.wf-pool--selectmenu');
                     const r = el.getBoundingClientRect();
