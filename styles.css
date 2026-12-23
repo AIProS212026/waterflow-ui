@@ -1491,11 +1491,12 @@ body {
    in the docs shell the same markup is static and the `.site-index--static`
    rules below give it the same look and keep the guide pages water-free.
    Phones / tablets (< 1280 px) on docs pages: the topbar toggle opens an
-   off-canvas site-index drawer from the left. Its bottom stops above the
-   theme dock (--demo-toast-lift is the dock height + 12, kept in sync by
-   demo.js), so the theme bar is never covered. Closed, the drawer is hidden
-   and moved off to the left: it covers no control and adds no horizontal
-   overflow.
+   off-canvas site-index drawer from the left. The drawer is a full-height
+   overlay inside .docs-nav (z-index 80), which sits above the theme dock
+   (z-index 70), so while open its scrim and panel layer over the theme
+   dock; the drawer does not reserve space for --demo-toast-lift. Closed,
+   the drawer is hidden and moved off to the left: it covers no control and
+   adds no horizontal overflow.
    -------------------------------------------------------------------------- */
 
 .docs-nav__toggle {

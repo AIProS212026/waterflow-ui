@@ -18,7 +18,7 @@ export default {
 
     { h2: 'Add it to a page', id: 'install' },
     {
-      p: 'The package is <strong>not yet published to the public npm registry</strong> (this build is version 0.2.0; the live site is <a href="/">waterflow-ui.pages.dev</a>). Use the <code>dist/</code> files directly, or install the tarball you build from the repository with <code>npm pack</code>.',
+      p: 'The package is published on the public npm registry as <strong><code>waterflow-ui</code></strong> — install it with <code>npm install waterflow-ui</code> (the live site is <a href="/">waterflow-ui.pages.dev</a>). You can also use the <code>dist/</code> files directly, or install the tarball you build from the repository with <code>npm pack</code>.',
     },
     { h3: 'ES module (no bundler)', id: 'es-module' },
     {
@@ -51,7 +51,7 @@ export default {
       code: {
         label: 'Terminal',
         code: `npm install waterflow-ui
-# not on the public registry yet — install the packed tarball instead:
+# or, from a checkout of the repository, install the tarball you pack:
 npm pack && npm install ./waterflow-ui-0.2.0.tgz`,
       },
     },
