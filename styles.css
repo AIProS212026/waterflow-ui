@@ -2895,6 +2895,13 @@ body {
 .doc-breadcrumb {
   margin: 0 0 14px;
   max-width: 100%;
+  /* The breadcrumb is its own Waterflow root with its own fixed canvas and
+     pool. Keep both layers with the page content (30/40, like .doc-sample),
+     below the docs shell overlays — topbar 48, toast dock 60, theme dock 70,
+     drawer 80 — so they never paint over or intercept the open phone drawer
+     (the breadcrumb pool sits where the drawer's search button is). */
+  --wf-z-canvas: 30;
+  --wf-z-pool: 40;
 }
 
 .doc-breadcrumb .wf-pool--breadcrumb {

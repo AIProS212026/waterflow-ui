@@ -15483,6 +15483,57 @@ def section_docs(browser, browser_name, target="demo"):
                   and "docs-nav__link" in (nav.get("active") or {}).get("cls", ""),
                   {"open": nav.get("open"), "groups": [g["name"] for g in nav.get("groups", [])], "links": nav.get("links"),
                    "panelScroll": nav.get("panelScroll"), "indexScroll": nav.get("indexScroll"), "active": nav.get("active")})
+            # Stacking regression: with the drawer open at page scroll top on the
+            # phone, the live docs breadcrumb (its own Waterflow root) must not
+            # paint over the drawer. Its fixed canvas/pool stay with the page
+            # content (--wf-z-canvas 30 / --wf-z-pool 40 on .doc-breadcrumb), so
+            # the centre of the drawer's search button hit-tests to that button —
+            # not to the breadcrumb or its pool — and the close button, title and
+            # first link also hit-test inside the drawer panel.
+            drawer_hit = page.evaluate(
+                r'''() => {
+                    const panel = document.querySelector('.docs-nav__panel');
+                    const search = document.getElementById('docs-nav-search');
+                    const close = document.getElementById('docs-nav-close');
+                    const title = document.querySelector('.docs-nav__title');
+                    const link = document.querySelector('.docs-nav__link');
+                    const crumbPool = document.querySelector('.doc-breadcrumb .wf-pool--breadcrumb');
+                    const crumbCanvas = document.querySelector('.doc-breadcrumb .wf-canvas');
+                    if (!panel || !search || !close || !title || !link) return { ok: false };
+                    const clsOf = (el) => String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className).slice(0, 70);
+                    const at = (el) => {
+                        const r = el.getBoundingClientRect();
+                        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+                        const hit = document.elementFromPoint(x, y);
+                        return { x: Math.round(x), y: Math.round(y),
+                            hit: hit ? { tag: hit.tagName, id: hit.id || '', cls: clsOf(hit) } : null,
+                            inside: !!(hit && panel.contains(hit)),
+                            self: !!(hit && (hit === el || el.contains(hit))) };
+                    };
+                    const sHit = at(search);
+                    const stack = document.elementsFromPoint(sHit.x, sHit.y).slice(0, 5).map((el) => ({ tag: el.tagName, id: el.id || '', cls: clsOf(el) }));
+                    return {
+                        ok: true, scrollY: window.scrollY,
+                        panelScroll: Math.round(panel.scrollTop),
+                        panelVis: getComputedStyle(panel).visibility,
+                        search: sHit, close: at(close), title: at(title), link: at(link),
+                        stack: stack,
+                        crumbPoolZ: crumbPool ? getComputedStyle(crumbPool).zIndex : null,
+                        crumbCanvasZ: crumbCanvas ? getComputedStyle(crumbCanvas).zIndex : null,
+                        drawerZ: getComputedStyle(document.getElementById('docs-nav')).zIndex,
+                    };
+                }'''
+            )
+            check(checks, "docs phone: at scroll top the open drawer's search button centre hit-tests to that button and its close button, title and first link hit-test inside the drawer (no breadcrumb pool or other overlay paints over it)",
+                  drawer_hit.get("ok") is True
+                  and drawer_hit["scrollY"] == 0 and drawer_hit["panelScroll"] == 0
+                  and drawer_hit["panelVis"] == "visible"
+                  and drawer_hit["search"]["self"] is True and drawer_hit["search"]["inside"] is True
+                  and drawer_hit["close"]["self"] is True and drawer_hit["close"]["inside"] is True
+                  and drawer_hit["title"]["inside"] is True
+                  and drawer_hit["link"]["self"] is True and drawer_hit["link"]["inside"] is True
+                  and drawer_hit["crumbPoolZ"] == "40" and drawer_hit["crumbCanvasZ"] == "30",
+                  drawer_hit)
             page.keyboard.press("Escape")
             page.wait_for_function("() => document.getElementById('docs-nav').dataset.open === 'false'", timeout=4000)
             page.wait_for_timeout(280)
