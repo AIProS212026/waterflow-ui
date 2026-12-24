@@ -14925,6 +14925,9 @@ NEW_PAGE_JS = r'''
     chips,
     dock: dock ? Object.assign({ chips: chips.length }, box(dock)) : null,
     bodyPadRight: cs(document.body).paddingRight,
+    bodyPadBottom: cs(document.body).paddingBottom,
+    mainPadBottom: q('#doc-main') ? cs(q('#doc-main')).paddingBottom : null,
+    toastLift: cs(document.documentElement).getPropertyValue('--demo-toast-lift').trim(),
     sample: sample ? {
       id: sample.id,
       cls: sample.className,
@@ -14985,6 +14988,189 @@ NEW_PAGE_JS = r'''
   };
 }
 '''
+
+
+# Landing gallery geometry: every tile's water pool is in flow with a real
+# height, and the Button tile's label sits inside its button/pool without
+# intersecting the readout or hint (regression: the demo hero rules once
+# matched the gallery tiles, collapsing the Button pool to 0 px and letting
+# the absolutely positioned label overlap the readout and hint).
+LANDING_TILE_LAYOUT_JS = r'''
+() => {
+  const R = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { l: +r.left.toFixed(2), r: +r.right.toFixed(2), t: +r.top.toFixed(2), b: +r.bottom.toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2) };
+  };
+  const ov = (a, b) => {
+    if (!a || !b) return 0;
+    const w = Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l));
+    const h = Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+    return Math.round(w * h * 100) / 100;
+  };
+  const inside = (inner, outer, tol) => !!inner && !!outer
+    && inner.l >= outer.l - tol && inner.r <= outer.r + tol
+    && inner.t >= outer.t - tol && inner.b <= outer.b + tol;
+  const tiles = Array.from(document.querySelectorAll('.landing-tile')).map((tile) => {
+    const pool = tile.querySelector('.wf-pool');
+    const button = tile.querySelector('.wf-button');
+    const btnLabel = tile.querySelector('.wf-button__label, [data-water-label]');
+    const readout = tile.querySelector('.landing-readout, .landing-slider-readout');
+    const hint = tile.querySelector('.landing-hint');
+    const pr = R(pool), br = R(button), lr = R(btnLabel), rr = R(readout), hr = R(hint);
+    const ps = pool ? getComputedStyle(pool) : null;
+    const control = tile.querySelector('[data-water]');
+    return {
+      tile: (tile.querySelector('.landing-tile__label') || {}).textContent.replace(/\s+/g, ' ').trim() || '',
+      controlId: control ? control.id : null,
+      buttonText: btnLabel ? btnLabel.textContent.replace(/\s+/g, ' ').trim() : null,
+      pool: pr, poolHeight: ps ? ps.height : null, poolPosition: ps ? ps.position : null,
+      poolDisplay: ps ? ps.display : null,
+      button: br, label: lr, readout: rr, hint: hr,
+      overlaps: {
+        poolReadout: ov(pr, rr), poolHint: ov(pr, hr),
+        labelReadout: ov(lr, rr), labelHint: ov(lr, hr),
+        buttonReadout: ov(br, rr), buttonHint: ov(br, hr),
+        readoutHint: ov(rr, hr),
+      },
+      labelInPool: inside(lr, pr, 1), labelInButton: inside(lr, br, 1), buttonInPool: inside(br, pr, 1),
+    };
+  });
+  const inst = window.waterflow || window.__wf;
+  const dbg = inst && typeof inst.debug === 'function' ? inst.debug() : {};
+  // Water layering: the shared canvas paints at z-index 30 (below pools at 40).
+  // Any stacking context on the Button pool's ancestor chain that sits below
+  // the canvas traps the pool (and its label/controls) underneath the water.
+  const firstPool = document.querySelector('.landing-tile--button .wf-pool');
+  const stacking = [];
+  if (firstPool) {
+    let a = firstPool.parentElement;
+    while (a && a !== document.body) {
+      const s = getComputedStyle(a);
+      const z = s.zIndex !== 'auto' ? parseInt(s.zIndex, 10) : null;
+      const context = (z !== null && s.position !== 'static') || s.transform !== 'none'
+        || s.filter !== 'none' || s.opacity !== '1' || s.isolation === 'isolate';
+      if (context) {
+        stacking.push({
+          tag: a.tagName,
+          cls: String(a.className && a.className.baseVal !== undefined ? a.className.baseVal : a.className).slice(0, 60),
+          z, pos: s.position,
+        });
+      }
+      a = a.parentElement;
+    }
+  }
+  const canvasEl = document.querySelector('.wf-canvas');
+  const canvasZRaw = canvasEl ? getComputedStyle(canvasEl).zIndex : null;
+  const canvasNum = canvasZRaw && canvasZRaw !== 'auto' ? parseInt(canvasZRaw, 10) : 0;
+  const canvasHidden = !canvasEl || getComputedStyle(canvasEl).display === 'none';
+  const poolAboveCanvas = canvasHidden || stacking.every((s) => s.z !== null && s.z >= canvasNum);
+  return {
+    tiles, mode: dbg.mode || null, reason: dbg.reason || null, scrollY: window.scrollY,
+    canvasZ: canvasZRaw, poolStacking: stacking, poolAboveCanvas,
+  };
+}
+'''
+
+
+def _landing_tiles_ok(layout, expect_mode, expect_reason=None):
+    """Every landing tile keeps an in-flow pool and clear label/readout/hint."""
+    tiles = layout.get("tiles") or []
+    if len(tiles) != 5 or [t.get("controlId") for t in tiles] != LANDING_CONTROLS:
+        return False
+    if layout.get("mode") != expect_mode:
+        return False
+    if expect_reason is not None and layout.get("reason") != expect_reason:
+        return False
+    if layout.get("poolAboveCanvas") is not True:
+        return False
+    for t in tiles:
+        p = t.get("pool")
+        ov = t.get("overlaps") or {}
+        if not p or p["h"] <= 1 or p["w"] <= 1:
+            return False
+        if ov.get("poolReadout", 1) > 0 or ov.get("poolHint", 1) > 0 or ov.get("readoutHint", 1) > 0:
+            return False
+    btn = tiles[0]
+    p, b, l = btn.get("pool"), btn.get("button"), btn.get("label")
+    ov = btn.get("overlaps") or {}
+    rr, hr = btn.get("readout"), btn.get("hint")
+    return (
+        btn.get("tile") == "01 Button" and btn.get("buttonText") == "Spill the pool"
+        and bool(p) and p["h"] >= 44
+        and bool(b) and bool(l)
+        and btn.get("labelInPool") is True and btn.get("labelInButton") is True and btn.get("buttonInPool") is True
+        and all(ov.get(k, 1) == 0 for k in ("labelReadout", "labelHint", "buttonReadout", "buttonHint", "poolReadout", "poolHint"))
+        and bool(rr) and bool(hr)
+        and rr["t"] >= p["b"] - 0.5 and hr["t"] >= rr["b"] - 0.5
+    )
+
+
+def _date_picker_calendar_clear(page):
+    """Open the date picker at scroll top on a 390 px docs page and verify all
+    six week rows (including the last row 4-10) sit clear of the fixed theme
+    dock; last-row day centres must hit-test inside the calendar, not the dock."""
+    page.evaluate("() => window.scrollTo(0, 0)")
+    page.wait_for_timeout(220)
+    page.locator("#tide-date").click()
+    page.wait_for_function("() => !!document.querySelector('body > .wf-pool--selectmenu.wf-datepicker[data-water-open]')", timeout=4000)
+    page.wait_for_timeout(620)
+    geo = page.evaluate(
+        r'''() => {
+          const p = document.querySelector('body > .wf-pool--selectmenu.wf-datepicker[data-water-open]');
+          const dock = document.getElementById('theme-dock');
+          const mainEl = document.getElementById('doc-main');
+          if (!p || !dock) return { ok: false };
+          const pr = p.getBoundingClientRect();
+          const dr = dock.getBoundingClientRect();
+          const rowEls = Array.from(p.querySelectorAll('[role="row"]'));
+          const rows = rowEls.map((row) => {
+            const rr = row.getBoundingClientRect();
+            return {
+              top: rr.top, bottom: rr.bottom,
+              labels: Array.from(row.querySelectorAll('[role="gridcell"]')).map((c) => (c.textContent || '').trim()),
+            };
+          });
+          const last = rowEls.length ? rowEls[rowEls.length - 1] : null;
+          const hits = last ? Array.from(last.querySelectorAll('[role="gridcell"]')).map((cell) => {
+            const cr = cell.getBoundingClientRect();
+            const x = cr.left + cr.width / 2, y = cr.top + cr.height / 2;
+            const hit = document.elementFromPoint(x, y);
+            return {
+              text: (cell.textContent || '').trim(), x, y,
+              inPanel: !!(hit && p.contains(hit)), inDock: !!(hit && dock.contains(hit)),
+              inViewport: y >= 0 && y <= window.innerHeight,
+            };
+          }) : [];
+          return {
+            ok: true, scrollY: window.scrollY, vh: window.innerHeight,
+            dock: { top: dr.top, bottom: dr.bottom, h: dr.height },
+            panel: { top: pr.top, bottom: pr.bottom, left: pr.left, right: pr.right, h: pr.height },
+            rows, hits,
+            lastRowBottom: rows.length ? rows[rows.length - 1].bottom : null,
+            lastRowLabels: rows.length ? rows[rows.length - 1].labels : [],
+            bodyPad: parseFloat(getComputedStyle(document.body).paddingBottom) || 0,
+            mainPad: mainEl ? (parseFloat(getComputedStyle(mainEl).paddingBottom) || 0) : 0,
+            lift: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--demo-toast-lift')) || 0,
+          };
+        }'''
+    )
+    page.keyboard.press("Escape")
+    page.wait_for_function("() => !document.querySelector('body > .wf-pool--selectmenu.wf-datepicker[data-water-open]')", timeout=4000)
+    page.wait_for_timeout(180)
+    if not geo.get("ok"):
+        return False, geo
+    rows = geo["rows"]
+    ok = (
+        geo["scrollY"] == 0 and len(rows) == 6
+        and geo["lastRowLabels"] == ["4", "5", "6", "7", "8", "9", "10"]
+        and geo["panel"]["top"] >= 0 and geo["panel"]["bottom"] < geo["dock"]["top"]
+        and all(r["top"] >= 0 and r["bottom"] < geo["dock"]["top"] for r in rows)
+        and len(geo["hits"]) == 7
+        and all(h["inPanel"] and not h["inDock"] and h["inViewport"] for h in geo["hits"])
+        and geo["bodyPad"] >= geo["dock"]["h"] - 0.5 and geo["mainPad"] >= geo["dock"]["h"] - 0.5
+    )
+    return ok, geo
 
 
 def _doc_code_ok(blocks):
@@ -15437,6 +15623,12 @@ def section_docs(browser, browser_name, target="demo"):
                   {"pools": after_esc["pools"], "canvases": after_esc["canvases"], "instances": after_esc["instances"],
                    "tiles": tiles[:1], "index": {k: li.get(k) for k in ("heading", "links", "componentLinks", "allLink")} if li else None,
                    "footerLinks": len(lf["links"]) if lf else None, "dock": after_esc["dock"]})
+            tile_phone = page.evaluate(LANDING_TILE_LAYOUT_JS)
+            data["tileLayoutPhoneWebgl"] = tile_phone
+            check(checks, "docs phone: the landing gallery keeps in-flow pools — the Button tile's pool is 64 px, its 'Spill the pool' label sits inside the button and neither label, button nor pool intersects the readout or hint; Slider, Switch, Field and Date picker pools are non-zero and clear of their readout/hint",
+                  _landing_tiles_ok(tile_phone, "webgl", "ready"),
+                  {"mode": tile_phone["mode"], "reason": tile_phone["reason"],
+                   "tiles": [{k: t[k] for k in ("tile", "pool", "buttonText", "labelInPool", "labelInButton", "buttonInPool", "overlaps")} for t in tile_phone["tiles"]]})
 
             # Documentation opens the docs Introduction at /docs/.
             page.locator("a.landing-primary").click()
@@ -15768,6 +15960,12 @@ def section_docs(browser, browser_name, target="demo"):
                   {"active": active, "launch": done["launch"], "pools": done["pools"], "canvases": done["canvases"],
                    "tiles": done["landing"]["tileCount"],
                    "index": {k: li.get(k) for k in ("links", "componentLinks")} if li else None})
+            tile_desktop = page.evaluate(LANDING_TILE_LAYOUT_JS)
+            data["tileLayoutDesktopWebgl"] = tile_desktop
+            check(checks, "docs desktop 1280: the landing gallery keeps in-flow pools — the Button tile's pool is 64 px, its 'Spill the pool' label sits inside the button and neither label, button nor pool intersects the readout or hint; Slider, Switch, Field and Date picker pools are non-zero and clear of their readout/hint",
+                  _landing_tiles_ok(tile_desktop, "webgl", "ready"),
+                  {"mode": tile_desktop["mode"], "reason": tile_desktop["reason"],
+                   "tiles": [{k: t[k] for k in ("tile", "pool", "buttonText", "labelInPool", "labelInButton", "buttonInPool", "overlaps")} for t in tile_desktop["tiles"]]})
 
             # Documentation opens the docs Introduction.
             page.locator("a.landing-primary").click()
@@ -16018,6 +16216,29 @@ def section_docs(browser, browser_name, target="demo"):
                   and css_state["arriveCount"] == 0 and len(css_state["layers"]) == 0 and css_state["menusOpen"] >= 1,
                   css_state)
             check_console(checks, flogs, "docs arrival CSS fallback: zero console errors")
+
+        # ---------------------------------------------------------------
+        # CSS still-water fallback on the landing gallery: same in-flow pool
+        # geometry and clear Button label at phone and desktop width.
+        # ---------------------------------------------------------------
+        for fvw, fvh, fmobile, ftouch in ((390, 844, True, True), (1280, 900, False, False)):
+            cfl = []
+            with open_page(browser, browser_name, viewport=(fvw, fvh), dpr=1, mobile=fmobile, touch=ftouch,
+                           init_scripts=[NO_WEBGL2_SCRIPT], logs=cfl, scenario=f"docs-launch-css-{fvw}") as (ctx, page):
+                page.goto(BASE + "/", wait_until="load")
+                page.wait_for_function("() => !!window.__wfLaunch", timeout=10000)
+                page.wait_for_timeout(700)
+                page.keyboard.press("Escape")
+                page.wait_for_function("() => !document.querySelector('.wf-launch') && window.__wfLaunch.debug().state !== 'ready'", timeout=8000)
+                page.wait_for_timeout(320)
+                page.mouse.move(2, 2)
+                css_tiles = page.evaluate(LANDING_TILE_LAYOUT_JS)
+                data[f"tileLayoutCss{fvw}"] = css_tiles
+                check(checks, f"docs launch / (CSS fallback, {fvw}): WebGL2 is unavailable so the page runs in css/webgl2-unavailable, yet the landing gallery keeps in-flow pools — Button pool 64 px with its label inside the button and clear of the readout/hint, and the other four tiles non-zero with no overlaps",
+                      _landing_tiles_ok(css_tiles, "css", "webgl2-unavailable"),
+                      {"mode": css_tiles["mode"], "reason": css_tiles["reason"],
+                       "tiles": [{k: t[k] for k in ("tile", "pool", "buttonText", "labelInPool", "labelInButton", "buttonInPool", "overlaps")} for t in css_tiles["tiles"]]})
+                check_console(checks, cfl, f"docs launch CSS fallback {fvw}: zero console errors")
 
         # ---------------------------------------------------------------
         # No-JavaScript landing page
@@ -16382,8 +16603,21 @@ def section_pages(browser, browser_name, target="demo"):
                            "footer": {"inMain": (info["footer"] or {}).get("inMain"), "links": len((info["footer"] or {}).get("links", [])), "all": (info["footer"] or {}).get("all")},
                            "skip": info["skip"], "h2s": info["h2s"]})
 
+                    if vw == 390:
+                        dock_h = (info["dock"] or {}).get("h", 0) or 0
+                        body_pad = float((info.get("bodyPadBottom") or "0px").replace("px", ""))
+                        main_pad = float((info.get("mainPadBottom") or "0px").replace("px", ""))
+                        check(checks, f"{label}: docs shell reserves the fixed theme dock's strip — computed padding-bottom of body and main is at least the dock height ({dock_h:.0f} px), so scrolling to the page end leaves no content under the dock",
+                              dock_h > 0 and body_pad >= dock_h - 0.5 and main_pad >= dock_h - 0.5,
+                              {"dock": info["dock"], "bodyPadBottom": info.get("bodyPadBottom"),
+                               "mainPadBottom": info.get("mainPadBottom"), "toastLift": info.get("toastLift")})
+
                     if is_comp:
                         _doc_component_checks(checks, label, info, doc_kind, spec["slug"])
+                        if vw == 390 and doc_kind == "date":
+                            cal_ok, cal_detail = _date_picker_calendar_clear(page)
+                            check(checks, f"{label}: with the date-picker calendar open at 390×844 all six week rows (including the last row 4–10) stay above the fixed theme dock, the last row's day centres hit-test inside the calendar and body/main reserve the dock strip",
+                                  cal_ok, cal_detail)
                         if doc_kind in ("menu", "popover") and vw == 1280:
                             p_ok, p_detail = _portal_links_ok(
                                 page, "#tide-menu-trigger" if doc_kind == "menu" else "#tide-popover-trigger")

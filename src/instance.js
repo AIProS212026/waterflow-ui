@@ -4959,6 +4959,10 @@ export class WaterflowInstance {
     const margin = 8;
     const gap = 8;
     const pad = 12; // .wf-pool--selectmenu padding: 6px top + 6px bottom
+    // Pages with a fixed bottom dock publish its reserved strip as
+    // --demo-toast-lift; keep the portal above it instead of the viewport edge.
+    const liftRaw = getComputedStyle(document.documentElement).getPropertyValue('--demo-toast-lift');
+    const bottomLimit = vh - margin - Math.max(0, parseFloat(liftRaw) || 0);
     const width = Math.max(140, Math.min(poolRect.width || 220, vw - margin * 2));
     const left = wfClamp(poolRect.left, margin, Math.max(margin, vw - margin - width));
     menuEl.style.left = `${Math.round(left)}px`;
@@ -4967,7 +4971,7 @@ export class WaterflowInstance {
     menuEl.style.maxHeight = 'none';
     listEl.style.maxHeight = 'none';
     const natural = listEl.scrollHeight + pad;
-    const availBelow = vh - poolRect.bottom - gap - margin;
+    const availBelow = bottomLimit - poolRect.bottom - gap;
     const availAbove = poolRect.top - gap - margin;
     let placeBelow;
     let avail;
@@ -4987,7 +4991,7 @@ export class WaterflowInstance {
     const height = menuEl.getBoundingClientRect().height;
     let top = placeBelow ? poolRect.bottom + gap : poolRect.top - gap - height;
     if (top < margin) top = margin;
-    if (top + height > vh - margin) top = Math.max(margin, vh - margin - height);
+    if (top + height > bottomLimit) top = Math.max(margin, bottomLimit - height);
     menuEl.style.top = `${Math.round(top)}px`;
   }
 
@@ -5658,6 +5662,10 @@ export class WaterflowInstance {
     const margin = 8;
     const gap = 8;
     const pad = 12;
+    // Pages with a fixed bottom dock publish its reserved strip as
+    // --demo-toast-lift; keep the portal above it instead of the viewport edge.
+    const liftRaw = getComputedStyle(document.documentElement).getPropertyValue('--demo-toast-lift');
+    const bottomLimit = vh - margin - Math.max(0, parseFloat(liftRaw) || 0);
     let width = Math.max(minWidth, Math.min(poolRect.width || 220, vw - margin * 2));
     if (maxWidth > 0) width = Math.min(width, maxWidth);
     width = Math.min(width, Math.max(minWidth, vw - margin * 2));
@@ -5668,7 +5676,7 @@ export class WaterflowInstance {
     el.style.maxHeight = 'none';
     listEl.style.maxHeight = 'none';
     const natural = listEl.scrollHeight + pad;
-    const availBelow = vh - poolRect.bottom - gap - margin;
+    const availBelow = bottomLimit - poolRect.bottom - gap;
     const availAbove = poolRect.top - gap - margin;
     let placeBelow;
     let avail;
@@ -5688,7 +5696,7 @@ export class WaterflowInstance {
     const height = el.getBoundingClientRect().height;
     let top = placeBelow ? poolRect.bottom + gap : poolRect.top - gap - height;
     if (top < margin) top = margin;
-    if (top + height > vh - margin) top = Math.max(margin, vh - margin - height);
+    if (top + height > bottomLimit) top = Math.max(margin, bottomLimit - height);
     el.style.top = `${Math.round(top)}px`;
   }
 

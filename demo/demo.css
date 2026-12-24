@@ -330,8 +330,11 @@
   );
 }
 
-/* The hero water button: a real pool stacked over the striped band. */
-:is(body[data-page="demo"], body[data-page="launch"]) #page .wf-pool--button {
+/* The hero water button: a real pool stacked over the striped band. Scoped to
+   .hero-frame so the landing gallery tiles (which have no .hero-frame) keep
+   their own in-flow pool height instead of inheriting the hero's negative
+   margin and undefined --hero-btn-h. */
+:is(body[data-page="demo"], body[data-page="launch"]) #page .hero-frame .wf-pool--button {
   position: relative;
   left: auto;
   top: auto;
@@ -343,7 +346,7 @@
   transform: none;
 }
 
-:is(body[data-page="demo"], body[data-page="launch"]) #page .wf-button {
+:is(body[data-page="demo"], body[data-page="launch"]) #page .hero-frame .wf-button {
   position: absolute;
   inset: 0;
   display: flex;
@@ -1629,10 +1632,13 @@ body[data-page="launch"] .landing-hero__meta {
   color: #a9c3bf;
 }
 
-/* Gallery of five live pools */
+/* Gallery of five live pools. No z-index here: a stacking context below the
+   shared water canvas (z-index 30) would trap the pools (z-index 40) beneath
+   it, painting the water over the controls and dimming the Button label.
+   Keeping z-index auto lets each pool paint above the canvas like the docs
+   samples, with the card and refracted page still behind the water. */
 body[data-page="launch"] .landing-gallery {
   position: relative;
-  z-index: 1;
   padding: 0 20px clamp(42px, 6vw, 76px);
 }
 

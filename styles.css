@@ -2609,6 +2609,12 @@ body {
   --doc-focus: var(--wf-w-focus, #fffdf4);
   --doc-radius: 16px;
   margin: 0;
+  /* Reserve the fixed theme dock's strip at the bottom of the shell (and on
+     .doc-main below) so the last content on every docs page scrolls clear of
+     it. demo.js publishes the measured dock height + 12 px as
+     --demo-toast-lift on the root element; it is 0 px from 1000 px up, where
+     the dock becomes a right-edge rail. */
+  padding-bottom: var(--demo-toast-lift, 84px);
   min-height: 100vh;
   background:
     radial-gradient(90% 42% at 50% 0%, color-mix(in srgb, var(--wf-w-base, #0c8b96) 30%, #062028) 0%, color-mix(in srgb, var(--wf-w-deep, #04505f) 26%, #04181f) 46%, var(--doc-bg) 100%);
@@ -2751,6 +2757,7 @@ body {
    page" rail — and the drawer toggle steps aside. */
 .doc-main {
   outline: none;
+  padding-bottom: var(--demo-toast-lift, 84px);
 }
 
 .doc-layout {
