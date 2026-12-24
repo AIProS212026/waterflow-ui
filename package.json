@@ -1,6 +1,6 @@
 {
   "name": "waterflow-ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Zero-dependency water-surface UI library: 73 real, accessible HTML controls — from button, slider and switch to sparkline, carousel, file drop, puddle dialog and tide chart — whose pools refract a live snapshot of the page behind them (WebGL2, with a CSS still-water fallback, eight juice-and-water themes, a full-viewport launch screen, ESM + plain script builds). Docs and live examples: https://waterflow-ui.pages.dev/",
   "type": "module",
   "homepage": "https://waterflow-ui.pages.dev/",
