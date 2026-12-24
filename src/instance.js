@@ -27,6 +27,8 @@ import {
 const WF_DPR_CAP_DEFAULT = 2;
 const WF_THUMB_PX = 42;
 const WF_REFRESH_DEBOUNCE_MS = 180;
+const WF_SCROLL_IDLE_MS = 140;
+const WF_THEME_RECAPTURE_MS = 180;
 const WF_BUTTON_CLOCK_MS = 50;
 // Windowed backdrop capture budget.  A viewport-sized slice of the page is
 // captured at full DPR (up to MAX_TEXTURE_SIZE), so the texture stays crisp
@@ -908,6 +910,10 @@ export class WaterflowInstance {
     this._poolObserver = null;
     this._scrollDir = 0;
     this._lastScrollY = window.scrollY || 0;
+    this._scrollIdleTimer = 0;
+    this._scrollActive = false;
+    this._themeRecaptureTimer = 0;
+    this._snapshotCssCache = { key: '', css: '' };
     this._themeOption = this.options.theme;
     this._themeSignature = '';
     this._rootThemeStyle = null;
@@ -954,8 +960,17 @@ export class WaterflowInstance {
       if (y > this._lastScrollY + 0.5) this._scrollDir = 1;
       else if (y < this._lastScrollY - 0.5) this._scrollDir = -1;
       this._lastScrollY = y;
-      // The canvas is fixed to the viewport, so scrolling does not move it:
-      // redraw in the next frame with the pools' new viewport rects.
+      // Mid-scroll frames only redraw the pools at their new viewport rects.
+      // A backdrop recapture (a synchronous DOM snapshot) waits until scrolling
+      // settles, so it never blocks a scroll frame.
+      this._scrollActive = true;
+      if (this._scrollIdleTimer) window.clearTimeout(this._scrollIdleTimer);
+      this._scrollIdleTimer = window.setTimeout(() => {
+        this._scrollIdleTimer = 0;
+        this._scrollActive = false;
+        if (this.state.destroyed) return;
+        this._checkBackdropWindow();
+      }, WF_SCROLL_IDLE_MS);
       if (this.state.mode === 'webgl') {
         this.state.needsRender = true;
         this._ensureLoop();
@@ -1538,8 +1553,13 @@ export class WaterflowInstance {
     this._cancelLoop();
     window.clearTimeout(this._refreshTimer);
     window.clearTimeout(this._announceTimer);
+    window.clearTimeout(this._scrollIdleTimer);
+    window.clearTimeout(this._themeRecaptureTimer);
     this._refreshTimer = 0;
     this._announceTimer = 0;
+    this._scrollIdleTimer = 0;
+    this._scrollActive = false;
+    this._themeRecaptureTimer = 0;
 
     for (const observer of this._extraObservers) {
       observer.disconnect();
@@ -2445,7 +2465,23 @@ export class WaterflowInstance {
     if (opts.emit !== false) this._emitTheme(this.root, null);
     if (this.state.mode !== 'webgl') return;
     this._renderThemeNow();
-    if (opts.recapture) void this._tryStartWater('theme');
+    if (opts.recapture) this._scheduleThemeRecapture();
+  }
+
+  /**
+   * Coalesce the backdrop recapture after a theme change.  The shader recolour
+   * and CSS tokens apply synchronously in _refreshTheme; the page snapshot only
+   * needs to catch up once the user stops cycling themes, so a rapid run of
+   * theme clicks costs one recapture instead of one blocking capture per click.
+   */
+  _scheduleThemeRecapture() {
+    if (this.state.destroyed) return;
+    window.clearTimeout(this._themeRecaptureTimer);
+    this._themeRecaptureTimer = window.setTimeout(() => {
+      this._themeRecaptureTimer = 0;
+      if (this.state.destroyed || this.state.mode !== 'webgl') return;
+      void this._tryStartWater('theme');
+    }, WF_THEME_RECAPTURE_MS);
   }
 
   _renderThemeNow() {
@@ -19262,6 +19298,11 @@ export class WaterflowInstance {
     // renderer on a lost context or replace this failure reason.
     this.state.bootToken += 1;
     this._bootInFlight = false;
+    window.clearTimeout(this._scrollIdleTimer);
+    window.clearTimeout(this._themeRecaptureTimer);
+    this._scrollIdleTimer = 0;
+    this._scrollActive = false;
+    this._themeRecaptureTimer = 0;
     this._cancelLoop();
     this.state.needsRender = false;
     this._setMode('css', reason);
@@ -19325,6 +19366,10 @@ export class WaterflowInstance {
 
   async _tryStartWater(trigger = 'boot') {
     if (this.state.destroyed) return false;
+    if (trigger !== 'theme' && this._themeRecaptureTimer) {
+      window.clearTimeout(this._themeRecaptureTimer);
+      this._themeRecaptureTimer = 0;
+    }
     if (this._cancelContextRestore) {
       this._cancelContextRestore();
       this._cancelContextRestore = null;
@@ -19375,6 +19420,8 @@ export class WaterflowInstance {
         maxTextureSide: maxSide,
         maxPixels: WF_WINDOW_MAX_PIXELS,
         window: win,
+        cssCache: this._snapshotCssCache,
+        refreshCss: true,
       });
       if (token !== this.state.bootToken || this.state.destroyed) return false;
       if (this.mq.matches) {
@@ -19462,6 +19509,7 @@ export class WaterflowInstance {
   /** Recapture the backdrop window when the viewport approaches its edge. */
   _checkBackdropWindow() {
     if (this.state.destroyed || this.state.mode !== 'webgl' || this.state.windowInFlight) return;
+    if (this._scrollActive) return;
     if (this.state.reducedMotion || this.mq.matches) return;
     const renderer = this.state.renderer;
     const snapshot = this.state.snapshot;
@@ -19524,6 +19572,7 @@ export class WaterflowInstance {
         maxTextureSide: maxSide,
         maxPixels: WF_WINDOW_MAX_PIXELS,
         window: win,
+        cssCache: this._snapshotCssCache,
       });
       if (
         token !== this.state.windowToken ||
