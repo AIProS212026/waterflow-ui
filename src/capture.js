@@ -25,6 +25,13 @@ const MAX_CAPTURE_SIDE = 4096;
 const MAX_CAPTURE_PIXELS = 4.6e6;
 const EXCLUDE_SELECTOR = '[data-water-ui], [data-water-no-capture], .wf-canvas, .wf-pool';
 
+// One offscreen 2D canvas is reused across captures.  Allocating a fresh
+// canvas per recapture reallocated its backing store (up to 40 MB at the
+// desktop DPR2 window budget) every time; resizing only when the pixel size
+// actually changes also lets the browser keep the same drawing buffer.
+let captureCanvas2d = null;
+let captureCtx2d = null;
+
 export function collectDocumentCss() {
   let css = '';
   for (const sheet of Array.from(document.styleSheets)) {
@@ -252,13 +259,15 @@ function syncFormState(root, clone) {
   }
 }
 
-function buildSnapshotSvg(root, css, width, height, pixelW, pixelH, background, viewport, windowTop, windowHeight) {
+function buildSnapshotSvg(root, css, width, height, pixelW, pixelH, background, viewport, windowTop, windowHeight, preparedCss) {
   const isBody = root === document.body;
   const viewportW = viewport && viewport.width > 0 ? viewport.width : width;
   const viewportH = viewport && viewport.height > 0 ? viewport.height : height;
   const clipTop = Number.isFinite(windowTop) ? windowTop : 0;
   const clipHeight = Number.isFinite(windowHeight) && windowHeight > 0 ? windowHeight : height;
-  const snapshotCss = absolutizeViewportUnits(css, viewportW, viewportH);
+  const snapshotCss = typeof preparedCss === 'string'
+    ? preparedCss
+    : absolutizeViewportUnits(css, viewportW, viewportH);
   const clone = root.cloneNode(true);
   syncFormState(root, clone);
   blankWaterUi(root, clone);
@@ -356,14 +365,17 @@ function loadImage(url, timeoutMs = 8000) {
 
 /**
  * @param {HTMLElement} rootEl  The capture root (its rect defines the snapshot).
- * @param {{ scale?: number, maxTextureSide?: number, maxPixels?: number, window?: { top?: number, height?: number } | null }} options
+ * @param {{ scale?: number, maxTextureSide?: number, maxPixels?: number, window?: { top?: number, height?: number } | null, cssCache?: { key?: string, css?: string } | null, refreshCss?: boolean }} options
  *   `window` optionally captures only a horizontal slice of the root, measured
  *   in root CSS pixels from the top. When omitted the whole root is captured
  *   (the historical behaviour). The renderer maps that slice through
  *   `snapshot.window`; `snapshot.page` records the full root size.
+ *   `cssCache` lets a caller reuse the absolutized document CSS across
+ *   recaptures at the same viewport size (scroll windows); pass
+ *   `refreshCss: true` whenever stylesheets or root classes may have changed.
  * @returns {Promise<{ canvas: HTMLCanvasElement, width: number, height: number, pixelWidth: number, pixelHeight: number, background: string, window: { x: number, y: number, width: number, height: number }, page: { width: number, height: number } }>}
  */
-export async function captureBackdrop(rootEl, { scale = 2, maxTextureSide = MAX_CAPTURE_SIDE, maxPixels = MAX_CAPTURE_PIXELS, window: windowOption = null } = {}) {
+export async function captureBackdrop(rootEl, { scale = 2, maxTextureSide = MAX_CAPTURE_SIDE, maxPixels = MAX_CAPTURE_PIXELS, window: windowOption = null, cssCache = null, refreshCss = false } = {}) {
   // Make sure document fonts are ready before cloning.
   try {
     await document.fonts.ready;
@@ -406,24 +418,49 @@ export async function captureBackdrop(rootEl, { scale = 2, maxTextureSide = MAX_
   const pixelW = Math.min(limit, Math.max(1, Math.round(width * captureScale)));
   const pixelH = Math.min(limit, Math.max(1, Math.round(winHeight * captureScale)));
 
-  const css = collectDocumentCss();
   const background = effectiveBackground(rootEl);
   const viewport = liveViewportUnits();
-  const svg = buildSnapshotSvg(rootEl, css, width, height, pixelW, pixelH, background, viewport, winTop, winHeight);
+  const cssKey = `${Math.round(viewport.width * 100) / 100}x${Math.round(viewport.height * 100) / 100}`;
+  let snapshotCss = null;
+  if (cssCache && !refreshCss && cssCache.key === cssKey && typeof cssCache.css === 'string') {
+    snapshotCss = cssCache.css;
+  } else {
+    snapshotCss = absolutizeViewportUnits(collectDocumentCss(), viewport.width, viewport.height);
+    if (cssCache) {
+      cssCache.key = cssKey;
+      cssCache.css = snapshotCss;
+    }
+  }
+  const svg = buildSnapshotSvg(rootEl, '', width, height, pixelW, pixelH, background, viewport, winTop, winHeight, snapshotCss);
   const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   const img = await loadImage(url);
 
-  const canvas = document.createElement('canvas');
-  canvas.width = pixelW;
-  canvas.height = pixelH;
-  const ctx = canvas.getContext('2d', { alpha: false });
-  if (!ctx) throw new Error('2D snapshot canvas unavailable');
+  let canvas = captureCanvas2d;
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    captureCanvas2d = canvas;
+    captureCtx2d = null;
+  }
+  const resized = canvas.width !== pixelW || canvas.height !== pixelH;
+  if (resized) {
+    canvas.width = pixelW;
+    canvas.height = pixelH;
+  }
+  if (!captureCtx2d) {
+    captureCtx2d = canvas.getContext('2d', { alpha: false });
+    if (!captureCtx2d) throw new Error('2D snapshot canvas unavailable');
+  }
+  const ctx = captureCtx2d;
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, pixelW, pixelH);
   ctx.drawImage(img, 0, 0, pixelW, pixelH);
 
-  // Reading a pixel forces a taint check; a security error aborts to fallback.
-  ctx.getImageData(0, 0, 1, 1);
+  // Reading a pixel forces the rasterisation/readback and a taint check.  Do it
+  // only when the canvas was (re)allocated: a repeat capture at the same pixel
+  // size reuses an origin-clean buffer, and the GL upload still rejects a
+  // tainted canvas with a SecurityError (caught by the caller as a capture
+  // failure).
+  if (resized) ctx.getImageData(0, 0, 1, 1);
 
   return {
     canvas,

@@ -210,6 +210,9 @@ export class WaterRenderer {
     this._lastWin = null;
     this._lastBufferW = 0;
     this._lastBufferH = 0;
+    // Pixel size of the currently allocated backdrop texture (0 until upload).
+    this._backdropW = 0;
+    this._backdropH = 0;
     // One compiled pool program per control kind in use (see poolFragForKind).
     this.poolPrograms = new Map();
     this._handleLost = (event) => {
@@ -314,8 +317,12 @@ export class WaterRenderer {
     } else {
       this.viewport = { width: snapshot.width, height: snapshot.height };
     }
-    this.canvas.width = Math.max(1, Math.round(this.viewport.width * this.dpr));
-    this.canvas.height = Math.max(1, Math.round(this.viewport.height * this.dpr));
+    // Reassigning width/height resets the drawing buffer even when the value
+    // is unchanged, so only resize when the CSS box or DPR actually moved.
+    const canvasW = Math.max(1, Math.round(this.viewport.width * this.dpr));
+    const canvasH = Math.max(1, Math.round(this.viewport.height * this.dpr));
+    if (this.canvas.width !== canvasW) this.canvas.width = canvasW;
+    if (this.canvas.height !== canvasH) this.canvas.height = canvasH;
     this._forceFull = true;
     if (gl.drawingBufferWidth < 1 || gl.drawingBufferHeight < 1) {
       throw new Error('Backdrop snapshot upload failed: empty drawing buffer');
@@ -324,16 +331,36 @@ export class WaterRenderer {
     gl.bindTexture(gl.TEXTURE_2D, this.backdropTexture);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    // Drain stale errors, then verify the upload.  A snapshot taller than the
-    // device's MAX_TEXTURE_SIZE fails here with INVALID_VALUE; without this check
-    // the texture stays incomplete and every pool samples black.
-    while (gl.getError() !== gl.NO_ERROR) {
-      /* clear previous errors */
-    }
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, snapshot.canvas);
-    const uploadError = gl.getError();
-    if (uploadError !== gl.NO_ERROR) {
-      throw new Error(`Backdrop snapshot upload failed: WebGL error 0x${uploadError.toString(16)}`);
+    const pixelW = snapshot.canvas.width;
+    const pixelH = snapshot.canvas.height;
+    const sameSize = pixelW === this._backdropW && pixelH === this._backdropH;
+    try {
+      if (sameSize) {
+        // Same texture size: overwrite the pixels in place instead of
+        // reallocating up to 40 MB of VRAM, and skip the synchronous error
+        // flushes — a same-size texSubImage2D cannot fail the MAX_TEXTURE_SIZE
+        // check and a tainted source still throws SecurityError.
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, snapshot.canvas);
+      } else {
+        // Drain stale errors, then verify the upload.  A snapshot taller than
+        // the device's MAX_TEXTURE_SIZE fails here with INVALID_VALUE; without
+        // this check the texture stays incomplete and every pool samples black.
+        while (gl.getError() !== gl.NO_ERROR) {
+          /* clear previous errors */
+        }
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, snapshot.canvas);
+        const uploadError = gl.getError();
+        if (uploadError !== gl.NO_ERROR) {
+          throw new Error(`Backdrop snapshot upload failed: WebGL error 0x${uploadError.toString(16)}`);
+        }
+        this._backdropW = pixelW;
+        this._backdropH = pixelH;
+      }
+    } catch (err) {
+      this._backdropW = 0;
+      this._backdropH = 0;
+      if (err && /^Backdrop snapshot/.test(String(err.message || ''))) throw err;
+      throw new Error(`Backdrop snapshot upload failed: ${(err && err.message) || err}`);
     }
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -353,8 +380,10 @@ export class WaterRenderer {
       height: Math.round(viewport.height * 100) / 100,
     };
     if (dpr && dpr > 0) this.dpr = Math.max(1, Math.min(dpr, 2.5));
-    this.canvas.width = Math.max(1, Math.round(this.viewport.width * this.dpr));
-    this.canvas.height = Math.max(1, Math.round(this.viewport.height * this.dpr));
+    const canvasW = Math.max(1, Math.round(this.viewport.width * this.dpr));
+    const canvasH = Math.max(1, Math.round(this.viewport.height * this.dpr));
+    if (this.canvas.width !== canvasW) this.canvas.width = canvasW;
+    if (this.canvas.height !== canvasH) this.canvas.height = canvasH;
     this._forceFull = true;
   }
 
@@ -580,8 +609,6 @@ export class WaterRenderer {
 
     for (const pool of this.pools.values()) {
       seen.add(pool.name);
-      const textureDirty = !!pool.sim.textureDirty;
-      if (textureDirty) this.#uploadHeight(pool);
       const alpha = pool.alpha === undefined ? 1 : pool.alpha;
       const rect = pool.el.getBoundingClientRect();
       const margin = pool.kind === 'button' ? 190 : 32;
@@ -593,6 +620,10 @@ export class WaterRenderer {
         if (prev) clearedOld.push({ name: pool.name, rect: prev.rect });
         continue;
       }
+      // Upload a dirty height field only for pools that will actually be drawn:
+      // an off-screen or hidden pool keeps textureDirty until it scrolls back in.
+      const textureDirty = !!pool.sim.textureDirty;
+      if (textureDirty) this.#uploadHeight(pool);
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
       const spill = pool.kind === 'button' && pool.spillTime >= 0 && pool.spillTime < SPILL_DURATION;

@@ -4893,6 +4893,190 @@ def section_layout(browser, browser_name, target):
 # Section: perf
 # --------------------------------------------------------------------------
 
+# Shared probe: read the water canvas (fixed, viewport-sized) through a tiny
+# 2D canvas at a DOM rect's centre.  The WebGL context keeps
+# preserveDrawingBuffer, so drawImage sees the last rendered frame even when
+# the render loop is asleep.
+PERF_SCROLL_STEPS_JS = r"""async () => {
+  const inst = window.__wf;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const probe = document.createElement('canvas');
+  probe.width = 5; probe.height = 5;
+  const pctx = probe.getContext('2d', { willReadFrequently: true });
+  const maxAlphaAt = (rect) => {
+    const cr = inst.canvas.getBoundingClientRect();
+    const kx = inst.canvas.width / Math.max(1, cr.width);
+    const ky = inst.canvas.height / Math.max(1, cr.height);
+    const x = Math.round((rect.left + rect.width / 2 - cr.left) * kx) - 2;
+    const y = Math.round((rect.top + rect.height / 2 - cr.top) * ky) - 2;
+    const sx = Math.max(0, Math.min(inst.canvas.width - 5, x));
+    const sy = Math.max(0, Math.min(inst.canvas.height - 5, y));
+    pctx.clearRect(0, 0, 5, 5);
+    pctx.drawImage(inst.canvas, sx, sy, 5, 5, 0, 0, 5, 5);
+    const px = pctx.getImageData(0, 0, 5, 5).data;
+    let m = 0;
+    for (let i = 3; i < px.length; i += 4) if (px[i] > m) m = px[i];
+    return m;
+  };
+  const stickyAncestor = (el) => {
+    for (let n = el.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+      const pos = getComputedStyle(n).position;
+      if (pos === 'sticky' || pos === 'fixed') return true;
+    }
+    return false;
+  };
+  const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => res())));
+  await frame();
+  let target = null, targetInfo = null;
+  const pools = Array.from(document.querySelectorAll('.wf-pool'));
+  for (const el of pools) {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.5) continue;
+    const r = el.getBoundingClientRect();
+    if (!(r.width >= 48 && r.height >= 20 && r.left >= 4 && r.right <= vw - 4 && r.top >= 120 && r.bottom <= vh - 10)) continue;
+    if (stickyAncestor(el)) continue;
+    const a = maxAlphaAt(r);
+    if (a >= 40) { target = el; targetInfo = { cls: el.className, top: Math.round(r.top), alpha: a }; break; }
+  }
+  if (!target) return { ok: false, pools: pools.length, scrollY: Math.round(window.scrollY) };
+  const cap0 = inst.state.captures;
+  const y0 = window.scrollY;
+  const steps = [];
+  for (let i = 0; i < 3; i++) {
+    window.scrollBy(0, 32);
+    await frame();
+    const r = target.getBoundingClientRect();
+    steps.push({
+      scrollY: Math.round(window.scrollY * 100) / 100,
+      top: Math.round(r.top * 10) / 10,
+      alpha: maxAlphaAt(r),
+      captures: inst.state.captures,
+      inFlight: !!(inst.state.windowInFlight || inst._bootInFlight),
+    });
+  }
+  const movedAfterSteps = Math.round((window.scrollY - y0) * 100) / 100;
+  const snap = inst.state.snapshot;
+  const win = snap && snap.window ? { y: snap.window.y, height: snap.window.height } : null;
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  let jump = win ? Math.round(win.y + win.height + 160) : 0;
+  jump = Math.max(jump, Math.round(window.scrollY + vh + 160));
+  jump = Math.min(maxScroll, jump);
+  window.scrollTo(0, jump);
+  return {
+    ok: true, cap0, y0: Math.round(y0), movedAfterSteps, steps, target: targetInfo,
+    jump, maxScroll, beforeJump: inst.state.captures,
+  };
+}"""
+
+PERF_SCROLL_SAMPLE_JS = r"""() => {
+  const inst = window.__wf;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const probe = document.createElement('canvas');
+  probe.width = 5; probe.height = 5;
+  const pctx = probe.getContext('2d', { willReadFrequently: true });
+  const maxAlphaAt = (rect) => {
+    const cr = inst.canvas.getBoundingClientRect();
+    const kx = inst.canvas.width / Math.max(1, cr.width);
+    const ky = inst.canvas.height / Math.max(1, cr.height);
+    const x = Math.round((rect.left + rect.width / 2 - cr.left) * kx) - 2;
+    const y = Math.round((rect.top + rect.height / 2 - cr.top) * ky) - 2;
+    const sx = Math.max(0, Math.min(inst.canvas.width - 5, x));
+    const sy = Math.max(0, Math.min(inst.canvas.height - 5, y));
+    pctx.clearRect(0, 0, 5, 5);
+    pctx.drawImage(inst.canvas, sx, sy, 5, 5, 0, 0, 5, 5);
+    const px = pctx.getImageData(0, 0, 5, 5).data;
+    let m = 0;
+    for (let i = 3; i < px.length; i += 4) if (px[i] > m) m = px[i];
+    return m;
+  };
+  let best = { alpha: 0, cls: null, top: null };
+  let visible = 0;
+  for (const el of document.querySelectorAll('.wf-pool')) {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 24 || r.height < 12 || r.bottom <= 4 || r.top >= vh - 4 || r.right <= 4 || r.left >= vw - 4) continue;
+    visible += 1;
+    const a = maxAlphaAt(r);
+    if (a > best.alpha) best = { alpha: a, cls: el.className, top: Math.round(r.top) };
+  }
+  const d = inst.debug();
+  return {
+    best, visible,
+    windowY: d.snapshot && d.snapshot.window ? d.snapshot.window.y : null,
+    windowH: d.snapshot && d.snapshot.window ? d.snapshot.window.height : null,
+    captures: d.captures, running: d.running,
+    scrollY: Math.round(window.scrollY),
+    inFlight: !!(inst.state.windowInFlight || inst._bootInFlight),
+  };
+}"""
+
+PERF_THEME_JS = r"""() => {
+  const inst = window.__wf;
+  const events = [];
+  const onTheme = (e) => { const d = e.detail || {}; if (d.scope !== 'control') events.push(d.theme); };
+  inst.root.addEventListener('waterflow:theme', onTheme);
+  const before = inst.debug();
+  const want = before.theme.name === 'midnight' ? 'rose' : 'midnight';
+  const cap0 = before.captures;
+  const frames0 = before.renderer ? before.renderer.frames : 0;
+  const t0 = performance.now();
+  inst.setTheme(want);
+  const syncMs = performance.now() - t0;
+  const now = inst.debug();
+  inst.root.removeEventListener('waterflow:theme', onTheme);
+  const inherited = Object.keys(before.pools).filter((k) => before.pools[k].themeBase === before.theme.base);
+  const stale = inherited.filter((k) => now.pools[k].themeBase !== now.theme.base);
+  return {
+    beforeName: before.theme.name, want, afterName: now.theme.name,
+    events, cap0, capNow: now.captures,
+    framesDelta: now.renderer ? now.renderer.frames - frames0 : 0,
+    bootInFlight: !!inst._bootInFlight, winInFlight: !!inst.state.windowInFlight,
+    inherited: inherited.length, switched: inherited.length - stale.length, stale: stale.slice(0, 5),
+    syncMs: Math.round(syncMs * 10) / 10,
+    attr: inst.root.getAttribute('data-water-theme'),
+  };
+}"""
+
+PERF_THEME_DOUBLE_JS = r"""() => {
+  const inst = window.__wf;
+  const events = [];
+  const onTheme = (e) => { const d = e.detail || {}; if (d.scope !== 'control') events.push(d.theme); };
+  inst.root.addEventListener('waterflow:theme', onTheme);
+  const before = inst.debug();
+  const cap0 = before.captures;
+  inst.setTheme('orange');
+  inst.setTheme('grape');
+  const now = inst.debug();
+  inst.root.removeEventListener('waterflow:theme', onTheme);
+  return {
+    events, afterName: now.theme.name, base: now.theme.base,
+    cap0, capNow: now.captures,
+    bootInFlight: !!inst._bootInFlight, winInFlight: !!inst.state.windowInFlight,
+    inherited: Object.keys(before.pools).filter((k) => before.pools[k].themeBase === before.theme.base).length,
+    switched: Object.keys(now.pools).filter((k) => now.pools[k].themeBase === now.theme.base).length,
+  };
+}"""
+
+PERF_IDLE_JS = r"""() => {
+  const inst = window.__wf;
+  const spin = inst.controls.find((c) => c.kind === 'spinner');
+  const skel = inst.controls.find((c) => c.kind === 'skeleton');
+  const d = inst.debug();
+  const key = (c) => (c && c.pool ? c.pool.name : null);
+  return {
+    spinner: key(spin), skeleton: key(skel),
+    running: d.running,
+    frames: d.renderer ? d.renderer.frames : 0,
+    captures: d.captures,
+    spinnerInView: spin ? d.pools[key(spin)].inView : null,
+    skeletonInView: skel ? d.pools[key(skel)].inView : null,
+    inFlight: !!(inst.state.windowInFlight || inst._bootInFlight),
+    scrollY: Math.round(window.scrollY),
+  };
+}"""
+
+
 def section_perf(browser, browser_name, target):
     profile = PROFILES[target]
     checks, data, logs = [], {}, []
@@ -4934,6 +5118,186 @@ def section_perf(browser, browser_name, target):
         data["settleSeconds"] = round(time.time() - t_wait, 2)
         d = dbg(page)
         check(checks, f"loop stops again after the cycle ({data['settleSeconds']:.2f} s)", not d["running"], {"running": d["running"]})
+
+        # ---- perf regression 1: scroll redraws in place; recapture waits for scroll to settle ----
+        steps_res = page.evaluate(PERF_SCROLL_STEPS_JS)
+        data["scrollLock"] = {"steps": steps_res}
+        if steps_res.get("ok"):
+            st = steps_res["steps"]
+            check(checks, "perf: scrolling only redraws pools in place — water stays under the moving DOM pool and no backdrop recapture starts mid-scroll",
+                  steps_res["movedAfterSteps"] >= 80 and len(st) == 3
+                  and all(s["alpha"] >= 40 for s in st)
+                  and all(not s["inFlight"] and s["captures"] == steps_res["cap0"] for s in st),
+                  {"movedAfterSteps": steps_res["movedAfterSteps"], "steps": st, "cap0": steps_res["cap0"], "target": steps_res.get("target")})
+            covered = False
+            try:
+                page.wait_for_function(
+                    "() => { const inst = window.__wf; const s = inst.state.snapshot; if (!s || !s.window) return false; "
+                    "const y = window.scrollY; return y >= s.window.y - 1 && y + window.innerHeight <= s.window.y + s.window.height + 1; }",
+                    timeout=15000,
+                )
+                covered = True
+            except Exception:
+                covered = False
+            page.wait_for_timeout(800)
+            after_jump = page.evaluate(PERF_SCROLL_SAMPLE_JS)
+            data["scrollLock"]["afterJump"] = {"covered": covered, **after_jump}
+            check(checks, "perf: after a far jump the deferred scroll recapture re-slices the window and pools redraw at their new DOM positions",
+                  covered and after_jump["windowY"] is not None and after_jump["windowY"] > 0
+                  and after_jump["best"]["alpha"] >= 40
+                  and after_jump["captures"] > steps_res["beforeJump"],
+                  {"covered": covered, "windowY": after_jump["windowY"], "windowH": after_jump["windowH"],
+                   "best": after_jump["best"], "visible": after_jump["visible"],
+                   "capturesBeforeJump": steps_res["beforeJump"], "capturesAfter": after_jump["captures"]})
+        else:
+            check(checks, "perf: scrolling only redraws pools in place — water stays under the moving DOM pool and no backdrop recapture starts mid-scroll", False, steps_res)
+            check(checks, "perf: after a far jump the deferred scroll recapture re-slices the window and pools redraw at their new DOM positions", False, steps_res)
+
+        # ---- perf regression 2: theme switching is instant and coalesces recaptures ----
+        theme1 = page.evaluate(PERF_THEME_JS)
+        data["themeSwitch"] = {"first": theme1}
+        check(checks, "perf: setTheme recolours every inheriting pool and renders synchronously — no backdrop capture starts on the click",
+              theme1["afterName"] == theme1["want"] and bool(theme1["events"]) and theme1["events"][-1] == theme1["want"]
+              and theme1["inherited"] > 0 and theme1["switched"] == theme1["inherited"]
+              and not theme1["bootInFlight"] and not theme1["winInFlight"]
+              and theme1["framesDelta"] >= 1 and theme1["capNow"] == theme1["cap0"],
+              {k: theme1[k] for k in ("beforeName", "want", "afterName", "events", "inherited", "switched", "stale",
+                                      "bootInFlight", "winInFlight", "framesDelta", "capNow", "cap0", "syncMs", "attr")})
+        page.wait_for_timeout(80)
+        early = page.evaluate("() => ({ cap: window.__wf.state.captures, boot: !!window.__wf._bootInFlight, win: !!window.__wf.state.windowInFlight })")
+        check(checks, "perf: the theme backdrop recapture is debounced (nothing in flight 80 ms after the click)",
+              early["cap"] == theme1["cap0"] and not early["boot"] and not early["win"], early)
+        theme_settled = False
+        try:
+            page.wait_for_function(
+                "(a) => { const d = window.__wf.debug(); return d.theme.name === a.want && d.captures > a.cap; }",
+                arg={"want": theme1["want"], "cap": theme1["cap0"]}, timeout=8000,
+            )
+            theme_settled = True
+        except Exception:
+            theme_settled = False
+        settled = dbg(page)
+        data["themeSwitch"]["settled"] = {"ok": theme_settled, "theme": settled["theme"]["name"], "captures": settled["captures"]}
+        check(checks, "perf: the debounced theme recapture still lands once the click settles",
+              theme_settled and settled["theme"]["name"] == theme1["want"] and settled["captures"] > theme1["cap0"],
+              data["themeSwitch"]["settled"])
+
+        theme2 = page.evaluate(PERF_THEME_DOUBLE_JS)
+        data["themeSwitch"]["double"] = dict(theme2)
+        check(checks, "perf: two theme clicks in one task both recolour instantly and start no capture",
+              theme2["events"] == ["orange", "grape"] and theme2["afterName"] == "grape"
+              and theme2["inherited"] > 0 and theme2["switched"] == theme2["inherited"]
+              and not theme2["bootInFlight"] and not theme2["winInFlight"] and theme2["capNow"] == theme2["cap0"],
+              {k: theme2[k] for k in ("events", "afterName", "inherited", "switched", "bootInFlight", "winInFlight", "capNow", "cap0")})
+        page.wait_for_timeout(80)
+        early2 = page.evaluate("() => ({ cap: window.__wf.state.captures, boot: !!window.__wf._bootInFlight, win: !!window.__wf.state.windowInFlight })")
+        check(checks, "perf: rapid theme clicks collapse into one pending recapture (none started 80 ms after the pair)",
+              early2["cap"] == theme2["cap0"] and not early2["boot"] and not early2["win"], early2)
+        doubled = False
+        try:
+            page.wait_for_function(
+                "(a) => { const d = window.__wf.debug(); return d.theme.name === 'grape' && d.captures > a; }",
+                arg=theme2["cap0"], timeout=8000,
+            )
+            doubled = True
+        except Exception:
+            doubled = False
+        page.wait_for_timeout(700)
+        after2 = dbg(page)
+        data["themeSwitch"]["double"]["after"] = {"ok": doubled, "theme": after2["theme"]["name"], "captures": after2["captures"]}
+        check(checks, "perf: the rapid pair costs exactly one backdrop recapture",
+              doubled and after2["theme"]["name"] == "grape" and after2["captures"] - theme2["cap0"] == 1,
+              {"ok": doubled, "theme": after2["theme"]["name"], "delta": after2["captures"] - theme2["cap0"]})
+
+        # ---- perf regression 3: off-screen spinner/skeleton do not keep the loop alive ----
+        idle_keys = page.evaluate(
+            "() => { const inst = window.__wf; const k = (kind) => { const c = inst.controls.find((x) => x.kind === kind); "
+            "return c && c.pool ? c.pool.name : null; }; return { spinner: k('spinner'), skeleton: k('skeleton') }; }"
+        )
+
+        def quiet_at_top(max_tries=18, gap_ms=400):
+            """Wait for the top of the page to settle (scroll recapture, sticky
+            header expanding, loop sleep) and return two consecutive samples
+            that agree on frames and captures.  A loop kept alive by an
+            off-screen spinner/skeleton never settles, so this times out."""
+            prev = None
+            prev_q = False
+            for _ in range(max_tries):
+                cur = page.evaluate(PERF_IDLE_JS)
+                quiet = (cur["running"] is False and cur["frames"] is not None and cur["captures"] is not None
+                         and cur["spinnerInView"] is False and cur["skeletonInView"] is False and cur["scrollY"] <= 1)
+                if (quiet and prev_q
+                        and cur["frames"] == prev["frames"] and cur["captures"] == prev["captures"]):
+                    return {"stable": True, "samples": [prev, cur]}
+                prev = cur
+                prev_q = quiet
+                page.wait_for_timeout(gap_ms)
+            return {"stable": False, "last": prev}
+
+        idle = {"keys": idle_keys, "hasPools": bool(idle_keys.get("spinner") and idle_keys.get("skeleton"))}
+        page.evaluate("() => window.scrollTo(0, 0)")
+        try:
+            page.wait_for_function("() => window.scrollY <= 1", timeout=5000)
+        except Exception:
+            pass
+        quiet1 = quiet_at_top()
+        idle["firstQuiet"] = quiet1
+        if idle["hasPools"] and quiet1["stable"]:
+            base = page.evaluate(PERF_IDLE_JS)
+            page.wait_for_timeout(600)
+            after = page.evaluate(PERF_IDLE_JS)
+            idle["atTop"] = base
+            idle["after600ms"] = after
+            check(checks, "perf: with the spinner and skeleton off-screen the render loop stays asleep (0 frames and 0 captures in 600 ms)",
+                  not after["running"] and after["frames"] == base["frames"] and after["captures"] == base["captures"]
+                  and base["spinnerInView"] is False and base["skeletonInView"] is False,
+                  {"frames": [base["frames"], after["frames"]], "captures": [base["captures"], after["captures"]],
+                   "running": after["running"], "spinnerInView": base["spinnerInView"], "skeletonInView": base["skeletonInView"]})
+        else:
+            check(checks, "perf: with the spinner and skeleton off-screen the render loop stays asleep (0 frames and 0 captures in 600 ms)", False, idle)
+
+        if idle.get("atTop"):
+            page.evaluate(
+                "() => { const inst = window.__wf; const c = inst.controls.find((x) => x.kind === 'spinner'); "
+                "if (c && c.poolEl) c.poolEl.scrollIntoView({ block: 'center', inline: 'nearest' }); }"
+            )
+            woke = False
+            try:
+                page.wait_for_function(
+                    "(a) => { const inst = window.__wf; const d = inst.debug(); "
+                    "return !!d.renderer && d.renderer.frames > a.frames && !!d.pools[a.spinner] && d.pools[a.spinner].inView === true; }",
+                    arg={"frames": idle["after600ms"]["frames"], "spinner": idle_keys["spinner"]}, timeout=8000,
+                )
+                woke = True
+            except Exception:
+                woke = False
+            page.evaluate("() => window.scrollTo(0, 0)")
+            try:
+                page.wait_for_function("() => window.scrollY <= 1", timeout=5000)
+            except Exception:
+                pass
+            quiet2 = quiet_at_top()
+            back = {"quiet": quiet2}
+            if quiet2["stable"]:
+                b0 = page.evaluate(PERF_IDLE_JS)
+                page.wait_for_timeout(600)
+                b1 = page.evaluate(PERF_IDLE_JS)
+                back["atTop"] = b0
+                back["after600ms"] = b1
+            idle["spinnerInView"] = {"woke": woke}
+            idle["backAtTop"] = back
+            ok_back = (quiet2["stable"] and "atTop" in back and not back["after600ms"]["running"]
+                       and back["after600ms"]["frames"] == back["atTop"]["frames"]
+                       and back["after600ms"]["captures"] == back["atTop"]["captures"])
+            check(checks, "perf: the spinner wakes the loop in view, and the loop falls asleep again once it leaves the viewport",
+                  woke and ok_back,
+                  {"woke": woke, "back": back if "atTop" not in back else {
+                      "frames": [back["atTop"]["frames"], back["after600ms"]["frames"]],
+                      "captures": [back["atTop"]["captures"], back["after600ms"]["captures"]],
+                      "running": back["after600ms"]["running"], "stable": quiet2["stable"]}})
+        else:
+            check(checks, "perf: the spinner wakes the loop in view, and the loop falls asleep again once it leaves the viewport", False, idle)
+        data["idleOffscreen"] = idle
         check_console(checks, logs)
     return finish_section("perf", checks, t0, data, logs)
 
