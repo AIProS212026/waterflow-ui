@@ -1302,11 +1302,38 @@ void main() {
 `;
 
 // Per-kind pool fragment sources.  POOL_FRAG carries one `if (uKind == N)`
-// accent block per kind; a draw only ever takes one of them, yet the dead
-// branches bloat the compiled shader enough to dominate a full-pool redraw.
-// Splitting the blocks out lets each kind compile a small program that is
-// pixel-identical to the shared one (the blocks are independent additions to
-// `col`).  Falls back to the unsplit source if the marker comments are absent.
+// accent block per kind plus a long chain of uniform `uKind` branches (shape,
+// depth floor, text quieting).  Every per-kind program previously kept all of
+// those branches, so each kind was a ~26 KB fragment shader that ANGLE/FXC
+// took ~0.5 s to compile the first time a pool of that kind scrolled into view.
+// The split + specialization below produces a ~9 KB program per kind with the
+// dead branches folded out at build time and the same pixel output.  Falls back
+// to the unsplit source if the marker comments are absent.
+const WF_POOL_CIRCLE_KINDS = new Set([48, 49, 62]);
+const WF_POOL_ROUND_KINDS = new Set([
+  13, 14, 19, 20, 28, 31, 33, 34, 37, 40, 44, 45, 47,
+  50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 63, 64, 65, 66, 69, 72, 73,
+]);
+const WF_POOL_CORNER_26_KINDS = new Set([14, 19]);
+const WF_POOL_DEEP_MIN = Object.freeze({
+  3: 0.6, 5: 0.78, 6: 0.5, 7: 0.56, 8: 0.64, 11: 0.5, 12: 0.58, 13: 0.62,
+  14: 0.5, 15: 0.58, 16: 0.58, 17: 0.56, 18: 0.54, 19: 0.58, 20: 0.64,
+  21: 0.5, 22: 0.5, 23: 0.5, 24: 0.5, 25: 0.5, 26: 0.5, 27: 0.5, 28: 0.56,
+  30: 0.56, 31: 0.6, 32: 0.6, 33: 0.6, 34: 0.58, 35: 0.58, 36: 0.58,
+  37: 0.56, 38: 0.6, 39: 0.56, 40: 0.56, 41: 0.54, 42: 0.58, 43: 0.58,
+  44: 0.6, 45: 0.5, 46: 0.5, 47: 0.5, 48: 0.46, 49: 0.42, 50: 0.62,
+  51: 0.58, 52: 0.56, 53: 0.58, 54: 0.5, 55: 0.46, 56: 0.58, 57: 0.54,
+  58: 0.46, 59: 0.5, 60: 0.54, 61: 0.52, 62: 0.5, 63: 0.54, 64: 0.5,
+  65: 0.52, 66: 0.54, 67: 0.56, 68: 0.56, 69: 0.56, 70: 0.58, 71: 0.5,
+  72: 0.52, 73: 0.54,
+});
+const WF_POOL_QUIET_KINDS = new Set([
+  0, 3, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
+  26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 47,
+  48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 65, 66, 67,
+  68, 69, 70, 71, 73,
+]);
+
 const WF_POOL_KIND_SPLIT = (() => {
   const src = POOL_FRAG;
   const regionStart = src.indexOf('  // --- slider channel');
@@ -1348,6 +1375,53 @@ const WF_POOL_KIND_SPLIT = (() => {
 
 const WF_POOL_KIND_CACHE = new Map();
 
+function specializePoolFrag(source, kind) {
+  const circle = WF_POOL_CIRCLE_KINDS.has(kind);
+  const round = WF_POOL_ROUND_KINDS.has(kind);
+  const radius = circle
+    ? 'min(halfP.x, halfP.y)'
+    : round
+      ? `min(${WF_POOL_CORNER_26_KINDS.has(kind) ? '26.0' : '24.0'}, min(halfP.x, halfP.y))`
+      : 'halfP.y';
+  const shape = circle
+    ? 'length(p) - min(halfP.x, halfP.y)'
+    : round
+      ? 'sdRoundBox(p, halfP, shapeRadius(halfP))'
+      : 'sdCapsule(p, halfP)';
+  const quiet = WF_POOL_QUIET_KINDS.has(kind) ? '1.0' : '0.0';
+  const spec = kind === 5 ? '0.12' : WF_POOL_QUIET_KINDS.has(kind) ? '0.3' : '1.0';
+  const deepMin = WF_POOL_DEEP_MIN[kind] || 0;
+
+  let out = source;
+  out = out.replace(
+    /float shapeRadius\(vec2 halfP\) \{[\s\S]*?\n\}/,
+    `float shapeRadius(vec2 halfP) {\n  return ${radius};\n}`
+  );
+  out = out.replace(
+    /float sdPoolShape\(vec2 p, vec2 halfP\) \{[\s\S]*?\n\}/,
+    `float sdPoolShape(vec2 p, vec2 halfP) {\n  return ${shape};\n}`
+  );
+  out = out.replace(/^[ \t]*if \(uKind == \d+\) deepAmt = max\(deepAmt, [0-9.]+\);\r?\n/gm, '');
+  if (deepMin > 0) {
+    out = out.replace(
+      /^([ \t]*float deepAmt = [^\n]*)$/m,
+      `$1\n  deepAmt = max(deepAmt, ${deepMin.toFixed(2)});`
+    );
+  }
+  out = out.replace(/^[ \t]*float textQuiet = [^\n]*$/m, `  float textQuiet = ${quiet};`);
+  out = out.replace(
+    'spec *= (uKind == 5) ? 0.12 : mix(1.0, 0.3, textQuiet);',
+    `spec *= ${spec};`
+  );
+  out = out.replace(/^[ \t]*uniform int uKind;[^\n]*\r?\n/m, '');
+  out = out.replace(/\buKind\b/g, String(kind));
+  return out
+    .split(/\r?\n/)
+    .map((line) => line.replace(/\/\/.*$/, '').trim())
+    .filter((line) => line.length > 0)
+    .join('\n');
+}
+
 export function poolFragForKind(kind) {
   const split = WF_POOL_KIND_SPLIT;
   if (!split) return POOL_FRAG;
@@ -1362,6 +1436,81 @@ export function poolFragForKind(kind) {
     pos = block.end;
   }
   out += split.src.slice(pos);
+  out = specializePoolFrag(out, key);
   WF_POOL_KIND_CACHE.set(key, out);
   return out;
+}
+
+// One parameterized program for browsers without KHR_parallel_shader_compile
+// (Firefox): compiling a separate per-kind program serially blocks the main
+// thread ~0.1 s per kind (~7 s for all 73 kinds).  Folding the per-kind shape,
+// depth-floor, text-quieting and highlight constants into uniforms lets one
+// program serve every kind with the same pixel output.  Cached after first use.
+let WF_POOL_UNIVERSAL_SRC = null;
+
+export function poolFragForAllKinds() {
+  if (WF_POOL_UNIVERSAL_SRC) return WF_POOL_UNIVERSAL_SRC;
+  let out = POOL_FRAG;
+  out = out.replace(
+    /float shapeRadius\(vec2 halfP\) \{[\s\S]*?\n\}/,
+    `float shapeRadius(vec2 halfP) {
+  if (uShapeMode == 3) return min(halfP.x, halfP.y);
+  if (uShapeMode >= 1) return min(uShapeRadius, min(halfP.x, halfP.y));
+  return halfP.y;
+}`
+  );
+  out = out.replace(
+    /float sdPoolShape\(vec2 p, vec2 halfP\) \{[\s\S]*?\n\}/,
+    `float sdPoolShape(vec2 p, vec2 halfP) {
+  if (uShapeMode == 3) return length(p) - min(halfP.x, halfP.y);
+  if (uShapeMode >= 1) return sdRoundBox(p, halfP, shapeRadius(halfP));
+  return sdCapsule(p, halfP);
+}`
+  );
+  out = out.replace(/^[ \t]*if \(uKind == \d+\) deepAmt = max\(deepAmt, [0-9.]+\);\r?\n/gm, '');
+  out = out.replace(
+    /^([ \t]*float deepAmt = [^\n]*)$/m,
+    '$1\n  deepAmt = max(deepAmt, uDeepMin);'
+  );
+  out = out.replace(/^[ \t]*float textQuiet = [^\n]*$/m, '  float textQuiet = uTextQuiet;');
+  out = out.replace(
+    'spec *= (uKind == 5) ? 0.12 : mix(1.0, 0.3, textQuiet);',
+    'spec *= uSpecMul;'
+  );
+  out = out.replace(
+    /^([ \t]*uniform int uKind;[^\n]*)$/m,
+    `$1
+uniform int uShapeMode;
+uniform float uShapeRadius;
+uniform float uDeepMin;
+uniform float uTextQuiet;
+uniform float uSpecMul;`
+  );
+  out = out
+    .split(/\r?\n/)
+    .map((line) => line.replace(/\/\/.*$/, '').trim())
+    .filter((line) => line.length > 0)
+    .join('\n');
+  WF_POOL_UNIVERSAL_SRC = out;
+  return out;
+}
+
+const WF_POOL_PARAM_CACHE = [];
+
+export function poolKindUniforms(kind) {
+  const key = Number(kind) || 0;
+  const cached = WF_POOL_PARAM_CACHE[key];
+  if (cached) return cached;
+  const circle = WF_POOL_CIRCLE_KINDS.has(key);
+  const round = WF_POOL_ROUND_KINDS.has(key);
+  const quiet = WF_POOL_QUIET_KINDS.has(key);
+  const params = {
+    shapeMode: circle ? 3 : round ? (WF_POOL_CORNER_26_KINDS.has(key) ? 2 : 1) : 0,
+    shapeRadius: WF_POOL_CORNER_26_KINDS.has(key) ? 26 : 24,
+    deepMin: WF_POOL_DEEP_MIN[key] || 0,
+    textQuiet: quiet ? 1 : 0,
+    specMul: key === 5 ? 0.12 : quiet ? 0.3 : 1,
+  };
+  WF_POOL_PARAM_CACHE[key] = params;
+  return params;
 }

@@ -11,7 +11,7 @@
  * button's success spill.
  */
 
-import { QUAD_VERT, poolFragForKind, SPILL_FRAG } from './shaders.js';
+import { QUAD_VERT, poolFragForAllKinds, poolFragForKind, poolKindUniforms, SPILL_FRAG } from './shaders.js';
 
 export const WEBGL_CONTEXT_OPTIONS = {
   alpha: true,
@@ -28,7 +28,8 @@ export const SPILL_MARGIN = Object.freeze({ x: 112, top: 146, bottom: 138 });
 
 const POOL_UNIFORMS = [
   'uCanvasSize', 'uCenter', 'uQuadMin', 'uQuadSize', 'uPoolSize', 'uGrid',
-  'uKind', 'uTime', 'uFlowPhase', 'uCurrent', 'uFill', 'uEnergy', 'uDpr',
+  'uKind', 'uShapeMode', 'uShapeRadius', 'uDeepMin', 'uTextQuiet', 'uSpecMul',
+  'uTime', 'uFlowPhase', 'uCurrent', 'uFill', 'uEnergy', 'uDpr',
   'uFocus', 'uFocusY', 'uIndeterminate', 'uZone', 'uRange', 'uAlpha', 'uTint', 'uDeep', 'uBase',
   'uMid', 'uHi', 'uHover', 'uWave', 'uBackdrop', 'uHeight', 'uWindowOrigin', 'uWindowSize',
 ];
@@ -159,6 +160,18 @@ function compileShader(gl, type, source) {
   return shader;
 }
 
+// Queue a shader compile without checking its status: with
+// KHR_parallel_shader_compile the status check is deferred until the linked
+// program reports completion, so neither the GLSL translation nor the driver
+// compile blocks the main thread.
+function queueShader(gl, type, source) {
+  const shader = gl.createShader(type);
+  if (!shader) throw new Error('Unable to allocate shader');
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  return shader;
+}
+
 function createProgram(gl, vertexSource, fragmentSource) {
   const vs = compileShader(gl, gl.VERTEX_SHADER, vertexSource);
   const fs = compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
@@ -215,6 +228,12 @@ export class WaterRenderer {
     this._backdropH = 0;
     // One compiled pool program per control kind in use (see poolFragForKind).
     this.poolPrograms = new Map();
+    this._pendingPrograms = new Map();
+    this._failedPrograms = new Set();
+    this._paramEntry = null;
+    this._parallelExt = null;
+    this._programTimer = 0;
+    this.onProgramReady = null;
     this._handleLost = (event) => {
       event.preventDefault();
       this.lost = true;
@@ -225,6 +244,7 @@ export class WaterRenderer {
   init() {
     const { gl } = this;
     this.maxTextureSide = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+    this._parallelExt = gl.getExtension('KHR_parallel_shader_compile') || null;
     this.spillProgram = createProgram(gl, QUAD_VERT, SPILL_FRAG);
     this.spillLoc = uniformMap(gl, this.spillProgram, SPILL_UNIFORMS);
 
@@ -277,14 +297,11 @@ export class WaterRenderer {
     sim.textureDirty = true;
     this.pools.set(pool.name, pool);
     this._forceFull = true;
-    // A pool that mounts hidden (alpha 0 — a Toast dock, or a portal created
-    // just before its opening animation) is skipped by render() until its
-    // animation begins.  Compile its kind program now, while it is still
-    // hidden, so the first animated frame does not pay for shader compilation
-    // on software / slow GL backends.  Visible pools stay lazy (compiled on
-    // first draw) so a long page does not compile every kind up front.
-    const startAlpha = pool.alpha === undefined ? 1 : pool.alpha;
-    if (!this.lost && startAlpha <= 0.002) this.#poolProgram(KIND_INDEX[pool.kind] || 0);
+    // Start compiling this kind off the main thread when parallel compilation
+    // is available.  boot waits for every kind present via prewarmPrograms();
+    // a pool added later (a portal opened on demand) queues its kind here and
+    // is drawn as soon as the program reports completion.
+    if (!this.lost && this._parallelExt) this.#submitProgram(KIND_INDEX[pool.kind] || 0);
     return pool;
   }
 
@@ -395,21 +412,192 @@ export class WaterRenderer {
     sim.textureDirty = false;
   }
 
+  #submitProgram(kindIndex) {
+    const cached = this.poolPrograms.get(kindIndex);
+    if (cached) return null;
+    const existing = this._pendingPrograms.get(kindIndex);
+    if (existing) return existing;
+    if (this._failedPrograms.has(kindIndex)) return null;
+    if (!this._parallelExt || this.lost || !this.gl) return null;
+    const { gl } = this;
+    const vs = queueShader(gl, gl.VERTEX_SHADER, QUAD_VERT);
+    let fs;
+    try {
+      fs = queueShader(gl, gl.FRAGMENT_SHADER, poolFragForKind(kindIndex));
+    } catch (err) {
+      gl.deleteShader(vs);
+      throw err;
+    }
+    let program;
+    try {
+      program = gl.createProgram();
+      if (!program) throw new Error('Unable to allocate WebGL program');
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+    } catch (err) {
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      if (program) gl.deleteProgram(program);
+      throw err;
+    }
+    const job = { kind: kindIndex, program, vs, fs, promise: null, resolve: null };
+    job.promise = new Promise((resolve) => { job.resolve = resolve; });
+    this._pendingPrograms.set(kindIndex, job);
+    this.#scheduleProgramPoll();
+    return job;
+  }
+
+  #scheduleProgramPoll() {
+    if (this._programTimer || this.lost || !this._pendingPrograms.size) return;
+    this._programTimer = setTimeout(() => {
+      this._programTimer = 0;
+      this.#pollPrograms();
+    }, 4);
+  }
+
+  #finishProgram(kindIndex, job) {
+    const { gl } = this;
+    let error = null;
+    try {
+      if (!gl.getShaderParameter(job.vs, gl.COMPILE_STATUS)) {
+        error = new Error(`Shader compile failed: ${gl.getShaderInfoLog(job.vs) || 'unknown shader compile error'}`);
+      } else if (!gl.getShaderParameter(job.fs, gl.COMPILE_STATUS)) {
+        error = new Error(`Shader compile failed: ${gl.getShaderInfoLog(job.fs) || 'unknown shader compile error'}`);
+      } else if (!gl.getProgramParameter(job.program, gl.LINK_STATUS)) {
+        error = new Error(`Program link failed: ${gl.getProgramInfoLog(job.program) || 'unknown program link error'}`);
+      }
+    } catch (err) {
+      error = err instanceof Error ? err : new Error(String(err));
+    }
+    try { gl.deleteShader(job.vs); } catch { /* context lost */ }
+    try { gl.deleteShader(job.fs); } catch { /* context lost */ }
+    if (error) {
+      try { gl.deleteProgram(job.program); } catch { /* context lost */ }
+      this._failedPrograms.add(kindIndex);
+      return { ok: false, error };
+    }
+    this.poolPrograms.set(kindIndex, { program: job.program, loc: null });
+    return { ok: true };
+  }
+
+  #pollPrograms() {
+    if (this.lost || !this.gl || !this._parallelExt) return;
+    const { gl } = this;
+    const ext = this._parallelExt;
+    let anyReady = false;
+    for (const [kindIndex, job] of Array.from(this._pendingPrograms.entries())) {
+      let complete = false;
+      try {
+        complete = !!gl.getProgramParameter(job.program, ext.COMPLETION_STATUS_KHR);
+      } catch {
+        complete = true;
+      }
+      if (!complete) continue;
+      this._pendingPrograms.delete(kindIndex);
+      const result = this.#finishProgram(kindIndex, job);
+      if (result.ok) anyReady = true;
+      job.resolve(result);
+    }
+    if (this._pendingPrograms.size) this.#scheduleProgramPoll();
+    if (anyReady && typeof this.onProgramReady === 'function') {
+      try {
+        this.onProgramReady();
+      } catch {
+        /* a renderer listener error must not stop the poll loop */
+      }
+    }
+  }
+
+  /**
+   * Compile every pool-kind program currently registered.  With
+   * KHR_parallel_shader_compile all kinds link concurrently in the GPU process
+   * while this promise polls without blocking the main thread; without the
+   * extension they are compiled up front synchronously so scrolling still
+   * never pays a first-use compile.
+   */
+  async prewarmPrograms() {
+    const kinds = [];
+    const seen = new Set();
+    for (const pool of this.pools.values()) {
+      const kind = KIND_INDEX[pool.kind] || 0;
+      if (!seen.has(kind)) {
+        seen.add(kind);
+        kinds.push(kind);
+      }
+    }
+    // Select/combobox option lists are portals created on first open; warm
+    // their kind up front when such a control is present.
+    if (seen.has(KIND_INDEX.select) || seen.has(KIND_INDEX.combobox)) {
+      const menuKind = KIND_INDEX.selectmenu;
+      if (!seen.has(menuKind)) {
+        seen.add(menuKind);
+        kinds.push(menuKind);
+      }
+    }
+    if (!this._parallelExt) {
+      // No KHR_parallel_shader_compile (Firefox): compile the single
+      // parameterized program once and give every kind an entry on it, so
+      // scrolling never pays a first-use compile.
+      if (!this._paramEntry) {
+        const { gl } = this;
+        const program = createProgram(gl, QUAD_VERT, poolFragForAllKinds());
+        this._paramEntry = { program, loc: uniformMap(gl, program, POOL_UNIFORMS), universal: true };
+      }
+      for (const kind of kinds) this.poolPrograms.set(kind, this._paramEntry);
+      return;
+    }
+    const waits = [];
+    for (const kind of kinds) {
+      if (this.poolPrograms.has(kind)) continue;
+      const job = this._pendingPrograms.get(kind) || this.#submitProgram(kind);
+      if (job) waits.push(job.promise);
+    }
+    if (!waits.length) return;
+    const results = await Promise.all(waits);
+    if (this.lost) return;
+    for (const result of results) {
+      if (result && !result.ok) throw result.error;
+    }
+  }
+
   #poolProgram(kindIndex) {
     const cached = this.poolPrograms.get(kindIndex);
-    if (cached) return cached;
-    const { gl } = this;
-    const program = createProgram(gl, QUAD_VERT, poolFragForKind(kindIndex));
-    const entry = { program, loc: uniformMap(gl, program, POOL_UNIFORMS) };
-    this.poolPrograms.set(kindIndex, entry);
-    return entry;
+    if (cached) {
+      // Uniform locations are resolved lazily on first draw so the completion
+      // poll only moves finished programs into the ready map.
+      if (!cached.loc) cached.loc = uniformMap(this.gl, cached.program, POOL_UNIFORMS);
+      return cached;
+    }
+    if (this._failedPrograms.has(kindIndex)) return null;
+    if (!this._parallelExt) {
+      // Without the parallel-compile extension every kind is drawn with the
+      // shared parameterized program built in prewarmPrograms().
+      const entry = this._paramEntry;
+      if (!entry) return null;
+      this.poolPrograms.set(kindIndex, entry);
+      return entry;
+    }
+    if (!this._pendingPrograms.has(kindIndex)) this.#submitProgram(kindIndex);
+    return null;
   }
 
   #drawPool(pool, cx, cy, w, h, win) {
     const { gl } = this;
     const kindIndex = KIND_INDEX[pool.kind] || 0;
-    const { program, loc: L } = this.#poolProgram(kindIndex);
+    const entry = this.#poolProgram(kindIndex);
+    if (!entry) return false;
+    const { program, loc: L } = entry;
     gl.useProgram(program);
+    if (entry.universal) {
+      const params = poolKindUniforms(kindIndex);
+      gl.uniform1i(L.uKind, kindIndex);
+      gl.uniform1i(L.uShapeMode, params.shapeMode);
+      gl.uniform1f(L.uShapeRadius, params.shapeRadius);
+      gl.uniform1f(L.uDeepMin, params.deepMin);
+      gl.uniform1f(L.uTextQuiet, params.textQuiet);
+      gl.uniform1f(L.uSpecMul, params.specMul);
+    }
     gl.uniform2f(L.uCanvasSize, this.viewport.width, this.viewport.height);
     gl.uniform2f(L.uCenter, cx, cy);
     gl.uniform2f(L.uQuadMin, -w / 2, -h / 2);
@@ -418,7 +606,6 @@ export class WaterRenderer {
     gl.uniform2f(L.uWindowOrigin, win.originX, win.originY);
     gl.uniform2f(L.uWindowSize, win.width, win.height);
     gl.uniform2f(L.uGrid, pool.sim.cols, pool.sim.rows);
-    gl.uniform1i(L.uKind, kindIndex);
     gl.uniform1f(L.uTime, pool.time);
     gl.uniform1f(L.uFlowPhase, pool.flowPhase);
     gl.uniform1f(L.uCurrent, pool.current);
@@ -456,6 +643,7 @@ export class WaterRenderer {
     gl.uniform1i(L.uHeight, 1);
 
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    return true;
   }
 
   #drawSpill(pool, cx, cy, w, h, win) {
@@ -698,19 +886,25 @@ export class WaterRenderer {
       }
     }
 
+    let unpainted = false;
     if (full) {
       gl.disable(gl.SCISSOR_TEST);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.bindVertexArray(this.vao);
+      const next = new Map();
       for (const e of entries) {
-        this.#drawPool(e.pool, e.cx, e.cy, e.w, e.h, win);
+        // A pool whose kind program is still compiling asynchronously is
+        // skipped for now; the completion callback triggers a full repaint.
+        if (!this.#drawPool(e.pool, e.cx, e.cy, e.w, e.h, win)) {
+          unpainted = true;
+          continue;
+        }
         if (e.spill) this.#drawSpill(e.pool, e.cx, e.cy, e.w, e.h, win);
+        next.set(e.name, { sig: e.sig, rect: e.drawRect, px: e.px });
       }
       gl.bindVertexArray(null);
-      const next = new Map();
-      for (const e of entries) next.set(e.name, { sig: e.sig, rect: e.drawRect, px: e.px });
       this._lastDrawn = next;
-      this._forceFull = false;
+      this._forceFull = unpainted;
     } else {
       if (clears.length) {
         gl.enable(gl.SCISSOR_TEST);
@@ -721,21 +915,27 @@ export class WaterRenderer {
         }
         gl.disable(gl.SCISSOR_TEST);
       }
+      const next = new Map();
       if (dirtyCount) {
         gl.bindVertexArray(this.vao);
         for (const e of entries) {
-          if (!e.dirty) continue;
-          this.#drawPool(e.pool, e.cx, e.cy, e.w, e.h, win);
+          if (!e.dirty) {
+            next.set(e.name, lastDrawn.get(e.name));
+            continue;
+          }
+          if (!this.#drawPool(e.pool, e.cx, e.cy, e.w, e.h, win)) {
+            unpainted = true;
+            continue;
+          }
           if (e.spill) this.#drawSpill(e.pool, e.cx, e.cy, e.w, e.h, win);
+          next.set(e.name, { sig: e.sig, rect: e.drawRect, px: e.px });
         }
         gl.bindVertexArray(null);
-      }
-      const next = new Map();
-      for (const e of entries) {
-        if (e.dirty) next.set(e.name, { sig: e.sig, rect: e.drawRect, px: e.px });
-        else next.set(e.name, lastDrawn.get(e.name));
+      } else {
+        for (const e of entries) next.set(e.name, lastDrawn.get(e.name));
       }
       this._lastDrawn = next;
+      if (unpainted) this._forceFull = true;
     }
     this._lastWin = { originX: win.originX, originY: win.originY, width: win.width, height: win.height };
     this._lastBufferW = bufferW;
@@ -748,6 +948,18 @@ export class WaterRenderer {
     if (!this.gl) return;
     const { gl } = this;
     this.canvas.removeEventListener('webglcontextlost', this._handleLost, false);
+    if (this._programTimer) {
+      clearTimeout(this._programTimer);
+      this._programTimer = 0;
+    }
+    for (const job of this._pendingPrograms.values()) {
+      try { gl.deleteShader(job.vs); } catch { /* context lost */ }
+      try { gl.deleteShader(job.fs); } catch { /* context lost */ }
+      try { gl.deleteProgram(job.program); } catch { /* context lost */ }
+      try { job.resolve({ ok: false, error: new Error('Renderer disposed') }); } catch { /* already resolved */ }
+    }
+    this._pendingPrograms.clear();
+    this._failedPrograms.clear();
     for (const pool of this.pools.values()) {
       if (pool.heightTex) gl.deleteTexture(pool.heightTex);
     }
@@ -755,8 +967,12 @@ export class WaterRenderer {
     if (this.backdropTexture) gl.deleteTexture(this.backdropTexture);
     if (this.vbo) gl.deleteBuffer(this.vbo);
     if (this.vao) gl.deleteVertexArray(this.vao);
-    for (const entry of this.poolPrograms.values()) gl.deleteProgram(entry.program);
+    const programs = new Set();
+    for (const entry of this.poolPrograms.values()) programs.add(entry.program);
+    if (this._paramEntry) programs.add(this._paramEntry.program);
+    for (const program of programs) gl.deleteProgram(program);
     this.poolPrograms.clear();
+    this._paramEntry = null;
     if (this.spillProgram) gl.deleteProgram(this.spillProgram);
     try {
       const ext = gl.getExtension('WEBGL_lose_context');
@@ -766,6 +982,8 @@ export class WaterRenderer {
     }
     this.snapshot = null;
     this.lost = true;
+    this.onProgramReady = null;
+    this._parallelExt = null;
     this.gl = null;
   }
 }

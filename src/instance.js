@@ -19435,11 +19435,35 @@ export class WaterflowInstance {
       if (!this.state.renderer) {
         const renderer = new WaterRenderer(this.canvas, this.root, activeGl);
         renderer.onContextLost = () => this._stopWater('context-lost');
+        renderer.onProgramReady = () => {
+          if (this.state.destroyed || this.state.mode !== 'webgl' || this.state.renderer !== renderer) return;
+          this.state.needsRender = true;
+          if (!document.hidden) this._ensureLoop();
+        };
         renderer.init();
         this.state.renderer = renderer;
       }
+      const renderer = this.state.renderer;
+      const resumingWebgl = this.state.mode === 'webgl';
       this._registerPools();
-      this.state.renderer.setBackdrop(snapshot, dpr, viewport);
+      // On the first boot, prewarm every pool-kind program before WebGL mode
+      // is announced, so scrolling to a new control kind never blocks on a
+      // driver compile.  A refresh on an already-running renderer commits the
+      // new snapshot right away: kinds added since boot (lazy bands, portals)
+      // keep compiling in the background and are drawn as soon as they finish,
+      // so a resize/recapture is never held behind a compile.
+      if (!resumingWebgl) {
+        await renderer.prewarmPrograms();
+        if (token !== this.state.bootToken || this.state.destroyed || this.state.renderer !== renderer) return false;
+        if (this.mq.matches) {
+          this.state.reducedMotion = true;
+          this._cancelLoop();
+          this._setMode('css', 'reduced-motion');
+          if (this._anyButtonBusy()) this._ensureLoop();
+          return false;
+        }
+      }
+      renderer.setBackdrop(snapshot, dpr, viewport);
       this.state.snapshot = snapshot;
       this.state.lastViewport = { width: viewport.width, height: viewport.height };
       this.state.captures += 1;
@@ -19449,6 +19473,12 @@ export class WaterflowInstance {
       this._syncTabGeometryAll();
       this.state.lastFailure = null;
       this._setMode('webgl', 'ready');
+      if (resumingWebgl) {
+        void renderer.prewarmPrograms().catch((err) => {
+          if (this.state.destroyed || this.state.renderer !== renderer) return;
+          this._stopWater('shader-failed', err);
+        });
+      }
 
       const now = performance.now();
       const animating = this._syncRendererUniforms(now, 0, false);

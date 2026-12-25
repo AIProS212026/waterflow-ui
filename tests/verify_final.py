@@ -5076,6 +5076,43 @@ PERF_IDLE_JS = r"""() => {
   };
 }"""
 
+PERF_PROGRAM_SCROLL_JS = r"""async () => {
+  const inst = window.__wf;
+  const renderer = inst.state.renderer;
+  if (!renderer) return { ok: false, reason: 'no renderer' };
+  const snap = () => ({
+    programs: renderer.poolPrograms.size,
+    pending: renderer._pendingPrograms.size,
+    failed: renderer._failedPrograms ? renderer._failedPrograms.size : 0,
+  });
+  const before = snap();
+  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const y0 = Math.round(window.scrollY);
+  // Overlapping steps (0.75 viewport per stop) so every control kind passes
+  // through the viewport and is drawn.  Backdrop recapture is stubbed out for
+  // the pass: this check isolates shader-program creation, and the deferred
+  // scroll recapture is already covered by the earlier perf checks (in a
+  // software-GL browser a mid-page recapture is a slow DOM snapshot).
+  const steps = Math.max(8, Math.ceil(max / Math.max(200, window.innerHeight * 0.75)));
+  const origCheck = inst._checkBackdropWindow;
+  inst._checkBackdropWindow = () => {};
+  try {
+    for (let i = 1; i <= steps; i++) {
+      window.scrollTo(0, Math.round((max * i) / steps));
+      await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+    }
+    await new Promise((res) => setTimeout(res, 80));
+    const after = snap();
+    window.scrollTo(0, 0);
+    await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+    const result = { ok: true, before, after, y0, maxScroll: Math.round(max), scrollY: Math.round(window.scrollY) };
+    inst._checkBackdropWindow = origCheck;
+    return result;
+  } finally {
+    if (inst._checkBackdropWindow !== origCheck) inst._checkBackdropWindow = origCheck;
+  }
+}"""
+
 
 def section_perf(browser, browser_name, target):
     profile = PROFILES[target]
@@ -5086,6 +5123,31 @@ def section_perf(browser, browser_name, target):
     with open_page(browser, browser_name, logs=logs, scenario="perf") as (ctx, page):
         load(page, profile["path"], ("webgl", "ready"))
         data["glRenderer"] = gl_renderer(page)
+        # ---- perf regression 0: all pool-kind shader programs are compiled before WebGL ready ----
+        prewarm = page.evaluate(
+            """() => {
+              const inst = window.__wf;
+              const r = inst.state.renderer;
+              if (!r) return { ok: false, reason: 'no renderer' };
+              const kinds = new Set();
+              for (const pool of r.pools.values()) kinds.add(pool.kind);
+              for (const c of inst.controls) if (c.kind === 'select' || c.kind === 'combobox') kinds.add('selectmenu');
+              return {
+                ok: true, mode: inst.state.mode, reason: inst.state.reason,
+                pools: r.pools.size, distinctKinds: kinds.size,
+                programs: r.poolPrograms.size, pending: r._pendingPrograms.size,
+                failed: r._failedPrograms ? r._failedPrograms.size : 0,
+                parallel: !!r._parallelExt,
+              };
+            }"""
+        )
+        data["prewarm"] = prewarm
+        if target == "plain":
+            check(checks, "perf: every pool-kind shader program is prewarmed before WebGL ready (no lazy compile left for the first scroll)",
+                  prewarm.get("ok") and prewarm["mode"] == "webgl" and prewarm["reason"] == "ready"
+                  and prewarm["programs"] == prewarm["distinctKinds"]
+                  and prewarm["pending"] == 0 and prewarm["failed"] == 0,
+                  prewarm)
         scroll_to(page, ".wf-pool--button")
         b = rect_sel(page, ".wf-pool--button")
         y = b["y"] + b["height"] * 0.46
@@ -5298,6 +5360,16 @@ def section_perf(browser, browser_name, target):
         else:
             check(checks, "perf: the spinner wakes the loop in view, and the loop falls asleep again once it leaves the viewport", False, idle)
         data["idleOffscreen"] = idle
+        if target == "plain":
+            # ---- perf regression 4: scrolling across every kind compiles nothing ----
+            scroll_prog = page.evaluate(PERF_PROGRAM_SCROLL_JS)
+            data["scrollPrograms"] = scroll_prog
+            check(checks, "perf: scrolling the whole page compiles no new pool-kind shader program",
+                  scroll_prog.get("ok") and scroll_prog["maxScroll"] > 1000
+                  and scroll_prog["before"]["programs"] == prewarm.get("programs")
+                  and scroll_prog["after"]["programs"] == prewarm.get("programs")
+                  and scroll_prog["after"]["pending"] == 0 and scroll_prog["after"]["failed"] == 0,
+                  {"prewarmPrograms": prewarm.get("programs"), "scroll": scroll_prog})
         check_console(checks, logs)
     return finish_section("perf", checks, t0, data, logs)
 
