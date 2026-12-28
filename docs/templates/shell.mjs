@@ -306,7 +306,7 @@ export function docFooter() {
       <div class="doc-footer__about">
         <p class="doc-footer__brand">Waterflow<sup>°</sup></p>
         <p class="doc-footer__meta">Version ${esc(SITE.version)} · ${esc(SITE.license)} license · 73 controls + launch screen</p>
-        <p class="doc-footer__credit">With thanks to <a href="${SITE.credit.href}" target="_blank" rel="noopener noreferrer">${esc(SITE.credit.label)}</a> — an early reference for material-led interface components. Here the material is water.</p>
+        <p class="doc-footer__credit">Inspired by ${esc(SITE.credit.label)} — an early reference for material-led interface components. Here the material is water.</p>
         <p class="doc-footer__links"><a href="/docs/">Documentation</a> <span aria-hidden="true">·</span> <a href="/examples/plain.html">Plain example</a></p>
         <p class="doc-footer__links doc-footer__links--project"><a href="https://github.com/AIProS212026/waterflow-ui" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a> <span aria-hidden="true">·</span> <a href="https://github.com/AIProS212026" target="_blank" rel="noopener noreferrer">Author <span aria-hidden="true">↗</span></a></p>
       </div>

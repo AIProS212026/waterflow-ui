@@ -13,7 +13,7 @@ Exit code is non-zero if any check fails.
 
 Sections flow/touch/keyboard/extras/fallback/layout/contrast/progress/perf run for every browser x target.
 The `docs` section checks the landing gallery (`/`) at phone, 1280, 1440 and 1920 widths — hero title, five live
-gallery tiles and controls, grouped 75-link index, 13-link footer, launch overlay -> drain stays on `/` or Escape
+gallery tiles and controls, grouped 75-link index, 12-link footer, launch overlay -> drain stays on `/` or Escape
 skips, hero Documentation button -> `/docs/`; the written docs Introduction (`/docs/`), the phone drawer and its
 scroll restoration, the docs command palette (Ctrl+K live search, Enter/click navigation, focus return), the
 theme-following docs chrome across all eight themes, sidebar/drawer scroll + focus retention with the pager reset,
@@ -2691,12 +2691,13 @@ def section_keyboard(browser, browser_name, target):
             # The site index sits between the hero button and the slider:
             # Chromium and Firefox tab through the Live demo home link, the
             # jump select, the active Components tab, the seventy-four component
-            # links and the LiquidGlass credit, then the slider stage's own
-            # "Slider page ->" docs link; WebKit skips anchors (Safari's
-            # default), so it sees the select and the active tab only. The
-            # slider heading's copy-link handle (A.kit-anchor, href #current)
-            # sits just before the slider in Chromium/Firefox and is skipped
-            # here like the other heading anchors.
+            # links, then the slider stage's own "Slider page ->" docs link;
+            # WebKit skips anchors (Safari's default), so it sees the select and
+            # the active tab only. The LiquidGlass credit in the intro is plain
+            # text, not a link, so it is not a tab stop. The slider heading's
+            # copy-link handle (A.kit-anchor, href #current) sits just before
+            # the slider in Chromium/Firefox and is skipped here like the other
+            # heading anchors.
             stops = []
             slider_anchor = []
             hero_link_stops = []
@@ -2726,7 +2727,7 @@ def section_keyboard(browser, browser_name, target):
             ]
             if browser_name in ("chromium", "firefox"):
                 stops_ok = (
-                    len(stops) == 79
+                    len(stops) == 78
                     and stops[0]["tag"] == "A" and stops[0]["cls"] == "site-index__home" and stops[0]["href"] == "/"
                     and stops[1]["tag"] == "SELECT" and stops[1]["id"] == "site-jump"
                     and stops[2]["tag"] == "BUTTON" and stops[2]["id"] == "site-tab-components"
@@ -2734,13 +2735,12 @@ def section_keyboard(browser, browser_name, target):
                     # 74 component links follow the five sidebar families (Forms,
                     # Overlays, Navigation, Feedback, Display), not the 01–74 pager order.
                     and [s["href"] for s in link_stops] == [h for group in NAV_GROUP_HREFS[1:6] for h in group]
-                    and stops[-2]["tag"] == "A" and "liquidglass.onemorethink.dev" in stops[-2]["href"]
                     and stops[-1]["tag"] == "A" and "stage__docs-link" in stops[-1]["cls"]
                     and stops[-1]["href"] == "/docs/slider/" and stops[-1]["text"] == "Slider page \u2192"
                     and slider_anchor == ["#current"]
                     and [(h["href"], h["text"]) for h in hero_link_stops] == want_hero_links
                 )
-                stop_names = "the hero's GitHub repository, Author and Email links, the home link, jump select, active Components tab, seventy-four component links, the LiquidGlass credit, the Slider page link and the slider copy-link handle"
+                stop_names = "the hero's GitHub repository, Author and Email links, the home link, jump select, active Components tab, seventy-four component links, the Slider page link and the slider copy-link handle"
             else:
                 stops_ok = (
                     len(stops) == 2
@@ -2752,6 +2752,15 @@ def section_keyboard(browser, browser_name, target):
                 stop_names = "the jump select and the active Components tab (WebKit skips anchors, including the hero project links)"
             check(checks, f"Tab walks the site index before the slider — {stop_names}",
                   stops_ok, [{"tag": s["tag"], "id": s["id"], "cls": s["cls"], "href": s["href"]} for s in stops] + [{"sliderAnchor": slider_anchor}, {"heroLinks": hero_link_stops}])
+            credit_demo = page.evaluate(
+                """() => { const c = document.querySelector('.intro-credit'); if (!c) return null;
+                    return { text: c.textContent.replace(/\\s+/g, ' ').trim(), anchors: c.querySelectorAll('a').length,
+                             hrefs: c.querySelectorAll('[href]').length }; }"""
+            )
+            check(checks, "the demo intro credit is plain text — inspired by LiquidGlass with no link, anchor or URL",
+                  credit_demo is not None and credit_demo["anchors"] == 0 and credit_demo["hrefs"] == 0
+                  and credit_demo["text"] == "Inspired by LiquidGlass — an early reference for material-led interface components. Here the material is water: it moves, sloshes, spills and settles.",
+                  credit_demo)
             site_nav = page.evaluate(
                 """() => { const n = document.querySelector('#site-index nav'); if (!n) return null;
                     const links = Array.from(n.querySelectorAll('a.site-index__link'));
@@ -10730,8 +10739,9 @@ LANDING_TILES = [NAV_GROUP_HREFS[1][i] for i in (0, 1, 2, 3, 13)]  # button, sli
 LANDING_CONTROLS = ["gallery-button", "current-range", "mode-switch", "log-field", "tide-date"]
 LANDING_INDEX_GROUPS = ["Forms 23", "Overlays 11", "Navigation 11", "Feedback 11", "Display 18"]
 LANDING_INDEX_GROUP_HREFS = NAV_GROUP_HREFS[1:6]
+# The LiquidGlass credit is plain text in the footer about block, not a link.
+LANDING_FOOTER_CREDIT = "Inspired by LiquidGlass — an early reference for material-led interface components. Here the material is water."
 LANDING_FOOTER_LINKS = [
-    ("https://liquidglass.onemorethink.dev/", "LiquidGlass"),
     ("/docs/", "Documentation"),
     ("/examples/plain.html", "Plain example"),
     ("/docs/", "Introduction"),
@@ -10745,10 +10755,9 @@ LANDING_FOOTER_LINKS = [
     (GITHUB_REPO, "GitHub repository \u2197"),
     (AUTHOR_URL, "Author \u2197"),
 ]
-# Docs footer: 15 links — 5 about links + 10 site-map links (4 guides, 5 sample
+# Docs footer: 14 links — 4 about links + 10 site-map links (4 guides, 5 sample
 # component pages and one "All 74 pages" link to /docs/#components).
 DOC_FOOTER_LINKS = [
-    ("https://liquidglass.onemorethink.dev/", "LiquidGlass"),
     ("/docs/", "Documentation"),
     ("/examples/plain.html", "Plain example"),
     (GITHUB_REPO, "GitHub repository \u2197"),
@@ -10764,7 +10773,7 @@ DOC_FOOTER_LINKS = [
     ("/docs/date-picker/", "Date picker"),
     ("/docs/#components", "All 74 pages \u2192"),
 ]
-DOC_FOOTER_NAV_LINKS = DOC_FOOTER_LINKS[5:]
+DOC_FOOTER_NAV_LINKS = DOC_FOOTER_LINKS[4:]
 # Docs search palette options: 4 guides + 74 component/launch pages.
 DOC_PALETTE_OPTIONS = 78
 # Plain example: footer links (component links <= 6 + full index + docs + project).
@@ -15219,6 +15228,8 @@ NEW_PAGE_JS = r'''
       meta: text(landingFooter.querySelector('.landing-footer__meta')),
       heads: Array.from(landingFooter.querySelectorAll('.landing-footer__head')).map((h) => text(h)),
       links: Array.from(landingFooter.querySelectorAll('a')).map(linkObj),
+      credit: text(landingFooter.querySelector('.landing-footer__credit')),
+      creditLinks: landingFooter.querySelectorAll('.landing-footer__credit a, .landing-footer__credit [href]').length,
       visible: vis(landingFooter),
     } : null,
   } : null;
@@ -15290,6 +15301,8 @@ NEW_PAGE_JS = r'''
       inMain: !!footer.closest('#doc-main'),
       links: footerAnchors.map(linkObj),
       navLinks: footer.querySelectorAll('.doc-footer__nav a').length,
+      credit: text(footer.querySelector('.doc-footer__credit')),
+      creditLinks: footer.querySelectorAll('.doc-footer__credit a, .doc-footer__credit [href]').length,
       all: q('.doc-footer a.doc-footer__all') ? { href: q('.doc-footer a.doc-footer__all').getAttribute('href'), text: text(q('.doc-footer a.doc-footer__all')) } : null,
       heads: Array.from(footer.querySelectorAll('.doc-footer__head')).map((h) => text(h)),
     } : null,
@@ -15677,6 +15690,8 @@ def _doc_footer_ok(info):
         footer.get("inMain") is True
         and links == DOC_FOOTER_LINKS
         and footer.get("navLinks") == len(DOC_FOOTER_NAV_LINKS) == 10
+        and footer.get("credit") == LANDING_FOOTER_CREDIT
+        and footer.get("creditLinks") == 0
         and footer.get("all") == {"href": "/docs/#components", "text": "All 74 pages \u2192"}
         and footer.get("heads") == ["Get started", "Components"]
         and _doc_project_links(info) == SITE_PROJECT_LINKS
@@ -15750,7 +15765,7 @@ def _doc_intro_checks(checks, label, info):
     h2s = info["h2s"]
     sidebar = info.get("sidebar") or {}
     footer = info.get("footer") or {}
-    check(checks, f"{label}: written-only Introduction — no live sample (breadcrumb pool only), >=5 code blocks, a table, #install anchor, key copy, 7-group chrome, 15-link footer, no email",
+    check(checks, f"{label}: written-only Introduction — no live sample (breadcrumb pool only), >=5 code blocks, a table, #install anchor, key copy, 7-group chrome, 14-link footer, no email",
           info["url"] == "/docs/" and info["title"] == "Introduction — Waterflow UI"
           and info["canonical"] == SITE_ORIGIN + "/docs/" and info["lang"] == "en"
           and isinstance(info["metaDesc"], str) and 40 <= len(info["metaDesc"].strip()) <= 400
@@ -15853,7 +15868,7 @@ def _doc_component_checks(checks, label, info, doc_kind, slug):
         and mount_ok and pager_ok
         and info["missingAnchors"] == []
     )
-    check(checks, f"{label}: component anatomy — 7 ordered sections (live sample first, what it does, use/not for, usage, examples, API table, accessibility), one setup link (no Installation block), 7-group chrome, 15-link footer, pager, {doc_kind} mount",
+    check(checks, f"{label}: component anatomy — 7 ordered sections (live sample first, what it does, use/not for, usage, examples, API table, accessibility), one setup link (no Installation block), 7-group chrome, 14-link footer, pager, {doc_kind} mount",
           struct_ok,
           {"h2s": info["h2s"], "blocks": len(blocks), "tables": len(tables), "useGrid": info["useGrid"],
            "dlRows": info["dlRows"], "sample": info["sample"], "pools": info["pools"],
@@ -16028,7 +16043,7 @@ def section_docs(browser, browser_name, target="demo"):
             lf = after_esc["landing"]["footer"] if after_esc["landing"] else None
             li = after_esc["landing"]["index"] if after_esc["landing"] else None
             tiles = after_esc["landing"]["tiles"] if after_esc["landing"] else []
-            check(checks, "docs phone: after the skip the landing gallery stays live — 5 pools / 1 canvas / 1 instance, 5 tiles and controls, a grouped 75-link index (74 pages + all pages) and the 13-link footer inside #page, no email",
+            check(checks, "docs phone: after the skip the landing gallery stays live — 5 pools / 1 canvas / 1 instance, 5 tiles and controls, a grouped 75-link index (74 pages + all pages), the 12-link footer and plain-text LiquidGlass credit inside #page, no email",
                   after_esc["url"] == "/" and after_esc["launchOverlay"] is False
                   and after_esc["pools"] == 5 and after_esc["dataWater"] == 5
                   and after_esc["canvases"] == 1 and after_esc["instances"] == 1
@@ -16047,6 +16062,7 @@ def section_docs(browser, browser_name, target="demo"):
                   and li["links"] == 75 and li["componentLinks"] == 74 and li["allLink"] == ["all pages →"]
                   and lf and lf["inPage"] is True and lf["visible"] is True
                   and [(l["href"], l["text"]) for l in lf["links"]] == LANDING_FOOTER_LINKS
+                  and lf["credit"] == LANDING_FOOTER_CREDIT and lf["creditLinks"] == 0
                   and lf["heads"] == ["Start", "Live samples", "Project"]
                   and lf["meta"] == "Version 0.2.0 · MIT license · 73 controls + launch screen"
                   and after_esc["colophon"] is False and after_esc["footer"] is None
@@ -16377,7 +16393,7 @@ def section_docs(browser, browser_name, target="demo"):
             active = page.evaluate("() => ({ path: location.pathname, inPage: !!(document.getElementById('page') && document.getElementById('page').contains(document.activeElement)), active: document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : null, cls: document.documentElement.className })")
             lf = done["landing"]["footer"] if done["landing"] else None
             li = done["landing"]["index"] if done["landing"] else None
-            check(checks, "docs desktop 1280: finishing the launch drain stays on / — the overlay is gone, the 5-pool gallery is live (5 pools, 1 canvas, 1 instance), 5 tiles + controls, the 75-link index and 13-link footer, focus returns to #page",
+            check(checks, "docs desktop 1280: finishing the launch drain stays on / — the overlay is gone, the 5-pool gallery is live (5 pools, 1 canvas, 1 instance), 5 tiles + controls, the 75-link index, 12-link footer and plain-text LiquidGlass credit, focus returns to #page",
                   active["path"] == "/" and active["inPage"] is True and active["active"] == "page" and active["cls"] == ""
                   and done["launchOverlay"] is False and done["launch"] and done["launch"]["state"] == "done"
                   and done["pools"] == 5 and done["dataWater"] == 5 and done["canvases"] == 1 and done["instances"] == 1
@@ -16391,6 +16407,7 @@ def section_docs(browser, browser_name, target="demo"):
                   and [g["title"] for g in li["groups"]] == LANDING_INDEX_GROUPS
                   and lf and lf["inPage"] is True
                   and [(l["href"], l["text"]) for l in lf["links"]] == LANDING_FOOTER_LINKS
+                  and lf["credit"] == LANDING_FOOTER_CREDIT and lf["creditLinks"] == 0
                   and done["mailto"] == 0 and done["gmail"] is False and done["colophon"] is False
                   and done["missingAnchors"] == [],
                   {"active": active, "launch": done["launch"], "pools": done["pools"], "canvases": done["canvases"],
@@ -16700,6 +16717,8 @@ def section_docs(browser, browser_name, target="demo"):
                     topDocHref: q('.landing-top__nav a[href="/docs/"]') ? q('.landing-top__nav a[href="/docs/"]').getAttribute('href') : null,
                     tiles: tiles.length, controls,
                     footerVisible: vis(q('.landing-footer')), links,
+                    footerCredit: q('.landing-footer__credit') ? q('.landing-footer__credit').textContent.replace(/\\s+/g, ' ').trim() : '',
+                    footerCreditLinks: document.querySelectorAll('.landing-footer__credit a, .landing-footer__credit [href]').length,
                     indexVisible: vis(q('.landing-index')),
                     chips: document.querySelectorAll('#theme-dock .theme-dock__btn').length,
                     dockVisible: vis(q('#theme-dock')),
@@ -16709,7 +16728,7 @@ def section_docs(browser, browser_name, target="demo"):
                 }"""
             )
             data["noJs"] = nojs
-            check(checks, "docs launch /: with JavaScript disabled no overlay exists; the hero, Documentation button, plain-example top link, five gallery tiles/controls, full index, 13-link footer and 8-theme dock are all visible with no overflow",
+            check(checks, "docs launch /: with JavaScript disabled no overlay exists; the hero, Documentation button, plain-example top link, five gallery tiles/controls, full index, 12-link footer with the plain-text LiquidGlass credit and 8-theme dock are all visible with no overflow",
                   nojs["overlay"] == 0 and "wf-launch-open" not in nojs["htmlClass"].split()
                   and nojs["htmlOverflow"] != "hidden" and nojs["pageInert"] is False
                   and nojs["pageVisible"] is True and nojs["heroVisible"] is True
@@ -16722,6 +16741,7 @@ def section_docs(browser, browser_name, target="demo"):
                   and nojs["indexVisible"] is True
                   and nojs["footerVisible"] is True and all(l["visible"] for l in nojs["links"])
                   and [l["href"] for l in nojs["links"]] == [h for h, _ in LANDING_FOOTER_LINKS]
+                  and nojs["footerCredit"] == LANDING_FOOTER_CREDIT and nojs["footerCreditLinks"] == 0
                   and nojs["chips"] == 8 and nojs["dockVisible"] is True
                   and nojs["siteIndex"] == 0 and nojs["kitCard"] == 0
                   and nojs["overflow"] <= 1,
@@ -16933,6 +16953,7 @@ def section_pages(browser, browser_name, target="demo"):
                     and li["links"] == 75 and li["componentLinks"] == 74 and li["allLink"] == ["all pages →"]
                     and lf and lf["inPage"] is True and lf["visible"] is True
                     and [(l["href"], l["text"]) for l in lf["links"]] == LANDING_FOOTER_LINKS
+                    and lf["credit"] == LANDING_FOOTER_CREDIT and lf["creditLinks"] == 0
                     and lf["heads"] == ["Start", "Live samples", "Project"]
                     and lf["meta"] == "Version 0.2.0 · MIT license · 73 controls + launch screen"
                     and after["colophon"] is False and after["footer"] is None
@@ -16953,7 +16974,7 @@ def section_pages(browser, browser_name, target="demo"):
                                  and dock.get("t", -1) >= 0 and dock.get("b", 1e9) <= after["innerHeight"] + 1
                                  and dock.get("w", 1e9) <= 72 and dock.get("h", 0) > dock.get("w", 0))
                     layout_desc = "1280 rail in the 76 px gutter"
-                check(checks, f"{label}: after Escape the landing gallery stays on / — 5 live pools / 1 canvas, 5 tiles + controls, the 75-link index, 13-link footer in #page, no email, no live demo ({layout_desc})",
+                check(checks, f"{label}: after Escape the landing gallery stays on / — 5 live pools / 1 canvas, 5 tiles + controls, the 75-link index, 12-link footer with plain-text LiquidGlass credit in #page, no email, no live demo ({layout_desc})",
                       layout_ok,
                       {"pools": after["pools"], "canvases": after["canvases"], "tiles": after["landing"]["tileCount"],
                        "index": {k: li.get(k) for k in ("links", "componentLinks")} if li else None,
@@ -17021,7 +17042,7 @@ def section_pages(browser, browser_name, target="demo"):
                             and art.get("w", 1e9) <= vw + 0.5
                             and (info["dock"] or {}).get("h", 999) <= 100
                         )
-                        layout_desc = "phone: rails hidden, 44 px drawer toggle, article fits 390, bottom dock; 7-group drawer + sidebar (81 links), 15-link footer, breadcrumb pool, 78-option search, TOC matches h2s"
+                        layout_desc = "phone: rails hidden, 44 px drawer toggle, article fits 390, bottom dock; 7-group drawer + sidebar (81 links), 14-link footer, breadcrumb pool, 78-option search, TOC matches h2s"
                     else:
                         layout_ok = (
                             common_ok and info["layout"] and info["layout"].get("display") == "grid"
@@ -17030,7 +17051,7 @@ def section_pages(browser, browser_name, target="demo"):
                             and toggle.get("display") == "none"
                             and _doc_three_col(info)
                         )
-                        layout_desc = "1280: three-column grid (sticky sidebar, fluid article, sticky TOC), toggle hidden, drawer closed, 76 px rail gutter; 7-group sidebar/drawer (81 links), 15-link footer, breadcrumb pool, 78-option search, TOC matches h2s"
+                        layout_desc = "1280: three-column grid (sticky sidebar, fluid article, sticky TOC), toggle hidden, drawer closed, 76 px rail gutter; 7-group sidebar/drawer (81 links), 14-link footer, breadcrumb pool, 78-option search, TOC matches h2s"
                     check(checks, f"{label}: {layout_desc}", layout_ok,
                           {"sidebar": {k: sidebar.get(k) for k in ("links", "current", "currentHrefs", "display", "position", "w")},
                            "toc": {k: toc.get(k) for k in ("links", "missing", "title", "display")},

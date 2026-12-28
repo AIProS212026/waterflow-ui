@@ -11,7 +11,7 @@ export const SITE = {
   url: 'https://waterflow-ui.pages.dev',
   version: '0.2.0',
   tagline: 'Water as interface material',
-  credit: { label: 'LiquidGlass', href: 'https://liquidglass.onemorethink.dev/' },
+  credit: { label: 'LiquidGlass' },
   license: 'MIT',
 };
 

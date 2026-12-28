@@ -42,7 +42,7 @@ Without a bundler, load `dist/waterflow.css` and `dist/waterflow.js` with a `<li
 - [GitHub repository](https://github.com/AIProS212026/waterflow-ui)
 - [Author](https://github.com/AIProS212026)
 
-With thanks to [LiquidGlass](https://liquidglass.onemorethink.dev/), an early reference for material-led interface components.
+Inspired by LiquidGlass, an early reference for material-led interface components.
 
 ## License
 

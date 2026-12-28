@@ -151,7 +151,7 @@ ${groups}
       <div class="landing-footer__about">
         <p class="landing-footer__brand">Waterflow<sup>°</sup></p>
         <p class="landing-footer__meta">Version ${esc(SITE.version)} · ${esc(SITE.license)} license · 73 controls + launch screen</p>
-        <p class="landing-footer__credit">With thanks to <a href="${SITE.credit.href}" target="_blank" rel="noopener noreferrer">${esc(SITE.credit.label)}</a> — an early reference for material-led interface components. Here the material is water.</p>
+        <p class="landing-footer__credit">Inspired by ${esc(SITE.credit.label)} — an early reference for material-led interface components. Here the material is water.</p>
         <p class="landing-footer__links"><a href="/docs/">Documentation</a> <span aria-hidden="true">·</span> <a href="/examples/plain.html">Plain example</a></p>
       </div>
       <nav class="landing-footer__nav" aria-label="Footer">

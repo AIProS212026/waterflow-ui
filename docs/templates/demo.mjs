@@ -536,7 +536,7 @@ ${indent(siteIndex({ prefix: 'site', currentHref: '/', live: true, context: 'dem
         <li><strong>Never stuck.</strong> CSS still water without WebGL2.</li>
         <li><strong>Eight themes.</strong> One token set, every surface.</li>
       </ul>
-      <p class="intro-credit">With thanks to <a href="https://liquidglass.onemorethink.dev/" target="_blank" rel="noopener noreferrer">LiquidGlass</a> — an early reference for material-led interface components. Here the material is water: it moves, sloshes, spills and settles.</p>
+      <p class="intro-credit">Inspired by LiquidGlass — an early reference for material-led interface components. Here the material is water: it moves, sloshes, spills and settles.</p>
     </div>
   </section>
 
