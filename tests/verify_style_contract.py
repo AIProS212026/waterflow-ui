@@ -873,12 +873,12 @@ def static_manifest(rec: Recorder, probe):
            group_counts, EXPECTED_SIDEBAR_GROUP_COUNTS)
     rec.eq(g, "sidebar carries no email link", [i["href"] for i in sb_items if "mailto:" in (i.get("href") or "").lower()], [])
     pkg = json.loads(read_text("package.json"))
-    rec.check(g, "package version 0.2.1 and counts (73 controls, 74 pages, 4 guides, 79 all pages)",
-              pkg.get("version") == "0.2.1" and len(comps) == 73 and len(comp_pages) == 74
+    rec.check(g, "package version 0.2.2 and counts (73 controls, 74 pages, 4 guides, 79 all pages)",
+              pkg.get("version") == "0.2.2" and len(comps) == 73 and len(comp_pages) == 74
               and len(guides) == 4 and len(all_pages) == 79,
               {"version": pkg.get("version"), "components": len(comps), "componentPages": len(comp_pages),
                "guides": len(guides), "allPages": len(all_pages)},
-              {"version": "0.2.1", "components": 73, "componentPages": 74, "guides": 4, "allPages": 79})
+              {"version": "0.2.2", "components": 73, "componentPages": 74, "guides": 4, "allPages": 79})
 
 
 def static_source(rec: Recorder):
