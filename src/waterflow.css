@@ -4962,10 +4962,10 @@ dialog[data-water-dialog] a:focus-visible {
 .wf-stepper__panel {
   margin: 0;
   padding: 10px 14px;
-  border: 1px solid rgba(244, 234, 215, 0.2);
+  border: 1px solid rgba(244, 234, 215, 0.28);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #e9f6f3;
+  background: rgba(4, 26, 33, 0.86);
+  color: #f2fbf8;
   font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
   font-size: 14px;
   line-height: 1.45;
