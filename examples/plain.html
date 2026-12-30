@@ -652,11 +652,10 @@
       pointer-events: none;
     }
     .toast-dock .wf-pool--toast { max-width: min(100%, 380px); }
-    /* This page has no theme dock (--demo-toast-lift defaults to the demo
-       dock's height otherwise). The bottom tab bar is demonstrated inside its
-       own panel here, so the library's fixed placement never floats over the
-       article copy while reading. */
-    body { --demo-toast-lift: 0px; }
+    /* This page has no theme dock; the library's bottom tab bar leaves no
+       extra bottom inset by default (--wf-bottom-inset: 0px). The bottom tab
+       bar is demonstrated inside its own panel here, so the fixed placement
+       never floats over the article copy while reading. */
     .panel--bottomtabs .wf-pool--bottomtabs {
       position: relative;
       left: auto;

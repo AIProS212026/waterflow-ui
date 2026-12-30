@@ -62,6 +62,10 @@
   --font-mono: "SFMono-Regular", Consolas, Menlo, "Liberation Mono", "Courier New", monospace;
   /* The library's own controls read this one custom property. */
   --wf-font-sans: "Instrument Sans", "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif;
+  /* The library's fixed bottom tab bar (and bottom-anchored portals) leave
+     --wf-bottom-inset of clear space below them; it defaults to 0px. Only
+     this demo shell ties it to the theme dock/toast height. */
+  --wf-bottom-inset: var(--demo-toast-lift, 112px);
 }
 
 *,
@@ -1416,10 +1420,12 @@ body {
 /* Phone: eight 44 px chips in one row, swatch above its label, so the fixed
    dock is a slim bar instead of a two-row block over the text. The chips are
    a fixed 44 px wide and the dock only pads 2 px + 2 px border, so one row
-   measures 360 px and fits a 375 px layout viewport (a 390 px window with a
-   classic 15 px scrollbar) with room to spare; the label size is capped at
-   10 px so the widest name ("Midnight") fits inside its chip. Below 372 px
-   the eight chips become a balanced 4 x 2 grid, never a 7 + 1 orphan row. */
+   measures 360 px; with the dock's max-width calc(100% - 12px) it fits only
+   when the layout viewport is at least 372 px. A media query measures the
+   window width (including a classic 15 px scrollbar), so a 375 px window has
+   a 360 px layout viewport and the chips overflow the pill by 6 px each side;
+   below 388 px (≤387) the eight chips become a balanced 4 x 2 grid, never a
+   7 + 1 orphan row. 390 px keeps the single row (360 px inside 363 px). */
 .theme-dock__btn {
   display: inline-flex;
   flex: 0 0 auto;
@@ -1446,7 +1452,7 @@ body {
   touch-action: manipulation;
 }
 
-@media (max-width: 371px) {
+@media (max-width: 387px) {
   .theme-dock {
     display: grid;
     grid-template-columns: repeat(4, 44px);

@@ -915,6 +915,7 @@ export class WaterflowInstance {
     this._themeRecaptureTimer = 0;
     this._themeRecaptureInFlight = false;
     this._themeRecaptureQueued = false;
+    this._themeCaptureAbort = null;
     this._themeEpoch = 0;
     this._snapshotCssCache = { key: '', css: '' };
     this._themeOption = this.options.theme;
@@ -1565,6 +1566,8 @@ export class WaterflowInstance {
     this._themeRecaptureTimer = 0;
     this._themeRecaptureInFlight = false;
     this._themeRecaptureQueued = false;
+    if (this._themeCaptureAbort) this._themeCaptureAbort.abort();
+    this._themeCaptureAbort = null;
     this._themeEpoch += 1;
 
     for (const observer of this._extraObservers) {
@@ -2468,7 +2471,13 @@ export class WaterflowInstance {
     this._applyRootTheme(next);
     for (const control of this.controls) this._applyControlTheme(control);
     if (sig === prevSig && reason !== 'api') return;
-    if (sig !== prevSig || reason === 'api') this._themeEpoch += 1;
+    if (sig !== prevSig || reason === 'api') {
+      this._themeEpoch += 1;
+      // A theme capture still loading the previous theme is now stale: abort
+      // it so the debounced recapture for the latest theme is not blocked
+      // behind it.
+      if (this._themeCaptureAbort) this._themeCaptureAbort.abort();
+    }
     if (opts.emit !== false) this._emitTheme(this.root, null);
     if (this.state.mode !== 'webgl') return;
     this._renderThemeNow();
@@ -2507,9 +2516,12 @@ export class WaterflowInstance {
     const epoch = this._themeEpoch;
     this._themeRecaptureQueued = false;
     this._themeRecaptureInFlight = true;
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    this._themeCaptureAbort = controller;
     this._tryStartWater('theme')
       .catch(() => false)
       .then(() => {
+        if (this._themeCaptureAbort === controller) this._themeCaptureAbort = null;
         this._themeRecaptureInFlight = false;
         if (this.state.destroyed || this.state.mode !== 'webgl') {
           this._themeRecaptureQueued = false;
@@ -2517,6 +2529,9 @@ export class WaterflowInstance {
         }
         if (!this._themeRecaptureQueued && epoch === this._themeEpoch) return;
         this._themeRecaptureQueued = false;
+        // A click during this capture already scheduled a debounced recapture:
+        // let that timer fire instead of restarting the capture immediately.
+        if (this._themeRecaptureTimer) return;
         this._runThemeRecapture();
       });
   }
@@ -5042,8 +5057,8 @@ export class WaterflowInstance {
     const gap = 8;
     const pad = 12; // .wf-pool--selectmenu padding: 6px top + 6px bottom
     // Pages with a fixed bottom dock publish its reserved strip as
-    // --demo-toast-lift; keep the portal above it instead of the viewport edge.
-    const liftRaw = getComputedStyle(document.documentElement).getPropertyValue('--demo-toast-lift');
+    // --wf-bottom-inset; keep the portal above it instead of the viewport edge.
+    const liftRaw = getComputedStyle(document.documentElement).getPropertyValue('--wf-bottom-inset');
     const bottomLimit = vh - margin - Math.max(0, parseFloat(liftRaw) || 0);
     const width = Math.max(140, Math.min(poolRect.width || 220, vw - margin * 2));
     const left = wfClamp(poolRect.left, margin, Math.max(margin, vw - margin - width));
@@ -5745,8 +5760,8 @@ export class WaterflowInstance {
     const gap = 8;
     const pad = 12;
     // Pages with a fixed bottom dock publish its reserved strip as
-    // --demo-toast-lift; keep the portal above it instead of the viewport edge.
-    const liftRaw = getComputedStyle(document.documentElement).getPropertyValue('--demo-toast-lift');
+    // --wf-bottom-inset; keep the portal above it instead of the viewport edge.
+    const liftRaw = getComputedStyle(document.documentElement).getPropertyValue('--wf-bottom-inset');
     const bottomLimit = vh - margin - Math.max(0, parseFloat(liftRaw) || 0);
     let width = Math.max(minWidth, Math.min(poolRect.width || 220, vw - margin * 2));
     if (maxWidth > 0) width = Math.min(width, maxWidth);
@@ -19351,6 +19366,8 @@ export class WaterflowInstance {
     this._themeRecaptureTimer = 0;
     this._themeRecaptureQueued = false;
     this._themeRecaptureInFlight = false;
+    if (this._themeCaptureAbort) this._themeCaptureAbort.abort();
+    this._themeCaptureAbort = null;
     this._cancelLoop();
     this.state.needsRender = false;
     this._setMode('css', reason);
@@ -19464,13 +19481,18 @@ export class WaterflowInstance {
         top: 0,
         height: Math.max(32, viewport.height),
       };
+      const themeSignal = trigger === 'theme' && this._themeCaptureAbort ? this._themeCaptureAbort.signal : null;
       const snapshot = await captureBackdrop(this.root, {
         scale: dpr,
         maxTextureSide: maxSide,
         maxPixels: WF_WINDOW_MAX_PIXELS,
         window: win,
         cssCache: this._snapshotCssCache,
-        refreshCss: true,
+        // A theme change only rewrites inline colour tokens on the root; the
+        // stylesheets (and their inlined @font-face data) are unchanged, so
+        // the cached snapshot CSS can be reused instead of re-collecting it.
+        refreshCss: trigger !== 'theme',
+        signal: themeSignal,
       });
       if (token !== this.state.bootToken || this.state.destroyed) return false;
       if (trigger === 'theme' && themeEpochAtStart !== this._themeEpoch) return false;
@@ -19543,6 +19565,9 @@ export class WaterflowInstance {
       // the newer attempt that replaced it.
       if (token !== this.state.bootToken) return false;
       const message = String((err && err.message) || err || '');
+      // A theme capture aborted by a newer theme click is expected cleanup,
+      // not a capture failure.
+      if (message === 'capture-superseded') return false;
       const reason = /snapshot|timed out|tainted|measurable layout/i.test(message)
         ? 'capture-failed'
         : 'shader-failed';

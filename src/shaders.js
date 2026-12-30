@@ -251,11 +251,15 @@ void main() {
   // would otherwise pull the label above the pool (and anything else sitting
   // there) into the top-rim water.  The snapshot blanks pools to a hidden
   // placeholder, so the clamped UVs still read the real page surface behind.
+  // Inset the clamped rectangle by 1 CSS px so a sub-pixel rounding difference
+  // between the snapshot layout and the live pool rect cannot reach across the
+  // pool border into the content above it.
   vec2 pageUv = (vPage - uWindowOrigin) / uWindowSize;
   vec2 duv = offPx / uWindowSize;
   vec2 poolCenterPage = vPage - vRel;
-  vec2 poolUvA = (poolCenterPage - halfP - uWindowOrigin) / uWindowSize;
-  vec2 poolUvB = (poolCenterPage + halfP - uWindowOrigin) / uWindowSize;
+  vec2 halfInset = max(halfP - vec2(1.0), vec2(0.0));
+  vec2 poolUvA = (poolCenterPage - halfInset - uWindowOrigin) / uWindowSize;
+  vec2 poolUvB = (poolCenterPage + halfInset - uWindowOrigin) / uWindowSize;
   vec2 poolUvMin = clamp(min(poolUvA, poolUvB), vec2(0.001), vec2(0.999));
   vec2 poolUvMax = clamp(max(poolUvA, poolUvB), vec2(0.001), vec2(0.999));
   poolUvMax = max(poolUvMax, poolUvMin);

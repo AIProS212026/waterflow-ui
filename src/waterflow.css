@@ -9,6 +9,8 @@
      --wf-ink        focus-ring ink colour               (default: --wf-w-ink)
      --wf-teal-deep  grip lines on the slider thumb      (default: --wf-w-deep)
      --wf-focus      focus-ring outline colour           (default: --wf-w-focus)
+     --wf-bottom-inset  extra clearance under the fixed bottom tab bar and
+                     bottom-anchored portals                  (default: 0px)
 
    Theme tokens (water is the default; set them globally with
    data-water-theme="water|orange|grape|apple|berry|matcha|rose|midnight" on
@@ -4964,7 +4966,7 @@ dialog[data-water-dialog] a:focus-visible {
   padding: 10px 14px;
   border: 1px solid rgba(244, 234, 215, 0.28);
   border-radius: 14px;
-  background: rgba(4, 26, 33, 0.86);
+  background: color-mix(in srgb, var(--wf-w-ink, #041a21) 86%, transparent);
   color: #f2fbf8;
   font-family: var(--wf-font-sans, "Segoe UI", "Helvetica Neue", Roboto, Helvetica, Arial, sans-serif);
   font-size: 14px;
@@ -5138,7 +5140,7 @@ dialog[data-water-dialog] a:focus-visible {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--demo-toast-lift, 112px) + 8px);
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--wf-bottom-inset, 0px) + 8px);
   z-index: var(--wf-z-pool, 9001);
   display: block;
   width: min(calc(100% - 24px), 460px);
