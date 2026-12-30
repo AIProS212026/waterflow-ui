@@ -9,7 +9,7 @@
 export const SITE = {
   name: 'Waterflow UI',
   url: 'https://waterflow-ui.pages.dev',
-  version: '0.2.0',
+  version: '0.2.2',
   tagline: 'Water as interface material',
   credit: { label: 'LiquidGlass' },
   license: 'MIT',

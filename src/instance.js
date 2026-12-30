@@ -913,6 +913,9 @@ export class WaterflowInstance {
     this._scrollIdleTimer = 0;
     this._scrollActive = false;
     this._themeRecaptureTimer = 0;
+    this._themeRecaptureInFlight = false;
+    this._themeRecaptureQueued = false;
+    this._themeEpoch = 0;
     this._snapshotCssCache = { key: '', css: '' };
     this._themeOption = this.options.theme;
     this._themeSignature = '';
@@ -1560,6 +1563,9 @@ export class WaterflowInstance {
     this._scrollIdleTimer = 0;
     this._scrollActive = false;
     this._themeRecaptureTimer = 0;
+    this._themeRecaptureInFlight = false;
+    this._themeRecaptureQueued = false;
+    this._themeEpoch += 1;
 
     for (const observer of this._extraObservers) {
       observer.disconnect();
@@ -2462,6 +2468,7 @@ export class WaterflowInstance {
     this._applyRootTheme(next);
     for (const control of this.controls) this._applyControlTheme(control);
     if (sig === prevSig && reason !== 'api') return;
+    if (sig !== prevSig || reason === 'api') this._themeEpoch += 1;
     if (opts.emit !== false) this._emitTheme(this.root, null);
     if (this.state.mode !== 'webgl') return;
     this._renderThemeNow();
@@ -2473,15 +2480,54 @@ export class WaterflowInstance {
    * and CSS tokens apply synchronously in _refreshTheme; the page snapshot only
    * needs to catch up once the user stops cycling themes, so a rapid run of
    * theme clicks costs one recapture instead of one blocking capture per click.
+   * Only one theme capture runs at a time: a click that lands while a capture
+   * is in flight marks the pending capture dirty (and bumps _themeEpoch so the
+   * stale snapshot is discarded) and a single coalesced follow-up runs as soon
+   * as the in-flight capture ends.
    */
   _scheduleThemeRecapture() {
     if (this.state.destroyed) return;
     window.clearTimeout(this._themeRecaptureTimer);
     this._themeRecaptureTimer = window.setTimeout(() => {
       this._themeRecaptureTimer = 0;
-      if (this.state.destroyed || this.state.mode !== 'webgl') return;
-      void this._tryStartWater('theme');
+      this._runThemeRecapture();
     }, WF_THEME_RECAPTURE_MS);
+  }
+
+  _runThemeRecapture() {
+    if (this.state.destroyed || this.state.mode !== 'webgl') return;
+    if (this._themeRecaptureInFlight || this._bootInFlight || this.state.windowInFlight) {
+      this._themeRecaptureQueued = true;
+      return;
+    }
+    if (this._themeRecaptureTimer) {
+      window.clearTimeout(this._themeRecaptureTimer);
+      this._themeRecaptureTimer = 0;
+    }
+    const epoch = this._themeEpoch;
+    this._themeRecaptureQueued = false;
+    this._themeRecaptureInFlight = true;
+    this._tryStartWater('theme')
+      .catch(() => false)
+      .then(() => {
+        this._themeRecaptureInFlight = false;
+        if (this.state.destroyed || this.state.mode !== 'webgl') {
+          this._themeRecaptureQueued = false;
+          return;
+        }
+        if (!this._themeRecaptureQueued && epoch === this._themeEpoch) return;
+        this._themeRecaptureQueued = false;
+        this._runThemeRecapture();
+      });
+  }
+
+  /** Run a theme capture queued while another capture was in flight. */
+  _flushThemeRecaptureQueue() {
+    if (!this._themeRecaptureQueued || this._themeRecaptureInFlight) return;
+    if (this.state.destroyed || this.state.mode !== 'webgl') return;
+    if (this._bootInFlight || this.state.windowInFlight) return;
+    this._themeRecaptureQueued = false;
+    this._runThemeRecapture();
   }
 
   _renderThemeNow() {
@@ -19303,6 +19349,8 @@ export class WaterflowInstance {
     this._scrollIdleTimer = 0;
     this._scrollActive = false;
     this._themeRecaptureTimer = 0;
+    this._themeRecaptureQueued = false;
+    this._themeRecaptureInFlight = false;
     this._cancelLoop();
     this.state.needsRender = false;
     this._setMode('css', reason);
@@ -19405,6 +19453,7 @@ export class WaterflowInstance {
     }
 
     this._bootInFlight = true;
+    const themeEpochAtStart = trigger === 'theme' ? this._themeEpoch : -1;
     try {
       const activeGl = this.canvas.getContext('webgl2');
       const dpr = Math.min(window.devicePixelRatio || 1, this.options.maxDpr);
@@ -19424,6 +19473,7 @@ export class WaterflowInstance {
         refreshCss: true,
       });
       if (token !== this.state.bootToken || this.state.destroyed) return false;
+      if (trigger === 'theme' && themeEpochAtStart !== this._themeEpoch) return false;
       if (this.mq.matches) {
         this.state.reducedMotion = true;
         this._cancelLoop();
@@ -19500,6 +19550,7 @@ export class WaterflowInstance {
       return false;
     } finally {
       if (token === this.state.bootToken) this._bootInFlight = false;
+      if (!this.state.destroyed) this._flushThemeRecaptureQueue();
     }
   }
 
@@ -19635,6 +19686,7 @@ export class WaterflowInstance {
         // may still need another slice.
         window.setTimeout(() => this._checkBackdropWindow(), 0);
       }
+      if (!this.state.destroyed) this._flushThemeRecaptureQueue();
     }
   }
 

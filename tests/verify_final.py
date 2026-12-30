@@ -16064,7 +16064,7 @@ def section_docs(browser, browser_name, target="demo"):
                   and [(l["href"], l["text"]) for l in lf["links"]] == LANDING_FOOTER_LINKS
                   and lf["credit"] == LANDING_FOOTER_CREDIT and lf["creditLinks"] == 0
                   and lf["heads"] == ["Start", "Live samples", "Project"]
-                  and lf["meta"] == "Version 0.2.0 · MIT license · 73 controls + launch screen"
+                  and lf["meta"] == "Version 0.2.2 · MIT license · 73 controls + launch screen"
                   and after_esc["colophon"] is False and after_esc["footer"] is None
                   and after_esc["mailto"] == 0 and after_esc["gmail"] is False
                   and after_esc["hasSiteIndex"] is False and after_esc["hasKitCard"] is False and after_esc["hasIntro"] is False
@@ -16955,7 +16955,7 @@ def section_pages(browser, browser_name, target="demo"):
                     and [(l["href"], l["text"]) for l in lf["links"]] == LANDING_FOOTER_LINKS
                     and lf["credit"] == LANDING_FOOTER_CREDIT and lf["creditLinks"] == 0
                     and lf["heads"] == ["Start", "Live samples", "Project"]
-                    and lf["meta"] == "Version 0.2.0 · MIT license · 73 controls + launch screen"
+                    and lf["meta"] == "Version 0.2.2 · MIT license · 73 controls + launch screen"
                     and after["colophon"] is False and after["footer"] is None
                     and after["mailto"] == 0 and after["gmail"] is False
                     and after["hasSiteIndex"] is False and after["hasKitCard"] is False and after["hasIntro"] is False

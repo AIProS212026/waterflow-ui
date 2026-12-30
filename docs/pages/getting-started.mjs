@@ -52,7 +52,7 @@ export default {
         label: 'Terminal',
         code: `npm install waterflow-ui
 # or, from a checkout of the repository, install the tarball you pack:
-npm pack && npm install ./waterflow-ui-0.2.0.tgz`,
+npm pack && npm install ./waterflow-ui-0.2.2.tgz`,
       },
     },
     {

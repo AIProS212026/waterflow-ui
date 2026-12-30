@@ -947,8 +947,9 @@ if (themeDockEl) {
     if (!btn || !themeDockEl.contains(btn)) return;
     applyTheme(btn.dataset.theme);
   });
-  /* The dock wraps to two rows on narrow phones; keep the drawer/toast above
-     it. From 1000 px the dock is a right-edge rail in a reserved gutter, so
+  /* The dock becomes a balanced two-row grid on the narrowest phones (below
+     372 px); keep the drawer/toast above it. From 1000 px the dock is a
+     right-edge rail in a reserved gutter, so
      the bottom lift drops back to 0. The observer callback only queues the
      write for the next frame: writing --demo-toast-lift (which changes the
      colophon and #page height) while resize notifications are being delivered

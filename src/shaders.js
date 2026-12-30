@@ -246,12 +246,23 @@ void main() {
   if (offLen > 38.0) offPx *= 38.0 / offLen;
 
   // --- refract the captured page behind the pool ------------------------
+  // Keep the refracted sample inside the pool's own rectangle in the captured
+  // window: the rim slope can push the UV 10-17 px past the pool border, which
+  // would otherwise pull the label above the pool (and anything else sitting
+  // there) into the top-rim water.  The snapshot blanks pools to a hidden
+  // placeholder, so the clamped UVs still read the real page surface behind.
   vec2 pageUv = (vPage - uWindowOrigin) / uWindowSize;
   vec2 duv = offPx / uWindowSize;
+  vec2 poolCenterPage = vPage - vRel;
+  vec2 poolUvA = (poolCenterPage - halfP - uWindowOrigin) / uWindowSize;
+  vec2 poolUvB = (poolCenterPage + halfP - uWindowOrigin) / uWindowSize;
+  vec2 poolUvMin = clamp(min(poolUvA, poolUvB), vec2(0.001), vec2(0.999));
+  vec2 poolUvMax = clamp(max(poolUvA, poolUvB), vec2(0.001), vec2(0.999));
+  poolUvMax = max(poolUvMax, poolUvMin);
   vec3 refr = vec3(
-    texture(uBackdrop, clamp(pageUv + duv * 1.06, vec2(0.001), vec2(0.999))).r,
-    texture(uBackdrop, clamp(pageUv + duv, vec2(0.001), vec2(0.999))).g,
-    texture(uBackdrop, clamp(pageUv + duv * 0.94, vec2(0.001), vec2(0.999))).b
+    texture(uBackdrop, clamp(pageUv + duv * 1.06, poolUvMin, poolUvMax)).r,
+    texture(uBackdrop, clamp(pageUv + duv, poolUvMin, poolUvMax)).g,
+    texture(uBackdrop, clamp(pageUv + duv * 0.94, poolUvMin, poolUvMax)).b
   );
 
   // --- tint by depth: clear at the rim, deeper teal in the middle --------
@@ -500,14 +511,23 @@ void main() {
     col += hiSoft() * streak * (0.015 + 0.26 * uCurrent);
   }
 
-  // --- meter: zone-tinted waterline crest ---------------------------------
+  // --- meter: zone-tinted water body, trough and waterline crest -----------
   if (uKind == 9) {
     vec3 zoneCol = uZone < 0.5
       ? hiSoft()
-      : (uZone < 1.5 ? vec3(1.0, 0.86, 0.5) : vec3(1.0, 0.6, 0.44));
+      : (uZone < 1.5 ? vec3(1.0, 0.86, 0.5) : vec3(1.0, 0.55, 0.36));
+    vec3 zoneDeep = uZone < 0.5
+      ? uDeep * 0.8
+      : (uZone < 1.5 ? vec3(0.42, 0.27, 0.05) : vec3(0.47, 0.15, 0.05));
+    float refrLum = clamp(dot(refr, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);
+    // Filled water: a solid zone-tinted body (deeper at the bottom, brighter
+    // toward the surface) so it reads clearly against the empty trough.
+    vec3 body = mix(zoneCol, zoneDeep, smoothstep(0.55, 1.0, 1.0 - fromBottom) * 0.5);
+    col = mix(col, body * (1.0 + 0.26 * refrLum), below * 0.9);
+    // Empty trough: darken the refracted page down so the filled level stands out.
+    col = mix(col, col * 0.45, (1.0 - below) * 0.62);
     float crest = smoothstep(0.07, 0.0, abs(fromBottom - fillLine)) * smoothstep(0.0, 0.06, fill);
-    col += zoneCol * crest * 0.38;
-    col = mix(col, col * mix(vec3(1.0), zoneCol, 0.35), below * 0.4);
+    col += mix(zoneCol, vec3(1.0), 0.35) * crest * 0.5;
   }
 
   // --- select: bright lens under the chevron plus a quiet sheen -----------
