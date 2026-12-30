@@ -10,6 +10,8 @@
  *
  * Only HTML and CSS are captured: <canvas>, WebGL, video, iframes and
  * external resources referenced by URL do not appear in the snapshot.
+ * Same-origin @font-face files are inlined as data: URIs so the snapshot lays
+ * text out with the live page's fonts instead of fallback metrics.
  * Current form state — text input, textarea, checkbox/radio, select,
  * progress and meter values — is copied from the live DOM into the clone
  * before serialising, so a typed value or a ticked box is part of the
@@ -47,6 +49,94 @@ export function collectDocumentCss() {
     }
   }
   return css;
+}
+
+// The snapshot is rasterised from an SVG <img>, which cannot fetch external
+// subresources.  A webfont declared as url("/fonts/x.ttf") silently fails
+// inside the snapshot, so the clone lays text out with fallback metrics and
+// the page drifts by tens of px — headings above a pool then bleed into its
+// top-rim refraction.  Inline same-origin @font-face files as data: URIs
+// (fetched once per URL and cached in memory) before the CSS is absolutised.
+const fontDataUriCache = new Map();
+
+async function fetchFontDataUri(url) {
+  if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+  const pending = (async () => {
+    const res = await fetch(url, { credentials: 'same-origin' });
+    if (!res.ok) throw new Error(`font request failed: ${res.status}`);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    const type = res.headers.get('content-type') || 'font/woff2';
+    return `data:${type};base64,${btoa(binary)}`;
+  })();
+  fontDataUriCache.set(url, pending);
+  try {
+    return await pending;
+  } catch (err) {
+    fontDataUriCache.delete(url);
+    throw err;
+  }
+}
+
+function resolveSameOriginUrl(raw) {
+  try {
+    const resolved = new URL(raw, document.baseURI);
+    if (resolved.protocol === 'http:' || resolved.protocol === 'https:') {
+      if (resolved.origin === window.location.origin) return resolved.href;
+    }
+  } catch {
+    /* not a fetchable URL */
+  }
+  return null;
+}
+
+/**
+ * Rewrite url(...) references inside same-origin @font-face rules to data:
+ * URIs so the snapshot SVG lays text out with the live page's fonts.  Any URL
+ * that is cross-origin, already a data: URI or fails to load is left as-is.
+ */
+export async function inlineSameOriginFontFaces(css) {
+  if (!css || css.indexOf('@font-face') === -1) return css;
+  const blockRe = /@font-face\s*\{[^}]*\}/g;
+  const urlRe = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
+  const blocks = css.match(blockRe);
+  if (!blocks || !blocks.length) return css;
+  const urls = new Set();
+  for (const block of blocks) {
+    urlRe.lastIndex = 0;
+    let m;
+    while ((m = urlRe.exec(block))) {
+      const raw = m[2].trim();
+      if (!raw || raw.startsWith('data:')) continue;
+      const href = resolveSameOriginUrl(raw);
+      if (href) urls.add(href);
+    }
+  }
+  if (!urls.size) return css;
+  const dataUris = new Map();
+  await Promise.all(
+    Array.from(urls).map(async (href) => {
+      try {
+        dataUris.set(href, await fetchFontDataUri(href));
+      } catch {
+        /* leave the original URL: the fallback is the pre-existing behaviour */
+      }
+    })
+  );
+  if (!dataUris.size) return css;
+  return css.replace(blockRe, (block) =>
+    block.replace(urlRe, (match, quote, raw) => {
+      const trimmed = String(raw).trim();
+      if (!trimmed || trimmed.startsWith('data:')) return match;
+      const href = resolveSameOriginUrl(trimmed);
+      const data = href ? dataUris.get(href) : null;
+      return data ? `url("${data}")` : match;
+    })
+  );
 }
 
 const VIEWPORT_UNIT_RE =
@@ -191,6 +281,11 @@ function blankWaterUi(root, clone) {
     if (!cloneEl.parentNode) continue;
     const liveEl = liveUi[i];
     const rect = liveEl.getBoundingClientRect();
+    // Match the live element's own box model: a content-box placeholder for a
+    // bordered/padded control grows past the measured border-box rect and
+    // pushes the layout below it down by the border+padding; an inline control
+    // turned into a block placeholder breaks the surrounding text line.
+    const liveDisplay = getComputedStyle(liveEl).display || 'block';
     const placeholder = document.createElementNS(XHTML_NS, 'div');
     const cls = cloneEl.getAttribute('class');
     if (cls) placeholder.setAttribute('class', cls);
@@ -199,7 +294,7 @@ function blankWaterUi(root, clone) {
     const h = Math.round(rect.height * 100) / 100;
     placeholder.setAttribute(
       'style',
-      `${style};width:${w}px;height:${h}px;min-width:0;max-width:none;visibility:hidden;overflow:hidden;`
+      `${style};box-sizing:border-box;display:${liveDisplay};width:${w}px;height:${h}px;min-width:0;max-width:none;visibility:hidden;overflow:hidden;`
     );
     placeholder.setAttribute('aria-hidden', 'true');
     cloneEl.replaceWith(placeholder);
@@ -363,9 +458,17 @@ function loadImage(url, timeoutMs = 8000) {
   });
 }
 
+/** Thrown when a capture is superseded before it could finish (e.g. a newer
+ *  theme click arrived while this theme snapshot was still loading). */
+function captureSupersededError() {
+  const err = new Error('capture-superseded');
+  err.waterflowSuperseded = true;
+  return err;
+}
+
 /**
  * @param {HTMLElement} rootEl  The capture root (its rect defines the snapshot).
- * @param {{ scale?: number, maxTextureSide?: number, maxPixels?: number, window?: { top?: number, height?: number } | null, cssCache?: { key?: string, css?: string } | null, refreshCss?: boolean }} options
+ * @param {{ scale?: number, maxTextureSide?: number, maxPixels?: number, window?: { top?: number, height?: number } | null, cssCache?: { key?: string, css?: string } | null, refreshCss?: boolean, signal?: AbortSignal | null }} options
  *   `window` optionally captures only a horizontal slice of the root, measured
  *   in root CSS pixels from the top. When omitted the whole root is captured
  *   (the historical behaviour). The renderer maps that slice through
@@ -375,7 +478,8 @@ function loadImage(url, timeoutMs = 8000) {
  *   `refreshCss: true` whenever stylesheets or root classes may have changed.
  * @returns {Promise<{ canvas: HTMLCanvasElement, width: number, height: number, pixelWidth: number, pixelHeight: number, background: string, window: { x: number, y: number, width: number, height: number }, page: { width: number, height: number } }>}
  */
-export async function captureBackdrop(rootEl, { scale = 2, maxTextureSide = MAX_CAPTURE_SIDE, maxPixels = MAX_CAPTURE_PIXELS, window: windowOption = null, cssCache = null, refreshCss = false } = {}) {
+export async function captureBackdrop(rootEl, { scale = 2, maxTextureSide = MAX_CAPTURE_SIDE, maxPixels = MAX_CAPTURE_PIXELS, window: windowOption = null, cssCache = null, refreshCss = false, signal = null } = {}) {
+  if (signal && signal.aborted) throw captureSupersededError();
   // Make sure document fonts are ready before cloning.
   try {
     await document.fonts.ready;
@@ -383,6 +487,7 @@ export async function captureBackdrop(rootEl, { scale = 2, maxTextureSide = MAX_
     /* fonts API optional */
   }
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  if (signal && signal.aborted) throw captureSupersededError();
 
   const rect = rootEl.getBoundingClientRect();
   const width = Math.round(rect.width * 100) / 100;
@@ -425,15 +530,50 @@ export async function captureBackdrop(rootEl, { scale = 2, maxTextureSide = MAX_
   if (cssCache && !refreshCss && cssCache.key === cssKey && typeof cssCache.css === 'string') {
     snapshotCss = cssCache.css;
   } else {
-    snapshotCss = absolutizeViewportUnits(collectDocumentCss(), viewport.width, viewport.height);
+    let documentCss = collectDocumentCss();
+    try {
+      documentCss = await inlineSameOriginFontFaces(documentCss);
+    } catch {
+      /* fall back to the raw CSS (fonts fail inside the SVG <img>) */
+    }
+    snapshotCss = absolutizeViewportUnits(documentCss, viewport.width, viewport.height);
     if (cssCache) {
       cssCache.key = cssKey;
       cssCache.css = snapshotCss;
     }
   }
+  if (signal && signal.aborted) throw captureSupersededError();
   const svg = buildSnapshotSvg(rootEl, '', width, height, pixelW, pixelH, background, viewport, winTop, winHeight, snapshotCss);
   const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  const img = await loadImage(url);
+  let img;
+  if (signal) {
+    img = await new Promise((resolve, reject) => {
+      let settled = false;
+      const onAbort = () => {
+        if (settled) return;
+        settled = true;
+        reject(captureSupersededError());
+      };
+      signal.addEventListener('abort', onAbort, { once: true });
+      loadImage(url).then(
+        (im) => {
+          if (settled) return;
+          settled = true;
+          signal.removeEventListener('abort', onAbort);
+          resolve(im);
+        },
+        (err) => {
+          if (settled) return;
+          settled = true;
+          signal.removeEventListener('abort', onAbort);
+          reject(err);
+        }
+      );
+    });
+  } else {
+    img = await loadImage(url);
+  }
+  if (signal && signal.aborted) throw captureSupersededError();
 
   let canvas = captureCanvas2d;
   if (!canvas) {
