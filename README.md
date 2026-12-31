@@ -12,6 +12,8 @@ It ships 73 controls in eight themes (water, orange, grape, apple, berry, matcha
 
 **Full component list, live examples and documentation: <https://waterflow-ui.pages.dev/>**
 
+![Waterflow UI live board: eight components with moving water](https://raw.githubusercontent.com/AIProS212026/waterflow-ui/main/docs/showcase.gif)
+
 ## Install
 
 ```sh
